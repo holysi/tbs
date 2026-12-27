@@ -1,3 +1,4 @@
+import { adventureRejection } from './adventure-commands.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyCheck, StrategyCommand, StrategyState } from '../../contracts/strategy.ts';
 import { available, campaign, faction, targets } from './forces.ts';
@@ -9,6 +10,7 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   const { scenario, settings } = campaign(content);
   const player = scenario.playerFactionId;
   const { gold } = faction(state, player);
+  if (command.kind === 'record-choice') return adventureRejection(state, command, content);
   const defending = command.kind === 'choose-defenders';
   if (defending ? state.phase !== 'choosing-defenders' : state.phase !== 'player-actions') {
     return '目前階段無法執行此指令。';
@@ -21,6 +23,9 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
     if (command.troops > entry.troopLimit - entry.troops) return '補兵人數超過缺額。';
     if (gold < calculateReplenishGold(command.troops, content)) return '金錢不足，無法補兵。';
     return;
+  }
+  if (!defending && command.kind !== 'attack' && command.kind !== 'construct' && command.kind !== 'persuade') {
+    return adventureRejection(state, command, content);
   }
   if (!defending && state.actionPoints <= 0) return '行動點數不足。';
   const choices = available(state, player);

@@ -1,3 +1,5 @@
+import type { AdventureContent } from '../contracts/adventure.ts';
+import { adventureSettings, discoveryFields, dungeonFields, enemyFields, itemFields, personalSkill, picture, reference } from './adventure-fields.ts';
 import { checkScenario } from './scenario.ts';
 import { scenarioFields, strategySettings } from './strategy-fields.ts';
 import { eventFields, resolveEvents } from './story-events.ts';
@@ -87,6 +89,40 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
 
   if (!troopTypes.length) reporter(problems, 'troop-types.json', '整份檔案')('清單', '沒有可用兵種');
   if (!characters.length) reporter(problems, 'characters.json', '整份檔案')('清單', '沒有可用武將');
+  let adventure: AdventureContent | null = null;
+  async function loadAdventure(provinces: { id: string }[]): Promise<AdventureContent | null> {
+    const file = 'adventure-settings.json';
+    const report = reporter(problems, file, '整份檔案');
+    const data = await read(file);
+    const settings = data === undefined ? undefined : adventureSettings(data, report, '');
+    const items = await list('items.json', itemFields(troopIds));
+    const personalSkills = await list('personal-skills.json', personalSkill);
+    if (!items.length) reporter(problems, 'items.json', '整份檔案')('清單', '沒有可用道具');
+    if (!personalSkills.length) reporter(problems, 'personal-skills.json', '整份檔案')('清單', '沒有可用個人技能');
+    if (!settings || !items.length || !personalSkills.length) return null;
+    if (settings.duelMissChance + settings.duelCriticalChance > 1 ||
+        settings.duelRandomMinimum > settings.duelRandomMaximum || settings.duelBaseWait <= 9 * settings.duelWaitPerSpeed) {
+      report('個人戰', '命中機率、亂數範圍或待機時間不合法');
+      return null;
+    }
+    const skill = reference(personalSkills, '個人技能');
+    for (const entry of characters) {
+      entry.personalSkillId = skill(entry.personalSkillId, reporter(problems, 'characters.json', entry.id), 'personalSkillId') ?? '';
+    }
+    const duelEnemies = await list('duel-enemies.json', enemyFields(skill));
+    const province = reference(provinces, '領國');
+    const item = reference(items, '道具');
+    const dungeons = await list('dungeons.json', dungeonFields(province, reference(duelEnemies, '敵人'), item));
+    const parse = discoveryFields(province, reference(dungeons, '迷宮'), item);
+    const groups = await list('discoveries.json', (value, notify, field) => {
+      const group = parse(value, notify, field);
+      return group && { id: group.provinceId, group };
+    });
+    const discoveries = groups.map(entry => entry.group);
+    const pictures = await list('pictures.json', picture);
+    return { settings, items, personalSkills, duelEnemies, dungeons, discoveries, pictures };
+  }
+
   async function loadCampaign() {
     const configuration = await read('strategy-settings.json');
     const data = await read('scenario.json');
@@ -97,12 +133,13 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     const characterIds = new Set(characters.map(character => character.id));
     if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
     const provinces = new Set(scenario.provinces.map(province => province.id));
-    const events = await list('story-events.json', eventFields(provinces, characterIds));
+    adventure = await loadAdventure(scenario.provinces);
+    const events = await list('story-events.json', eventFields(provinces, characterIds, adventure));
     return { settings, scenario, events: resolveEvents(events, problems) };
   }
 
   const content = header && battleSettings && troopTypes.length && characters.length
-    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign() }
+    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure }
     : null;
   return { content, problems };
 }

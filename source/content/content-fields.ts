@@ -13,7 +13,7 @@ const score = rule((value): value is number => typeof value === 'number' && Numb
   '能力必須是 0 到 9 的整數');
 const share = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 1,
   '比例必須介於 0 和 1 之間');
-const multiplier = rule((value): value is number => typeof value === 'number' && value > 0 && value <= 10,
+export const multiplier = rule((value): value is number => typeof value === 'number' && value > 0 && value <= 10,
   '倍率必須大於 0 且不超過 10');
 
 function choice<const Value extends string>(...values: Value[]) {
@@ -87,6 +87,7 @@ export const character = record<Character>({
     const abilities = value.map((entry, index) => growthAbility(entry, report, `${field}.${index + 1}`));
     return abilities.every(entry => entry !== undefined) ? abilities : undefined;
   },
+  personalSkillId: (value, report, field) => identifier(value, report, field) ?? '',
   startingTroopLimit: positiveInteger,
   portrait: imagePath,
 });

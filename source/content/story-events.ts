@@ -1,9 +1,11 @@
+import type { AdventureContent } from '../contracts/adventure.ts';
+import { bounded, reference as adventureReference } from './adventure-fields.ts';
 import type { ContentProblem } from '../contracts/content.ts';
 import type { EventCondition, EventResult, StoryEvent } from '../contracts/strategy.ts';
-import { choice, identifier, nonnegativeInteger, text } from './content-fields.ts';
+import { choice, positiveInteger, growthAbility, imagePath, identifier, nonnegativeInteger, text } from './content-fields.ts';
 import { arrayOf, isRecord, record, reporter, type Rule } from './validation.ts';
 
-export function eventFields(provinces: Set<string>, characters: Set<string>) {
+export function eventFields(provinces: Set<string>, characters: Set<string>, adventure: AdventureContent | null): Rule<StoryEvent> {
   function reference(entries: Set<string>, name: string): Rule<string> {
     return (value, report, field) => {
       if (typeof value === 'string' && entries.has(value)) return value;
@@ -23,12 +25,22 @@ export function eventFields(provinces: Set<string>, characters: Set<string>) {
         return record({ kind: choice(kind), provinceId: reference(provinces, '領國') })(value, report, field);
       case 'character-in-service':
         return record({ kind: choice(kind), characterId })(value, report, field);
+      case 'choice-made':
+        return record({ kind: choice(kind), eventId: identifier, choiceId: identifier })(value, report, field);
+      case 'familiarity-at-least':
+        return record({ kind: choice(kind), characterId, familiarity: nonnegativeInteger })(value, report, field);
       case 'event-finished':
         return record({ kind: choice(kind), eventId: identifier })(value, report, field);
       default:
         report(field + '.kind', '不支援此事件條件');
     }
   };
+  const optional = (parse: Rule<string>): Rule<string> =>
+    (value, report, field) => value === '' ? '' : parse(value, report, field);
+  const lines = arrayOf(record({ characterId: optional(characterId), speakerName: optional(text), text }));
+  const itemId = adventureReference(adventure?.items ?? [], '道具');
+  const pictureId = adventureReference(adventure?.pictures ?? [], '圖片');
+  const personalSkillId = adventureReference(adventure?.personalSkills ?? [], '技能');
   const result: Rule<EventResult> = (value, report, field) => {
     const kind = isRecord(value) && value.kind;
     switch (kind) {
@@ -37,15 +49,38 @@ export function eventFields(provinces: Set<string>, characters: Set<string>) {
       case 'character-joins':
         return record({ kind: choice(kind), characterId })(value, report, field);
       case 'show-dialogue':
-        return record({ kind: choice(kind), lines: arrayOf(record({
-          characterId: (entry, notify, path) => entry === '' ? '' : characterId(entry, notify, path),
-          speakerName: text, text,
-        })) })(value, report, field);
+        return record({ kind: choice(kind), lines, background: optional(imagePath) })(value, report, field);
+      case 'offer-choice':
+        return record({ kind: choice(kind), prompt: text, choices: bounded(record({ id: identifier, text, lines })) })(value, report, field);
+      case 'gain-item':
+        return record({ kind: choice(kind), itemId, count: positiveInteger })(value, report, field);
+      case 'unlock-picture':
+        return record({ kind: choice(kind), pictureId })(value, report, field);
+      case 'learn-skill':
+        return record({ kind: choice(kind), characterId, personalSkillId })(value, report, field);
+      case 'raise-ability':
+        return record({ kind: choice(kind), characterId, ability: growthAbility, amount: positiveInteger })(value, report, field);
+      case 'raise-troop-limit':
+        return record({ kind: choice(kind), characterId, amount: positiveInteger })(value, report, field);
       default:
         report(field + '.kind', '不支援此事件結果');
     }
   };
-  return record<StoryEvent>({ id: identifier, name: text, conditions: arrayOf(condition), results: arrayOf(result) });
+  const parse = record<StoryEvent>({ id: identifier, name: text, conditions: arrayOf(condition), results: arrayOf(result) });
+  return (value, report, field) => {
+    if (!adventure && isRecord(value) && Array.isArray(value.results)) {
+      value = { ...value, results: value.results.filter(entry => !isRecord(entry) ||
+        typeof entry.kind !== 'string' || !['gain-item','unlock-picture','learn-skill'].includes(entry.kind)) };
+    }
+    const event = parse(value, report, field);
+    const offers = event?.results.filter(entry => entry.kind === 'offer-choice') ?? [];
+    const choices = offers.flatMap(entry => entry.choices.map(option => option.id));
+    if (offers.length > 1 || choices.length !== new Set(choices).size) {
+      report('results', '事件選項重複');
+      return undefined;
+    }
+    return event;
+  };
 }
 
 export function resolveEvents(events: StoryEvent[], problems: ContentProblem[]) {
@@ -55,9 +90,12 @@ export function resolveEvents(events: StoryEvent[], problems: ContentProblem[]) 
     previousSize = remaining.size;
     events = events.filter(event => {
       const index = event.conditions.findIndex(condition =>
-        condition.kind === 'event-finished' && !remaining.has(condition.eventId));
+        (condition.kind === 'event-finished' || condition.kind === 'choice-made') &&
+        (!remaining.has(condition.eventId) || condition.kind === 'choice-made' &&
+          !events.find(entry => entry.id === condition.eventId)?.results.some(result =>
+            result.kind === 'offer-choice' && result.choices.some(option => option.id === condition.choiceId))));
       if (index < 0) return true;
-      reporter(problems, 'story-events.json', event.id)(`conditions.${index + 1}.eventId`, '指定事件不存在');
+      reporter(problems, 'story-events.json', event.id)(`conditions.${index + 1}.eventId`, '指定事件或選項不存在');
       remaining.delete(event.id);
       return false;
     });

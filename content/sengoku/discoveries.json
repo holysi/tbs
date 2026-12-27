@@ -1,0 +1,96 @@
+[
+  {
+    "provinceId": "owari",
+    "discoveries": [
+      {
+        "kind": "dungeon",
+        "dungeonId": "abandoned-mine"
+      },
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "provinceId": "mino",
+    "discoveries": [
+      {
+        "kind": "dungeon",
+        "dungeonId": "fox-shrine"
+      },
+      {
+        "kind": "item",
+        "itemId": "southern-armor",
+        "count": 1
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "provinceId": "mikawa",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "omi",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      },
+      {
+        "kind": "item",
+        "itemId": "treasure-bowl",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "suruga",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 400
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      },
+      {
+        "kind": "item",
+        "itemId": "war-fan",
+        "count": 1
+      }
+    ]
+  }
+]

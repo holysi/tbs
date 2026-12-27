@@ -1,7 +1,9 @@
 import type { BattleEngine, BattleSide } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
-import type { SaveSlotId, SaveStore } from '../contracts/save.ts';
+import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
+import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { createAdventureFlowController } from './adventure-flow-controller.ts';
 import {
   createBattleSession,
   normalEnemyDelayMilliseconds,
@@ -10,8 +12,7 @@ import {
   type BattleSessionSnapshot,
 } from './battle-session.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
-import { getCurrentDialogueView } from './dialogue-state.ts';
-import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
+import { captureFocusKey, captureScroll, restoreFocusByKey, restoreScroll } from './element-helpers.ts';
 import {
   clickFormationSlot,
   cloneFormationState,
@@ -22,13 +23,7 @@ import {
 import { renderBattleScreen } from './render-battle-screen.ts';
 import { renderFormationScreen } from './render-formation-screen.ts';
 import {
-  createSaveDialogOverlay,
-  type PendingSaveConfirmation,
-  type SaveDialogMode,
-} from './render-save-dialog.ts';
-import {
   createDefenderChoiceOverlay,
-  createDialogueOverlay,
   createEndTurnConfirmOverlay,
   createEnemySummaryOverlay,
 } from './render-strategy-overlays.ts';
@@ -39,7 +34,7 @@ import {
   type StrategySelection,
 } from './render-strategy-screen.ts';
 import { renderEndingScreen } from './render-title-screen.ts';
-import { buildExportFileName } from './save-formatters.ts';
+import { createSaveDialogController } from './save-dialog-controller.ts';
 import {
   createStrategySession,
   type StrategySession,
@@ -52,6 +47,8 @@ export type CampaignFlowOptions = {
   contentAddress: string;
   battleEngine: BattleEngine;
   strategyEngine: StrategyEngine;
+  dungeonEngine: DungeonEngine;
+  duelEngine: DuelEngine;
   saveStore: SaveStore;
   problems: ContentProblem[];
   scheduler: BattleScheduler;
@@ -65,26 +62,6 @@ export type CampaignFlow = {
   dispose(): void;
 };
 
-type SaveDialogState = {
-  mode: SaveDialogMode;
-  noteInput: string;
-  feedbackMessage: string | null;
-  isErrorFeedback: boolean;
-  pendingConfirmation: PendingSaveConfirmation | null;
-};
-
-function triggerTextDownload(fileName: string, text: string): void {
-  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
-  const address = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = address;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(address);
-}
-
 export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   const {
     gameArea,
@@ -92,6 +69,8 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     contentAddress,
     battleEngine,
     strategyEngine,
+    dungeonEngine,
+    duelEngine,
     saveStore,
     problems,
     scheduler,
@@ -113,7 +92,6 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   let selectedDefenderIds: string[] = [];
   let confirmingAbandon = false;
   let confirmingEndTurn = false;
-  let saveDialog: SaveDialogState | null = null;
   let returnFocusKeyAfterOverlay: string | null = null;
   let activeOverlayKind: string | null = null;
 
@@ -132,6 +110,40 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       if (disposed) return;
       handleSessionChange(snapshot);
     },
+  });
+
+  const adventureController = createAdventureFlowController({
+    gameArea,
+    content,
+    contentAddress,
+    strategyEngine,
+    dungeonEngine,
+    duelEngine,
+    session,
+    problems,
+    scheduler,
+    getProblemsExpanded: () => problemsExpanded,
+    onToggleProblems() {
+      problemsExpanded = !problemsExpanded;
+    },
+    getPreferredEnemyDelay: () => preferredEnemyDelayMilliseconds,
+    setPreferredEnemyDelay(delayMilliseconds) {
+      preferredEnemyDelayMilliseconds = delayMilliseconds;
+    },
+    onRequestRender: () => renderCurrentView(),
+  });
+
+  const saveDialogController = createSaveDialogController({
+    gameArea,
+    content,
+    saveStore,
+    session,
+    onBeforeLoadState() {
+      resetBattleSubState();
+      adventureController.resetDungeonState();
+      adventureController.closeModal();
+    },
+    onRequestRender: () => renderCurrentView(),
   });
 
   function disposeBattleSession(): void {
@@ -370,143 +382,11 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     activeBattleSession.start();
   }
 
-  function executeSaveSlot(slotId: SaveSlotId): void {
-    if (saveDialog === null) return;
-    const snapshot = session.getSnapshot();
-    if (snapshot.state.phase !== 'player-actions') {
-      saveDialog = {
-        ...saveDialog,
-        feedbackMessage: '只有玩家行動階段可以存檔。',
-        isErrorFeedback: true,
-        pendingConfirmation: null,
-      };
-      renderCurrentView();
-      return;
-    }
-    try {
-      const result = saveStore.save(slotId, snapshot.state, saveDialog.noteInput, content);
-      if (result.isSaved) {
-        saveDialog = {
-          ...saveDialog,
-          feedbackMessage: '存檔成功。',
-          isErrorFeedback: false,
-          pendingConfirmation: null,
-        };
-      } else {
-        saveDialog = {
-          ...saveDialog,
-          feedbackMessage: `存檔失敗：${result.reason}`,
-          isErrorFeedback: true,
-          pendingConfirmation: null,
-        };
-      }
-    } catch (error) {
-      saveDialog = {
-        ...saveDialog,
-        feedbackMessage:
-          error instanceof Error && error.message.trim() !== ''
-            ? `存檔失敗：${error.message}`
-            : '存檔時發生未知錯誤。',
-        isErrorFeedback: true,
-        pendingConfirmation: null,
-      };
-    }
-    renderCurrentView();
-  }
-
-  function executeLoadSlot(slotId: SaveSlotId): void {
-    try {
-      const result = saveStore.load(slotId, content);
-      if (!result.isLoaded) {
-        if (saveDialog !== null) {
-          saveDialog = {
-            ...saveDialog,
-            feedbackMessage: `讀檔失敗：${result.reason}`,
-            isErrorFeedback: true,
-            pendingConfirmation: null,
-          };
-          renderCurrentView();
-        }
-        return;
-      }
-      saveDialog = null;
-      resetBattleSubState();
-      const notice = result.isBackup
-        ? '正式存檔損壞，已自動改用備份存檔復原。'
-        : '已成功讀取存檔。';
-      session.loadCampaignState(result.state, notice);
-    } catch (error) {
-      if (saveDialog !== null) {
-        saveDialog = {
-          ...saveDialog,
-          feedbackMessage:
-            error instanceof Error && error.message.trim() !== ''
-              ? `讀檔失敗：${error.message}`
-              : '讀檔時發生未知錯誤。',
-          isErrorFeedback: true,
-          pendingConfirmation: null,
-        };
-        renderCurrentView();
-      }
-    }
-  }
-
-  function executeImportSlot(slotId: SaveSlotId, text: string): void {
-    if (saveDialog === null) return;
-    try {
-      const result = saveStore.importText(slotId, text, content);
-      if (result.isSaved) {
-        saveDialog = {
-          ...saveDialog,
-          feedbackMessage: '已成功匯入存檔。',
-          isErrorFeedback: false,
-          pendingConfirmation: null,
-        };
-      } else {
-        saveDialog = {
-          ...saveDialog,
-          feedbackMessage: `匯入失敗：${result.reason}`,
-          isErrorFeedback: true,
-          pendingConfirmation: null,
-        };
-      }
-    } catch (error) {
-      saveDialog = {
-        ...saveDialog,
-        feedbackMessage:
-          error instanceof Error && error.message.trim() !== ''
-            ? `匯入失敗：${error.message}`
-            : '匯入存檔時發生未知錯誤。',
-        isErrorFeedback: true,
-        pendingConfirmation: null,
-      };
-    }
-    renderCurrentView();
-  }
-
-  function openSaveDialog(mode: SaveDialogMode): void {
-    returnFocusKeyAfterOverlay = captureFocusKey(gameArea);
-    saveDialog = {
-      mode,
-      noteInput: '',
-      feedbackMessage: null,
-      isErrorFeedback: false,
-      pendingConfirmation: null,
-    };
-    renderCurrentView();
-  }
-
-  function closeSaveDialog(): void {
-    saveDialog = null;
-    renderCurrentView();
-    restoreFocusByKey(gameArea, returnFocusKeyAfterOverlay);
-    returnFocusKeyAfterOverlay = null;
-  }
-
   function renderStrategyView(snapshot: StrategySessionSnapshot): void {
     const { state } = snapshot;
     ensureSelectionValid(state);
     const focusKey = captureFocusKey(gameArea);
+    const scrollPositions = captureScroll(gameArea);
     const previousOverlay = activeOverlayKind;
 
     const shell = renderStrategyScreen(gameArea, {
@@ -544,12 +424,14 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       onSelectProvince(provinceId) {
         selection = { kind: 'province', provinceId };
         pendingPanelConfirmation = null;
+        adventureController.resetPanelState();
         renderCurrentView();
       },
       onSelectOfficer(officerId) {
         selection = { kind: 'officer', officerId };
         leftTab = 'officers';
         pendingPanelConfirmation = null;
+        adventureController.resetPanelState();
         const officer = state.officers.find((entry) => entry.officerId === officerId);
         if (officer !== undefined) {
           const missing = Math.max(0, officer.troopLimit - officer.troops);
@@ -620,11 +502,16 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       },
       onOpenSaveDialog() {
         if (session.getSnapshot().state.phase !== 'player-actions') return;
-        openSaveDialog('save');
+        saveDialogController.open('save');
       },
       onOpenLoadDialog() {
-        openSaveDialog('load');
+        saveDialogController.open('load');
       },
+      onOpenItemsDialog: () => adventureController.openModal('items'),
+      onOpenShopDialog: () => adventureController.openModal('shop'),
+      onOpenGalleryDialog: () => adventureController.openModal('gallery'),
+      adventurePanelState: adventureController.getPanelState(),
+      adventurePanelCallbacks: adventureController.getPanelCallbacks(),
       onRequestEndTurn() {
         const latest = session.getSnapshot();
         if (latest.state.phase !== 'player-actions') return;
@@ -642,110 +529,11 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     let nextOverlayKind: string | null = null;
     let preferredDialogFocus: string | undefined;
 
-    if (saveDialog !== null) {
+    const saveOverlay = saveDialogController.createOverlay(state);
+    if (saveOverlay !== null) {
       nextOverlayKind = 'save';
-      const slots = saveStore.listSlots(content);
-      overlayElement = createSaveDialogOverlay({
-        mode: saveDialog.mode,
-        canSave: state.phase === 'player-actions',
-        slots,
-        noteInput: saveDialog.noteInput,
-        feedbackMessage: saveDialog.feedbackMessage,
-        isErrorFeedback: saveDialog.isErrorFeedback,
-        pendingConfirmation: saveDialog.pendingConfirmation,
-        onChangeMode(nextMode) {
-          if (saveDialog === null) return;
-          saveDialog = {
-            ...saveDialog,
-            mode: nextMode,
-            pendingConfirmation: null,
-            feedbackMessage: null,
-          };
-          renderCurrentView();
-        },
-        onChangeNote(note) {
-          if (saveDialog === null) return;
-          saveDialog = { ...saveDialog, noteInput: note };
-        },
-        onRequestSave(slotId) {
-          if (saveDialog === null) return;
-          const slot = slots.find((entry) => entry.slotId === slotId);
-          if (slot !== undefined && slot.status !== 'empty') {
-            saveDialog = {
-              ...saveDialog,
-              pendingConfirmation: { kind: 'overwrite', slotId },
-              feedbackMessage: null,
-            };
-            renderCurrentView();
-            return;
-          }
-          executeSaveSlot(slotId);
-        },
-        onRequestLoad(slotId) {
-          if (saveDialog === null) return;
-          saveDialog = {
-            ...saveDialog,
-            pendingConfirmation: { kind: 'load', slotId },
-            feedbackMessage: null,
-          };
-          renderCurrentView();
-        },
-        onExportSlot(slotId) {
-          if (saveDialog === null) return;
-          const exportedText = saveStore.exportText(slotId, content);
-          if (exportedText === null) {
-            saveDialog = {
-              ...saveDialog,
-              feedbackMessage: '匯出失敗：無法讀取此欄位存檔。',
-              isErrorFeedback: true,
-            };
-            renderCurrentView();
-            return;
-          }
-          triggerTextDownload(buildExportFileName(slotId), exportedText);
-          saveDialog = {
-            ...saveDialog,
-            feedbackMessage: `已匯出 ${buildExportFileName(slotId)}。`,
-            isErrorFeedback: false,
-          };
-          renderCurrentView();
-        },
-        onImportTextSelected(slotId, text) {
-          if (saveDialog === null) return;
-          const slot = slots.find((entry) => entry.slotId === slotId);
-          if (slot !== undefined && slot.status !== 'empty') {
-            saveDialog = {
-              ...saveDialog,
-              pendingConfirmation: { kind: 'import-overwrite', slotId, text },
-              feedbackMessage: null,
-            };
-            renderCurrentView();
-            return;
-          }
-          executeImportSlot(slotId, text);
-        },
-        onConfirmPending() {
-          if (saveDialog === null || saveDialog.pendingConfirmation === null) return;
-          const pending = saveDialog.pendingConfirmation;
-          if (pending.kind === 'overwrite') {
-            executeSaveSlot(pending.slotId);
-          } else if (pending.kind === 'load') {
-            executeLoadSlot(pending.slotId);
-          } else {
-            executeImportSlot(pending.slotId, pending.text);
-          }
-        },
-        onCancelPending() {
-          if (saveDialog === null) return;
-          saveDialog = { ...saveDialog, pendingConfirmation: null };
-          renderCurrentView();
-        },
-        onClose() {
-          closeSaveDialog();
-        },
-      });
-      preferredDialogFocus =
-        saveDialog.pendingConfirmation !== null ? 'save-confirm-cancel' : 'save-dialog-close';
+      overlayElement = saveOverlay.element;
+      preferredDialogFocus = saveOverlay.preferredFocusKey;
     } else if (state.phase === 'choosing-defenders' && state.pendingBattle !== null) {
       nextOverlayKind = 'defenders';
       overlayElement = createDefenderChoiceOverlay({
@@ -802,21 +590,13 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       });
       preferredDialogFocus = 'enemy-summary-close';
     } else {
-      const activeDialogue = getCurrentDialogueView(snapshot.dialogueQueue);
-      if (activeDialogue !== null) {
-        nextOverlayKind = 'dialogue';
-        overlayElement = createDialogueOverlay({
-          content,
-          contentAddress,
-          dialogue: activeDialogue,
-          onAdvance() {
-            session.advanceDialogue();
-          },
-          onSkip() {
-            session.skipDialogue();
-          },
-        });
-        preferredDialogFocus = 'dialogue-advance';
+      const storyOverlay = adventureController.createStoryOverlayIfActive(snapshot);
+      const modalOverlay = storyOverlay === null ? adventureController.createModalOverlay(snapshot) : null;
+      const pickedOverlay = storyOverlay ?? modalOverlay;
+      if (pickedOverlay !== null) {
+        nextOverlayKind = pickedOverlay.overlayKind;
+        overlayElement = pickedOverlay.element;
+        preferredDialogFocus = pickedOverlay.preferredFocusKey;
       } else if (confirmingEndTurn) {
         nextOverlayKind = 'end-turn';
         overlayElement = createEndTurnConfirmOverlay({
@@ -837,8 +617,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     }
 
     activeOverlayKind = nextOverlayKind;
+    if (overlayElement !== null) shell.append(overlayElement);
+    restoreScroll(gameArea, scrollPositions);
     if (overlayElement !== null) {
-      shell.append(overlayElement);
       const dialogElement = overlayElement.querySelector<HTMLElement>('[role="dialog"]');
       if (dialogElement !== null) {
         if (previousOverlay !== nextOverlayKind) {
@@ -867,21 +648,27 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
 
     if (state.phase === 'finished') {
       resetBattleSubState();
-      saveDialog = null;
+      adventureController.resetDungeonState();
+      saveDialogController.clearSilent();
       confirmingEndTurn = false;
       activeOverlayKind = null;
-      renderEndingScreen(gameArea, {
-        content,
-        state,
-        strategyEngine,
-        logEntries: snapshot.logEntries,
-        onReturnToTitle,
-      });
+      renderEndingScreen(gameArea, { content, state, strategyEngine, logEntries: snapshot.logEntries, onReturnToTitle });
       return;
     }
 
+    if (state.phase === 'dungeon' && state.pendingDungeon !== null) {
+      resetBattleSubState();
+      saveDialogController.clearSilent();
+      confirmingEndTurn = false;
+      activeOverlayKind = null;
+      adventureController.renderDungeonPhase(snapshot);
+      return;
+    }
+
+    adventureController.resetDungeonState();
+
     if (state.phase === 'battle' && state.pendingBattle !== null) {
-      saveDialog = null;
+      saveDialogController.clearSilent();
       confirmingEndTurn = false;
       activeOverlayKind = null;
       if (activeBattleSession !== null && activeBattleSequence === snapshot.battleSequence) {
@@ -949,15 +736,10 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         return;
       }
 
-      if (saveDialog !== null) {
+      if (saveDialogController.isOpen()) {
         if (event.key === 'Escape') {
           event.preventDefault();
-          if (saveDialog.pendingConfirmation !== null) {
-            saveDialog = { ...saveDialog, pendingConfirmation: null };
-            renderCurrentView();
-          } else {
-            closeSaveDialog();
-          }
+          saveDialogController.handleEscapeKey();
         }
         return;
       }
@@ -979,22 +761,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         return;
       }
 
-      if (getCurrentDialogueView(snapshot.dialogueQueue) !== null) {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          session.skipDialogue();
-          return;
-        }
-        if (event.key === 'Enter' || event.key === ' ') {
-          const active = document.activeElement;
-          if (active instanceof HTMLButtonElement && active.dataset['focusKey'] === 'dialogue-skip') {
-            return;
-          }
-          event.preventDefault();
-          session.advanceDialogue();
-        }
-        return;
-      }
+      if (adventureController.handleKeyDown(event, snapshot)) return;
 
       if (confirmingEndTurn) {
         if (event.key === 'Escape') {
@@ -1033,6 +800,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     dispose(): void {
       disposed = true;
       disposeBattleSession();
+      adventureController.dispose();
     },
   };
 }

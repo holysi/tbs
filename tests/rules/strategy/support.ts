@@ -11,6 +11,8 @@ function read(name: string) {
 export const content: GameContent = {
   ...read('content'), battleSettings: read('battle-settings'), troopTypes: read('troop-types'),
   factions: read('factions'), characters: read('characters'),
+  adventure: { settings: read('adventure-settings'), items: read('items'), personalSkills: read('personal-skills'),
+    duelEnemies: read('duel-enemies'), dungeons: read('dungeons'), discoveries: read('discoveries'), pictures: read('pictures') },
   campaign: { settings: read('strategy-settings'), scenario: read('scenario'), events: read('story-events') },
 };
 export const engine = createStrategyEngine(battleEngine);

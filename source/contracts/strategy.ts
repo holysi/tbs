@@ -1,3 +1,10 @@
+import type {
+  DungeonRunSetup,
+  DungeonRunState,
+  EquipmentSlot,
+  ItemStack,
+  OfficerEquipment,
+} from './adventure.ts';
 import type { BattlePosition, BattleSetup, BattleSide, BattleState } from './battle.ts';
 import type { AbilityName, AbilityScores, GameContent, StrategyScores } from './content.ts';
 
@@ -71,7 +78,9 @@ export type EventCondition =
   | { kind: 'province-count-at-least'; count: number }
   | { kind: 'province-owned'; provinceId: string }
   | { kind: 'character-in-service'; characterId: string }
-  | { kind: 'event-finished'; eventId: string };
+  | { kind: 'event-finished'; eventId: string }
+  | { kind: 'familiarity-at-least'; characterId: string; familiarity: number }
+  | { kind: 'choice-made'; eventId: string; choiceId: string };
 
 export type DialogueLine = {
   characterId: string;
@@ -79,10 +88,22 @@ export type DialogueLine = {
   text: string;
 };
 
+export type StoryChoice = {
+  id: string;
+  text: string;
+  lines: DialogueLine[];
+};
+
 export type EventResult =
-  | { kind: 'show-dialogue'; lines: DialogueLine[] }
+  | { kind: 'show-dialogue'; lines: DialogueLine[]; background: string }
+  | { kind: 'offer-choice'; prompt: string; choices: StoryChoice[] }
   | { kind: 'character-joins'; characterId: string }
-  | { kind: 'gain-gold'; amount: number };
+  | { kind: 'gain-gold'; amount: number }
+  | { kind: 'gain-item'; itemId: string; count: number }
+  | { kind: 'unlock-picture'; pictureId: string }
+  | { kind: 'raise-ability'; characterId: string; ability: AbilityName; amount: number }
+  | { kind: 'raise-troop-limit'; characterId: string; amount: number }
+  | { kind: 'learn-skill'; characterId: string; personalSkillId: string };
 
 export type StoryEvent = {
   id: string;
@@ -116,6 +137,11 @@ export type OfficerState = {
   troopLimit: number;
   hasActed: boolean;
   availableFromTurn: number;
+  personalSkillId: string;
+  familiarity: number;
+  lastInteractionTurn: number;
+  abilityItemUses: number;
+  equipment: OfficerEquipment;
 };
 
 export type FactionState = {
@@ -139,12 +165,21 @@ export type PendingBattle = {
   playerSide: BattleSide;
 };
 
+export type PendingDungeon = {
+  dungeonId: string;
+  officerIds: string[];
+};
+
+export type StoryChoiceRecord = { eventId: string; choiceId: string };
+
+export type DiscoveryProgress = { provinceId: string; foundCount: number };
+
 export type CampaignOutcome = {
   result: 'victory' | 'defeat';
   reason: 'unified' | 'no-provinces' | 'time-limit';
 };
 
-export type StrategyPhase = 'player-actions' | 'choosing-defenders' | 'battle' | 'finished';
+export type StrategyPhase = 'player-actions' | 'choosing-defenders' | 'battle' | 'dungeon' | 'finished';
 
 export type StrategyState = {
   scenarioId: string;
@@ -158,6 +193,13 @@ export type StrategyState = {
   finishedEventIds: string[];
   waitingEnemyFactionIds: string[];
   pendingBattle: PendingBattle | null;
+  pendingDungeon: PendingDungeon | null;
+  inventory: ItemStack[];
+  discoveryProgress: DiscoveryProgress[];
+  knownDungeonIds: string[];
+  clearedDungeonIds: string[];
+  storyChoices: StoryChoiceRecord[];
+  unlockedPictureIds: string[];
   outcome: CampaignOutcome | null;
 };
 
@@ -167,6 +209,15 @@ export type StrategyCommand =
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish'; officerId: string; troops: number }
   | { kind: 'choose-defenders'; officerIds: string[] }
+  | { kind: 'explore'; provinceId: string; officerId: string }
+  | { kind: 'enter-dungeon'; dungeonId: string; officerIds: string[] }
+  | { kind: 'interact'; officerId: string }
+  | { kind: 'use-item'; itemId: string; officerId: string | null; ability: AbilityName | null }
+  | { kind: 'equip'; itemId: string; officerId: string }
+  | { kind: 'unequip'; slot: EquipmentSlot; officerId: string }
+  | { kind: 'set-permit-enabled'; officerId: string; isEnabled: boolean }
+  | { kind: 'buy-item'; itemId: string; currency: 'gold' | 'spirit-stone' }
+  | { kind: 'record-choice'; eventId: string; choiceId: string }
   | { kind: 'end-turn' };
 
 export type StrategyEvent =
@@ -198,7 +249,28 @@ export type StrategyEvent =
   | { kind: 'level-gained'; officerId: string; level: number; ability: AbilityName | null }
   | { kind: 'faction-defeated'; factionId: string }
   | { kind: 'story-started'; eventId: string; name: string }
-  | { kind: 'dialogue-shown'; eventId: string; lines: DialogueLine[] }
+  | { kind: 'dialogue-shown'; eventId: string; lines: DialogueLine[]; background: string }
+  | { kind: 'choice-offered'; eventId: string; prompt: string; choices: StoryChoice[] }
+  | { kind: 'picture-unlocked'; pictureId: string }
+  | { kind: 'ability-raised'; officerId: string; ability: AbilityName; amount: number }
+  | { kind: 'troop-limit-raised'; officerId: string; amount: number }
+  | { kind: 'skill-learned'; officerId: string; personalSkillId: string }
+  | { kind: 'exploration-failed'; provinceId: string; officerId: string; gold: number }
+  | { kind: 'dungeon-discovered'; provinceId: string; dungeonId: string }
+  | { kind: 'items-gained'; items: ItemStack[] }
+  | { kind: 'item-used'; itemId: string; officerId: string | null }
+  | { kind: 'item-equipped'; itemId: string; officerId: string }
+  | { kind: 'item-unequipped'; itemId: string; officerId: string }
+  | { kind: 'item-bought'; itemId: string; currency: 'gold' | 'spirit-stone'; price: number }
+  | { kind: 'familiarity-raised'; officerId: string; amount: number }
+  | {
+      kind: 'permit-triggered';
+      officerId: string;
+      targetOfficerId: string;
+      targetTroopsLost: number;
+      ownTroopsLost: number;
+    }
+  | { kind: 'dungeon-finished'; dungeonId: string; result: 'cleared' | 'left' | 'defeated'; isFirstClear: boolean }
   | { kind: 'gold-gained'; amount: number }
   | { kind: 'campaign-ended'; outcome: CampaignOutcome };
 
@@ -237,6 +309,10 @@ export type StrategyEngine = {
     playerPlacements: OfficerPlacement[],
     content: GameContent,
   ): BattleSetup;
+  createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup;
+  finishDungeon(state: StrategyState, run: DungeonRunState, content: GameContent): StrategyStep;
+  calculateAbilities(officer: OfficerState, content: GameContent): AbilityScores;
+  calculateExplorationChance(officer: OfficerState, content: GameContent): number;
   finishBattle(state: StrategyState, battle: BattleState, content: GameContent): StrategyStep;
   summarizeFaction(state: StrategyState, factionId: string, content: GameContent): FactionSummary;
   calculateOfficerCost(officer: OfficerState, content: GameContent): number;

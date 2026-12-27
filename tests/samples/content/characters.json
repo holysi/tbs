@@ -19,6 +19,7 @@
       "attack",
       "intellect"
     ],
+    "personalSkillId": "triple-volley",
     "startingTroopLimit": 1000,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
@@ -42,6 +43,7 @@
       "intellect",
       "defense"
     ],
+    "personalSkillId": "quick-wit",
     "startingTroopLimit": 1000,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
@@ -65,6 +67,7 @@
       "attack",
       "speed"
     ],
+    "personalSkillId": "spear-of-honor",
     "startingTroopLimit": 1000,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
@@ -88,6 +91,7 @@
       "intellect",
       "speed"
     ],
+    "personalSkillId": "bellflower-barrier",
     "startingTroopLimit": 1000,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
@@ -111,6 +115,7 @@
       "defense",
       "intellect"
     ],
+    "personalSkillId": "patient-guard",
     "startingTroopLimit": 1000,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
@@ -134,6 +139,7 @@
       "intellect",
       "defense"
     ],
+    "personalSkillId": "meditation",
     "startingTroopLimit": 1000,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
@@ -157,6 +163,7 @@
       "attack",
       "defense"
     ],
+    "personalSkillId": "hawk-charge",
     "startingTroopLimit": 1000,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
@@ -180,6 +187,7 @@
       "attack",
       "speed"
     ],
+    "personalSkillId": "crow-shot",
     "startingTroopLimit": 1000,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   }
