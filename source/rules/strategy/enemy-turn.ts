@@ -1,0 +1,80 @@
+import type { BattleEngine } from '../../contracts/battle.ts';
+import type { GameContent } from '../../contracts/content.ts';
+import type { StrategyStep } from '../../contracts/strategy.ts';
+import { finish } from './conquest.ts';
+import { createBattleSetup, suggestPlacements } from './deployment.ts';
+import { summarizeFaction } from './economy.ts';
+import { campaign, faction, strongest, targets } from './forces.ts';
+import { invade } from './invasion.ts';
+import { resolve } from './resolution.ts';
+import { triggerStory } from './story.ts';
+
+function nextTurn(step: StrategyStep, content: GameContent) {
+  const { state, events } = step;
+  const { settings, scenario } = campaign(content);
+  const player = scenario.playerFactionId;
+  if (state.turn >= settings.finalTurn) return finish(step, 'time-limit');
+  state.turn++;
+  state.phase = 'player-actions';
+  state.actionPoints = settings.actionPointsPerTurn;
+  events.push({ kind: 'turn-started', turn: state.turn });
+  for (const entry of state.officers) {
+    if (entry.factionId === player) entry.hasActed = false;
+    else if (entry.status === 'serving' && entry.availableFromTurn === state.turn) {
+      events.push({ kind: 'officer-returned', officerId: entry.officerId, factionId: entry.factionId });
+    }
+  }
+  const { expectedIncome, isCostExceeded } = summarizeFaction(state, player, content);
+  faction(state, player).gold += expectedIncome;
+  events.push({ kind: 'income-received', gold: expectedIncome, isReduced: isCostExceeded });
+  triggerStory(step, content);
+}
+
+function act(step: StrategyStep, factionId: string, content: GameContent) {
+  const { state, events } = step;
+  const { settings } = campaign(content);
+  const army = strongest(state, factionId, content);
+  if (state.turn >= settings.enemyFirstAttackTurn && army.length) {
+    let threshold = army.reduce((sum, entry) => sum + entry.strength, 0) * settings.enemyAttackStrengthShare;
+    let target;
+    for (const province of targets(state, factionId, content)) {
+      const { strength } = summarizeFaction(state, province.factionId, content);
+      if (strength < threshold) {
+        threshold = strength;
+        target = province;
+      }
+    }
+    if (target) return invade(step, content, target, factionId, army.map(entry => entry.officerId));
+  }
+  let troops = 0;
+  for (const entry of state.officers) {
+    if (entry.factionId !== factionId || entry.status !== 'serving') continue;
+    troops += entry.troopLimit - entry.troops;
+    entry.troops = entry.troopLimit;
+  }
+  if (troops) events.push({ kind: 'troops-replenished', factionId, officerId: null, troops, gold: 0 });
+  else {
+    const amount = settings.enemyConstructionPower;
+    faction(state, factionId).power += amount;
+    events.push({ kind: 'power-increased', factionId, officerId: null, amount });
+  }
+}
+
+export function continueEnemies(step: StrategyStep, content: GameContent, engine: BattleEngine) {
+  const { state } = step;
+  while (!state.outcome && state.waitingEnemyFactionIds.length) {
+    const factionId = state.waitingEnemyFactionIds.shift()!;
+    if (faction(state, factionId).isDefeated) continue;
+    act(step, factionId, content);
+    if (state.phase === 'choosing-defenders') return;
+    if (state.phase === 'battle') {
+      const placements = suggestPlacements(state, 'attacker', content);
+      let battle = engine.createBattle(createBattleSetup(state, placements, content), content);
+      while (!battle.outcome) {
+        battle = engine.applyCommand(battle, engine.chooseCommand(battle, content), content).state;
+      }
+      resolve(step, battle, content);
+    }
+  }
+  if (!state.outcome) nextTurn(step, content);
+}
