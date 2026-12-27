@@ -1,0 +1,154 @@
+[
+  {
+    "id": "oda-nobunaga",
+    "name": "織田信長",
+    "factionId": "oda",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "kinoshita-hideyoshi",
+    "name": "木下秀吉",
+    "factionId": "oda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 4,
+      "defense": 5,
+      "intellect": 7,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 8,
+      "construction": 7
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
+  },
+  {
+    "id": "maeda-toshiie",
+    "name": "前田利家",
+    "factionId": "oda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 4,
+      "intellect": 3,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 4,
+      "construction": 4
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/maeda-toshiie/portrait-normal.png"
+  },
+  {
+    "id": "akechi-mitsuhide",
+    "name": "明智光秀",
+    "factionId": "wandering",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 3,
+      "defense": 3,
+      "intellect": 8,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 7,
+      "construction": 7
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
+  },
+  {
+    "id": "matsudaira-motoyasu",
+    "name": "松平元康",
+    "factionId": "imagawa",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 4,
+      "defense": 8,
+      "intellect": 6,
+      "speed": 3
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 6,
+      "construction": 7
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
+  },
+  {
+    "id": "taigen-sessai",
+    "name": "太原雪齋",
+    "factionId": "imagawa",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 2,
+      "defense": 4,
+      "intellect": 9,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 3,
+      "negotiation": 9,
+      "construction": 6
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/taigen-sessai/portrait-normal.png"
+  },
+  {
+    "id": "azai-nagamasa",
+    "name": "淺井長政",
+    "factionId": "azai",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 5,
+      "intellect": 4,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 4
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/azai-nagamasa/portrait-normal.png"
+  },
+  {
+    "id": "saika-magoichi",
+    "name": "雜賀孫市",
+    "factionId": "azai",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 8,
+      "defense": 2,
+      "intellect": 4,
+      "speed": 7
+    },
+    "strategy": {
+      "exploration": 8,
+      "negotiation": 3,
+      "construction": 2
+    },
+    "startingTroopLimit": 1000,
+    "portrait": "characters/saika-magoichi/portrait-normal.png"
+  }
+]

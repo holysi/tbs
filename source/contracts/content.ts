@@ -1,0 +1,89 @@
+export type AbilityName = 'attack' | 'defense' | 'intellect' | 'speed';
+
+export type AbilityScores = Record<AbilityName, number>;
+
+export type StrategyScores = {
+  exploration: number;
+  negotiation: number;
+  construction: number;
+};
+
+export type TraitKind = 'guard-ally' | 'charge' | 'volley' | 'shield-ally';
+
+export type TroopTrait = {
+  kind: TraitKind;
+  name: string;
+  description: string;
+  cooldown: number;
+  damageMultiplier: number;
+};
+
+export type AttackReach = 'front' | 'all';
+
+export type TroopType = {
+  id: string;
+  name: string;
+  attack: number;
+  defense: number;
+  baseWait: number;
+  attackReach: AttackReach;
+  attackAbility: 'attack' | 'intellect';
+  ignoredDefenseShare: number;
+  canCounter: boolean;
+  provokesCounter: boolean;
+  strongAgainst: string;
+  trait: TroopTrait;
+};
+
+export type Character = {
+  id: string;
+  name: string;
+  factionId: string;
+  troopTypeId: string;
+  abilities: AbilityScores;
+  strategy: StrategyScores;
+  startingTroopLimit: number;
+  portrait: string;
+};
+
+export type Faction = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+export type BattleSettings = {
+  abilityBonusPerPoint: number;
+  damageScale: number;
+  defenseWeight: number;
+  randomMinimum: number;
+  randomMaximum: number;
+  advantageMultiplier: number;
+  counterMultiplier: number;
+  waitReductionPerSpeed: number;
+  actionsPerUnit: number;
+  maximumUnitsPerSide: number;
+  columnsPerRow: number;
+};
+
+export type GameContent = {
+  id: string;
+  name: string;
+  formatVersion: number;
+  battleSettings: BattleSettings;
+  factions: Faction[];
+  troopTypes: TroopType[];
+  characters: Character[];
+};
+
+export type ContentProblem = {
+  file: string;
+  entry: string;
+  field: string;
+  message: string;
+};
+
+export type ContentLoadResult = {
+  content: GameContent | null;
+  problems: ContentProblem[];
+};
