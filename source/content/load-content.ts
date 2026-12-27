@@ -1,0 +1,87 @@
+import type { ContentLoadResult, ContentProblem } from '../contracts/content.ts';
+import { character, faction, manifest, settings, troopType } from './content-fields.ts';
+import { isRecord, reporter, type Report } from './validation.ts';
+
+export type ReadText = (path: string) => Promise<string>;
+
+function entryName(value: unknown, index: number) {
+  return isRecord(value) && typeof value.id === 'string' && value.id.trim() ? value.id : `第 ${index + 1} 筆`;
+}
+
+export async function loadContent(readText: ReadText): Promise<ContentLoadResult> {
+  const problems: ContentProblem[] = [];
+
+  async function read(file: string): Promise<unknown> {
+    const report = reporter(problems, file, '整份檔案');
+    let text: string;
+    try {
+      text = await readText(file);
+    } catch {
+      report('檔案', '無法讀取檔案');
+      return undefined;
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      report('格式', '不是合法的 JSON');
+      return undefined;
+    }
+  }
+
+  async function list<Value extends { id: string }>(file: string,
+    parse: (value: unknown, report: Report, field: string) => Value | undefined): Promise<Value[]> {
+    const data = await read(file);
+    if (data === undefined) return [];
+    if (!Array.isArray(data)) {
+      reporter(problems, file, '整份檔案')('格式', '必須是陣列');
+      return [];
+    }
+    const entries = new Map<string, Value>();
+    data.forEach((value: unknown, index) => {
+      const report = reporter(problems, file, entryName(value, index));
+      const entry = parse(value, report, '');
+      if (!entry) return;
+      if (entries.has(entry.id)) report('id', '代號重複，保留第一筆');
+      else entries.set(entry.id, entry);
+    });
+    return [...entries.values()];
+  }
+
+  const metadata = await read('content.json');
+  const header = metadata === undefined ? undefined :
+    manifest(metadata, reporter(problems, 'content.json', entryName(metadata, 0)), '');
+  const configuration = await read('battle-settings.json');
+  const reportSettings = reporter(problems, 'battle-settings.json', '第 1 筆');
+  let battleSettings = configuration === undefined ? undefined : settings(configuration, reportSettings, '');
+  if (battleSettings && battleSettings.randomMaximum < battleSettings.randomMinimum) {
+    reportSettings('randomMaximum', '亂數上限不可小於下限');
+    battleSettings = undefined;
+  }
+
+  const factions = await list('factions.json', faction);
+  const troopTypes = await list('troop-types.json', troopType);
+  const factionIds = new Set(factions.map(entry => entry.id));
+  const troopIds = new Set(troopTypes.map(entry => entry.id));
+  for (const troop of troopTypes) {
+    if (!troopIds.has(troop.strongAgainst)) {
+      reporter(problems, 'troop-types.json', troop.id)('strongAgainst', '相剋目標不存在，已取消相剋');
+      troop.strongAgainst = '';
+    }
+  }
+
+  const characters = (await list('characters.json', character)).filter(entry => {
+    const report = reporter(problems, 'characters.json', entry.id);
+    const hasFaction = factionIds.has(entry.factionId);
+    const hasTroop = troopIds.has(entry.troopTypeId);
+    if (!hasFaction) report('factionId', '所屬勢力不存在');
+    if (!hasTroop) report('troopTypeId', '指定兵種不存在');
+    return hasFaction && hasTroop;
+  });
+
+  if (!troopTypes.length) reporter(problems, 'troop-types.json', '整份檔案')('清單', '沒有可用兵種');
+  if (!characters.length) reporter(problems, 'characters.json', '整份檔案')('清單', '沒有可用武將');
+  const content = header && battleSettings && troopTypes.length && characters.length
+    ? { ...header, battleSettings, factions, troopTypes, characters }
+    : null;
+  return { content, problems };
+}
