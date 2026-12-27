@@ -1,0 +1,55 @@
+import type { GameContent } from '../../contracts/content.ts';
+import type { StrategyCheck, StrategyCommand, StrategyState } from '../../contracts/strategy.ts';
+import { available, campaign, faction, targets } from './forces.ts';
+import { calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+
+function rejection(state: StrategyState, command: StrategyCommand, content: GameContent) {
+  if (state.outcome || state.phase === 'finished') return '遊戲已結束。';
+  if (!content.campaign) return '戰略內容無法使用。';
+  const { scenario, settings } = campaign(content);
+  const player = scenario.playerFactionId;
+  const { gold } = faction(state, player);
+  const defending = command.kind === 'choose-defenders';
+  if (defending ? state.phase !== 'choosing-defenders' : state.phase !== 'player-actions') {
+    return '目前階段無法執行此指令。';
+  }
+  if (command.kind === 'end-turn') return;
+  if (command.kind === 'replenish') {
+    const entry = state.officers.find(value => value.officerId === command.officerId);
+    if (entry?.status !== 'serving' || entry.factionId !== player) return '只能為我方在役武將補兵。';
+    if (!Number.isInteger(command.troops) || command.troops <= 0) return '補兵人數必須是正整數。';
+    if (command.troops > entry.troopLimit - entry.troops) return '補兵人數超過缺額。';
+    if (gold < calculateReplenishGold(command.troops, content)) return '金錢不足，無法補兵。';
+    return;
+  }
+  if (!defending && state.actionPoints <= 0) return '行動點數不足。';
+  const choices = available(state, player);
+  if (defending || command.kind === 'attack') {
+    const { officerIds } = command;
+    const maximum = content.battleSettings.maximumUnitsPerSide;
+    if ((!defending && !officerIds.length) || officerIds.length > maximum) return '請指派一至' + maximum + '名武將。';
+    if (new Set(officerIds).size !== officerIds.length) return '不可重複指派武將。';
+    if (officerIds.some(id => !choices.some(entry => entry.officerId === id))) return '所選武將無法出戰。';
+    if (!defending && !targets(state, player, content).some(entry => entry.provinceId === command.provinceId)) {
+      return '只能進攻相鄰的敵方領國。';
+    }
+    return;
+  }
+  const entry = choices.find(value => value.officerId === command.officerId);
+  if (!entry) return '請指派可行動的我方武將。';
+  if (command.kind === 'construct') {
+    if (gold < settings.constructionGold) return '金錢不足，無法建設。';
+    return;
+  }
+  const captive = state.officers.find(value => value.officerId === command.captiveId);
+  if (captive?.status !== 'captive' || captive.factionId !== player) return '請選擇我方俘虜。';
+  const summary = summarizeFaction(state, player, content);
+  if (summary.isCostExceeded) return '目前總負擔已超過國力。';
+  if (summary.totalCost + calculateOfficerCost(captive, content) > summary.power) return '加入後總負擔會超過國力。';
+  if (gold < calculatePersuasionGold(entry, content)) return '金錢不足，無法勸誘。';
+}
+
+export function checkCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyCheck {
+  const reason = rejection(state, command, content);
+  return reason ? { isAllowed: false, reason } : { isAllowed: true };
+}

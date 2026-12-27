@@ -68,6 +68,10 @@ export const troopType = record<TroopType>({
 
 const growthAbility = choice('attack', 'defense', 'intellect', 'speed');
 
+export const imagePath = rule((value): value is string => typeof value === 'string' && value.trim().length > 0 &&
+    !value.startsWith('/') && !value.includes('..') && !value.includes('\\') && !value.includes(':'),
+    '圖片必須是相對路徑，不可包含連續兩個點、反斜線或冒號');
+
 export const character = record<Character>({
   id: identifier,
   name: text,
@@ -85,7 +89,7 @@ export const character = record<Character>({
   },
   personalSkillId: identifier,
   startingTroopLimit: positiveInteger,
-  portrait: rule((value): value is string => typeof value === 'string' && value.trim().length > 0 &&
-    !value.startsWith('/') && !value.includes('..') && !value.includes('\\') && !value.includes(':'),
-    '立繪必須是相對路徑，不可包含連續兩個點、反斜線或冒號'),
+  portrait: imagePath,
 });
+
+export { identifier, text, boolean, positiveInteger, nonnegativeInteger, score, share, choice, growthAbility };

@@ -23,6 +23,6 @@
   "maximumLevel": 10,
   "troopLimitPerLevel": 100,
   "enemyAttackStrengthShare": 0.8,
-  "enemyFirstAttackTurn": 3,
+  "enemyFirstAttackTurn": 4,
   "enemyConstructionPower": 2
 }
