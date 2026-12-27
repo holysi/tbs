@@ -21,15 +21,27 @@ npm run play
 | 指令 | 用途 |
 | --- | --- |
 | `npm run check` | 檢查型別、程式規則並執行測試 |
+| `npm run edit` | 開啟角色與數值編輯器：<http://localhost:5171> |
 | `npm run simulate` | 模擬各種編隊的勝率 |
+| `npm run simulate:campaign` | 模擬整場戰役的勝率和回合數 |
+| `npm run simulate:dungeons` | 模擬各等級隊伍的迷宮通關率 |
 
 ## 修改內容
 
-武將、兵種和數值都在 `content/sengoku/`，改完重新整理頁面就會生效，不需要重新建置。
+角色和數值可以用編輯器修改，執行 `npm run edit` 後開啟 <http://localhost:5171>。編輯器會先檢查內容才存檔，並把原檔備份到 `.editor-backups/`（保留最近 20 份）。
+
+所有內容都在 `content/sengoku/`，也可以直接修改檔案。改完重新整理頁面就會生效，不需要重新建置。
 
 | 檔案 | 內容 |
 | --- | --- |
 | `characters.json` | 武將能力、兵種和兵力 |
 | `troop-types.json` | 兵種數值、相剋和特性 |
 | `battle-settings.json` | 傷害公式的係數和行動次數 |
+| `scenario.json` | 地圖、勢力起始配置和無名武將 |
+| `strategy-settings.json` | 行動點數、收入、經驗和敵軍進攻條件 |
+| `adventure-settings.json` | 探索、熟悉度、許可證和個人戰的係數 |
+| `items.json`、`personal-skills.json` | 道具和個人技能 |
+| `dungeons.json`、`duel-enemies.json`、`discoveries.json` | 迷宮、迷宮敵人和探索發現 |
+| `story-events.json`、`pictures.json` | 劇情事件和獎勵圖片 |
+| `image-records.json` | 每張圖片的生成紀錄 |
 | `practice-battle.json` | 試玩合戰的雙方名單和敵方兵力 |
