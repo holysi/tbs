@@ -1,0 +1,53 @@
+[
+  {
+    "file": "nobunaga-ink-wash.png",
+    "model": "z_image_turbo_bf16.safetensors",
+    "textEncoder": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "prompt": "Traditional sumi-e ink wash painting on textured washi paper, loose spontaneous calligraphic brushwork, wet ink bleeding into the paper, soft grey washes, dry-brush streaks, large areas of bare paper, edges dissolving into splashes. Black and grey ink only for face, skin, hair, armor and weapon, with small restrained accents of crimson on the cloak and lacing and a few flecks of gold. Close waist-up portrait, the picture ends just below his belt, of one fictional Japanese warlord, a man in his late twenties, body and face turned slightly toward the right side of the picture, sharp confident eyes, slight closed-mouth smile, dark hair tied in a loose high topknot with a few stray strands, black lacquered samurai armor laced with deep crimson silk cords, small gold fittings, a crimson European-style cloak draped over one shoulder only. In one hand he holds upright a primitive sixteenth-century Japanese matchlock musket: a thick octagonal black iron barrel, a plain smooth red-brown oak stock running under the barrel almost up to the muzzle and bound with brass bands, a small brass S-shaped match holder with a thin smouldering cord on its side. His fingers wrap around the wooden stock. His other arm hangs relaxed at his side. He is alone. Plain empty background. Blank unpainted paper around the figure.",
+    "negativePrompt": null,
+    "seed": 42885396918518,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "width": 832,
+    "height": 1216,
+    "createdOn": "2026-12-28",
+    "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）"
+  },
+  {
+    "file": "nobunaga-woodblock.png",
+    "model": "z_image_turbo_bf16.safetensors",
+    "textEncoder": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "prompt": "Modern Japanese woodblock print illustration. Bold clean black outlines, flat solid colour areas, limited palette of black, deep crimson, ochre gold and cream, subtle paper grain, no gradients. Close waist-up portrait, the picture ends just below his belt, of one fictional Japanese warlord, a man in his late twenties, body and face turned slightly toward the right side of the picture, sharp confident eyes, slight closed-mouth smile, dark hair tied in a loose high topknot with a few stray strands, black lacquered samurai armor laced with deep crimson silk cords, small gold fittings, a crimson European-style cloak draped over one shoulder only. In one hand at chest height he holds upright an antique muzzle-loading matchlock arquebus: a long thick octagonal black iron barrel resting in a plain smooth red-brown oak fore-stock that reaches almost to the muzzle, two thin brass bands, his fingers wrapped around the wood. The lower end of the gun runs straight down and out of the bottom edge of the picture. His other arm hangs relaxed at his side. He is alone. Plain empty background. Flat uniform pale cream background.",
+    "negativePrompt": null,
+    "seed": 62522146601906,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "width": 832,
+    "height": 1216,
+    "createdOn": "2026-12-28",
+    "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）"
+  },
+  {
+    "file": "nobunaga-painted.png",
+    "model": "z_image_turbo_bf16.safetensors",
+    "textEncoder": "qwen_3_4b.safetensors",
+    "vae": "ae.safetensors",
+    "prompt": "Detailed semi-realistic digital painting, character portrait art for a premium historical strategy game. Dramatic warm side lighting with cool shadows, painterly brushwork, rich material detail on lacquer, silk and metal. Close waist-up portrait, the picture ends just below his belt, of one fictional Japanese warlord, a man in his late twenties, body and face turned slightly toward the right side of the picture, sharp confident eyes, slight closed-mouth smile, dark hair tied in a loose high topknot with a few stray strands, black lacquered samurai armor laced with deep crimson silk cords, small gold fittings, a crimson European-style cloak draped over one shoulder only. In one hand at chest height he holds upright an antique muzzle-loading matchlock arquebus: a long thick octagonal black iron barrel resting in a plain smooth red-brown oak fore-stock that reaches almost to the muzzle, two thin brass bands, his fingers wrapped around the wood. The lower end of the gun runs straight down and out of the bottom edge of the picture. His other arm hangs relaxed at his side. He is alone. Plain empty background. Plain smooth dark grey-brown studio background.",
+    "negativePrompt": null,
+    "seed": 80190335416041,
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "res_multistep",
+    "scheduler": "simple",
+    "width": 832,
+    "height": 1216,
+    "createdOn": "2026-12-28",
+    "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）"
+  }
+]

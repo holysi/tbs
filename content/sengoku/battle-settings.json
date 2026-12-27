@@ -1,0 +1,13 @@
+{
+  "abilityBonusPerPoint": 0.05,
+  "damageScale": 0.25,
+  "defenseWeight": 2,
+  "randomMinimum": 0.9,
+  "randomMaximum": 1.1,
+  "advantageMultiplier": 1.2,
+  "counterMultiplier": 0.3,
+  "waitReductionPerSpeed": 4,
+  "actionsPerUnit": 6,
+  "maximumUnitsPerSide": 4,
+  "columnsPerRow": 3
+}

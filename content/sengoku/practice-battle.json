@@ -1,0 +1,15 @@
+{
+  "attacker": [
+    "oda-nobunaga",
+    "kinoshita-hideyoshi",
+    "maeda-toshiie",
+    "akechi-mitsuhide"
+  ],
+  "defender": [
+    "matsudaira-motoyasu",
+    "taigen-sessai",
+    "azai-nagamasa",
+    "saika-magoichi"
+  ],
+  "defenderTroops": 950
+}

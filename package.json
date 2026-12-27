@@ -1,0 +1,22 @@
+{
+  "name": "tbs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "check": "npm run typecheck && npm run check:source && npm test",
+    "typecheck": "tsc --noEmit",
+    "check:source": "node tools/check-source.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "build": "tsc -p tsconfig.build.json",
+    "simulate": "node tools/simulate-battles.ts",
+    "serve": "node tools/serve.ts",
+    "play": "npm run build && npm run serve"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}
