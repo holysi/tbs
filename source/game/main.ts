@@ -1,5 +1,8 @@
+import type { SaveStorage } from '../contracts/save.ts';
 import { loadContent } from '../content/load-content.ts';
 import { battleEngine } from '../rules/battle/battle-engine.ts';
+import { createStrategyEngine } from '../rules/strategy/strategy-engine.ts';
+import { createSaveStore } from '../save/save-store.ts';
 import { startGame } from './start-game.ts';
 
 const contentAddress = '/content/sengoku';
@@ -14,11 +17,21 @@ function createSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 }
 
+const storagePrefix = 'tbs-save:';
+
+const browserStorage: SaveStorage = {
+  read: (name) => localStorage.getItem(storagePrefix + name),
+  write: (name, text) => localStorage.setItem(storagePrefix + name, text),
+  remove: (name) => localStorage.removeItem(storagePrefix + name),
+};
+
 const gameArea = document.querySelector<HTMLElement>('#game');
 
 if (gameArea !== null) {
   void startGame(gameArea, {
     battleEngine,
+    strategyEngine: createStrategyEngine(battleEngine),
+    saveStore: createSaveStore(browserStorage, () => new Date().toISOString()),
     loadContent: () => loadContent(readText),
     createSeed,
     contentAddress,

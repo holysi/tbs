@@ -1,0 +1,118 @@
+import { reference } from '../content/adventure-fields.ts';
+import type { GameContent } from '../contracts/content.ts';
+import type { StrategyState } from '../contracts/strategy.ts';
+import { boolean, choice, growthAbility, identifier, nonnegativeInteger, positiveInteger, score, text } from '../content/content-fields.ts';
+import { arrayOf, record, rule, type Rule } from '../content/validation.ts';
+
+function nullable<Value>(parse: Rule<Value>): Rule<Value | null> {
+  return (value, report, field) => value === null ? null : parse(value, report, field);
+}
+
+export function stateFields(content: GameContent): Rule<StrategyState> {
+  const scenario = content.campaign!.scenario;
+  const factionIds = new Set(content.factions.map(faction => faction.id));
+  const starting = new Set(scenario.startingFactions.map(faction => faction.factionId));
+  const provinces = new Set(scenario.provinces.map(province => province.id));
+  const troops = new Set(content.troopTypes.map(troop => troop.id));
+  const factionId = rule((value): value is string =>
+    typeof value === 'string' && factionIds.has(value) && starting.has(value), '勢力不存在');
+  const provinceId = rule((value): value is string =>
+    typeof value === 'string' && provinces.has(value), '領國不存在');
+  const optionalFaction: Rule<string> = (value, report, field) => value === '' ? '' : factionId(value, report, field);
+
+  const adventure = content.adventure;
+  const items = adventure?.items ?? [];
+  const dungeonId = reference(adventure?.dungeons ?? [], '迷宮');
+  const pictureId = reference(adventure?.pictures ?? [], '圖片');
+  const skillId = reference(adventure?.personalSkills ?? [], '個人技能');
+  const single = reference(items.filter(item => item.category === 'equipment'), '單體裝備');
+  const special = reference(items.filter(item => item.category === 'army-equipment' || item.category === 'permit'), '特殊裝備');
+  const parse = record<StrategyState>({
+    inventory: arrayOf(record({ itemId: reference(items, '道具'), count: positiveInteger })),
+    discoveryProgress: arrayOf(record({ provinceId, foundCount: nonnegativeInteger })),
+    knownDungeonIds: arrayOf(dungeonId), clearedDungeonIds: arrayOf(dungeonId),
+    pendingDungeon: nullable(record({ dungeonId, officerIds: arrayOf(identifier) })),
+    unlockedPictureIds: arrayOf(pictureId),
+    storyChoices: arrayOf(record({ eventId: identifier, choiceId: identifier })),
+    scenarioId: choice(scenario.id),
+    turn: positiveInteger,
+    phase: choice('player-actions', 'choosing-defenders', 'battle', 'dungeon', 'finished'),
+    actionPoints: nonnegativeInteger,
+    randomState: rule((value): value is number => Number.isSafeInteger(value), '亂數狀態必須是整數'),
+    factions: arrayOf(record({
+      factionId, power: nonnegativeInteger, gold: nonnegativeInteger, isDefeated: boolean,
+    })),
+    provinces: arrayOf(record({ provinceId, factionId })),
+    officers: arrayOf(record({
+      familiarity: nonnegativeInteger, lastInteractionTurn: nonnegativeInteger, abilityItemUses: nonnegativeInteger,
+      personalSkillId: (value, report, field) => value === '' ? '' : skillId(value, report, field),
+      equipment: record({ singleItemId: nullable(single), specialItemId: nullable(special), isPermitEnabled: boolean }),
+      officerId: identifier, name: text, isAnonymous: boolean, factionId: optionalFaction,
+      originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent'),
+      troopTypeId: rule((value): value is string => typeof value === 'string' && troops.has(value), '兵種不存在'),
+      abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
+      strategy: record({ exploration: score, negotiation: score, construction: score }),
+      growthAbilities: arrayOf(growthAbility),
+      level: positiveInteger, experience: nonnegativeInteger, troops: nonnegativeInteger,
+      troopLimit: nonnegativeInteger, hasActed: boolean, availableFromTurn: nonnegativeInteger,
+    })),
+    finishedEventIds: arrayOf(identifier),
+    waitingEnemyFactionIds: arrayOf(factionId),
+    pendingBattle: nullable(record({
+      provinceId, attackerFactionId: factionId, defenderFactionId: factionId,
+      attackerIds: arrayOf(identifier), defenderIds: arrayOf(identifier), playerSide: choice('attacker', 'defender'),
+    })),
+    outcome: nullable(record({
+      result: choice('victory','defeat'), reason: choice('unified','no-provinces','time-limit'),
+    })),
+  });
+  return (value, report, field) => {
+    const state = parse(value, report, field);
+    if (!state) return undefined;
+    const problem = invalidAdventureField(state, content);
+    if (!problem) return state;
+    report(field + '.' + problem, '數值、引用或重複項目不合法');
+    return undefined;
+  };
+}
+
+function invalidAdventureField(state: StrategyState, content: GameContent) {
+  const adventure = content.adventure;
+  const items = adventure?.items ?? [];
+  const maximumUses = Math.max(0, ...items.map(item => item.effect.kind === 'raise-ability' ? item.effect.usesPerOfficer : 0));
+  for (const entry of state.officers) {
+    if (entry.familiarity > (adventure?.settings.maximumFamiliarity ?? 0)) return 'officers.familiarity';
+    if (entry.lastInteractionTurn > state.turn) return 'officers.lastInteractionTurn';
+    if (entry.abilityItemUses > maximumUses) return 'officers.abilityItemUses';
+    if (entry.isAnonymous && entry.personalSkillId) return 'officers.personalSkillId';
+    const effect = items.find(item => item.id === entry.equipment.specialItemId)?.effect;
+    if (effect?.kind === 'battle-permit' && effect.troopTypeId !== entry.troopTypeId) return 'officers.equipment';
+  }
+  const repeated = (values: string[]) => values.length !== new Set(values).size;
+  if (repeated(state.inventory.map(entry => entry.itemId))) return 'inventory';
+  if (repeated(state.knownDungeonIds)) return 'knownDungeonIds';
+  if (repeated(state.clearedDungeonIds) || state.clearedDungeonIds.some(id => !state.knownDungeonIds.includes(id))) return 'clearedDungeonIds';
+  if (repeated(state.unlockedPictureIds)) return 'unlockedPictureIds';
+  if (repeated(state.discoveryProgress.map(entry => entry.provinceId))) return 'discoveryProgress';
+  for (const progress of state.discoveryProgress) {
+    const group = adventure?.discoveries.find(entry => entry.provinceId === progress.provinceId);
+    if (!group || progress.foundCount > group.discoveries.length) return 'discoveryProgress';
+  }
+  if (repeated(state.storyChoices.map(entry => entry.eventId))) return 'storyChoices';
+  for (const choice of state.storyChoices) {
+    const event = content.campaign!.events.find(entry => entry.id === choice.eventId);
+    if (!event || !state.finishedEventIds.includes(event.id) || !event.results.some(result =>
+      result.kind === 'offer-choice' && result.choices.some(option => option.id === choice.choiceId))) return 'storyChoices';
+  }
+  const pending = state.pendingDungeon;
+  if ((state.phase === 'dungeon') !== Boolean(pending)) return 'pendingDungeon';
+  if (pending) {
+    const player = content.campaign!.scenario.playerFactionId;
+    const dungeon = adventure?.dungeons.find(entry => entry.id === pending.dungeonId);
+    if (!state.knownDungeonIds.includes(pending.dungeonId) ||
+        !state.provinces.some(entry => entry.provinceId === dungeon?.provinceId && entry.factionId === player) ||
+        !pending.officerIds.length || pending.officerIds.length > 3 || repeated(pending.officerIds) ||
+        pending.officerIds.some(id => !state.officers.some(entry => entry.officerId === id &&
+          entry.factionId === player && entry.status === 'serving'))) return 'pendingDungeon';
+  }
+}

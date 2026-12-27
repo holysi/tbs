@@ -1,26 +1,17 @@
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentLoadResult, ContentProblem, GameContent } from '../contracts/content.ts';
-import {
-  createBattleSession,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-  type BattleSession,
-  type BattleSessionSnapshot,
-} from './battle-session.ts';
-import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
-import {
-  buildBattleSetup,
-  clickFormationSlot,
-  cloneFormationState,
-  type FormationState,
-} from './formation-state.ts';
-import { createFallbackFormation, resolvePracticeRoster } from './practice-roster.ts';
-import { renderBattleScreen } from './render-battle-screen.ts';
-import { renderFormationScreen } from './render-formation-screen.ts';
+import type { SaveStore } from '../contracts/save.ts';
+import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import type { BattleScheduler } from './battle-session.ts';
+import { createCampaignFlow, type CampaignFlow } from './campaign-flow.ts';
+import { createPracticeFlow, type PracticeFlow } from './practice-flow.ts';
 import { renderLoadErrorScreen, renderLoadingScreen } from './render-problems-panel.ts';
+import { createTitleFlow, type TitleFlow } from './title-flow.ts';
 
 export type GameServices = {
   battleEngine: BattleEngine;
+  strategyEngine: StrategyEngine;
+  saveStore: SaveStore;
   loadContent: () => Promise<ContentLoadResult>;
   createSeed: () => number;
   contentAddress: string;
@@ -39,34 +30,6 @@ function createBrowserScheduler(): BattleScheduler {
   };
 }
 
-function buildPracticeRosterAddress(contentAddress: string): string {
-  const normalized = contentAddress.trim().replace(/\/+$/, '');
-  return normalized === '' ? '/practice-battle.json' : `${normalized}/practice-battle.json`;
-}
-
-async function fetchPracticeRoster(
-  contentAddress: string,
-  content: GameContent,
-): Promise<ReturnType<typeof resolvePracticeRoster>> {
-  const address = buildPracticeRosterAddress(contentAddress);
-  try {
-    const response = await fetch(address);
-    if (!response.ok) {
-      return createFallbackFormation(
-        content,
-        `讀取 practice-battle.json 失敗（HTTP ${response.status}），已改依內容順序配置雙方武將`,
-      );
-    }
-    const rawText = await response.text();
-    return resolvePracticeRoster(rawText, content);
-  } catch {
-    return createFallbackFormation(
-      content,
-      '無法連線讀取 practice-battle.json，已改依內容順序配置雙方武將',
-    );
-  }
-}
-
 export async function startGame(
   gameArea: HTMLElement,
   services: GameServices,
@@ -79,194 +42,99 @@ export async function startGame(
   let disposed = false;
   let loadedContent: GameContent | null = null;
   let problems: ContentProblem[] = [];
-  let problemsExpanded = false;
-  let defaultFormation: FormationState | null = null;
-  let currentFormation: FormationState | null = null;
-  let formationErrorMessage: string | null = null;
-  let activeSession: BattleSession | null = null;
-  let preferredEnemyDelayMilliseconds = normalEnemyDelayMilliseconds;
-  let currentView: 'loading' | 'error' | 'formation' | 'battle' = 'loading';
+  let activeFlow: TitleFlow | PracticeFlow | CampaignFlow | null = null;
+  const scheduler = createBrowserScheduler();
 
-  function disposeBattleSession(): void {
-    if (activeSession !== null) {
-      activeSession.dispose();
-      activeSession = null;
+  function clearActiveFlow(): void {
+    if (activeFlow !== null) {
+      activeFlow.dispose();
+      activeFlow = null;
     }
   }
 
-  function renderFormationView(): void {
-    if (disposed || loadedContent === null || currentFormation === null) return;
-    const focusKey = captureFocusKey(gameArea);
-    currentView = 'formation';
-    renderFormationScreen(gameArea, {
-      content: loadedContent,
-      contentAddress: services.contentAddress,
-      formation: currentFormation,
-      problems,
-      problemsExpanded,
-      errorMessage: formationErrorMessage,
-      onToggleProblems() {
-        problemsExpanded = !problemsExpanded;
-        renderFormationView();
-      },
-      onClickAttackerSlot(position) {
-        if (currentFormation === null) return;
-        formationErrorMessage = null;
-        currentFormation = clickFormationSlot(currentFormation, position);
-        renderFormationView();
-      },
-      onResetFormation() {
-        if (defaultFormation === null) return;
-        formationErrorMessage = null;
-        currentFormation = cloneFormationState(defaultFormation);
-        renderFormationView();
-      },
-      onStartBattle() {
-        beginBattle();
-      },
-    });
-    restoreFocusByKey(gameArea, focusKey);
-  }
-
-  function renderBattleView(
-    snapshot: BattleSessionSnapshot,
-    previousPhase: BattleSessionSnapshot['interaction']['phase'] | null,
-  ): void {
+  function showTitleFlow(): void {
     if (disposed || loadedContent === null) return;
-    const focusKey = captureFocusKey(gameArea);
-    currentView = 'battle';
-    preferredEnemyDelayMilliseconds = snapshot.enemyDelayMilliseconds;
-
-    renderBattleScreen(gameArea, {
+    clearActiveFlow();
+    const titleFlow = createTitleFlow({
+      gameArea,
       content: loadedContent,
-      contentAddress: services.contentAddress,
-      snapshot,
+      saveStore: services.saveStore,
       problems,
-      problemsExpanded,
-      onToggleProblems() {
-        problemsExpanded = !problemsExpanded;
-        if (activeSession !== null) {
-          renderBattleView(activeSession.getSnapshot(), snapshot.interaction.phase);
-        }
+      onStartNewCampaign() {
+        enterCampaignFlow(null, null);
       },
-      onToggleEnemySpeed() {
-        activeSession?.toggleEnemySpeed();
+      onEnterLoadedCampaign(state, noticeMessage) {
+        enterCampaignFlow(state, noticeMessage);
       },
-      onSelectCommandKind(commandKind) {
-        activeSession?.selectCommandKind(commandKind);
-      },
-      onCancelSelection() {
-        activeSession?.cancelSelection();
-      },
-      onSubmitTarget(targetUnitId, turnSequence) {
-        activeSession?.submitTarget(targetUnitId, turnSequence);
-      },
-      onSubmitWait(turnSequence) {
-        activeSession?.submitWait(turnSequence);
-      },
-      onRequestRetreat() {
-        activeSession?.requestRetreat();
-      },
-      onCancelRetreat() {
-        activeSession?.cancelRetreat();
-      },
-      onConfirmRetreat(turnSequence) {
-        activeSession?.confirmRetreat(turnSequence);
-      },
-      onRematch() {
-        beginBattle();
-      },
-      onReturnToFormation() {
-        disposeBattleSession();
-        problemsExpanded = false;
-        renderFormationView();
+      onEnterPracticeBattle() {
+        enterPracticeFlow();
       },
     });
-
-    if (
-      snapshot.interaction.phase === 'selecting-target' &&
-      previousPhase !== 'selecting-target'
-    ) {
-      const firstTarget = gameArea.querySelector<HTMLButtonElement>('.unit-card.is-targetable');
-      if (firstTarget !== null) {
-        firstTarget.focus();
-        return;
-      }
-    }
-    if (
-      snapshot.interaction.phase === 'confirming-retreat' &&
-      previousPhase !== 'confirming-retreat'
-    ) {
-      restoreFocusByKey(gameArea, 'cancel-retreat');
-      return;
-    }
-    restoreFocusByKey(gameArea, focusKey);
+    activeFlow = titleFlow;
+    titleFlow.showTitle();
   }
 
-  function beginBattle(): void {
-    if (disposed || loadedContent === null || currentFormation === null) return;
-    disposeBattleSession();
-    formationErrorMessage = null;
-    problemsExpanded = false;
-
-    let setup;
-    try {
-      setup = buildBattleSetup(currentFormation, loadedContent, services.createSeed());
-    } catch (error) {
-      formationErrorMessage =
-        error instanceof Error && error.message.trim() !== ''
-          ? error.message
-          : '無法建立合戰設定，請確認布陣。';
-      renderFormationView();
-      return;
-    }
-
-    let lastPhase: BattleSessionSnapshot['interaction']['phase'] | null = null;
-    activeSession = createBattleSession({
-      battleEngine: services.battleEngine,
+  function enterCampaignFlow(
+    loadedState: StrategyState | null,
+    noticeMessage: string | null,
+  ): void {
+    if (disposed || loadedContent === null || loadedContent.campaign === null) return;
+    clearActiveFlow();
+    const campaignFlow = createCampaignFlow({
+      gameArea,
       content: loadedContent,
-      setup,
-      scheduler: createBrowserScheduler(),
-      initialEnemyDelayMilliseconds: preferredEnemyDelayMilliseconds,
-      onChange(snapshot) {
-        const previousPhase = lastPhase;
-        lastPhase = snapshot.interaction.phase;
-        renderBattleView(snapshot, previousPhase);
+      contentAddress: services.contentAddress,
+      battleEngine: services.battleEngine,
+      strategyEngine: services.strategyEngine,
+      saveStore: services.saveStore,
+      problems,
+      scheduler,
+      onReturnToTitle() {
+        showTitleFlow();
       },
     });
-    activeSession.start();
+    activeFlow = campaignFlow;
+    if (loadedState === null) {
+      campaignFlow.startNewCampaign(services.createSeed());
+    } else {
+      campaignFlow.startLoadedCampaign(loadedState, noticeMessage);
+    }
+  }
+
+  function enterPracticeFlow(): void {
+    if (disposed || loadedContent === null) return;
+    clearActiveFlow();
+    const practiceFlow = createPracticeFlow({
+      gameArea,
+      content: loadedContent,
+      contentAddress: services.contentAddress,
+      battleEngine: services.battleEngine,
+      createSeed: services.createSeed,
+      baseProblems: problems,
+      scheduler,
+      onReturnToTitle() {
+        showTitleFlow();
+      },
+    });
+    activeFlow = practiceFlow;
+    void practiceFlow.start();
   }
 
   function handleKeyDown(event: KeyboardEvent): void {
-    if (disposed || event.key !== 'Escape') return;
-    if (currentView === 'formation' && currentFormation !== null && currentFormation.selectedUnitId !== null) {
-      currentFormation = { ...currentFormation, selectedUnitId: null };
-      renderFormationView();
-      return;
-    }
-    if (currentView === 'battle' && activeSession !== null) {
-      const phase = activeSession.getSnapshot().interaction.phase;
-      if (phase === 'selecting-target') {
-        activeSession.cancelSelection();
-      } else if (phase === 'confirming-retreat') {
-        activeSession.cancelRetreat();
-      }
-    }
+    if (disposed || activeFlow === null) return;
+    activeFlow.handleKeyDown(event);
   }
 
   window.addEventListener('keydown', handleKeyDown);
-
-  const cleanup = (): void => {
+  activeCleanups.set(gameArea, () => {
     disposed = true;
-    disposeBattleSession();
+    clearActiveFlow();
     window.removeEventListener('keydown', handleKeyDown);
-  };
-  activeCleanups.set(gameArea, cleanup);
+  });
 
   async function loadAndInitialize(): Promise<void> {
     if (disposed) return;
-    disposeBattleSession();
-    currentView = 'loading';
+    clearActiveFlow();
     renderLoadingScreen(gameArea);
 
     let loadResult: ContentLoadResult;
@@ -274,7 +142,6 @@ export async function startGame(
       loadResult = await services.loadContent();
     } catch (error) {
       if (disposed) return;
-      currentView = 'error';
       const message =
         error instanceof Error && error.message.trim() !== ''
           ? error.message
@@ -291,7 +158,6 @@ export async function startGame(
 
     if (disposed) return;
     if (loadResult.content === null) {
-      currentView = 'error';
       renderLoadErrorScreen(gameArea, loadResult.problems, () => {
         void loadAndInitialize();
       });
@@ -299,15 +165,8 @@ export async function startGame(
     }
 
     loadedContent = loadResult.content;
-    const rosterResult = await fetchPracticeRoster(services.contentAddress, loadedContent);
-    if (disposed) return;
-
-    problems = [...loadResult.problems, ...rosterResult.problems];
-    problemsExpanded = false;
-    defaultFormation = cloneFormationState(rosterResult.formation);
-    currentFormation = cloneFormationState(rosterResult.formation);
-    formationErrorMessage = null;
-    renderFormationView();
+    problems = [...loadResult.problems];
+    showTitleFlow();
   }
 
   await loadAndInitialize();

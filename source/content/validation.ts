@@ -1,7 +1,7 @@
 import type { ContentProblem } from '../contracts/content.ts';
 
 export type Report = (field: string, message: string) => void;
-type Rule<Value> = (value: unknown, report: Report, field: string) => Value | undefined;
+export type Rule<Value> = (value: unknown, report: Report, field: string) => Value | undefined;
 
 export function rule<Value>(accept: (value: unknown) => value is Value, message: string): Rule<Value> {
   return (value, report, field) => {
@@ -39,4 +39,19 @@ export function record<Value extends object>(fields: { [Key in keyof Value]: Rul
 
 export function reporter(problems: ContentProblem[], file: string, entry: string): Report {
   return (field, message) => problems.push({ file, entry, field: field || '整筆', message });
+}
+
+export function arrayOf<Value>(parse: Rule<Value>, skipInvalid = false): Rule<Value[]> {
+  return (value, report, field) => {
+    if (!Array.isArray(value)) {
+      report(field, '必須是陣列');
+      return undefined;
+    }
+    const entries: Value[] = [];
+    value.forEach((item, index) => {
+      const entry = parse(item, report, `${field}.${index + 1}`);
+      if (entry !== undefined) entries.push(entry);
+    });
+    return skipInvalid || entries.length === value.length ? entries : undefined;
+  };
 }

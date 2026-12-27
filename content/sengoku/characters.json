@@ -15,6 +15,11 @@
       "negotiation": 6,
       "construction": 6
     },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkillId": "triple-volley",
     "startingTroopLimit": 1000,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
@@ -34,6 +39,11 @@
       "negotiation": 8,
       "construction": 7
     },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkillId": "quick-wit",
     "startingTroopLimit": 1000,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
@@ -53,6 +63,11 @@
       "negotiation": 4,
       "construction": 4
     },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkillId": "spear-of-honor",
     "startingTroopLimit": 1000,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
@@ -72,6 +87,11 @@
       "negotiation": 7,
       "construction": 7
     },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkillId": "bellflower-barrier",
     "startingTroopLimit": 1000,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
@@ -91,7 +111,12 @@
       "negotiation": 6,
       "construction": 7
     },
-    "startingTroopLimit": 1000,
+    "growthAbilities": [
+      "defense",
+      "intellect"
+    ],
+    "personalSkillId": "patient-guard",
+    "startingTroopLimit": 1300,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
   {
@@ -110,7 +135,12 @@
       "negotiation": 9,
       "construction": 6
     },
-    "startingTroopLimit": 1000,
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkillId": "meditation",
+    "startingTroopLimit": 1300,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
   {
@@ -129,7 +159,12 @@
       "negotiation": 6,
       "construction": 4
     },
-    "startingTroopLimit": 1000,
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkillId": "hawk-charge",
+    "startingTroopLimit": 1300,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
   {
@@ -148,7 +183,12 @@
       "negotiation": 3,
       "construction": 2
     },
-    "startingTroopLimit": 1000,
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkillId": "crow-shot",
+    "startingTroopLimit": 1300,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   }
 ]

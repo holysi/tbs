@@ -1,0 +1,119 @@
+import type { DungeonCommand, DungeonEvent, DungeonRunState, ItemStack } from '../../contracts/adventure.ts';
+import type { GameContent } from '../../contracts/content.ts';
+import type { DuelEngine, DungeonEngine } from '../../contracts/duel.ts';
+import { adventureContent, addItems } from '../duel/adventure.ts';
+import { nextRandom } from '../shared/random.ts';
+import { createEnemies } from './enemies.ts';
+
+function findDungeon(content: GameContent, dungeonId: string) {
+  const dungeon = adventureContent(content).dungeons.find(entry => entry.id === dungeonId);
+  if (!dungeon?.floors.length) throw new Error('找不到可探索的迷宮：' + dungeonId);
+  return dungeon;
+}
+
+export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
+  function listCommands(state: DungeonRunState, content: GameContent): DungeonCommand[] {
+    const dungeon = findDungeon(content, state.dungeonId);
+    switch (state.phase) {
+      case 'finished': return [];
+      case 'duel': return duelEngine.listCommands(state.duel!, content).map(command => ({ kind: 'duel', command }));
+      case 'floor-cleared': return [{ kind: 'go-deeper' }, { kind: 'leave' }];
+      case 'choosing-room': {
+        const rooms = dungeon.floors[state.floorIndex]!.rooms;
+        const commands: DungeonCommand[] = rooms.map((_, roomIndex) => ({ kind: 'enter-room', roomIndex }));
+        return [...commands, { kind: 'leave' }];
+      }
+    }
+  }
+
+  return {
+    listCommands,
+    startRun(setup, content) {
+      findDungeon(content, setup.dungeonId);
+      const { fighters, healingItems } = structuredClone(setup);
+      if (!fighters.some(entry => entry.health > 0) || fighters.length > 3 ||
+        new Set(fighters.map(entry => entry.fighterId)).size !== fighters.length) {
+        throw new Error('迷宮需選擇一到三名不同武將，且至少一人仍能戰鬥。');
+      }
+      return { dungeonId: setup.dungeonId, phase: 'choosing-room', floorIndex: 0, roomIndex: null,
+        fighters, healingItems, usedItems: [], loot: [], duel: null, result: null, randomState: setup.seed >>> 0 };
+    },
+    applyCommand(previous, command, content) {
+      const dungeon = findDungeon(content, previous.dungeonId);
+      const events: DungeonEvent[] = [];
+      const state = structuredClone(previous);
+      const { floorIndex } = state;
+      function finish(result: 'cleared' | 'defeated' | 'left') {
+        state.phase = 'finished';
+        state.result = result;
+        events.push({ kind: 'run-finished', result });
+      }
+      function clearFloor() {
+        const room = dungeon.floors[floorIndex]!.rooms[state.roomIndex!]!;
+        if (room.kind === 'rest') {
+          for (const fighter of state.fighters) {
+            if (fighter.health > 0) fighter.health = Math.min(fighter.maximumHealth,
+              fighter.health + Math.round(fighter.maximumHealth * room.healShare));
+          }
+          events.push({ kind: 'party-rested', healShare: room.healShare });
+        } else {
+          const items: ItemStack[] = [];
+          for (const drop of room.loot) {
+            const random = nextRandom(state.randomState);
+            state.randomState = random.nextState;
+            if (random.value < drop.chance) {
+              addItems(items, drop.itemId, drop.count);
+              addItems(state.loot, drop.itemId, drop.count);
+            }
+          }
+          if (items.length) events.push({ kind: 'loot-found', items });
+        }
+        events.push({ kind: 'floor-cleared', floorIndex });
+        if (floorIndex + 1 === dungeon.floors.length) finish('cleared');
+        else state.phase = 'floor-cleared';
+      }
+      if (command.kind === 'duel') {
+        if (state.phase !== 'duel' || !state.duel) throw new Error('目前沒有進行中的個人戰。');
+        const step = duelEngine.applyCommand(state.duel, command.command, content);
+        for (const event of step.events) events.push({ kind: 'duel', event });
+        const duel = step.state;
+        state.duel = duel;
+        if (duel.outcome) {
+          for (const entry of duel.fighters) {
+            if (entry.side === 'player') {
+              state.fighters.find(fighter => fighter.fighterId === entry.fighterId)!.health = entry.health;
+            }
+          }
+          state.randomState = duel.randomState;
+          state.healingItems = duel.healingItems;
+          for (const item of duel.usedItems) addItems(state.usedItems, item.itemId, item.count);
+          state.duel = null;
+          if (duel.outcome === 'defeat') {
+            state.loot = [];
+            finish('defeated');
+          } else clearFloor();
+        }
+      } else if (command.kind === 'leave' && (state.phase === 'choosing-room' || state.phase === 'floor-cleared')) {
+        finish('left');
+      } else if (command.kind === 'go-deeper' && state.phase === 'floor-cleared') {
+        state.floorIndex++;
+        state.roomIndex = null;
+        state.phase = 'choosing-room';
+      } else if (command.kind === 'enter-room' && state.phase === 'choosing-room') {
+        const { roomIndex } = command;
+        const room = dungeon.floors[floorIndex]!.rooms[roomIndex];
+        if (!Number.isInteger(roomIndex) || !room) throw new Error('找不到指定房間。');
+        state.roomIndex = roomIndex;
+        events.push({ kind: 'room-entered', floorIndex, roomIndex });
+        if (room.kind === 'duel' || room.kind === 'boss') {
+          state.phase = 'duel';
+          state.duel = duelEngine.createDuel({
+            seed: state.randomState, players: state.fighters.filter(entry => entry.health > 0),
+            enemies: createEnemies(room.enemyIds, adventureContent(content)), healingItems: state.healingItems,
+          }, content);
+        } else clearFloor();
+      } else throw new Error('目前不能使用此迷宮指令。');
+      return { state, events };
+    },
+  };
+}

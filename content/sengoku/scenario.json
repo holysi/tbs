@@ -1,0 +1,247 @@
+{
+  "id": "rise-of-owari",
+  "name": "尾張崛起",
+  "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，織田家只有一國之地。三十個月之內，助信長平定五國。",
+  "playerFactionId": "oda",
+  "mapImage": "maps/central-provinces.png",
+  "provinces": [
+    {
+      "id": "owari",
+      "name": "尾張",
+      "description": "織田家的根據地，平原廣闊，商業興盛。",
+      "neighborIds": [
+        "mino",
+        "mikawa"
+      ],
+      "mapPosition": {
+        "horizontal": 42,
+        "vertical": 66
+      }
+    },
+    {
+      "id": "mino",
+      "name": "美濃",
+      "description": "群山環抱的要衝，控制通往近江的道路。",
+      "neighborIds": [
+        "owari",
+        "mikawa",
+        "omi"
+      ],
+      "mapPosition": {
+        "horizontal": 40,
+        "vertical": 34
+      }
+    },
+    {
+      "id": "mikawa",
+      "name": "三河",
+      "description": "武士剽悍忠勇，是今川家的西方屏障。",
+      "neighborIds": [
+        "owari",
+        "mino",
+        "suruga"
+      ],
+      "mapPosition": {
+        "horizontal": 62,
+        "vertical": 70
+      }
+    },
+    {
+      "id": "omi",
+      "name": "近江",
+      "description": "坐擁琵琶湖水運，淺井家的根據地。",
+      "neighborIds": [
+        "mino"
+      ],
+      "mapPosition": {
+        "horizontal": 17,
+        "vertical": 46
+      }
+    },
+    {
+      "id": "suruga",
+      "name": "駿河",
+      "description": "富士山麓的繁華之地，今川家的根據地。",
+      "neighborIds": [
+        "mikawa"
+      ],
+      "mapPosition": {
+        "horizontal": 85,
+        "vertical": 60
+      }
+    }
+  ],
+  "startingFactions": [
+    {
+      "factionId": "oda",
+      "provinceIds": [
+        "owari"
+      ],
+      "characterIds": [
+        "oda-nobunaga",
+        "kinoshita-hideyoshi",
+        "maeda-toshiie"
+      ],
+      "power": 35,
+      "gold": 500
+    },
+    {
+      "factionId": "imagawa",
+      "provinceIds": [
+        "mikawa",
+        "suruga"
+      ],
+      "characterIds": [
+        "matsudaira-motoyasu",
+        "taigen-sessai"
+      ],
+      "power": 35,
+      "gold": 0
+    },
+    {
+      "factionId": "azai",
+      "provinceIds": [
+        "omi",
+        "mino"
+      ],
+      "characterIds": [
+        "azai-nagamasa",
+        "saika-magoichi"
+      ],
+      "power": 35,
+      "gold": 0
+    }
+  ],
+  "anonymousOfficers": [
+    {
+      "id": "imagawa-spear-captain",
+      "name": "今川足輕大將",
+      "factionId": "imagawa",
+      "troopTypeId": "ashigaru",
+      "abilities": {
+        "attack": 3,
+        "defense": 4,
+        "intellect": 2,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "imagawa-cavalry-captain",
+      "name": "今川騎馬大將",
+      "factionId": "imagawa",
+      "troopTypeId": "cavalry",
+      "abilities": {
+        "attack": 4,
+        "defense": 3,
+        "intellect": 2,
+        "speed": 4
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "azai-spear-captain",
+      "name": "淺井足輕大將",
+      "factionId": "azai",
+      "troopTypeId": "ashigaru",
+      "abilities": {
+        "attack": 3,
+        "defense": 4,
+        "intellect": 2,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "azai-onmyoji",
+      "name": "淺井陰陽師",
+      "factionId": "azai",
+      "troopTypeId": "onmyoji",
+      "abilities": {
+        "attack": 2,
+        "defense": 2,
+        "intellect": 4,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "oda-spear-captain",
+      "name": "織田足輕組頭",
+      "factionId": "oda",
+      "troopTypeId": "ashigaru",
+      "abilities": {
+        "attack": 3,
+        "defense": 4,
+        "intellect": 2,
+        "speed": 3
+      },
+      "troopLimit": 600
+    },
+    {
+      "id": "oda-onmyoji",
+      "name": "織田陰陽師",
+      "factionId": "oda",
+      "troopTypeId": "onmyoji",
+      "abilities": {
+        "attack": 2,
+        "defense": 2,
+        "intellect": 4,
+        "speed": 3
+      },
+      "troopLimit": 600
+    },
+    {
+      "id": "imagawa-gate-captain",
+      "name": "今川城門番頭",
+      "factionId": "imagawa",
+      "troopTypeId": "ashigaru",
+      "abilities": {
+        "attack": 3,
+        "defense": 4,
+        "intellect": 2,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "imagawa-gunner-captain",
+      "name": "今川鐵砲組頭",
+      "factionId": "imagawa",
+      "troopTypeId": "gunner",
+      "abilities": {
+        "attack": 4,
+        "defense": 2,
+        "intellect": 3,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "azai-gate-captain",
+      "name": "淺井城門番頭",
+      "factionId": "azai",
+      "troopTypeId": "ashigaru",
+      "abilities": {
+        "attack": 3,
+        "defense": 4,
+        "intellect": 2,
+        "speed": 3
+      },
+      "troopLimit": 950
+    },
+    {
+      "id": "azai-gunner-captain",
+      "name": "淺井鐵砲組頭",
+      "factionId": "azai",
+      "troopTypeId": "gunner",
+      "abilities": {
+        "attack": 4,
+        "defense": 2,
+        "intellect": 3,
+        "speed": 3
+      },
+      "troopLimit": 950
+    }
+  ]
+}
