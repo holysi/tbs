@@ -1,11 +1,21 @@
-import type { BattlePosition, BattleSetup, BattleUnitSetup } from '../contracts/battle.ts';
-import type { Character, GameContent } from '../contracts/content.ts';
+import type {
+  BattlePosition,
+  BattleSetup,
+  BattleSide,
+  BattleUnitSetup,
+} from '../contracts/battle.ts';
+import type { AbilityScores, Character, GameContent } from '../contracts/content.ts';
+import type { OfficerPlacement, OfficerState } from '../contracts/strategy.ts';
 
 export type FormationUnit = {
   unitId: string;
   characterId: string;
   troops: number;
   position: BattlePosition;
+  name?: string;
+  troopTypeId?: string;
+  abilities?: AbilityScores;
+  factionId?: string;
 };
 
 export type FormationState = {
@@ -25,16 +35,24 @@ export function findUnitAtPosition(
   return units.find((unit) => positionsEqual(unit.position, position));
 }
 
+function cloneFormationUnit(unit: FormationUnit): FormationUnit {
+  const cloned: FormationUnit = {
+    unitId: unit.unitId,
+    characterId: unit.characterId,
+    troops: unit.troops,
+    position: { ...unit.position },
+  };
+  if (unit.name !== undefined) cloned.name = unit.name;
+  if (unit.troopTypeId !== undefined) cloned.troopTypeId = unit.troopTypeId;
+  if (unit.abilities !== undefined) cloned.abilities = { ...unit.abilities };
+  if (unit.factionId !== undefined) cloned.factionId = unit.factionId;
+  return cloned;
+}
+
 export function cloneFormationState(formation: FormationState): FormationState {
   return {
-    attacker: formation.attacker.map((unit) => ({
-      ...unit,
-      position: { ...unit.position },
-    })),
-    defender: formation.defender.map((unit) => ({
-      ...unit,
-      position: { ...unit.position },
-    })),
+    attacker: formation.attacker.map(cloneFormationUnit),
+    defender: formation.defender.map(cloneFormationUnit),
     selectedUnitId: null,
   };
 }
@@ -42,8 +60,10 @@ export function cloneFormationState(formation: FormationState): FormationState {
 export function clickFormationSlot(
   formation: FormationState,
   targetPosition: BattlePosition,
+  playerSide: BattleSide = 'attacker',
 ): FormationState {
-  const unitAtTarget = findUnitAtPosition(formation.attacker, targetPosition);
+  const sideUnits = playerSide === 'attacker' ? formation.attacker : formation.defender;
+  const unitAtTarget = findUnitAtPosition(sideUnits, targetPosition);
 
   if (formation.selectedUnitId === null) {
     if (unitAtTarget === undefined) return formation;
@@ -60,7 +80,7 @@ export function clickFormationSlot(
     };
   }
 
-  const selectedUnit = formation.attacker.find((unit) => unit.unitId === formation.selectedUnitId);
+  const selectedUnit = sideUnits.find((unit) => unit.unitId === formation.selectedUnitId);
   if (selectedUnit === undefined) {
     return {
       ...formation,
@@ -68,7 +88,7 @@ export function clickFormationSlot(
     };
   }
 
-  const updatedAttacker = formation.attacker.map((unit) => {
+  const updatedSide = sideUnits.map((unit) => {
     if (unit.unitId === selectedUnit.unitId) {
       return {
         ...unit,
@@ -84,11 +104,67 @@ export function clickFormationSlot(
     return unit;
   });
 
+  if (playerSide === 'attacker') {
+    return {
+      ...formation,
+      attacker: updatedSide,
+      selectedUnitId: null,
+    };
+  }
   return {
     ...formation,
-    attacker: updatedAttacker,
+    defender: updatedSide,
     selectedUnitId: null,
   };
+}
+
+function toFormationUnitsFromPlacements(
+  placements: OfficerPlacement[],
+  officers: OfficerState[],
+): FormationUnit[] {
+  const officersById = new Map<string, OfficerState>();
+  for (const officer of officers) {
+    officersById.set(officer.officerId, officer);
+  }
+  const units: FormationUnit[] = [];
+  for (const placement of placements) {
+    const officer = officersById.get(placement.officerId);
+    if (officer === undefined) continue;
+    units.push({
+      unitId: officer.officerId,
+      characterId: officer.officerId,
+      name: officer.name,
+      troopTypeId: officer.troopTypeId,
+      abilities: { ...officer.abilities },
+      factionId: officer.factionId,
+      troops: officer.troops,
+      position: { ...placement.position },
+    });
+  }
+  return units;
+}
+
+export function createStrategyFormationState(
+  attackerPlacements: OfficerPlacement[],
+  defenderPlacements: OfficerPlacement[],
+  officers: OfficerState[],
+): FormationState {
+  return {
+    attacker: toFormationUnitsFromPlacements(attackerPlacements, officers),
+    defender: toFormationUnitsFromPlacements(defenderPlacements, officers),
+    selectedUnitId: null,
+  };
+}
+
+export function extractPlayerPlacements(
+  formation: FormationState,
+  playerSide: BattleSide,
+): OfficerPlacement[] {
+  const units = playerSide === 'attacker' ? formation.attacker : formation.defender;
+  return units.map((unit) => ({
+    officerId: unit.unitId,
+    position: { ...unit.position },
+  }));
 }
 
 function toBattleUnitSetup(
@@ -97,14 +173,25 @@ function toBattleUnitSetup(
 ): BattleUnitSetup {
   const character = charactersById.get(unit.characterId);
   if (character === undefined) {
-    throw new Error(`找不到布陣武將：${unit.characterId}`);
+    if (unit.name === undefined || unit.troopTypeId === undefined || unit.abilities === undefined) {
+      throw new Error(`找不到布陣武將：${unit.characterId}`);
+    }
+    return {
+      unitId: unit.unitId,
+      characterId: unit.characterId,
+      name: unit.name,
+      troopTypeId: unit.troopTypeId,
+      abilities: { ...unit.abilities },
+      troops: unit.troops,
+      position: { ...unit.position },
+    };
   }
   return {
     unitId: unit.unitId,
     characterId: character.id,
-    name: character.name,
-    troopTypeId: character.troopTypeId,
-    abilities: { ...character.abilities },
+    name: unit.name ?? character.name,
+    troopTypeId: unit.troopTypeId ?? character.troopTypeId,
+    abilities: unit.abilities !== undefined ? { ...unit.abilities } : { ...character.abilities },
     troops: unit.troops,
     position: { ...unit.position },
   };
