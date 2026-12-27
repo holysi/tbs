@@ -12,6 +12,8 @@
     "test": "node --test \"tests/**/*.test.ts\"",
     "build": "tsc -p tsconfig.build.json",
     "simulate": "node tools/simulate-battles.ts",
+    "simulate:campaign": "node tools/simulate-campaign.ts",
+    "simulate:dungeons": "node tools/simulate-dungeons.ts",
     "serve": "node tools/serve.ts",
     "play": "npm run build && npm run serve"
   },

@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { OfficerState, StrategyEvent } from '../../source/contracts/strategy.ts';
+import {
+  buildTopBarDisplay,
+  calculateOfficerStrength,
+  formatCampaignOutcome,
+  formatOfficerStatusText,
+  formatStrategyEvent,
+  planReplenishAll,
+  summarizeAttackAction,
+  summarizeConstructionAction,
+  summarizePersuasionAction,
+  summarizeReplenishAction,
+} from '../../source/game/strategy-formatters.ts';
+import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
+import { loadSampleContent } from './support/sample-content.ts';
+
+test('頂部資訊與 COST 超過國力時的警告文字', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine();
+  const initial = engine.createCampaign(content, 11).state;
+
+  const normalDisplay = buildTopBarDisplay(initial, content, engine);
+  assert.equal(normalDisplay.turnText, '第 1 / 30 回合');
+  assert.equal(normalDisplay.actionPointsText, '行動點 4 / 4');
+  assert.match(normalDisplay.goldText, /500/);
+  assert.match(normalDisplay.powerText, /25/);
+  assert.match(normalDisplay.costText, /23 \/ 25/);
+  assert.match(normalDisplay.incomeText, /250/);
+  assert.equal(normalDisplay.costWarningText, null);
+
+  const lowPowerState = {
+    ...initial,
+    factions: initial.factions.map((faction) =>
+      faction.factionId === 'oda' ? { ...faction, power: 20 } : faction,
+    ),
+  };
+  const exceededDisplay = buildTopBarDisplay(lowPowerState, content, engine);
+  assert.match(exceededDisplay.costText, /23 \/ 20/);
+  assert.match(exceededDisplay.incomeText, /100/);
+  assert.ok(exceededDisplay.costWarningText !== null);
+  assert.match(exceededDisplay.costWarningText, /收入減半/);
+});
+
+test('武將狀態文字區分可行動、已行動、第 N 回合恢復與兵力為零', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine();
+  const state = engine.createCampaign(content, 11).state;
+  const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga');
+  assert.ok(nobunaga);
+
+  assert.equal(formatOfficerStatusText(nobunaga, 1), '可行動');
+  assert.equal(formatOfficerStatusText({ ...nobunaga, hasActed: true }, 1), '已行動');
+  assert.equal(
+    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 4 }, 2),
+    '第 4 回合恢復',
+  );
+  assert.equal(
+    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 1 }, 2),
+    '兵力為 0（需補兵）',
+  );
+});
+
+test('格式化全部 18 種戰略事件文字', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine();
+  const state = engine.createCampaign(content, 11).state;
+
+  const events: StrategyEvent[] = [
+    { kind: 'turn-started', turn: 2 },
+    { kind: 'income-received', gold: 250, isReduced: false },
+    { kind: 'income-received', gold: 100, isReduced: true },
+    { kind: 'attack-declared', provinceId: 'mikawa', attackerFactionId: 'oda', defenderFactionId: 'imagawa' },
+    {
+      kind: 'battle-resolved',
+      provinceId: 'mikawa',
+      attackerFactionId: 'oda',
+      defenderFactionId: 'imagawa',
+      winnerFactionId: 'oda',
+      isAutomatic: false,
+    },
+    {
+      kind: 'battle-resolved',
+      provinceId: 'mino',
+      attackerFactionId: 'imagawa',
+      defenderFactionId: 'azai',
+      winnerFactionId: 'imagawa',
+      isAutomatic: true,
+    },
+    {
+      kind: 'province-taken',
+      provinceId: 'mikawa',
+      previousFactionId: 'imagawa',
+      factionId: 'oda',
+      isUndefended: false,
+    },
+    {
+      kind: 'province-taken',
+      provinceId: 'suruga',
+      previousFactionId: 'imagawa',
+      factionId: 'oda',
+      isUndefended: true,
+    },
+    { kind: 'power-increased', factionId: 'oda', officerId: 'kinoshita-hideyoshi', amount: 4 },
+    { kind: 'power-increased', factionId: 'imagawa', officerId: null, amount: 2 },
+    { kind: 'troops-replenished', factionId: 'oda', officerId: 'oda-nobunaga', troops: 100, gold: 30 },
+    { kind: 'troops-replenished', factionId: 'imagawa', officerId: null, troops: 400, gold: 0 },
+    { kind: 'officer-resting', officerId: 'maeda-toshiie', availableFromTurn: 4 },
+    { kind: 'officer-captured', officerId: 'matsudaira-motoyasu' },
+    { kind: 'officer-joined', officerId: 'akechi-mitsuhide', factionId: 'oda' },
+    { kind: 'officer-returned', officerId: 'taigen-sessai', factionId: 'imagawa' },
+    { kind: 'experience-gained', officerId: 'oda-nobunaga', amount: 100 },
+    { kind: 'level-gained', officerId: 'oda-nobunaga', level: 2, ability: 'attack' },
+    { kind: 'level-gained', officerId: 'oda-nobunaga', level: 3, ability: null },
+    { kind: 'faction-defeated', factionId: 'imagawa' },
+    { kind: 'story-started', eventId: 'arrival-in-owari', name: '軍師上任' },
+    {
+      kind: 'dialogue-shown',
+      eventId: 'arrival-in-owari',
+      lines: [{ characterId: 'oda-nobunaga', speakerName: '織田信長', text: '測試' }],
+    },
+    { kind: 'gold-gained', amount: 200 },
+    { kind: 'campaign-ended', outcome: { result: 'victory', reason: 'unified' } },
+  ];
+
+  const texts = events.map((event) => formatStrategyEvent(event, state, content));
+  assert.match(texts[0] ?? '', /第 2 回合/);
+  assert.match(texts[1] ?? '', /收入.*250/);
+  assert.match(texts[2] ?? '', /減半.*100|100.*減半/);
+  assert.match(texts[3] ?? '', /織田.*三河/);
+  assert.match(texts[4] ?? '', /三河.*織田.*獲勝/);
+  assert.match(texts[5] ?? '', /美濃.*自動|美濃.*今川/);
+  assert.match(texts[6] ?? '', /織田.*佔領.*三河/);
+  assert.match(texts[7] ?? '', /駿河.*無守軍|直接佔領/);
+  assert.match(texts[8] ?? '', /木下秀吉.*國力.*\+4/);
+  assert.match(texts[9] ?? '', /今川.*國力.*\+2/);
+  assert.match(texts[10] ?? '', /織田信長.*100.*30/);
+  assert.match(texts[11] ?? '', /今川.*補充.*400/);
+  assert.match(texts[12] ?? '', /前田利家.*第 4 回合/);
+  assert.match(texts[13] ?? '', /松平元康.*俘虜/);
+  assert.match(texts[14] ?? '', /明智光秀.*加入.*織田/);
+  assert.match(texts[15] ?? '', /太原雪齋.*返回.*今川/);
+  assert.match(texts[16] ?? '', /織田信長.*100.*經驗/);
+  assert.match(texts[17] ?? '', /織田信長.*2.*攻/);
+  assert.match(texts[18] ?? '', /織田信長.*3/);
+  assert.match(texts[19] ?? '', /今川.*滅亡/);
+  assert.match(texts[20] ?? '', /軍師上任/);
+  assert.match(texts[21] ?? '', /織田信長|對話/);
+  assert.match(texts[22] ?? '', /200/);
+  assert.match(texts[23] ?? '', /統一/);
+});
+
+test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine();
+  const baseState = engine.createCampaign(content, 11).state;
+  const state = {
+    ...baseState,
+    officers: baseState.officers.map((officer) => {
+      if (officer.officerId === 'oda-nobunaga') {
+        return { ...officer, troops: 750 };
+      }
+      if (officer.officerId === 'matsudaira-motoyasu') {
+        return { ...officer, status: 'captive' as const, factionId: 'oda' };
+      }
+      return officer;
+    }),
+  };
+
+  const attackPreview = summarizeAttackAction(
+    state,
+    'mikawa',
+    ['oda-nobunaga', 'kinoshita-hideyoshi'],
+    content,
+    engine,
+  );
+  assert.equal(attackPreview.actionPointCost, 1);
+  assert.equal(attackPreview.goldCost, 0);
+  assert.ok(attackPreview.selectedStrength > 0);
+  assert.ok(attackPreview.enemyStrength > 0);
+  assert.equal(attackPreview.check.isAllowed, true);
+
+  const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga')!;
+  const replenishPreview = summarizeReplenishAction(state, nobunaga, 100, content, engine);
+  assert.equal(replenishPreview.troopsToAdd, 100);
+  assert.equal(replenishPreview.goldCost, 30);
+  assert.equal(replenishPreview.resultingTroops, 850);
+  assert.equal(replenishPreview.check.isAllowed, true);
+
+  const hideyoshi = state.officers.find((entry) => entry.officerId === 'kinoshita-hideyoshi')!;
+  const constructionPreview = summarizeConstructionAction(state, hideyoshi, content, engine);
+  assert.equal(constructionPreview.goldCost, 200);
+  assert.equal(constructionPreview.powerGain, 4);
+  assert.equal(constructionPreview.check.isAllowed, true);
+
+  const captive = state.officers.find((entry) => entry.officerId === 'matsudaira-motoyasu')!;
+  const persuasionPreview = summarizePersuasionAction(state, hideyoshi, captive, content, engine);
+  assert.equal(persuasionPreview.goldCost, 70);
+  assert.equal(persuasionPreview.initialTroops, 500);
+  assert.equal(persuasionPreview.check.isAllowed, false);
+  assert.match(persuasionPreview.check.reason, /國力/);
+
+  assert.ok(calculateOfficerStrength(nobunaga, content) > 0);
+});
+
+test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine();
+  const baseState = engine.createCampaign(content, 11).state;
+
+  const officers: OfficerState[] = baseState.officers.map((officer) => {
+    if (officer.officerId === 'oda-nobunaga') return { ...officer, troops: 800 };
+    if (officer.officerId === 'kinoshita-hideyoshi') return { ...officer, troops: 700 };
+    if (officer.officerId === 'maeda-toshiie') return { ...officer, troops: 500 };
+    return officer;
+  });
+
+  const limitedGoldState = {
+    ...baseState,
+    factions: baseState.factions.map((faction) =>
+      faction.factionId === 'oda' ? { ...faction, gold: 100 } : faction,
+    ),
+    officers,
+  };
+
+  const plan = planReplenishAll(limitedGoldState, content, engine);
+  assert.equal(plan.items.length, 2);
+  assert.equal(plan.items[0]?.officerId, 'oda-nobunaga');
+  assert.equal(plan.items[0]?.troops, 200);
+  assert.equal(plan.items[0]?.gold, 60);
+  assert.equal(plan.items[1]?.officerId, 'kinoshita-hideyoshi');
+  assert.equal(plan.items[1]?.troops, 130);
+  assert.equal(plan.items[1]?.gold, 39);
+  assert.equal(plan.totalTroops, 330);
+  assert.equal(plan.totalGold, 99);
+  assert.equal(plan.isPartial, true);
+});
+
+test('結局文字區分統一勝利、無領國戰敗與回合到期戰敗', () => {
+  const victory = formatCampaignOutcome({ result: 'victory', reason: 'unified' }, 14);
+  assert.match(victory.headline, /統一/);
+  assert.match(victory.turnSummary, /14/);
+
+  const lostAll = formatCampaignOutcome({ result: 'defeat', reason: 'no-provinces' }, 9);
+  assert.match(lostAll.headline, /戰敗/);
+  assert.match(lostAll.reasonText, /領國/);
+
+  const timeLimit = formatCampaignOutcome({ result: 'defeat', reason: 'time-limit' }, 30);
+  assert.match(timeLimit.headline, /戰敗/);
+  assert.match(timeLimit.reasonText, /30/);
+});

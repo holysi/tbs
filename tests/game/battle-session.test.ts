@@ -457,3 +457,51 @@ test('離開合戰時會取消尚未到期的受擊回饋計時器', () => {
   session.dispose();
   assert.equal(manual.pendingCount(), 0);
 });
+
+test('玩家為防守方時操作防守部隊、不可撤退，並由敵方進攻部隊自動行動', () => {
+  const { content, setup } = createStartingBattle();
+  const baseEngine = createPracticeBattleEngine();
+  let enemyChooseCount = 0;
+  const trackedEngine: BattleEngine = {
+    ...baseEngine,
+    createBattle(battleSetup, battleContent): BattleState {
+      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const firstDefender = state.units.find((unit) => unit.side === 'defender');
+      assert.ok(firstDefender);
+      const adjustedUnits = state.units.map((unit) => ({
+        ...unit,
+        nextActionAt: unit.unitId === firstDefender.unitId ? 5 : unit.side === 'attacker' ? 10 : 500,
+      }));
+      return { ...state, units: adjustedUnits, activeUnitId: firstDefender.unitId };
+    },
+    chooseCommand(state, battleContent) {
+      enemyChooseCount += 1;
+      return baseEngine.chooseCommand(state, battleContent);
+    },
+  };
+
+  const manual = createManualScheduler();
+  const session = createBattleSession({
+    battleEngine: trackedEngine,
+    content,
+    setup,
+    playerSide: 'defender',
+    scheduler: manual.scheduler,
+    onChange() {},
+  });
+
+  session.start();
+  const initialSnapshot = session.getSnapshot();
+  assert.equal(initialSnapshot.playerSide, 'defender');
+  assert.equal(initialSnapshot.interaction.phase, 'player-idle');
+  assert.equal(initialSnapshot.availableCommands.canRetreat, false);
+  assert.equal(session.requestRetreat(), false);
+
+  assert.equal(session.submitWait(initialSnapshot.turnSequence), true);
+  assert.equal(session.getSnapshot().interaction.phase, 'enemy-waiting');
+  assert.equal(manual.pendingCount(), 1);
+  assert.equal(manual.runNext(), true);
+  assert.equal(enemyChooseCount, 1);
+
+  session.dispose();
+});

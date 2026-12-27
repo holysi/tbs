@@ -1,0 +1,20 @@
+[
+  {
+    "id": "nobunaga-market",
+    "name": "市集的微服私訪",
+    "description": "信長換上便服，在市集裡聽百姓說真話。",
+    "image": "pictures/nobunaga-market.png"
+  },
+  {
+    "id": "nobunaga-rain",
+    "name": "雨夜的地圖",
+    "description": "雨聲中，信長第一次說出他真正想去的地方。",
+    "image": "pictures/nobunaga-rain.png"
+  },
+  {
+    "id": "nobunaga-dawn",
+    "name": "天守的黎明",
+    "description": "在天守頂端，兩人一起等待新的一天。",
+    "image": "pictures/nobunaga-dawn.png"
+  }
+]

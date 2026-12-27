@@ -1,0 +1,322 @@
+import type { ContentProblem, GameContent } from '../contracts/content.ts';
+import type { SaveSlotId, SaveStore } from '../contracts/save.ts';
+import type { StrategyState } from '../contracts/strategy.ts';
+import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
+import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
+import {
+  createSaveDialogOverlay,
+  type PendingSaveConfirmation,
+} from './render-save-dialog.ts';
+import { renderScenarioIntroScreen, renderTitleScreen } from './render-title-screen.ts';
+import { buildExportFileName } from './save-formatters.ts';
+import { buildTitleAvailability } from './title-availability.ts';
+
+export type TitleFlowOptions = {
+  gameArea: HTMLElement;
+  content: GameContent;
+  saveStore: SaveStore;
+  problems: ContentProblem[];
+  onStartNewCampaign: () => void;
+  onEnterLoadedCampaign: (state: StrategyState, noticeMessage: string | null) => void;
+  onEnterPracticeBattle: () => void;
+};
+
+export type TitleFlow = {
+  showTitle(): void;
+  handleKeyDown(event: KeyboardEvent): void;
+  dispose(): void;
+};
+
+type TitleLoadDialogState = {
+  feedbackMessage: string | null;
+  isErrorFeedback: boolean;
+  pendingConfirmation: PendingSaveConfirmation | null;
+};
+
+function triggerTextDownload(fileName: string, text: string): void {
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const address = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(address);
+}
+
+export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
+  const {
+    gameArea,
+    content,
+    saveStore,
+    problems,
+    onStartNewCampaign,
+    onEnterLoadedCampaign,
+    onEnterPracticeBattle,
+  } = options;
+
+  let disposed = false;
+  let problemsExpanded = false;
+  let currentSubView: 'title' | 'intro' = 'title';
+  let errorMessage: string | null = null;
+  let loadDialog: TitleLoadDialogState | null = null;
+  let returnFocusKey: string | null = null;
+
+  function executeLoad(slotId: SaveSlotId): void {
+    try {
+      const result = saveStore.load(slotId, content);
+      if (!result.isLoaded) {
+        if (loadDialog !== null) {
+          loadDialog = {
+            feedbackMessage: `讀檔失敗：${result.reason}`,
+            isErrorFeedback: true,
+            pendingConfirmation: null,
+          };
+        } else {
+          errorMessage = `繼續遊戲失敗：${result.reason}`;
+        }
+        renderTitle();
+        return;
+      }
+      loadDialog = null;
+      errorMessage = null;
+      const notice = result.isBackup ? '正式存檔損壞，已自動改用備份存檔復原。' : null;
+      onEnterLoadedCampaign(result.state, notice);
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message.trim() !== ''
+          ? error.message
+          : '讀取存檔時發生未知錯誤';
+      if (loadDialog !== null) {
+        loadDialog = {
+          feedbackMessage: `讀檔失敗：${message}`,
+          isErrorFeedback: true,
+          pendingConfirmation: null,
+        };
+      } else {
+        errorMessage = `繼續遊戲失敗：${message}`;
+      }
+      renderTitle();
+    }
+  }
+
+  function executeImport(slotId: SaveSlotId, text: string): void {
+    if (loadDialog === null) return;
+    try {
+      const result = saveStore.importText(slotId, text, content);
+      loadDialog = {
+        feedbackMessage: result.isSaved ? '已成功匯入存檔。' : `匯入失敗：${result.reason}`,
+        isErrorFeedback: !result.isSaved,
+        pendingConfirmation: null,
+      };
+    } catch (error) {
+      loadDialog = {
+        feedbackMessage:
+          error instanceof Error && error.message.trim() !== ''
+            ? `匯入失敗：${error.message}`
+            : '匯入存檔時發生未知錯誤',
+        isErrorFeedback: true,
+        pendingConfirmation: null,
+      };
+    }
+    renderTitle();
+  }
+
+  function renderIntro(): void {
+    if (disposed || content.campaign === null) return;
+    const focusKey = captureFocusKey(gameArea);
+    currentSubView = 'intro';
+    renderScenarioIntroScreen(gameArea, {
+      content,
+      problems,
+      problemsExpanded,
+      onToggleProblems() {
+        problemsExpanded = !problemsExpanded;
+        renderIntro();
+      },
+      onConfirmStart() {
+        onStartNewCampaign();
+      },
+      onReturnToTitle() {
+        renderTitle();
+      },
+    });
+    restoreFocusByKey(gameArea, focusKey);
+  }
+
+  function renderTitle(): void {
+    if (disposed) return;
+    const focusKey = captureFocusKey(gameArea);
+    const hadDialog = gameArea.querySelector('[role="dialog"]') !== null;
+    currentSubView = 'title';
+    const availability = buildTitleAvailability(content, saveStore, problems);
+
+    renderTitleScreen(gameArea, {
+      content,
+      availability,
+      problems,
+      problemsExpanded,
+      errorMessage,
+      onToggleProblems() {
+        problemsExpanded = !problemsExpanded;
+        renderTitle();
+      },
+      onContinue() {
+        errorMessage = null;
+        executeLoad('automatic');
+      },
+      onStartNewCampaign() {
+        errorMessage = null;
+        renderIntro();
+      },
+      onOpenLoadDialog() {
+        errorMessage = null;
+        returnFocusKey = captureFocusKey(gameArea);
+        loadDialog = {
+          feedbackMessage: null,
+          isErrorFeedback: false,
+          pendingConfirmation: null,
+        };
+        renderTitle();
+      },
+      onStartPracticeBattle() {
+        onEnterPracticeBattle();
+      },
+    });
+
+    if (loadDialog !== null && content.campaign !== null) {
+      const slots = saveStore.listSlots(content);
+      const overlay = createSaveDialogOverlay({
+        mode: 'load',
+        canSave: false,
+        slots,
+        noteInput: '',
+        feedbackMessage: loadDialog.feedbackMessage,
+        isErrorFeedback: loadDialog.isErrorFeedback,
+        pendingConfirmation: loadDialog.pendingConfirmation,
+        onChangeMode() {},
+        onChangeNote() {},
+        onRequestSave() {},
+        onRequestLoad(slotId) {
+          if (loadDialog === null) return;
+          loadDialog = {
+            ...loadDialog,
+            pendingConfirmation: { kind: 'load', slotId },
+            feedbackMessage: null,
+          };
+          renderTitle();
+        },
+        onExportSlot(slotId) {
+          if (loadDialog === null) return;
+          const exported = saveStore.exportText(slotId, content);
+          if (exported === null) {
+            loadDialog = {
+              ...loadDialog,
+              feedbackMessage: '匯出失敗：無法讀取此欄位存檔。',
+              isErrorFeedback: true,
+            };
+            renderTitle();
+            return;
+          }
+          triggerTextDownload(buildExportFileName(slotId), exported);
+          loadDialog = {
+            ...loadDialog,
+            feedbackMessage: `已匯出 ${buildExportFileName(slotId)}。`,
+            isErrorFeedback: false,
+          };
+          renderTitle();
+        },
+        onImportTextSelected(slotId, text) {
+          if (loadDialog === null) return;
+          const slot = slots.find((entry) => entry.slotId === slotId);
+          if (slot !== undefined && slot.status !== 'empty') {
+            loadDialog = {
+              ...loadDialog,
+              pendingConfirmation: { kind: 'import-overwrite', slotId, text },
+              feedbackMessage: null,
+            };
+            renderTitle();
+            return;
+          }
+          executeImport(slotId, text);
+        },
+        onConfirmPending() {
+          if (loadDialog === null || loadDialog.pendingConfirmation === null) return;
+          const pending = loadDialog.pendingConfirmation;
+          if (pending.kind === 'load') {
+            executeLoad(pending.slotId);
+          } else if (pending.kind === 'import-overwrite') {
+            executeImport(pending.slotId, pending.text);
+          }
+        },
+        onCancelPending() {
+          if (loadDialog === null) return;
+          loadDialog = { ...loadDialog, pendingConfirmation: null };
+          renderTitle();
+        },
+        onClose() {
+          loadDialog = null;
+          renderTitle();
+          restoreFocusByKey(gameArea, returnFocusKey);
+          returnFocusKey = null;
+        },
+      });
+      gameArea.firstElementChild?.append(overlay);
+      const dialogElement = overlay.querySelector<HTMLElement>('[role="dialog"]');
+      if (dialogElement !== null) {
+        if (!hadDialog) {
+          focusFirstInDialog(
+            dialogElement,
+            loadDialog.pendingConfirmation !== null ? 'save-confirm-cancel' : 'save-dialog-close',
+          );
+        } else if (focusKey !== null) {
+          restoreFocusByKey(dialogElement, focusKey);
+        }
+      }
+      return;
+    }
+
+    restoreFocusByKey(gameArea, focusKey);
+  }
+
+  return {
+    showTitle(): void {
+      loadDialog = null;
+      errorMessage = null;
+      problemsExpanded = false;
+      renderTitle();
+    },
+
+    handleKeyDown(event: KeyboardEvent): void {
+      if (disposed) return;
+      if (currentSubView === 'title' && loadDialog !== null) {
+        const dialogElement = gameArea.querySelector<HTMLElement>('[role="dialog"]');
+        if (dialogElement !== null && trapDialogFocus(dialogElement, event)) {
+          return;
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          if (loadDialog.pendingConfirmation !== null) {
+            loadDialog = { ...loadDialog, pendingConfirmation: null };
+            renderTitle();
+          } else {
+            loadDialog = null;
+            renderTitle();
+            restoreFocusByKey(gameArea, returnFocusKey);
+            returnFocusKey = null;
+          }
+        }
+        return;
+      }
+      if (currentSubView === 'intro' && event.key === 'Escape') {
+        event.preventDefault();
+        renderTitle();
+      }
+    },
+
+    dispose(): void {
+      disposed = true;
+    },
+  };
+}
