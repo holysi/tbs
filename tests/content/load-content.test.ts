@@ -129,3 +129,11 @@ test('亂數範圍錯誤仍回報其他檔案的問題', async () => {
   assert.equal(result.content, null);
   assert.deepEqual(result.problems.map(problem => problem.file), ['battle-settings.json', 'characters.json']);
 });
+
+test('兵種可以沒有相剋對象', async () => {
+  const troops = JSON.parse(await readText('troop-types.json'));
+  troops[0].strongAgainst = '';
+  const { content, problems } = await replace('troop-types.json', JSON.stringify(troops));
+  assert.deepEqual(problems, []);
+  assert.equal(content?.troopTypes.length, 4);
+});

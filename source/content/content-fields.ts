@@ -53,7 +53,7 @@ export const troopType = record<TroopType>({
   ignoredDefenseShare: share,
   canCounter: boolean,
   provokesCounter: boolean,
-  strongAgainst: text,
+  strongAgainst: rule((value): value is string => typeof value === 'string', '必須是兵種代號，沒有相剋對象時留空'),
   trait: record({
     kind: choice('guard-ally', 'charge', 'volley', 'shield-ally'),
     name: text,

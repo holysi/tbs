@@ -63,7 +63,7 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
   const factionIds = new Set(factions.map(entry => entry.id));
   const troopIds = new Set(troopTypes.map(entry => entry.id));
   for (const troop of troopTypes) {
-    if (!troopIds.has(troop.strongAgainst)) {
+    if (troop.strongAgainst !== '' && !troopIds.has(troop.strongAgainst)) {
       reporter(problems, 'troop-types.json', troop.id)('strongAgainst', '相剋目標不存在，已取消相剋');
       troop.strongAgainst = '';
     }
