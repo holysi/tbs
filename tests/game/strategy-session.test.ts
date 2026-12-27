@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyEngine } from '../../source/contracts/strategy.ts';
+import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
+import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { getCurrentStoryView } from '../../source/game/story-queue.ts';
 import { createStrategySession } from '../../source/game/strategy-session.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
@@ -163,4 +166,132 @@ test('規則發生錯誤時顯示說明並保留目前狀態，不讓狀態清�
   assert.equal(after.state.turn, before.state.turn);
   assert.equal(after.state.actionPoints, before.state.actionPoints);
   assert.match(after.errorMessage ?? '', /規則處理發生例外/);
+});
+
+test('迷宮結束返回地圖時 finishDungeon 只會被呼叫一次', () => {
+  const content = loadSampleContent();
+  const baseEngine = createFakeStrategyEngine();
+  let finishDungeonCount = 0;
+  const trackedEngine: StrategyEngine = {
+    ...baseEngine,
+    finishDungeon(state, run, gameContent) {
+      finishDungeonCount += 1;
+      return baseEngine.finishDungeon(state, run, gameContent);
+    },
+  };
+  const saveController = createFakeSaveStore();
+  const dungeonEngine = createDungeonEngine(duelEngine);
+
+  const session = createStrategySession({
+    strategyEngine: trackedEngine,
+    saveStore: saveController.store,
+    content,
+    onChange() {},
+  });
+
+  const initial = trackedEngine.createCampaign(content, 21).state;
+  session.loadCampaignState({ ...initial, knownDungeonIds: ['abandoned-mine'] }, null);
+
+  const enterSequence = session.getSnapshot().commandSequence;
+  assert.equal(
+    session.submitCommand(
+      { kind: 'enter-dungeon', dungeonId: 'abandoned-mine', officerIds: ['oda-nobunaga'] },
+      enterSequence,
+    ),
+    true,
+  );
+
+  const inDungeonSnapshot = session.getSnapshot();
+  assert.equal(inDungeonSnapshot.state.phase, 'dungeon');
+
+  const setup = trackedEngine.createDungeonSetup(inDungeonSnapshot.state, content);
+  const started = dungeonEngine.startRun(setup, content);
+  const afterTreasure = dungeonEngine.applyCommand(started, { kind: 'enter-room', roomIndex: 1 }, content).state;
+  const finishedRun = dungeonEngine.applyCommand(afterTreasure, { kind: 'leave' }, content).state;
+
+  const first = session.completeDungeon(finishedRun, inDungeonSnapshot.dungeonSequence);
+  const second = session.completeDungeon(finishedRun, inDungeonSnapshot.dungeonSequence);
+
+  assert.equal(first, true);
+  assert.equal(second, false);
+  assert.equal(finishDungeonCount, 1);
+  assert.equal(session.getSnapshot().state.phase, 'player-actions');
+});
+
+test('選擇劇情選項後立即呼叫 record-choice 並播放該選項對話，且不跳過後續圖片與獎勵', () => {
+  const content = loadSampleContent();
+  const baseEngine = createFakeStrategyEngine();
+  const recordedChoices: Array<{ eventId: string; choiceId: string }> = [];
+  const customEngine: StrategyEngine = {
+    ...baseEngine,
+    applyCommand(state, command, gameContent) {
+      if (command.kind === 'interact') {
+        const step = baseEngine.applyCommand(state, command, gameContent);
+        return {
+          state: step.state,
+          events: [
+            ...step.events,
+            { kind: 'story-started', eventId: 'nobunaga-acquaintance', name: '相識：市集' },
+            {
+              kind: 'choice-offered',
+              eventId: 'nobunaga-acquaintance',
+              prompt: '你的回答是？',
+              choices: [
+                {
+                  id: 'open-roads',
+                  text: '廢了關所',
+                  lines: [
+                    { characterId: 'oda-nobunaga', speakerName: '織田信長', text: '很好，就這麼辦。' },
+                  ],
+                },
+              ],
+            },
+            { kind: 'picture-unlocked', pictureId: 'nobunaga-market' },
+            { kind: 'ability-raised', officerId: 'oda-nobunaga', ability: 'intellect', amount: 1 },
+          ],
+        };
+      }
+      if (command.kind === 'record-choice') {
+        recordedChoices.push({ eventId: command.eventId, choiceId: command.choiceId });
+      }
+      return baseEngine.applyCommand(state, command, gameContent);
+    },
+  };
+  const saveController = createFakeSaveStore();
+
+  const session = createStrategySession({
+    strategyEngine: customEngine,
+    saveStore: saveController.store,
+    content,
+    onChange() {},
+  });
+
+  session.startNewCampaign(33);
+  session.skipDialogue();
+
+  const sequence = session.getSnapshot().commandSequence;
+  assert.equal(session.submitCommand({ kind: 'interact', officerId: 'oda-nobunaga' }, sequence), true);
+
+  const atChoice = getCurrentStoryView(session.getSnapshot().storyQueue);
+  assert.ok(atChoice !== null && atChoice.kind === 'choice');
+
+  session.skipDialogue();
+  assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue)?.kind, 'choice');
+
+  const choiceSequence = session.getSnapshot().commandSequence;
+  assert.equal(session.selectStoryChoice('nobunaga-acquaintance', 'open-roads', choiceSequence), true);
+  assert.deepEqual(recordedChoices, [{ eventId: 'nobunaga-acquaintance', choiceId: 'open-roads' }]);
+
+  const replyView = getCurrentStoryView(session.getSnapshot().storyQueue);
+  assert.ok(replyView !== null && replyView.kind === 'dialogue');
+  assert.equal(replyView.line.text, '很好，就這麼辦。');
+
+  session.advanceStory();
+  assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue)?.kind, 'picture');
+
+  session.advanceStory();
+  assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue)?.kind, 'reward');
+
+  session.advanceStory();
+  assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue), null);
 });

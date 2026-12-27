@@ -1,5 +1,6 @@
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentLoadResult, ContentProblem, GameContent } from '../contracts/content.ts';
+import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import type { BattleScheduler } from './battle-session.ts';
@@ -11,6 +12,8 @@ import { createTitleFlow, type TitleFlow } from './title-flow.ts';
 export type GameServices = {
   battleEngine: BattleEngine;
   strategyEngine: StrategyEngine;
+  dungeonEngine: DungeonEngine;
+  duelEngine: DuelEngine;
   saveStore: SaveStore;
   loadContent: () => Promise<ContentLoadResult>;
   createSeed: () => number;
@@ -86,6 +89,8 @@ export async function startGame(
       contentAddress: services.contentAddress,
       battleEngine: services.battleEngine,
       strategyEngine: services.strategyEngine,
+      dungeonEngine: services.dungeonEngine,
+      duelEngine: services.duelEngine,
       saveStore: services.saveStore,
       problems,
       scheduler,

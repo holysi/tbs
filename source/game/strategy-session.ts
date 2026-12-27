@@ -1,3 +1,4 @@
+import type { DungeonRunState } from '../contracts/adventure.ts';
 import type { BattleState } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { SaveStore } from '../contracts/save.ts';
@@ -8,13 +9,17 @@ import type {
   StrategyState,
   StrategyStep,
 } from '../contracts/strategy.ts';
+import { type DialogueQueue } from './dialogue-state.ts';
 import {
-  advanceDialogueQueue,
-  createDialogueQueue,
-  enqueueDialogueSegment,
-  skipCurrentDialogueSegment,
-  type DialogueQueue,
-} from './dialogue-state.ts';
+  advanceStoryQueue,
+  appendStoryItems,
+  createStoryQueue,
+  extractStoryQueueItems,
+  getCurrentStoryView,
+  resolveStoryChoice,
+  skipCurrentStoryDialogue,
+  type StoryQueue,
+} from './story-queue.ts';
 import { formatStrategyEvent, planReplenishAll } from './strategy-formatters.ts';
 
 export type StrategyLogEntry = {
@@ -26,8 +31,10 @@ export type StrategySessionSnapshot = {
   state: StrategyState;
   commandSequence: number;
   battleSequence: number;
+  dungeonSequence: number;
   logEntries: StrategyLogEntry[];
   dialogueQueue: DialogueQueue;
+  storyQueue: StoryQueue;
   enemySummaryLines: string[];
   noticeMessage: string | null;
   errorMessage: string | null;
@@ -47,6 +54,13 @@ export type StrategySession = {
   submitCommand(command: StrategyCommand, expectedCommandSequence: number): boolean;
   submitReplenishAll(expectedCommandSequence: number): boolean;
   completeBattle(battleState: BattleState, expectedBattleSequence: number): boolean;
+  completeDungeon(runState: DungeonRunState, expectedDungeonSequence: number): boolean;
+  selectStoryChoice(
+    eventId: string,
+    choiceId: string,
+    expectedCommandSequence: number,
+  ): boolean;
+  advanceStory(): void;
   advanceDialogue(): void;
   skipDialogue(): void;
   dismissEnemySummary(): void;
@@ -75,7 +89,33 @@ function createEmptyState(content: GameContent): StrategyState {
     finishedEventIds: [],
     waitingEnemyFactionIds: [],
     pendingBattle: null,
+    pendingDungeon: null,
+    inventory: [],
+    discoveryProgress: [],
+    knownDungeonIds: [],
+    clearedDungeonIds: [],
+    storyChoices: [],
+    unlockedPictureIds: [],
     outcome: null,
+  };
+}
+
+function projectDialogueQueue(storyQueue: StoryQueue): DialogueQueue {
+  const segments = storyQueue.items
+    .filter(
+      (item): item is Extract<(typeof storyQueue.items)[number], { kind: 'dialogue' }> =>
+        item.kind === 'dialogue',
+    )
+    .map((item) => ({
+      eventId: item.eventId,
+      title: item.title,
+      background: item.background,
+      lines: item.lines,
+    }));
+  const frontIsDialogue = storyQueue.items[0]?.kind === 'dialogue';
+  return {
+    segments,
+    lineIndex: frontIsDialogue ? storyQueue.lineIndex : 0,
   };
 }
 
@@ -86,9 +126,11 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
   let commandSequence = 0;
   let battleSequence = 0;
   let completedBattleSequence = 0;
+  let dungeonSequence = 0;
+  let completedDungeonSequence = 0;
   let nextLogId = 1;
   let logEntries: StrategyLogEntry[] = [];
-  let dialogueQueue: DialogueQueue = createDialogueQueue();
+  let storyQueue: StoryQueue = createStoryQueue();
   let collectingEnemySummary = false;
   let pendingEnemyLines: string[] = [];
   let enemySummaryLines: string[] = [];
@@ -101,8 +143,10 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       state,
       commandSequence,
       battleSequence,
+      dungeonSequence,
       logEntries: [...logEntries],
-      dialogueQueue,
+      dialogueQueue: projectDialogueQueue(storyQueue),
+      storyQueue,
       enemySummaryLines: [...enemySummaryLines],
       noticeMessage,
       errorMessage,
@@ -126,23 +170,21 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
   }
 
   function collectEvents(events: StrategyEvent[], includeInEnemySummary: boolean): void {
-    let latestStoryName = '';
+    const storyItems = extractStoryQueueItems(events, state, content);
+    storyQueue = appendStoryItems(storyQueue, storyItems);
+
     for (const event of events) {
-      if (event.kind === 'story-started') {
-        latestStoryName = event.name;
-      }
-      if (event.kind === 'dialogue-shown') {
-        dialogueQueue = enqueueDialogueSegment(dialogueQueue, {
-          eventId: event.eventId,
-          title: latestStoryName,
-          lines: event.lines,
-        });
-      }
       const text = formatStrategyEvent(event, state, content);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
       nextLogId += 1;
 
-      if (includeInEnemySummary && event.kind !== 'dialogue-shown' && event.kind !== 'story-started') {
+      if (
+        includeInEnemySummary &&
+        event.kind !== 'dialogue-shown' &&
+        event.kind !== 'story-started' &&
+        event.kind !== 'choice-offered' &&
+        event.kind !== 'picture-unlocked'
+      ) {
         pendingEnemyLines.push(text);
       }
     }
@@ -157,6 +199,9 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
 
     if (state.phase === 'battle' && previousPhase !== 'battle') {
       battleSequence += 1;
+    }
+    if (state.phase === 'dungeon' && previousPhase !== 'dungeon') {
+      dungeonSequence += 1;
     }
 
     const reachedNewPlayerTurn =
@@ -187,8 +232,10 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         commandSequence += 1;
         battleSequence = 0;
         completedBattleSequence = 0;
+        dungeonSequence = 0;
+        completedDungeonSequence = 0;
         logEntries = [];
-        dialogueQueue = createDialogueQueue();
+        storyQueue = createStoryQueue();
         collectingEnemySummary = false;
         pendingEnemyLines = [];
         enemySummaryLines = [];
@@ -209,6 +256,8 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       commandSequence += 1;
       battleSequence = state.phase === 'battle' ? battleSequence + 1 : battleSequence;
       completedBattleSequence = state.phase === 'battle' ? battleSequence - 1 : battleSequence;
+      dungeonSequence = state.phase === 'dungeon' ? dungeonSequence + 1 : dungeonSequence;
+      completedDungeonSequence = state.phase === 'dungeon' ? dungeonSequence - 1 : dungeonSequence;
       logEntries = [
         {
           id: nextLogId,
@@ -216,7 +265,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         },
       ];
       nextLogId += 1;
-      dialogueQueue = createDialogueQueue();
+      storyQueue = createStoryQueue();
       collectingEnemySummary = false;
       pendingEnemyLines = [];
       enemySummaryLines = [];
@@ -332,15 +381,90 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       }
     },
 
+    completeDungeon(runState: DungeonRunState, expectedDungeonSequence: number): boolean {
+      if (isSubmitting) return false;
+      if (state.phase !== 'dungeon') return false;
+      if (expectedDungeonSequence !== dungeonSequence) return false;
+      if (completedDungeonSequence === expectedDungeonSequence) return false;
+
+      isSubmitting = true;
+      completedDungeonSequence = expectedDungeonSequence;
+      errorMessage = null;
+      noticeMessage = null;
+
+      try {
+        const step = strategyEngine.finishDungeon(state, runState, content);
+        commandSequence += 1;
+        applyStep(step, false);
+        emitChange();
+        return true;
+      } catch (error) {
+        completedDungeonSequence = expectedDungeonSequence - 1;
+        errorMessage = `迷宮結算失敗：${describeError(error)}`;
+        emitChange();
+        return false;
+      } finally {
+        isSubmitting = false;
+      }
+    },
+
+    selectStoryChoice(
+      eventId: string,
+      choiceId: string,
+      expectedCommandSequence: number,
+    ): boolean {
+      if (isSubmitting) return false;
+      if (expectedCommandSequence !== commandSequence) return false;
+      const current = getCurrentStoryView(storyQueue);
+      if (current === null || current.kind !== 'choice' || current.eventId !== eventId) {
+        return false;
+      }
+
+      isSubmitting = true;
+      errorMessage = null;
+      noticeMessage = null;
+
+      try {
+        const step = strategyEngine.applyCommand(
+          state,
+          { kind: 'record-choice', eventId, choiceId },
+          content,
+        );
+        commandSequence += 1;
+        storyQueue = resolveStoryChoice(storyQueue, choiceId);
+        applyStep(step, false);
+        emitChange();
+        return true;
+      } catch (error) {
+        errorMessage = `記錄劇情選項失敗：${describeError(error)}`;
+        emitChange();
+        return false;
+      } finally {
+        isSubmitting = false;
+      }
+    },
+
+    advanceStory(): void {
+      if (storyQueue.items.length === 0) return;
+      const updated = advanceStoryQueue(storyQueue);
+      if (updated === storyQueue) return;
+      storyQueue = updated;
+      emitChange();
+    },
+
     advanceDialogue(): void {
-      if (dialogueQueue.segments.length === 0) return;
-      dialogueQueue = advanceDialogueQueue(dialogueQueue);
+      if (storyQueue.items.length === 0) return;
+      const updated = advanceStoryQueue(storyQueue);
+      if (updated === storyQueue) return;
+      storyQueue = updated;
       emitChange();
     },
 
     skipDialogue(): void {
-      if (dialogueQueue.segments.length === 0) return;
-      dialogueQueue = skipCurrentDialogueSegment(dialogueQueue);
+      if (storyQueue.items.length === 0) return;
+      const updated = skipCurrentStoryDialogue(storyQueue);
+      if (updated === storyQueue) return;
+      storyQueue = updated;
       emitChange();
     },
 
