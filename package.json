@@ -11,6 +11,7 @@
     "check:source": "node tools/check-source.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
     "build": "tsc -p tsconfig.build.json",
+    "simulate": "node tools/simulate-battles.ts",
     "serve": "node tools/serve.ts",
     "play": "npm run build && npm run serve"
   },
