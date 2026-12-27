@@ -1,3 +1,4 @@
+import type { AdventureContent } from './adventure.ts';
 import type { StrategyContent } from './strategy.ts';
 
 export type AbilityName = 'attack' | 'defense' | 'intellect' | 'speed';
@@ -45,6 +46,7 @@ export type Character = {
   abilities: AbilityScores;
   strategy: StrategyScores;
   growthAbilities: AbilityName[];
+  personalSkillId: string;
   startingTroopLimit: number;
   portrait: string;
 };
@@ -81,6 +83,7 @@ export type GameContent = {
   troopTypes: TroopType[];
   characters: Character[];
   campaign: StrategyContent | null;
+  adventure: AdventureContent | null;
 };
 
 export type ContentProblem = {

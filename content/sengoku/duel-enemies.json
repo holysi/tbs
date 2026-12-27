@@ -1,0 +1,42 @@
+[
+  {
+    "id": "mine-bandit",
+    "name": "礦坑山賊",
+    "portrait": "enemies/mine-bandit/portrait-normal.png",
+    "health": 60,
+    "attack": 14,
+    "defense": 5,
+    "speed": 4,
+    "personalSkillId": "wild-swing"
+  },
+  {
+    "id": "iron-ogre",
+    "name": "鐵鬼",
+    "portrait": "enemies/iron-ogre/portrait-normal.png",
+    "health": 300,
+    "attack": 30,
+    "defense": 5,
+    "speed": 3,
+    "personalSkillId": "iron-storm"
+  },
+  {
+    "id": "fox-spirit",
+    "name": "狐火小妖",
+    "portrait": "enemies/fox-spirit/portrait-normal.png",
+    "health": 96,
+    "attack": 22,
+    "defense": 5,
+    "speed": 6,
+    "personalSkillId": "fox-fire"
+  },
+  {
+    "id": "nine-tailed-fox",
+    "name": "九尾妖狐",
+    "portrait": "enemies/nine-tailed-fox/portrait-normal.png",
+    "health": 480,
+    "attack": 48,
+    "defense": 5,
+    "speed": 6,
+    "personalSkillId": "nine-tail-inferno"
+  }
+]

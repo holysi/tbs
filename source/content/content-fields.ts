@@ -83,6 +83,7 @@ export const character = record<Character>({
     const abilities = value.map((entry, index) => growthAbility(entry, report, `${field}.${index + 1}`));
     return abilities.every(entry => entry !== undefined) ? abilities : undefined;
   },
+  personalSkillId: identifier,
   startingTroopLimit: positiveInteger,
   portrait: rule((value): value is string => typeof value === 'string' && value.trim().length > 0 &&
     !value.startsWith('/') && !value.includes('..') && !value.includes('\\') && !value.includes(':'),

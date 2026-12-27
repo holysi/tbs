@@ -32,7 +32,8 @@
             "speakerName": "織田信長",
             "text": "東邊的今川、北邊的淺井，都以為尾張遲早是囊中之物。軍師，替我想想，該先讓誰嚇一跳。"
           }
-        ]
+        ],
+        "background": ""
       }
     ]
   },
@@ -69,7 +70,8 @@
             "speakerName": "織田信長",
             "text": "有意思。軍師，他就交給你安排了。"
           }
-        ]
+        ],
+        "background": ""
       },
       {
         "kind": "character-joins",
@@ -100,11 +102,1128 @@
             "speakerName": "織田信長",
             "text": "風向變了，敵人只會更拚命。別鬆懈。"
           }
-        ]
+        ],
+        "background": ""
       },
       {
         "kind": "gain-gold",
         "amount": 200
+      }
+    ]
+  },
+  {
+    "id": "nobunaga-acquaintance",
+    "name": "相識：市集",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "oda-nobunaga"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "oda-nobunaga",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "清晨，信長穿著洗得發白的粗布衣，在城門邊等你。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "今天不去評定。陪我去市集。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "主公這身打扮是？"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "穿著陣羽織去，只聽得到「承蒙主公恩德」。那種話，我在城裡聽夠了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "市集裡，賣魚的老人抱怨關所的稅，磨刀匠說北邊的鐵又漲價了。信長蹲在攤子前，一句一句地聽。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "關所收的錢，有一半進了守關的人口袋。軍師，換作是你，會怎麼做？"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "你的回答是？",
+        "choices": [
+          {
+            "id": "open-roads",
+            "text": "「廢了關所，讓商人自由往來。」",
+            "lines": [
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "廢掉？家老們會氣得跳腳。"
+              },
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "……很好。我想看他們跳腳的樣子，也想看看那之後的市集。"
+              }
+            ]
+          },
+          {
+            "id": "punish-guards",
+            "text": "「先查辦貪心的守關人。」",
+            "lines": [
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "抓人容易。可是換上來的人，過兩年也會伸手。"
+              },
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "不過你說得對，得先讓百姓知道有人在看。名單交給你。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "回程時，信長把剛買的烤魚分了你一半。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "別告訴利家，他會吵著要跟來。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nobunaga-market"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "oda-nobunaga",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "nobunaga-trust-roads",
+    "name": "信賴：開放的道路",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "oda-nobunaga"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "oda-nobunaga",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nobunaga-acquaintance"
+      },
+      {
+        "kind": "choice-made",
+        "eventId": "nobunaga-acquaintance",
+        "choiceId": "open-roads"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "關所拆除後的第一個月，市集的攤子多了一倍。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "軍師，你那天說的話，現在整條街都聽得到。"
+          }
+        ],
+        "background": ""
+      }
+    ]
+  },
+  {
+    "id": "nobunaga-trust-names",
+    "name": "信賴：一份名單",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "oda-nobunaga"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "oda-nobunaga",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nobunaga-acquaintance"
+      },
+      {
+        "kind": "choice-made",
+        "eventId": "nobunaga-acquaintance",
+        "choiceId": "punish-guards"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你交出的名單上，有三個是家老的親戚。信長一個也沒有放過。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "軍師，你明知道會得罪誰，還是寫了上去。我記住了。"
+          }
+        ],
+        "background": ""
+      }
+    ]
+  },
+  {
+    "id": "nobunaga-trust",
+    "name": "信賴：雨夜",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "oda-nobunaga"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "oda-nobunaga",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nobunaga-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "雨下了整夜。大廳裡只剩一盞燭火，信長攤開一張你沒見過的地圖。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "南蠻商人給的。你看，尾張在這裡，比我的指甲還小。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……天下原來這麼大。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "小時候大家叫我傻瓜，因為我總問海的另一邊有什麼。後來我就不問了。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "父親過世那天，我在靈前發了脾氣。他們以為我不懂禮數。其實我只是想問他，為什麼把這麼小的地方交給我，卻要我守一輩子。"
+          }
+        ],
+        "background": "story-backgrounds/castle-hall.png"
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "燭火晃了一下。你說：",
+        "choices": [
+          {
+            "id": "see-the-sea",
+            "text": "「等天下平定，我陪您去看海的另一邊。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "信長愣了一會兒，然後大笑起來。"
+              },
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "說好了。到時候你要是暈船，我就把你丟在港口。"
+              }
+            ]
+          },
+          {
+            "id": "small-is-start",
+            "text": "「再大的地圖，也是從指甲大的地方畫起。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "信長低頭看著尾張，用指尖輕輕按住。"
+              },
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "……從這裡畫起。這句話，我要了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nobunaga-rain"
+      },
+      {
+        "kind": "learn-skill",
+        "characterId": "oda-nobunaga",
+        "personalSkillId": "demon-king-command"
+      }
+    ]
+  },
+  {
+    "id": "nobunaga-bond",
+    "name": "羈絆：黎明",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "oda-nobunaga"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "oda-nobunaga",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nobunaga-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "天還沒亮，你在天守頂端找到了信長。腳下的城町一片安靜。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "我睡不著。每次出陣前都這樣，別說出去。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "主公也會怕？"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "怕。怕的不是死，是怕我一停下來，跟著我的人就不知道該往哪裡走。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "所以我一直走在最前面，走到連回頭都忘了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "東邊的天空慢慢亮起來。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "後來來了一個軍師，老是走在我旁邊。我才發現，原來可以停下來看日出。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "第一道陽光照進天守。",
+        "choices": [
+          {
+            "id": "keep-walking",
+            "text": "「往後的路，我也會走在旁邊。」",
+            "lines": [
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "那就別落後。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他這麼說著，腳步卻比平常慢了一些。"
+              }
+            ]
+          },
+          {
+            "id": "rest-a-while",
+            "text": "「今天就再多停一會兒吧。」",
+            "lines": [
+              {
+                "characterId": "oda-nobunaga",
+                "speakerName": "織田信長",
+                "text": "……就一會兒。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天的評定，遲了整整半個時辰。沒有人敢問原因。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nobunaga-dawn"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "oda-nobunaga",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "hideyoshi-acquaintance",
+    "name": "木下秀吉：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kinoshita-hideyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kinoshita-hideyoshi",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "軍師大人，您不嫌我出身低，這份情我記著。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "kinoshita-hideyoshi",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hideyoshi-trust",
+    "name": "木下秀吉：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kinoshita-hideyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kinoshita-hideyoshi",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "主公要我跑十里，我會跑二十里。軍師要我跑，我跑三十里！"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "kinoshita-hideyoshi",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hideyoshi-bond",
+    "name": "木下秀吉：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kinoshita-hideyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kinoshita-hideyoshi",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "要是哪天我也有了自己的城，一定替您留一間最好的房。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "kinoshita-hideyoshi",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "toshiie-acquaintance",
+    "name": "前田利家：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-toshiie"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-toshiie",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "你替我算的那一路奇襲，痛快！下次也叫上我。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "maeda-toshiie",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "toshiie-trust",
+    "name": "前田利家：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-toshiie"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-toshiie",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "以前我只管往前衝。現在衝之前，會先看你的旗。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "maeda-toshiie",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "toshiie-bond",
+    "name": "前田利家：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-toshiie"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-toshiie",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "我的槍是主公的，不過你的背後，我也順便顧了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "maeda-toshiie",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "mitsuhide-acquaintance",
+    "name": "明智光秀：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "akechi-mitsuhide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "akechi-mitsuhide",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "與您對弈，在下總能多看見一步。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "akechi-mitsuhide",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "mitsuhide-trust",
+    "name": "明智光秀：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "akechi-mitsuhide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "akechi-mitsuhide",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "在下習慣把話藏一半。對您，似乎不必。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "akechi-mitsuhide",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "mitsuhide-bond",
+    "name": "明智光秀：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "akechi-mitsuhide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "akechi-mitsuhide",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "無論將來旁人如何議論，在下此刻的忠誠是真的。請您記得。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "akechi-mitsuhide",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "motoyasu-acquaintance",
+    "name": "松平元康：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsudaira-motoyasu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsudaira-motoyasu",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "俘虜也能得到熱飯。織田家的軍師，果然奇怪。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "matsudaira-motoyasu",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "motoyasu-trust",
+    "name": "松平元康：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsudaira-motoyasu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsudaira-motoyasu",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "我從小在別人家裡當人質，學會了等。在這裡，好像不用再等了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "matsudaira-motoyasu",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "motoyasu-bond",
+    "name": "松平元康：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsudaira-motoyasu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsudaira-motoyasu",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "等天下太平，我想種一片田。到時候請您來吃新米。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "matsudaira-motoyasu",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "sessai-acquaintance",
+    "name": "太原雪齋：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "taigen-sessai"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "taigen-sessai",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "老衲輸給了年輕人，倒也不覺得可惜。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "taigen-sessai",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "sessai-trust",
+    "name": "太原雪齋：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "taigen-sessai"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "taigen-sessai",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "您用兵不貪，這一點比兵法更難學。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "taigen-sessai",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "sessai-bond",
+    "name": "太原雪齋：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "taigen-sessai"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "taigen-sessai",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "老衲能教的都教了。往後，換老衲來聽您說。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "taigen-sessai",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "nagamasa-acquaintance",
+    "name": "淺井長政：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "azai-nagamasa"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "azai-nagamasa",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "您守住了約定，沒有為難近江的百姓。謝謝。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "azai-nagamasa",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "nagamasa-trust",
+    "name": "淺井長政：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "azai-nagamasa"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "azai-nagamasa",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "義理有時會把人撕成兩半。您讓我不必選。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "azai-nagamasa",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "nagamasa-bond",
+    "name": "淺井長政：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "azai-nagamasa"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "azai-nagamasa",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "我曾以為信任是一種賭注。遇見您之後，才知道它是一種選擇。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "azai-nagamasa",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "magoichi-acquaintance",
+    "name": "雜賀孫市：相識",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "saika-magoichi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "saika-magoichi",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "你付錢爽快，話又少。好雇主。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "saika-magoichi",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "magoichi-trust",
+    "name": "雜賀孫市：信賴",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "saika-magoichi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "saika-magoichi",
+        "familiarity": 60
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "本來打算拿了錢就走，結果住得太舒服了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "saika-magoichi",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "magoichi-bond",
+    "name": "雜賀孫市：羈絆",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "saika-magoichi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "saika-magoichi",
+        "familiarity": 100
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "這一槍不收錢。別問，問了我就反悔。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "saika-magoichi",
+        "amount": 300
       }
     ]
   }
