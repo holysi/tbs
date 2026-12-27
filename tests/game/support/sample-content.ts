@@ -8,6 +8,7 @@ import type {
   GameContent,
   TroopType,
 } from '../../../source/contracts/content.ts';
+import type { Scenario, StoryEvent, StrategySettings } from '../../../source/contracts/strategy.ts';
 
 const projectFolder = fileURLToPath(new URL('../../..', import.meta.url));
 const contentFolder = join(projectFolder, 'tests', 'samples', 'content');
@@ -31,6 +32,11 @@ export function loadSampleContent(): GameContent {
     factions,
     troopTypes,
     characters,
+    campaign: {
+      settings: readJsonFile<StrategySettings>('strategy-settings.json'),
+      scenario: readJsonFile<Scenario>('scenario.json'),
+      events: readJsonFile<StoryEvent[]>('story-events.json'),
+    },
   };
 }
 
