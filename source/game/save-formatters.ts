@@ -1,0 +1,61 @@
+import type { SaveSlot, SaveSlotId } from '../contracts/save.ts';
+
+export type SaveSlotDisplay = {
+  slotId: SaveSlotId;
+  title: string;
+  status: SaveSlot['status'];
+  statusLabel: string;
+  detailText: string;
+  noteText: string;
+  isAutomatic: boolean;
+};
+
+export function formatSaveSlotTitle(slotId: SaveSlotId): string {
+  if (slotId === 'automatic') return '自動存檔';
+  const numberPart = slotId.replace('manual-', '');
+  return `欄位 ${numberPart}`;
+}
+
+export function formatSaveSlotDisplay(slot: SaveSlot): SaveSlotDisplay {
+  const title = formatSaveSlotTitle(slot.slotId);
+  const isAutomatic = slot.slotId === 'automatic';
+
+  if (slot.status === 'empty') {
+    return {
+      slotId: slot.slotId,
+      title,
+      status: 'empty',
+      statusLabel: '空白',
+      detailText: '尚無存檔資料',
+      noteText: '',
+      isAutomatic,
+    };
+  }
+
+  if (slot.status === 'damaged') {
+    return {
+      slotId: slot.slotId,
+      title,
+      status: 'damaged',
+      statusLabel: '損壞',
+      detailText: `存檔損壞：${slot.reason}`,
+      noteText: '',
+      isAutomatic,
+    };
+  }
+
+  const { summary } = slot;
+  return {
+    slotId: slot.slotId,
+    title,
+    status: 'ready',
+    statusLabel: '可讀取',
+    detailText: `第 ${summary.turn} 回合｜領國 ${summary.provinceCount} 國｜${summary.savedAt}`,
+    noteText: summary.note,
+    isAutomatic,
+  };
+}
+
+export function buildExportFileName(slotId: SaveSlotId): string {
+  return `tbs-save-${slotId}.json`;
+}

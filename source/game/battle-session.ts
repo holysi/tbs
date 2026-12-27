@@ -3,6 +3,7 @@ import type {
   BattleEngine,
   BattleEvent,
   BattleSetup,
+  BattleSide,
   BattleState,
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
@@ -44,6 +45,7 @@ export type BattleInteractionState =
 
 export type BattleSessionSnapshot = {
   battleId: number;
+  playerSide: BattleSide;
   state: BattleState;
   interaction: BattleInteractionState;
   turnSequence: number;
@@ -59,6 +61,7 @@ export type BattleSessionOptions = {
   battleEngine: BattleEngine;
   content: GameContent;
   setup: BattleSetup;
+  playerSide?: BattleSide;
   scheduler: BattleScheduler;
   initialEnemyDelayMilliseconds?: number;
   onChange: (snapshot: BattleSessionSnapshot) => void;
@@ -89,6 +92,7 @@ function describeError(error: unknown): string {
 
 export function createBattleSession(options: BattleSessionOptions): BattleSession {
   const { battleEngine, content, setup, scheduler, onChange } = options;
+  const playerSide: BattleSide = options.playerSide ?? 'attacker';
 
   let battleId = 0;
   let state: BattleState = {
@@ -159,7 +163,11 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
         state.outcome === null ? battleEngine.previewTurnOrder(state, content, 8) : [];
       cachedCommands =
         state.outcome === null ? battleEngine.listCommands(state, content) : [];
-      cachedSummary = summarizeAvailableCommands(state, cachedCommands, content);
+      const baseSummary = summarizeAvailableCommands(state, cachedCommands, content);
+      cachedSummary = {
+        ...baseSummary,
+        canRetreat: playerSide === 'attacker' && baseSummary.canRetreat,
+      };
       if (interaction.phase === 'selecting-target') {
         cachedTargets = buildTargetOptions(
           state,
@@ -181,6 +189,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   function buildSnapshot(): BattleSessionSnapshot {
     return {
       battleId,
+      playerSide,
       state,
       interaction,
       turnSequence,
@@ -203,7 +212,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     for (const event of events) {
       const entry: BattleLogEntry = {
         id: nextLogId,
-        text: formatBattleEvent(event, state.units, content),
+        text: formatBattleEvent(event, state.units, content, playerSide),
       };
       nextLogId += 1;
       logEntries = [entry, ...logEntries];
@@ -255,7 +264,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       enterError(new Error('找不到下一支可行動的部隊'));
       return;
     }
-    if (activeUnit.side === 'defender') {
+    if (activeUnit.side !== playerSide) {
       interaction = { phase: 'enemy-waiting' };
       emitChange();
       if (!disposed && interaction.phase === 'enemy-waiting') {
@@ -312,7 +321,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       return false;
     }
     const activeUnit = state.units.find((unit) => unit.unitId === state.activeUnitId);
-    return activeUnit !== undefined && activeUnit.side === 'attacker';
+    return activeUnit !== undefined && activeUnit.side === playerSide;
   }
 
   return {
@@ -379,6 +388,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     },
 
     requestRetreat(): boolean {
+      if (playerSide !== 'attacker') return false;
       if (!canAcceptPlayerAction()) return false;
       if (!cachedSummary.canRetreat) return false;
       interaction = { phase: 'confirming-retreat' };
@@ -395,6 +405,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     },
 
     confirmRetreat(expectedTurnSequence: number): boolean {
+      if (playerSide !== 'attacker') return false;
       if (!canAcceptPlayerAction(expectedTurnSequence)) return false;
       if (interaction.phase !== 'confirming-retreat') return false;
       if (!cachedSummary.canRetreat) return false;
