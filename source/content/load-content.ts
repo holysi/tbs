@@ -1,3 +1,6 @@
+import { checkScenario } from './scenario.ts';
+import { scenarioFields, strategySettings } from './strategy-fields.ts';
+import { eventFields, resolveEvents } from './story-events.ts';
 import type { ContentLoadResult, ContentProblem } from '../contracts/content.ts';
 import { character, faction, manifest, settings, troopType } from './content-fields.ts';
 import { isRecord, reporter, type Report } from './validation.ts';
@@ -84,8 +87,22 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
 
   if (!troopTypes.length) reporter(problems, 'troop-types.json', '整份檔案')('清單', '沒有可用兵種');
   if (!characters.length) reporter(problems, 'characters.json', '整份檔案')('清單', '沒有可用武將');
+  async function loadCampaign() {
+    const configuration = await read('strategy-settings.json');
+    const data = await read('scenario.json');
+    const report = reporter(problems, 'scenario.json', entryName(data, 0));
+    const scenario = data === undefined ? undefined : scenarioFields(data, report, '');
+    const settings = configuration === undefined ? undefined :
+      strategySettings(configuration, reporter(problems, 'strategy-settings.json', '第 1 筆'), '');
+    const characterIds = new Set(characters.map(character => character.id));
+    if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
+    const provinces = new Set(scenario.provinces.map(province => province.id));
+    const events = await list('story-events.json', eventFields(provinces, characterIds));
+    return { settings, scenario, events: resolveEvents(events, problems) };
+  }
+
   const content = header && battleSettings && troopTypes.length && characters.length
-    ? { ...header, battleSettings, factions, troopTypes, characters }
+    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure: null }
     : null;
   return { content, problems };
 }
