@@ -7,12 +7,14 @@ import type {
   StrategyEvent,
   StrategyState,
 } from '../contracts/strategy.ts';
+import { countSpiritStones } from './adventure-formatters.ts';
 import { formatInteger } from './battle-formatters.ts';
 
 export type TopBarDisplay = {
   turnText: string;
   actionPointsText: string;
   goldText: string;
+  spiritStoneText: string | null;
   powerText: string;
   costText: string;
   incomeText: string;
@@ -113,6 +115,25 @@ function findTroopType(content: GameContent, troopTypeId: string): TroopType | u
   return content.troopTypes.find((entry) => entry.id === troopTypeId);
 }
 
+function findItemName(content: GameContent, itemId: string): string {
+  return content.adventure?.items.find((entry) => entry.id === itemId)?.name ?? itemId;
+}
+
+function findDungeonName(content: GameContent, dungeonId: string): string {
+  return content.adventure?.dungeons.find((entry) => entry.id === dungeonId)?.name ?? dungeonId;
+}
+
+function findPictureName(content: GameContent, pictureId: string): string {
+  return content.adventure?.pictures.find((entry) => entry.id === pictureId)?.name ?? pictureId;
+}
+
+function findPersonalSkillName(content: GameContent, personalSkillId: string): string {
+  return (
+    content.adventure?.personalSkills.find((entry) => entry.id === personalSkillId)?.name ??
+    personalSkillId
+  );
+}
+
 export function formatAbilityLabel(ability: AbilityName): string {
   return abilityLabels[ability];
 }
@@ -151,11 +172,18 @@ export function buildTopBarDisplay(
   strategyEngine: StrategyEngine,
 ): TopBarDisplay {
   const campaign = content.campaign;
+  const spiritStoneInfo = countSpiritStones(state, content);
+  const spiritStoneText =
+    spiritStoneInfo === null
+      ? null
+      : `${spiritStoneInfo.label} ${formatInteger(spiritStoneInfo.count)}`;
+
   if (campaign === null) {
     return {
       turnText: `第 ${state.turn} 回合`,
       actionPointsText: `行動點 ${state.actionPoints}`,
       goldText: '金錢 0',
+      spiritStoneText,
       powerText: '國力 0',
       costText: '總 COST 0 / 0',
       incomeText: '預計收入 +0',
@@ -171,6 +199,7 @@ export function buildTopBarDisplay(
     turnText: `第 ${state.turn} / ${settings.finalTurn} 回合`,
     actionPointsText: `行動點 ${state.actionPoints} / ${settings.actionPointsPerTurn}`,
     goldText: `金錢 ${formatInteger(summary.gold)}`,
+    spiritStoneText,
     powerText: `國力 ${formatInteger(summary.power)}`,
     costText: `總 COST ${formatInteger(summary.totalCost)} / ${formatInteger(summary.power)}`,
     incomeText: `預計收入 +${formatInteger(summary.expectedIncome)}`,
@@ -281,6 +310,83 @@ export function formatStrategyEvent(
       return firstSpeaker !== ''
         ? `展開劇情對話（${firstSpeaker}等人，共 ${event.lines.length} 句）。`
         : `展開劇情旁白（共 ${event.lines.length} 句）。`;
+    }
+    case 'choice-offered':
+      return `劇情選項：${event.prompt}`;
+    case 'picture-unlocked':
+      return `解鎖獎勵圖片：「${findPictureName(content, event.pictureId)}」。`;
+    case 'ability-raised': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      return `${officerName}的${formatAbilityLabel(event.ability)} +${formatInteger(event.amount)}。`;
+    }
+    case 'troop-limit-raised': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      return `${officerName}的兵力上限 +${formatInteger(event.amount)}。`;
+    }
+    case 'skill-learned': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      const skillName = findPersonalSkillName(content, event.personalSkillId);
+      return `${officerName}習得個人技能「${skillName}」。`;
+    }
+    case 'exploration-failed': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      const officerName = findOfficerName(state, content, event.officerId);
+      return `${officerName}探索「${provinceName}」未有斬獲，獲得 ${formatInteger(event.gold)} 金。`;
+    }
+    case 'dungeon-discovered': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      const dungeonName = findDungeonName(content, event.dungeonId);
+      return `在「${provinceName}」發現迷宮「${dungeonName}」！`;
+    }
+    case 'items-gained': {
+      const itemSummary = event.items
+        .map((entry) => `${findItemName(content, entry.itemId)} ×${formatInteger(entry.count)}`)
+        .join('、');
+      return `獲得道具：${itemSummary}。`;
+    }
+    case 'item-used': {
+      const itemName = findItemName(content, event.itemId);
+      if (event.officerId !== null) {
+        const officerName = findOfficerName(state, content, event.officerId);
+        return `對${officerName}使用了「${itemName}」。`;
+      }
+      return `使用了「${itemName}」。`;
+    }
+    case 'item-equipped': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      const itemName = findItemName(content, event.itemId);
+      return `${officerName}裝備了「${itemName}」。`;
+    }
+    case 'item-unequipped': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      const itemName = findItemName(content, event.itemId);
+      return `${officerName}卸除了「${itemName}」。`;
+    }
+    case 'item-bought': {
+      const itemName = findItemName(content, event.itemId);
+      const currencyUnit = event.currency === 'gold' ? '金' : '顆靈石';
+      return `購入「${itemName}」（花費 ${formatInteger(event.price)} ${currencyUnit}）。`;
+    }
+    case 'familiarity-raised': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      return `${officerName}的熟悉度 +${formatInteger(event.amount)}。`;
+    }
+    case 'permit-triggered': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      const targetName = findOfficerName(state, content, event.targetOfficerId);
+      return `${officerName}觸發作戰許可證襲擊${targetName}（敵損 ${formatInteger(event.targetTroopsLost)} 人，我損 ${formatInteger(event.ownTroopsLost)} 人）。`;
+    }
+    case 'dungeon-finished': {
+      const dungeonName = findDungeonName(content, event.dungeonId);
+      if (event.result === 'cleared') {
+        return event.isFirstClear
+          ? `迷宮「${dungeonName}」首次通關，參戰武將等級提升！`
+          : `迷宮「${dungeonName}」再次通關。`;
+      }
+      if (event.result === 'left') {
+        return `帶著戰利品離開迷宮「${dungeonName}」。`;
+      }
+      return `迷宮「${dungeonName}」探索失敗，失去本次戰利品。`;
     }
     case 'gold-gained':
       return `獲得額外資金 ${formatInteger(event.amount)} 金。`;

@@ -119,9 +119,36 @@ test('格式化全部 18 種戰略事件文字', () => {
       kind: 'dialogue-shown',
       eventId: 'arrival-in-owari',
       lines: [{ characterId: 'oda-nobunaga', speakerName: '織田信長', text: '測試' }],
+      background: '',
     },
     { kind: 'gold-gained', amount: 200 },
     { kind: 'campaign-ended', outcome: { result: 'victory', reason: 'unified' } },
+    {
+      kind: 'choice-offered',
+      eventId: 'nobunaga-acquaintance',
+      prompt: '你的回答是？',
+      choices: [],
+    },
+    { kind: 'picture-unlocked', pictureId: 'nobunaga-market' },
+    { kind: 'ability-raised', officerId: 'oda-nobunaga', ability: 'intellect', amount: 1 },
+    { kind: 'troop-limit-raised', officerId: 'oda-nobunaga', amount: 300 },
+    { kind: 'skill-learned', officerId: 'oda-nobunaga', personalSkillId: 'demon-king-command' },
+    { kind: 'exploration-failed', provinceId: 'owari', officerId: 'kinoshita-hideyoshi', gold: 50 },
+    { kind: 'dungeon-discovered', provinceId: 'owari', dungeonId: 'abandoned-mine' },
+    { kind: 'items-gained', items: [{ itemId: 'spirit-stone', count: 2 }] },
+    { kind: 'item-used', itemId: 'ration-pills', officerId: 'oda-nobunaga' },
+    { kind: 'item-equipped', itemId: 'fine-sword', officerId: 'oda-nobunaga' },
+    { kind: 'item-unequipped', itemId: 'fine-sword', officerId: 'oda-nobunaga' },
+    { kind: 'item-bought', itemId: 'healing-salve', currency: 'gold', price: 60 },
+    { kind: 'familiarity-raised', officerId: 'oda-nobunaga', amount: 15 },
+    {
+      kind: 'permit-triggered',
+      officerId: 'oda-nobunaga',
+      targetOfficerId: 'matsudaira-motoyasu',
+      targetTroopsLost: 500,
+      ownTroopsLost: 100,
+    },
+    { kind: 'dungeon-finished', dungeonId: 'abandoned-mine', result: 'cleared', isFirstClear: true },
   ];
 
   const texts = events.map((event) => formatStrategyEvent(event, state, content));
@@ -149,6 +176,21 @@ test('格式化全部 18 種戰略事件文字', () => {
   assert.match(texts[21] ?? '', /織田信長|對話/);
   assert.match(texts[22] ?? '', /200/);
   assert.match(texts[23] ?? '', /統一/);
+  assert.match(texts[24] ?? '', /選項|你的回答是/);
+  assert.match(texts[25] ?? '', /市集的微服私訪/);
+  assert.match(texts[26] ?? '', /織田信長.*知.*\+1/);
+  assert.match(texts[27] ?? '', /織田信長.*300/);
+  assert.match(texts[28] ?? '', /織田信長.*第六天魔王/);
+  assert.match(texts[29] ?? '', /木下秀吉.*尾張.*50/);
+  assert.match(texts[30] ?? '', /尾張.*廢棄礦坑/);
+  assert.match(texts[31] ?? '', /靈石.*2/);
+  assert.match(texts[32] ?? '', /織田信長.*兵糧丸/);
+  assert.match(texts[33] ?? '', /織田信長.*名刀/);
+  assert.match(texts[34] ?? '', /織田信長.*卸除.*名刀/);
+  assert.match(texts[35] ?? '', /傷藥.*60/);
+  assert.match(texts[36] ?? '', /織田信長.*熟悉度.*15/);
+  assert.match(texts[37] ?? '', /織田信長.*松平元康.*500/);
+  assert.match(texts[38] ?? '', /廢棄礦坑.*通關/);
 });
 
 test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {

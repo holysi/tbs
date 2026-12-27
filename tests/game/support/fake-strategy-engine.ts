@@ -1,5 +1,11 @@
+import type {
+  DungeonRunSetup,
+  DungeonRunState,
+  ItemStack,
+} from '../../../source/contracts/adventure.ts';
 import type { BattlePosition, BattleSetup, BattleSide, BattleState } from '../../../source/contracts/battle.ts';
-import type { GameContent, TroopType } from '../../../source/contracts/content.ts';
+import type { AbilityScores, GameContent, TroopType } from '../../../source/contracts/content.ts';
+import type { DuelFighterSetup } from '../../../source/contracts/duel.ts';
 import type {
   FactionState,
   FactionSummary,
@@ -25,16 +31,72 @@ function findTroopType(content: GameContent, troopTypeId: string): TroopType | u
   return content.troopTypes.find((entry) => entry.id === troopTypeId);
 }
 
+function clampAbility(value: number): number {
+  return Math.max(0, Math.min(9, value));
+}
+
+function addInventoryItem(inventory: ItemStack[], itemId: string, count: number): void {
+  if (count <= 0) return;
+  const existing = inventory.find((entry) => entry.itemId === itemId);
+  if (existing !== undefined) {
+    existing.count += count;
+    return;
+  }
+  inventory.push({ itemId, count });
+}
+
+function removeInventoryItem(inventory: ItemStack[], itemId: string, count: number): boolean {
+  const existing = inventory.find((entry) => entry.itemId === itemId);
+  if (existing === undefined || existing.count < count) return false;
+  existing.count -= count;
+  if (existing.count === 0) {
+    const index = inventory.indexOf(existing);
+    if (index >= 0) inventory.splice(index, 1);
+  }
+  return true;
+}
+
+function findCurrencyItemId(content: GameContent): string | null {
+  return content.adventure?.items.find((entry) => entry.effect.kind === 'currency')?.id ?? null;
+}
+
+function countInventoryItem(inventory: ItemStack[], itemId: string): number {
+  return inventory.find((entry) => entry.itemId === itemId)?.count ?? 0;
+}
+
+function calculateAbilitiesWithEquipment(officer: OfficerState, content: GameContent): AbilityScores {
+  const result: AbilityScores = { ...officer.abilities };
+  if (content.adventure === null) return result;
+  const equippedIds = [officer.equipment.singleItemId, officer.equipment.specialItemId];
+  for (const itemId of equippedIds) {
+    if (itemId === null) continue;
+    const item = content.adventure.items.find((entry) => entry.id === itemId);
+    if (item === undefined || item.effect.kind !== 'equip-abilities') continue;
+    if (item.effect.abilities.attack !== undefined) {
+      result.attack = clampAbility(result.attack + item.effect.abilities.attack);
+    }
+    if (item.effect.abilities.defense !== undefined) {
+      result.defense = clampAbility(result.defense + item.effect.abilities.defense);
+    }
+    if (item.effect.abilities.intellect !== undefined) {
+      result.intellect = clampAbility(result.intellect + item.effect.abilities.intellect);
+    }
+    if (item.effect.abilities.speed !== undefined) {
+      result.speed = clampAbility(result.speed + item.effect.abilities.speed);
+    }
+  }
+  return result;
+}
+
 function calculateOfficerStrength(officer: OfficerState, content: GameContent): number {
   const troopType = findTroopType(content, officer.troopTypeId);
   if (troopType === undefined || officer.troops <= 0) return 0;
+  const abilities = calculateAbilitiesWithEquipment(officer, content);
   const bonus = content.battleSettings.abilityBonusPerPoint;
   const attackScore =
-    troopType.attackAbility === 'intellect'
-      ? officer.abilities.intellect
-      : officer.abilities.attack;
+    troopType.attackAbility === 'intellect' ? abilities.intellect : abilities.attack;
   const effectiveAttack = troopType.attack * (1 + attackScore * bonus);
-  const effectiveDefense = troopType.defense * (1 + officer.abilities.defense * bonus);
+  const effectiveDefense = troopType.defense * (1 + abilities.defense * bonus);
   return Math.round(officer.troops * (effectiveAttack + effectiveDefense));
 }
 
@@ -48,6 +110,16 @@ function listAvailableForFaction(state: StrategyState, factionId: string): Offic
       officer.factionId === factionId &&
       officer.status === 'serving' &&
       officer.troops > 0 &&
+      officer.availableFromTurn <= state.turn &&
+      !officer.hasActed,
+  );
+}
+
+function listDungeonEligibleForFaction(state: StrategyState, factionId: string): OfficerState[] {
+  return state.officers.filter(
+    (officer) =>
+      officer.factionId === factionId &&
+      officer.status === 'serving' &&
       officer.availableFromTurn <= state.turn &&
       !officer.hasActed,
   );
@@ -91,6 +163,7 @@ export type FakeStrategyHooks = {
   enemyAttackOnEndTurn?: boolean;
   secondEnemyAttackAfterDefense?: boolean;
   failCommandMessage?: string;
+  explorationSucceeds?: boolean;
 };
 
 export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): StrategyEngine {
@@ -139,6 +212,15 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           troopLimit: character.startingTroopLimit,
           hasActed: false,
           availableFromTurn: 1,
+          personalSkillId: character.personalSkillId,
+          familiarity: 0,
+          lastInteractionTurn: 0,
+          abilityItemUses: 0,
+          equipment: {
+            singleItemId: null,
+            specialItemId: null,
+            isPermitEnabled: true,
+          },
         };
       });
 
@@ -160,6 +242,15 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           troopLimit: anonymous.troopLimit,
           hasActed: false,
           availableFromTurn: 1,
+          personalSkillId: '',
+          familiarity: 0,
+          lastInteractionTurn: 0,
+          abilityItemUses: 0,
+          equipment: {
+            singleItemId: null,
+            specialItemId: null,
+            isPermitEnabled: true,
+          },
         });
       }
 
@@ -178,6 +269,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
               kind: 'dialogue-shown',
               eventId: story.id,
               lines: result.lines.map((line) => ({ ...line })),
+              background: result.background,
             });
           }
         }
@@ -196,6 +288,13 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           finishedEventIds,
           waitingEnemyFactionIds: [],
           pendingBattle: null,
+          pendingDungeon: null,
+          inventory: [],
+          discoveryProgress: [],
+          knownDungeonIds: [],
+          clearedDungeonIds: [],
+          storyChoices: [],
+          unlockedPictureIds: [],
           outcome: null,
         },
         events,
@@ -210,6 +309,25 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       }
       if (hooks.failCommandMessage !== undefined) {
         return { isAllowed: false, reason: hooks.failCommandMessage };
+      }
+
+      if (command.kind === 'record-choice') {
+        const story = campaign.events.find((entry) => entry.id === command.eventId);
+        if (story === undefined) {
+          return { isAllowed: false, reason: '找不到對應的事件' };
+        }
+        if (state.storyChoices.some((entry) => entry.eventId === command.eventId)) {
+          return { isAllowed: false, reason: '此事件已記錄過選項' };
+        }
+        const choiceExists = story.results.some(
+          (result) =>
+            result.kind === 'offer-choice' &&
+            result.choices.some((choice) => choice.id === command.choiceId),
+        );
+        if (!choiceExists) {
+          return { isAllowed: false, reason: '找不到對應的選項' };
+        }
+        return { isAllowed: true };
       }
 
       if (command.kind === 'choose-defenders') {
@@ -257,8 +375,216 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         return { isAllowed: true };
       }
 
+      if (
+        command.kind === 'use-item' ||
+        command.kind === 'equip' ||
+        command.kind === 'unequip' ||
+        command.kind === 'set-permit-enabled' ||
+        command.kind === 'buy-item'
+      ) {
+        if (content.adventure === null) {
+          return { isAllowed: false, reason: '冒險內容未載入，無法執行此操作' };
+        }
+        if (command.kind === 'buy-item') {
+          const item = content.adventure.items.find((entry) => entry.id === command.itemId);
+          if (item === undefined) return { isAllowed: false, reason: '找不到此道具' };
+          if (command.currency === 'gold') {
+            if (item.goldPrice === null) return { isAllowed: false, reason: '此道具不可使用金錢購買' };
+            if (playerFaction.gold < item.goldPrice) return { isAllowed: false, reason: '金錢不足' };
+            return { isAllowed: true };
+          }
+          if (item.spiritStonePrice === null) {
+            return { isAllowed: false, reason: '此道具不可使用靈石兌換' };
+          }
+          const currencyId = findCurrencyItemId(content);
+          const stones = currencyId === null ? 0 : countInventoryItem(state.inventory, currencyId);
+          if (stones < item.spiritStonePrice) return { isAllowed: false, reason: '靈石不足' };
+          return { isAllowed: true };
+        }
+
+        if (command.kind === 'use-item') {
+          const item = content.adventure.items.find((entry) => entry.id === command.itemId);
+          if (item === undefined) return { isAllowed: false, reason: '找不到此道具' };
+          if (countInventoryItem(state.inventory, command.itemId) <= 0) {
+            return { isAllowed: false, reason: '背包中沒有此道具' };
+          }
+          if (item.effect.kind === 'heal-in-duel') {
+            return { isAllowed: false, reason: '此道具只能在個人戰中使用' };
+          }
+          if (item.effect.kind === 'raise-all-familiarity') {
+            if (command.officerId !== null) return { isAllowed: false, reason: '此道具不需指定武將' };
+            return { isAllowed: true };
+          }
+          if (item.effect.kind === 'fill-troops') {
+            const officer = state.officers.find(
+              (entry) =>
+                entry.officerId === command.officerId &&
+                entry.factionId === scenario.playerFactionId &&
+                entry.status === 'serving',
+            );
+            if (officer === undefined) return { isAllowed: false, reason: '請選擇我方武將' };
+            if (officer.troops >= officer.troopLimit) return { isAllowed: false, reason: '兵力已滿' };
+            return { isAllowed: true };
+          }
+          if (item.effect.kind === 'raise-ability') {
+            const officer = state.officers.find(
+              (entry) =>
+                entry.officerId === command.officerId &&
+                entry.factionId === scenario.playerFactionId &&
+                entry.status === 'serving',
+            );
+            if (officer === undefined) return { isAllowed: false, reason: '請選擇我方武將' };
+            if (command.ability === null) return { isAllowed: false, reason: '請選擇要提升的能力' };
+            if (officer.abilityItemUses >= item.effect.usesPerOfficer) {
+              return { isAllowed: false, reason: '此武將已達道具強化次數上限' };
+            }
+            if (officer.abilities[command.ability] >= 9) {
+              return { isAllowed: false, reason: '該項能力已達上限 9' };
+            }
+            return { isAllowed: true };
+          }
+          return { isAllowed: false, reason: '此道具無法直接使用' };
+        }
+
+        if (command.kind === 'equip') {
+          const item = content.adventure.items.find((entry) => entry.id === command.itemId);
+          if (item === undefined) return { isAllowed: false, reason: '找不到此裝備' };
+          if (countInventoryItem(state.inventory, command.itemId) <= 0) {
+            return { isAllowed: false, reason: '背包中沒有此裝備' };
+          }
+          const officer = state.officers.find(
+            (entry) =>
+              entry.officerId === command.officerId &&
+              entry.factionId === scenario.playerFactionId &&
+              entry.status === 'serving',
+          );
+          if (officer === undefined) return { isAllowed: false, reason: '請選擇我方武將' };
+          if (item.effect.kind === 'equip-abilities') {
+            if (officer.equipment.singleItemId !== null) {
+              const current = content.adventure.items.find(
+                (entry) => entry.id === officer.equipment.singleItemId,
+              );
+              if (current?.effect.kind === 'equip-abilities' && current.effect.isPermanent) {
+                return { isAllowed: false, reason: '目前已裝備不可卸除的裝備，無法替換' };
+              }
+            }
+            return { isAllowed: true };
+          }
+          if (item.effect.kind === 'army-bonus') {
+            return { isAllowed: true };
+          }
+          if (item.effect.kind === 'battle-permit') {
+            if (item.effect.troopTypeId !== officer.troopTypeId) {
+              return { isAllowed: false, reason: '兵種與作戰許可證不相符' };
+            }
+            return { isAllowed: true };
+          }
+          return { isAllowed: false, reason: '此道具不可裝備' };
+        }
+
+        if (command.kind === 'unequip') {
+          const officer = state.officers.find(
+            (entry) =>
+              entry.officerId === command.officerId &&
+              entry.factionId === scenario.playerFactionId &&
+              entry.status === 'serving',
+          );
+          if (officer === undefined) return { isAllowed: false, reason: '找不到我方武將' };
+          const equippedId =
+            command.slot === 'single'
+              ? officer.equipment.singleItemId
+              : officer.equipment.specialItemId;
+          if (equippedId === null) return { isAllowed: false, reason: '該欄位目前沒有裝備' };
+          const equippedItem = content.adventure.items.find((entry) => entry.id === equippedId);
+          if (equippedItem?.effect.kind === 'equip-abilities' && equippedItem.effect.isPermanent) {
+            return { isAllowed: false, reason: '此裝備不可卸除' };
+          }
+          return { isAllowed: true };
+        }
+
+        const officer = state.officers.find(
+          (entry) =>
+            entry.officerId === command.officerId &&
+            entry.factionId === scenario.playerFactionId &&
+            entry.status === 'serving',
+        );
+        if (officer === undefined) return { isAllowed: false, reason: '找不到我方武將' };
+        const specialItem = content.adventure.items.find(
+          (entry) => entry.id === officer.equipment.specialItemId,
+        );
+        if (specialItem?.effect.kind !== 'battle-permit') {
+          return { isAllowed: false, reason: '此武將未裝備作戰許可證' };
+        }
+        return { isAllowed: true };
+      }
+
       if (state.actionPoints <= 0) {
         return { isAllowed: false, reason: '剩餘行動點數不足' };
+      }
+
+      if (command.kind === 'explore') {
+        if (content.adventure === null) {
+          return { isAllowed: false, reason: '冒險內容未載入，無法探索' };
+        }
+        const province = state.provinces.find((entry) => entry.provinceId === command.provinceId);
+        if (province === undefined || province.factionId !== scenario.playerFactionId) {
+          return { isAllowed: false, reason: '只能探索我方領國' };
+        }
+        const available = engine.listAvailableOfficerIds(state, scenario.playerFactionId);
+        if (!available.includes(command.officerId)) {
+          return { isAllowed: false, reason: '此武將目前無法探索' };
+        }
+        return { isAllowed: true };
+      }
+
+      if (command.kind === 'enter-dungeon') {
+        if (content.adventure === null) {
+          return { isAllowed: false, reason: '冒險內容未載入，無法進入迷宮' };
+        }
+        const dungeon = content.adventure.dungeons.find((entry) => entry.id === command.dungeonId);
+        if (dungeon === undefined || !state.knownDungeonIds.includes(dungeon.id)) {
+          return { isAllowed: false, reason: '尚未發現此迷宮' };
+        }
+        const province = state.provinces.find((entry) => entry.provinceId === dungeon.provinceId);
+        if (province === undefined || province.factionId !== scenario.playerFactionId) {
+          return { isAllowed: false, reason: '迷宮所在領國目前不屬我方' };
+        }
+        if (command.officerIds.length === 0 || command.officerIds.length > 3) {
+          return { isAllowed: false, reason: '進入迷宮需指派 1 到 3 名武將' };
+        }
+        const eligibleIds = new Set(
+          listDungeonEligibleForFaction(state, scenario.playerFactionId).map(
+            (entry) => entry.officerId,
+          ),
+        );
+        const seen = new Set<string>();
+        for (const officerId of command.officerIds) {
+          if (seen.has(officerId) || !eligibleIds.has(officerId)) {
+            return { isAllowed: false, reason: '包含不可進入迷宮或重複的武將' };
+          }
+          seen.add(officerId);
+        }
+        return { isAllowed: true };
+      }
+
+      if (command.kind === 'interact') {
+        if (content.adventure === null) {
+          return { isAllowed: false, reason: '冒險內容未載入，無法互動' };
+        }
+        const officer = state.officers.find(
+          (entry) =>
+            entry.officerId === command.officerId &&
+            entry.factionId === scenario.playerFactionId &&
+            entry.status === 'serving',
+        );
+        if (officer === undefined) return { isAllowed: false, reason: '找不到可互動的我方武將' };
+        if (officer.lastInteractionTurn === state.turn) {
+          return { isAllowed: false, reason: '本回合已與此武將互動過' };
+        }
+        if (officer.familiarity >= content.adventure.settings.maximumFamiliarity) {
+          return { isAllowed: false, reason: '熟悉度已達上限' };
+        }
+        return { isAllowed: true };
       }
 
       if (command.kind === 'attack') {
@@ -327,6 +653,200 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       const next = cloneState(state);
       const playerFaction = next.factions.find((entry) => entry.factionId === scenario.playerFactionId)!;
       const events: StrategyEvent[] = [];
+
+      if (command.kind === 'record-choice') {
+        next.storyChoices.push({ eventId: command.eventId, choiceId: command.choiceId });
+        return { state: next, events };
+      }
+
+      if (command.kind === 'explore') {
+        const adventure = content.adventure!;
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        next.actionPoints -= 1;
+        officer.hasActed = true;
+        const succeeded = hooks.explorationSucceeds !== false;
+        if (!succeeded) {
+          playerFaction.gold += adventure.settings.explorationFailureGold;
+          events.push({
+            kind: 'exploration-failed',
+            provinceId: command.provinceId,
+            officerId: officer.officerId,
+            gold: adventure.settings.explorationFailureGold,
+          });
+          return { state: next, events };
+        }
+        const provinceList = adventure.discoveries.find(
+          (entry) => entry.provinceId === command.provinceId,
+        );
+        let progress = next.discoveryProgress.find((entry) => entry.provinceId === command.provinceId);
+        if (progress === undefined) {
+          progress = { provinceId: command.provinceId, foundCount: 0 };
+          next.discoveryProgress.push(progress);
+        }
+        const discovery = provinceList?.discoveries[progress.foundCount];
+        if (discovery === undefined) {
+          playerFaction.gold += adventure.settings.explorationExhaustedGold;
+          events.push({ kind: 'gold-gained', amount: adventure.settings.explorationExhaustedGold });
+          return { state: next, events };
+        }
+        progress.foundCount += 1;
+        if (discovery.kind === 'dungeon') {
+          if (!next.knownDungeonIds.includes(discovery.dungeonId)) {
+            next.knownDungeonIds.push(discovery.dungeonId);
+          }
+          events.push({
+            kind: 'dungeon-discovered',
+            provinceId: command.provinceId,
+            dungeonId: discovery.dungeonId,
+          });
+        } else if (discovery.kind === 'item') {
+          addInventoryItem(next.inventory, discovery.itemId, discovery.count);
+          events.push({
+            kind: 'items-gained',
+            items: [{ itemId: discovery.itemId, count: discovery.count }],
+          });
+        } else {
+          playerFaction.gold += discovery.amount;
+          events.push({ kind: 'gold-gained', amount: discovery.amount });
+        }
+        return { state: next, events };
+      }
+
+      if (command.kind === 'enter-dungeon') {
+        next.actionPoints -= 1;
+        for (const officerId of command.officerIds) {
+          const officer = next.officers.find((entry) => entry.officerId === officerId);
+          if (officer !== undefined) officer.hasActed = true;
+        }
+        next.phase = 'dungeon';
+        next.pendingDungeon = {
+          dungeonId: command.dungeonId,
+          officerIds: [...command.officerIds],
+        };
+        return { state: next, events };
+      }
+
+      if (command.kind === 'interact') {
+        const adventure = content.adventure!;
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        next.actionPoints -= 1;
+        officer.lastInteractionTurn = next.turn;
+        const previous = officer.familiarity;
+        officer.familiarity = Math.min(
+          adventure.settings.maximumFamiliarity,
+          officer.familiarity + adventure.settings.interactionFamiliarity,
+        );
+        const gained = officer.familiarity - previous;
+        if (gained > 0) {
+          events.push({ kind: 'familiarity-raised', officerId: officer.officerId, amount: gained });
+        }
+        return { state: next, events };
+      }
+
+      if (command.kind === 'buy-item') {
+        const adventure = content.adventure!;
+        const item = adventure.items.find((entry) => entry.id === command.itemId)!;
+        if (command.currency === 'gold') {
+          playerFaction.gold -= item.goldPrice!;
+          addInventoryItem(next.inventory, item.id, 1);
+          events.push({
+            kind: 'item-bought',
+            itemId: item.id,
+            currency: 'gold',
+            price: item.goldPrice!,
+          });
+        } else {
+          const currencyId = findCurrencyItemId(content)!;
+          removeInventoryItem(next.inventory, currencyId, item.spiritStonePrice!);
+          addInventoryItem(next.inventory, item.id, 1);
+          events.push({
+            kind: 'item-bought',
+            itemId: item.id,
+            currency: 'spirit-stone',
+            price: item.spiritStonePrice!,
+          });
+        }
+        return { state: next, events };
+      }
+
+      if (command.kind === 'use-item') {
+        const adventure = content.adventure!;
+        const item = adventure.items.find((entry) => entry.id === command.itemId)!;
+        removeInventoryItem(next.inventory, item.id, 1);
+        events.push({ kind: 'item-used', itemId: item.id, officerId: command.officerId });
+        if (item.effect.kind === 'fill-troops') {
+          const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+          officer.troops = officer.troopLimit;
+        } else if (item.effect.kind === 'raise-ability' && command.ability !== null) {
+          const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+          officer.abilities[command.ability] = clampAbility(
+            officer.abilities[command.ability] + item.effect.amount,
+          );
+          officer.abilityItemUses += 1;
+          events.push({
+            kind: 'ability-raised',
+            officerId: officer.officerId,
+            ability: command.ability,
+            amount: item.effect.amount,
+          });
+        } else if (item.effect.kind === 'raise-all-familiarity') {
+          for (const officer of next.officers) {
+            if (officer.factionId !== scenario.playerFactionId || officer.status !== 'serving') continue;
+            const before = officer.familiarity;
+            officer.familiarity = Math.min(
+              adventure.settings.maximumFamiliarity,
+              officer.familiarity + item.effect.amount,
+            );
+            const delta = officer.familiarity - before;
+            if (delta > 0) {
+              events.push({ kind: 'familiarity-raised', officerId: officer.officerId, amount: delta });
+            }
+          }
+        }
+        return { state: next, events };
+      }
+
+      if (command.kind === 'equip') {
+        const adventure = content.adventure!;
+        const item = adventure.items.find((entry) => entry.id === command.itemId)!;
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        removeInventoryItem(next.inventory, item.id, 1);
+        if (item.effect.kind === 'equip-abilities') {
+          if (officer.equipment.singleItemId !== null) {
+            addInventoryItem(next.inventory, officer.equipment.singleItemId, 1);
+          }
+          officer.equipment.singleItemId = item.id;
+        } else {
+          if (officer.equipment.specialItemId !== null) {
+            addInventoryItem(next.inventory, officer.equipment.specialItemId, 1);
+          }
+          officer.equipment.specialItemId = item.id;
+        }
+        events.push({ kind: 'item-equipped', itemId: item.id, officerId: officer.officerId });
+        return { state: next, events };
+      }
+
+      if (command.kind === 'unequip') {
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        const itemId =
+          command.slot === 'single'
+            ? officer.equipment.singleItemId!
+            : officer.equipment.specialItemId!;
+        if (command.slot === 'single') {
+          officer.equipment.singleItemId = null;
+        } else {
+          officer.equipment.specialItemId = null;
+        }
+        addInventoryItem(next.inventory, itemId, 1);
+        events.push({ kind: 'item-unequipped', itemId, officerId: officer.officerId });
+        return { state: next, events };
+      }
+
+      if (command.kind === 'set-permit-enabled') {
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        officer.equipment.isPermitEnabled = command.isEnabled;
+        return { state: next, events };
+      }
 
       if (command.kind === 'replenish') {
         const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
@@ -558,7 +1078,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
             characterId: officer.officerId,
             name: officer.name,
             troopTypeId: officer.troopTypeId,
-            abilities: { ...officer.abilities },
+            abilities: calculateAbilitiesWithEquipment(officer, content),
             troops: officer.troops,
             position: { ...placement.position },
           };
@@ -569,6 +1089,137 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         attacker: pending.playerSide === 'attacker' ? toUnits(playerPlacements) : toUnits(enemyPlacements),
         defender: pending.playerSide === 'defender' ? toUnits(playerPlacements) : toUnits(enemyPlacements),
       };
+    },
+
+    createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup {
+      if (content.adventure === null || state.phase !== 'dungeon' || state.pendingDungeon === null) {
+        throw new Error('目前沒有待進行的迷宮探索');
+      }
+      const adventure = content.adventure;
+      const settings = adventure.settings;
+      const fighters: DuelFighterSetup[] = state.pendingDungeon.officerIds.map((officerId) => {
+        const officer = state.officers.find((entry) => entry.officerId === officerId);
+        if (officer === undefined) {
+          throw new Error(`找不到迷宮武將：${officerId}`);
+        }
+        const abilities = calculateAbilitiesWithEquipment(officer, content);
+        const troopType = findTroopType(content, officer.troopTypeId);
+        const attackAbility =
+          troopType?.attackAbility === 'intellect' ? abilities.intellect : abilities.attack;
+        const character = content.characters.find((entry) => entry.id === officer.officerId);
+        const skill =
+          adventure.personalSkills.find((entry) => entry.id === officer.personalSkillId) ?? null;
+        const maximumHealth = settings.duelBaseHealth + officer.level * settings.duelHealthPerLevel;
+        return {
+          fighterId: officer.officerId,
+          name: officer.name,
+          portrait: character?.portrait ?? '',
+          maximumHealth,
+          health: maximumHealth,
+          attack:
+            settings.duelBaseAttack +
+            officer.level * settings.duelAttackPerLevel +
+            attackAbility * settings.duelAttackPerAbility,
+          defense: settings.duelBaseDefense + officer.level + abilities.defense,
+          wait: Math.max(1, settings.duelBaseWait - abilities.speed * settings.duelWaitPerSpeed),
+          skill,
+        };
+      });
+
+      const healingItems: ItemStack[] = state.inventory
+        .filter((stack) => {
+          const item = adventure.items.find((entry) => entry.id === stack.itemId);
+          return item?.effect.kind === 'heal-in-duel' && stack.count > 0;
+        })
+        .map((stack) => ({ ...stack }));
+
+      return {
+        dungeonId: state.pendingDungeon.dungeonId,
+        seed: (state.randomState + 17) >>> 0,
+        fighters,
+        healingItems,
+      };
+    },
+
+    finishDungeon(state: StrategyState, run: DungeonRunState, content: GameContent): StrategyStep {
+      if (
+        content.adventure === null ||
+        state.phase !== 'dungeon' ||
+        state.pendingDungeon === null ||
+        run.phase !== 'finished' ||
+        run.result === null ||
+        run.dungeonId !== state.pendingDungeon.dungeonId
+      ) {
+        throw new Error('目前無法結算此迷宮探索');
+      }
+      const campaign = requireCampaign(content);
+      const next = cloneState(state);
+      const events: StrategyEvent[] = [];
+
+      for (const used of run.usedItems) {
+        if (!removeInventoryItem(next.inventory, used.itemId, used.count)) {
+          throw new Error('迷宮消耗道具數量超過背包持有數量');
+        }
+      }
+      if (run.loot.length > 0) {
+        for (const item of run.loot) {
+          addInventoryItem(next.inventory, item.itemId, item.count);
+        }
+        events.push({ kind: 'items-gained', items: run.loot.map((entry) => ({ ...entry })) });
+      }
+
+      const isFirstClear =
+        run.result === 'cleared' && !next.clearedDungeonIds.includes(run.dungeonId);
+      if (isFirstClear) {
+        next.clearedDungeonIds.push(run.dungeonId);
+        for (const officerId of next.pendingDungeon!.officerIds) {
+          const officer = next.officers.find((entry) => entry.officerId === officerId);
+          if (officer === undefined || officer.level >= campaign.settings.maximumLevel) continue;
+          officer.level += 1;
+          officer.troopLimit += campaign.settings.troopLimitPerLevel;
+          let raisedAbility = null;
+          if (officer.level % 2 === 0 && officer.growthAbilities.length > 0) {
+            const ability =
+              officer.growthAbilities[Math.floor(officer.level / 2 - 1) % officer.growthAbilities.length]!;
+            if (officer.abilities[ability] < 9) {
+              officer.abilities[ability] += 1;
+              raisedAbility = ability;
+            }
+          }
+          events.push({
+            kind: 'level-gained',
+            officerId: officer.officerId,
+            level: officer.level,
+            ability: raisedAbility,
+          });
+        }
+      }
+
+      events.push({
+        kind: 'dungeon-finished',
+        dungeonId: run.dungeonId,
+        result: run.result,
+        isFirstClear,
+      });
+
+      next.pendingDungeon = null;
+      next.phase = 'player-actions';
+      next.randomState = (run.randomState + 1) >>> 0;
+      return { state: next, events };
+    },
+
+    calculateAbilities(officer: OfficerState, content: GameContent): AbilityScores {
+      return calculateAbilitiesWithEquipment(officer, content);
+    },
+
+    calculateExplorationChance(officer: OfficerState, content: GameContent): number {
+      if (content.adventure === null) return 0;
+      const settings = content.adventure.settings;
+      return Math.min(
+        1,
+        settings.explorationBaseChance +
+          officer.strategy.exploration * settings.explorationChancePerAbility,
+      );
     },
 
     finishBattle(state: StrategyState, battle: BattleState, content: GameContent): StrategyStep {

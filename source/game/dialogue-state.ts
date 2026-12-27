@@ -4,6 +4,7 @@ export type DialogueSegment = {
   eventId: string;
   title: string;
   lines: DialogueLine[];
+  background?: string;
 };
 
 export type DialogueQueue = {
@@ -14,11 +15,13 @@ export type DialogueQueue = {
 export type ActiveDialogueView = {
   eventId: string;
   title: string;
+  background: string;
   line: DialogueLine;
   lineNumber: number;
   totalLines: number;
   isLastLine: boolean;
   isNarration: boolean;
+  hasPortrait: boolean;
 };
 
 export function createDialogueQueue(): DialogueQueue {
@@ -39,6 +42,7 @@ export function enqueueDialogueSegment(
       {
         eventId: segment.eventId,
         title: segment.title,
+        background: segment.background ?? '',
         lines: segment.lines.map((line) => ({ ...line })),
       },
     ],
@@ -54,11 +58,13 @@ export function getCurrentDialogueView(queue: DialogueQueue): ActiveDialogueView
   return {
     eventId: segment.eventId,
     title: segment.title,
+    background: segment.background ?? '',
     line,
     lineNumber: queue.lineIndex + 1,
     totalLines: segment.lines.length,
     isLastLine: queue.lineIndex >= segment.lines.length - 1,
-    isNarration: line.characterId.trim() === '',
+    isNarration: line.speakerName.trim() === '',
+    hasPortrait: line.characterId.trim() !== '',
   };
 }
 
