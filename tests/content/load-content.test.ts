@@ -211,10 +211,11 @@ test('只略過無效的起始武將引用與無名武將', async () => {
   const scenario = JSON.parse(await readText('scenario.json'));
   scenario.startingFactions[0].characterIds.push('missing');
   const first = scenario.anonymousOfficers[0];
+  const validOfficers = scenario.anonymousOfficers.length;
   scenario.anonymousOfficers.push(first, { ...first, id: 'oda-nobunaga' }, { ...first, id: 'one', factionId: 'missing' },
     { ...first, id: 'two', troopTypeId: 'missing' }, null);
   const result = await replace('scenario.json', JSON.stringify(scenario));
-  assert.equal(result.content?.campaign?.scenario.anonymousOfficers.length, 4);
+  assert.equal(result.content?.campaign?.scenario.anonymousOfficers.length, validOfficers);
   assert.equal(result.content?.campaign?.scenario.startingFactions[0]?.characterIds.length, 3);
   assert.equal(result.problems.length, 6);
 });

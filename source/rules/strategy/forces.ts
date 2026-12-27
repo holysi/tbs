@@ -29,14 +29,15 @@ export function troopType(entry: OfficerState, content: GameContent) {
   return type;
 }
 
-export function strongest(state: StrategyState, factionId: string, content: GameContent) {
-  const { abilityBonusPerPoint, maximumUnitsPerSide } = content.battleSettings;
+export function strongest(state: StrategyState, factionId: string, content: GameContent,
+  limit = content.battleSettings.maximumUnitsPerSide) {
+  const { abilityBonusPerPoint } = content.battleSettings;
   return available(state, factionId).map(entry => {
     const type = troopType(entry, content);
     const attack = type.attack * (1 + entry.abilities[type.attackAbility] * abilityBonusPerPoint);
     const defense = type.defense * (1 + entry.abilities.defense * abilityBonusPerPoint);
     return { officerId: entry.officerId, strength: entry.troops * (attack + defense) };
-  }).sort((first, second) => second.strength - first.strength).slice(0, maximumUnitsPerSide);
+  }).sort((first, second) => second.strength - first.strength).slice(0, limit);
 }
 
 export function targets(state: StrategyState, factionId: string, content: GameContent) {

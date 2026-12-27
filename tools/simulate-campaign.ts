@@ -17,6 +17,9 @@ const content: GameContent = {
 const engine = createStrategyEngine(battleEngine);
 const player = content.campaign!.scenario.playerFactionId;
 
+const defendersToKeep = 3;
+const enoughStrengthShare = 1.3;
+
 function chooseAction(state: StrategyState): StrategyCommand {
   const officerIds = strongest(state, player, content).map(entry => entry.officerId);
   if (state.phase === 'choosing-defenders') return { kind: 'choose-defenders', officerIds };
@@ -29,11 +32,13 @@ function chooseAction(state: StrategyState): StrategyCommand {
     const troops = Math.min(entry.troopLimit - entry.troops, affordable);
     if (troops > 0) return { kind: 'replenish', officerId: entry.officerId, troops };
   }
-  const available = engine.listAvailableOfficerIds(state, player);
+  const available = strongest(state, player, content, state.officers.length);
   if (!available.length || !state.actionPoints) return { kind: 'end-turn' };
-  for (const captive of state.officers.filter(entry => entry.status === 'captive')) {
-    for (const officerId of available) {
-      const command: StrategyCommand = { kind: 'persuade', officerId, captiveId: captive.officerId };
+  const isSafe = state.turn + 1 < settings.enemyFirstAttackTurn;
+  const spare = isSafe || available.length > defendersToKeep ? available.at(-1)!.officerId : null;
+  if (spare) {
+    for (const captive of state.officers.filter(entry => entry.status === 'captive')) {
+      const command: StrategyCommand = { kind: 'persuade', officerId: spare, captiveId: captive.officerId };
       if (engine.checkCommand(state, command, content).isAllowed) return command;
     }
   }
@@ -41,8 +46,17 @@ function chooseAction(state: StrategyState): StrategyCommand {
     const { factionId } = state.provinces.find(entry => entry.provinceId === provinceId)!;
     return { provinceId, strength: engine.summarizeFaction(state, factionId, content).strength };
   }).sort((first, second) => first.strength - second.strength)[0];
-  if (weakest && summary.strength >= weakest.strength) return { kind: 'attack', provinceId: weakest.provinceId, officerIds };
-  if (summary.gold >= settings.constructionGold) return { kind: 'construct', officerId: available[0]! };
+  if (weakest && summary.strength >= weakest.strength) {
+    const team: string[] = [];
+    let strength = 0;
+    for (const entry of available.slice(0, content.battleSettings.maximumUnitsPerSide)) {
+      if (team.length && strength >= weakest.strength * enoughStrengthShare) break;
+      team.push(entry.officerId);
+      strength += entry.strength;
+    }
+    return { kind: 'attack', provinceId: weakest.provinceId, officerIds: team };
+  }
+  if (spare && summary.gold >= settings.constructionGold) return { kind: 'construct', officerId: spare };
   return { kind: 'end-turn' };
 }
 
