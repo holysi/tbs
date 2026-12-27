@@ -15,6 +15,10 @@
       "negotiation": 6,
       "construction": 6
     },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
@@ -34,6 +38,10 @@
       "negotiation": 8,
       "construction": 7
     },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
@@ -53,6 +61,10 @@
       "negotiation": 4,
       "construction": 4
     },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
@@ -72,6 +84,10 @@
       "negotiation": 7,
       "construction": 7
     },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
@@ -91,6 +107,10 @@
       "negotiation": 6,
       "construction": 7
     },
+    "growthAbilities": [
+      "defense",
+      "intellect"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
@@ -110,6 +130,10 @@
       "negotiation": 9,
       "construction": 6
     },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
@@ -129,6 +153,10 @@
       "negotiation": 6,
       "construction": 4
     },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
@@ -148,6 +176,10 @@
       "negotiation": 3,
       "construction": 2
     },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   }
