@@ -15,7 +15,7 @@
     "simulate:campaign": "node tools/simulate-campaign.ts",
     "simulate:dungeons": "node tools/simulate-dungeons.ts",
     "serve": "node tools/serve.ts",
-    "edit": "npm run build -- --noCheck && node tools/edit-content.ts",
+    "edit": "npm run build && node tools/edit-content.ts",
     "play": "npm run build && npm run serve"
   },
   "devDependencies": {

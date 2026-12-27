@@ -1,6 +1,8 @@
 import type { SaveStorage } from '../contracts/save.ts';
 import { loadContent } from '../content/load-content.ts';
 import { battleEngine } from '../rules/battle/battle-engine.ts';
+import { duelEngine } from '../rules/duel/duel-engine.ts';
+import { createDungeonEngine } from '../rules/dungeon/dungeon-engine.ts';
 import { createStrategyEngine } from '../rules/strategy/strategy-engine.ts';
 import { createSaveStore } from '../save/save-store.ts';
 import { startGame } from './start-game.ts';
@@ -30,6 +32,8 @@ const gameArea = document.querySelector<HTMLElement>('#game');
 if (gameArea !== null) {
   void startGame(gameArea, {
     battleEngine,
+    duelEngine,
+    dungeonEngine: createDungeonEngine(duelEngine),
     strategyEngine: createStrategyEngine(battleEngine),
     saveStore: createSaveStore(browserStorage, () => new Date().toISOString()),
     loadContent: () => loadContent(readText),
