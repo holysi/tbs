@@ -3,8 +3,8 @@
     "id": "mine-bandit",
     "name": "礦坑山賊",
     "portrait": "enemies/mine-bandit/portrait-normal.png",
-    "health": 60,
-    "attack": 14,
+    "health": 80,
+    "attack": 20,
     "defense": 5,
     "speed": 4,
     "personalSkillId": "wild-swing"
@@ -13,8 +13,8 @@
     "id": "iron-ogre",
     "name": "鐵鬼",
     "portrait": "enemies/iron-ogre/portrait-normal.png",
-    "health": 300,
-    "attack": 30,
+    "health": 420,
+    "attack": 44,
     "defense": 5,
     "speed": 3,
     "personalSkillId": "iron-storm"
@@ -33,8 +33,8 @@
     "id": "nine-tailed-fox",
     "name": "九尾妖狐",
     "portrait": "enemies/nine-tailed-fox/portrait-normal.png",
-    "health": 480,
-    "attack": 48,
+    "health": 560,
+    "attack": 50,
     "defense": 5,
     "speed": 6,
     "personalSkillId": "nine-tail-inferno"
