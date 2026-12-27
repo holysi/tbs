@@ -85,7 +85,7 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
   if (!troopTypes.length) reporter(problems, 'troop-types.json', '整份檔案')('清單', '沒有可用兵種');
   if (!characters.length) reporter(problems, 'characters.json', '整份檔案')('清單', '沒有可用武將');
   const content = header && battleSettings && troopTypes.length && characters.length
-    ? { ...header, battleSettings, factions, troopTypes, characters }
+    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: null }
     : null;
   return { content, problems };
 }

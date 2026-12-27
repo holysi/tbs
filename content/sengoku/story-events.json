@@ -1,0 +1,111 @@
+[
+  {
+    "id": "arrival-in-owari",
+    "name": "軍師上任",
+    "conditions": [
+      {
+        "kind": "turn-at-least",
+        "turn": 1
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "你就是新來的軍師？我不看出身，只看本事。"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "軍師大人別緊張，主公說話一向這麼直接。缺人跑腿的話，儘管找我！"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "我只關心一件事，什麼時候出陣？"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "東邊的今川、北邊的淺井，都以為尾張遲早是囊中之物。軍師，替我想想，該先讓誰嚇一跳。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mitsuhide-joins",
+    "name": "桔梗之客",
+    "conditions": [
+      {
+        "kind": "province-count-at-least",
+        "count": 2
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "在下明智光秀，略通兵法與陰陽之術。聽聞織田家以才取人，特來求見。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "你為何不去投靠更大的勢力？"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "大勢力只需要聽話的人。在下想看看，敢打破舊規矩的人能走多遠。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "有意思。軍師，他就交給你安排了。"
+          }
+        ]
+      },
+      {
+        "kind": "character-joins",
+        "characterId": "akechi-mitsuhide"
+      }
+    ]
+  },
+  {
+    "id": "halfway-to-unification",
+    "name": "天下的風向",
+    "conditions": [
+      {
+        "kind": "province-count-at-least",
+        "count": 3
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "三國在手！連市集的商人都改口稱讚主公了。"
+          },
+          {
+            "characterId": "oda-nobunaga",
+            "speakerName": "織田信長",
+            "text": "風向變了，敵人只會更拚命。別鬆懈。"
+          }
+        ]
+      },
+      {
+        "kind": "gain-gold",
+        "amount": 200
+      }
+    ]
+  }
+]
