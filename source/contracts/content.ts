@@ -60,6 +60,9 @@ export type BattleSettings = {
   randomMaximum: number;
   advantageMultiplier: number;
   counterMultiplier: number;
+  missChance: number;
+  criticalChance: number;
+  criticalMultiplier: number;
   waitReductionPerSpeed: number;
   actionsPerUnit: number;
   maximumUnitsPerSide: number;

@@ -943,6 +943,19 @@ button:focus-visible {
   border: 1.5px solid var(--gold-soft);
 }
 
+.unit-feedback-critical {
+  background: var(--ink-strong);
+  color: var(--gold-soft);
+  border: 2px solid var(--gold-soft);
+  font-size: 19px;
+}
+
+.unit-feedback-missed {
+  background: rgba(253, 251, 245, 0.96);
+  color: var(--ink-strong);
+  border: 1.5px dashed var(--ink-border);
+}
+
 .unit-feedback-counter {
   background: rgba(135, 94, 16, 0.95);
   color: var(--washi-card);

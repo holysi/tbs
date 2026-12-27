@@ -3,7 +3,7 @@ import { formatInteger } from './battle-formatters.ts';
 
 export const feedbackDurationMilliseconds = 900;
 
-export type UnitFeedbackKind = 'damage' | 'counter' | 'guard' | 'shield';
+export type UnitFeedbackKind = 'damage' | 'critical' | 'counter' | 'missed' | 'guard' | 'shield';
 
 export type UnitFeedbackItem = {
   id: number;
@@ -39,8 +39,16 @@ export function extractBattleFeedback(
       items.push({
         id: nextId,
         unitId: event.targetUnitId,
-        kind: event.isCounter ? 'counter' : 'damage',
-        text: `−${formatInteger(event.amount)}`,
+        kind: event.isCritical ? 'critical' : event.isCounter ? 'counter' : 'damage',
+        text: `${event.isCritical ? '爆擊 ' : ''}−${formatInteger(event.amount)}`,
+      });
+      nextId += 1;
+    } else if (event.kind === 'missed') {
+      items.push({
+        id: nextId,
+        unitId: event.targetUnitId,
+        kind: 'missed',
+        text: '落空',
       });
       nextId += 1;
     }

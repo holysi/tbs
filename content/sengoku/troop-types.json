@@ -23,7 +23,7 @@
     "id": "cavalry",
     "name": "騎馬",
     "attack": 55,
-    "defense": 35,
+    "defense": 37,
     "baseWait": 80,
     "attackReach": "front",
     "attackAbility": "attack",
@@ -42,8 +42,8 @@
   {
     "id": "gunner",
     "name": "鐵砲",
-    "attack": 75,
-    "defense": 20,
+    "attack": 76,
+    "defense": 21,
     "baseWait": 120,
     "attackReach": "all",
     "attackAbility": "attack",
@@ -62,7 +62,7 @@
   {
     "id": "onmyoji",
     "name": "陰陽師",
-    "attack": 65,
+    "attack": 68,
     "defense": 25,
     "baseWait": 115,
     "attackReach": "all",

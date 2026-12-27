@@ -17,6 +17,7 @@ const content: GameContent = {
 };
 const { columnsPerRow } = content.battleSettings;
 const repetitions = 50;
+const counterRepetitions = 500;
 const initialSeed = 20261228;
 
 function formations(size: number, start = 0): TroopType[][] {
@@ -41,7 +42,7 @@ function deploy(types: TroopType[], prefix: string): BattleUnitSetup[] {
 
 const teams = formations(4).map(types => ({
   types, attacker: deploy(types, '攻'), defender: deploy(types, '守'),
-  wins: 0, games: 0, advantageWins: 0, advantageGames: 0,
+  wins: 0, games: 0,
   singleType: types.every(type => type === types[0]) ? types[0] : undefined,
 }));
 
@@ -52,16 +53,13 @@ function play(attacking: typeof teams[number], defending: typeof teams[number], 
     const command = battleEngine.chooseCommand(state, content);
     state = battleEngine.applyCommand(state, command, content).state;
   }
-  const winner = state.outcome.winner === 'attacker' ? attacking : defending;
-  winner.wins++;
-  for (const team of [attacking, defending]) {
-    team.games++;
-    const opponent = team === attacking ? defending : attacking;
-    if (team.singleType && team.singleType.strongAgainst === opponent.singleType?.id) {
-      team.advantageGames++;
-      if (team === winner) team.advantageWins++;
-    }
-  }
+  return state.outcome.winner === 'attacker' ? attacking : defending;
+}
+
+function record(attacking: typeof teams[number], defending: typeof teams[number], seed: number) {
+  play(attacking, defending, seed).wins++;
+  attacking.games++;
+  defending.games++;
 }
 
 function percentage(wins: number, games: number) {
@@ -73,8 +71,8 @@ let seed = initialSeed;
 for (const [index, first] of teams.entries()) {
   for (const second of teams.slice(index + 1)) {
     for (let round = 0; round < repetitions; round++) {
-      play(first, second, seed);
-      play(second, first, seed);
+      record(first, second, seed);
+      record(second, first, seed);
       seed++;
     }
   }
@@ -92,10 +90,16 @@ for (const type of content.troopTypes) {
   const games = group.reduce((sum, team) => sum + team.games, 0);
   console.log(type.name, percentage(wins, games));
 }
-console.log('同兵種編隊對被剋制兵種的勝率');
+console.log('同兵種編隊對被剋制兵種的勝率，每組攻守各 ' + counterRepetitions + ' 場');
 for (const team of teams) {
   if (!team.singleType) continue;
-  const opponent = content.troopTypes.find(type => type.id === team.singleType?.strongAgainst);
-  if (opponent) console.log(team.singleType.name + ' 對 ' + opponent.name, percentage(team.advantageWins, team.advantageGames));
+  const opponent = teams.find(other => other.singleType?.id === team.singleType?.strongAgainst);
+  if (!opponent?.singleType) continue;
+  let wins = 0;
+  for (let round = 0; round < counterRepetitions; round++) {
+    if (play(team, opponent, initialSeed + round) === team) wins++;
+    if (play(opponent, team, initialSeed + round) === team) wins++;
+  }
+  console.log(team.singleType.name + ' 對 ' + opponent.singleType.name, percentage(wins, counterRepetitions * 2));
 }
 console.log('模擬耗時 ' + ((performance.now() - started) / 1000).toFixed(3) + ' 秒');

@@ -60,6 +60,14 @@ export type BattleEvent =
       isCounter: boolean;
       isTrait: boolean;
       hasAdvantage: boolean;
+      isCritical: boolean;
+    }
+  | {
+      kind: 'missed';
+      sourceUnitId: string;
+      targetUnitId: string;
+      isCounter: boolean;
+      isTrait: boolean;
     }
   | { kind: 'guard-prepared'; sourceUnitId: string; targetUnitId: string }
   | { kind: 'guard-triggered'; sourceUnitId: string; targetUnitId: string }

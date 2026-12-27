@@ -126,6 +126,12 @@ function findFaction(content: GameContent, factionId: string): Faction | undefin
   return content.factions.find((entry) => entry.id === factionId);
 }
 
+export function formatStrikeChances(settings: BattleSettings): string {
+  const missPercentage = Math.round(settings.missChance * 100);
+  const criticalPercentage = Math.round(settings.criticalChance * 100);
+  return `每次攻擊和反擊有 ${missPercentage}% 機率落空，${criticalPercentage}% 機率爆擊（傷害 ×${settings.criticalMultiplier}）。`;
+}
+
 export function formatOutcomeReason(outcome: BattleOutcome): string {
   if (outcome.reason === 'retreat') {
     return '我方主動撤退，保留剩餘兵力';
@@ -160,18 +166,27 @@ export function formatBattleEvent(
       const sourceName = sourceUnit?.name ?? event.sourceUnitId;
       const targetName = findUnitName(units, event.targetUnitId);
       const amountText = formatInteger(event.amount);
-      const advantageSuffix = event.hasAdvantage ? `（相剋 +${advantagePercent}%）` : '';
+      const notes = [
+        ...(event.isCritical ? ['爆擊'] : []),
+        ...(event.hasAdvantage ? [`相剋 +${advantagePercent}%`] : []),
+      ];
+      const noteSuffix = notes.length > 0 ? `（${notes.join('，')}）` : '';
       if (event.isCounter) {
-        return `${sourceName} 反擊 ${targetName}，造成 ${amountText} 點傷害${advantageSuffix}。`;
+        return `${sourceName} 反擊 ${targetName}，造成 ${amountText} 點傷害${noteSuffix}。`;
       }
       if (event.isTrait) {
         const traitName =
           sourceUnit === undefined
             ? '特性'
             : (findTroopType(content, sourceUnit.troopTypeId)?.trait.name ?? '特性');
-        return `${sourceName} 發動「${traitName}」攻擊 ${targetName}，造成 ${amountText} 點傷害${advantageSuffix}。`;
+        return `${sourceName} 發動「${traitName}」攻擊 ${targetName}，造成 ${amountText} 點傷害${noteSuffix}。`;
       }
-      return `${sourceName} 攻擊 ${targetName}，造成 ${amountText} 點傷害${advantageSuffix}。`;
+      return `${sourceName} 攻擊 ${targetName}，造成 ${amountText} 點傷害${noteSuffix}。`;
+    }
+    case 'missed': {
+      const sourceName = findUnitName(units, event.sourceUnitId);
+      const targetName = findUnitName(units, event.targetUnitId);
+      return `${sourceName} ${event.isCounter ? '反擊' : '攻擊'} ${targetName}，但是落空了。`;
     }
     case 'guard-prepared': {
       const sourceName = findUnitName(units, event.sourceUnitId);
