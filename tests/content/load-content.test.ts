@@ -17,7 +17,7 @@ test('戰國內容包完整載入', async () => {
   assert.equal(content?.troopTypes.length, 4);
   assert.equal(content?.characters.length, 8);
   assert.equal(content?.campaign?.scenario.provinces.length, 5);
-  assert.equal(content?.campaign?.events.length, 3);
+  assert.equal(content?.campaign?.events.length, 29);
 });
 
 for (const file of ['content.json', 'battle-settings.json', 'characters.json', 'troop-types.json', 'factions.json']) {
@@ -224,16 +224,80 @@ test('旁白與向後引用有效，錯誤事件和依賴它的事件停用', as
   const line = { characterId: '', speakerName: '旁白', text: '開場' };
   const events = [
     { id: 'first', conditions: [{ kind: 'event-finished', eventId: 'second' }] },
-    { id: 'second', results: [{ kind: 'show-dialogue', lines: [line] }] },
+    { id: 'second', results: [{ kind: 'show-dialogue', background: '', lines: [line] }] },
     { id: 'third', conditions: [{ kind: 'event-finished', eventId: 'fourth' }] },
     { id: 'fourth', conditions: [{ kind: 'event-finished', eventId: 'missing' }] },
     { id: 'fifth', conditions: [{ kind: 'province-owned', provinceId: 'missing' }] },
     { id: 'sixth', conditions: [{ kind: 'character-in-service', characterId: 'missing' }] },
     { id: 'seventh', results: [{ kind: 'character-joins', characterId: 'missing' }] },
-    { id: 'eighth', results: [{ kind: 'show-dialogue', lines: [{ ...line, characterId: 'missing' }] }] },
+    { id: 'eighth', results: [{ kind: 'show-dialogue', background: '', lines: [{ ...line, characterId: 'missing' }] }] },
     { id: 'ninth', results: [{ kind: 'unknown' }] },
   ].map(event => ({ name: '事件', conditions: [], results: [], ...event }));
   const result = await replace('story-events.json', JSON.stringify(events));
   assert.deepEqual(result.content?.campaign?.events, events.slice(0, 2));
   assert.equal(result.problems.length, 7);
+});
+
+test('冒險主檔損壞保留劇情，附屬檔錯誤只停用相關資料', async () => {
+  for (const file of ['items.json', 'adventure-settings.json', 'personal-skills.json']) {
+    const { content } = await replace(file, '{');
+    assert.equal(content?.adventure, null);
+    assert.equal(content?.campaign?.events.length, 29);
+    assert.ok(content.campaign.events.every(event => event.results.every(result =>
+      !['unlock-picture', 'gain-item', 'learn-skill'].includes(result.kind))));
+  }
+  for (const file of ['duel-enemies.json', 'pictures.json', 'discoveries.json', 'dungeons.json']) {
+    const result = await replace(file, '{');
+    assert.equal(result.content?.adventure?.items.length, 15);
+    assert.ok(result.problems.some(problem => problem.file === file));
+  }
+});
+
+test('技能、兵種、戰利品與發現引用逐筆隔離', async () => {
+  const loaded = await loadContent(async path => {
+    const data = JSON.parse(await readText(path));
+    if (path === 'characters.json' || path === 'duel-enemies.json') data[0].personalSkillId = 'missing';
+    if (path === 'items.json') {
+      data.at(-1).effect.troopTypeId = 'missing';
+      data[1].goldPrice = 0;
+    }
+    if (path === 'discoveries.json') data.push(data.at(-1));
+    return JSON.stringify(data);
+  });
+  assert.equal(loaded.content?.characters.length, 8);
+  assert.equal(loaded.content?.adventure?.items.length, 13);
+  for (const file of ['characters', 'duel-enemies', 'items', 'dungeons', 'discoveries']) {
+    assert.ok(loaded.problems.some(problem => problem.file === file + '.json'));
+  }
+});
+
+test('迷宮層數、房間數、機率、引用與數量均須合法', async () => {
+  const original = await readText('dungeons.json');
+  for (const change of [
+    { provinceId: 'missing' }, { floors: [] }, { floors: [{ rooms: [] }] },
+    { floors: [{ rooms: Array(4).fill({ kind: 'rest', name: '休息', healShare: 0.3 }) }] },
+    ...[{ chance: 2 }, { count: 0 }, { itemId: 'missing' }].map(fields => ({
+      floors: [{ rooms: [{ kind: 'treasure', name: '寶物', loot: [{ itemId: 'banquet', chance: 1, count: 1, ...fields }] }] }],
+    })),
+  ]) {
+    const [first, second] = JSON.parse(original);
+    const loaded = await replace('dungeons.json', JSON.stringify([{ ...first, ...change }, second]));
+    assert.deepEqual(loaded.content?.adventure?.dungeons, [second]);
+    assert.ok(loaded.problems.some(problem => problem.file === 'discoveries.json'));
+  }
+});
+
+test('不合法的劇情獎勵與選項依賴只停用相關事件', async () => {
+  const events = [
+    { kind: 'gain-item', itemId: 'missing', count: 1 },
+    { kind: 'unlock-picture', pictureId: 'missing' },
+    { kind: 'learn-skill', characterId: 'oda-nobunaga', personalSkillId: 'missing' },
+    { kind: 'raise-ability', characterId: 'missing', ability: 'attack', amount: 1 },
+    { kind: 'offer-choice', prompt: '選擇', choices: [{ id: 'one', text: '一', lines: [] }] },
+  ].map((result, index) => ({ id: 'event-' + index, name: '事件', conditions: [], results: [result] }));
+  const branch = { id: 'branch', name: '分支', conditions: [
+    { kind: 'choice-made', eventId: 'event-4', choiceId: 'missing' }], results: [] };
+  const result = await replace('story-events.json', JSON.stringify([...events, branch]));
+  assert.deepEqual(result.content?.campaign?.events, events.slice(-1));
+  assert.equal(result.problems.length, 5);
 });

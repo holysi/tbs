@@ -1,3 +1,4 @@
+import { triggerStory } from './story.ts';
 import type { BattleState } from '../../contracts/battle.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyStep } from '../../contracts/strategy.ts';
@@ -42,8 +43,9 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
     }
     events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
   }
-  if (!isAutomatic) reward(step, roster(state, playerSide), winnerFactionId === player, settings);
+  if (!isAutomatic) reward(step, roster(state, playerSide), winnerFactionId === player, content);
   if (winnerFactionId === attackerFactionId) conquer(step, content, false);
   state.pendingBattle = null;
+  triggerStory(step, content);
   if (!state.outcome) state.phase = 'player-actions';
 }

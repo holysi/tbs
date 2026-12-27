@@ -1,3 +1,7 @@
+import { applyAdventure } from './adventure-commands.ts';
+import { calculateAbilities } from './inventory.ts';
+import { calculateExplorationChance, createDungeonSetup, finishDungeon } from './exploration.ts';
+import { triggerPermits } from './permits.ts';
 import type { BattleEngine } from '../../contracts/battle.ts';
 import type { StrategyEngine, StrategyStep } from '../../contracts/strategy.ts';
 import { checkCommand } from './commands.ts';
@@ -12,6 +16,7 @@ import { resolve } from './resolution.ts';
 
 export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
   return {
+    calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
     calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
     listAvailableOfficerIds(state, factionId) {
@@ -35,6 +40,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
       const factionId = scenario.playerFactionId;
       const player = faction(state, factionId);
       if (command.kind === 'end-turn') {
+        triggerPermits(step, content);
         state.waitingEnemyFactionIds = state.factions.filter(entry =>
           entry.factionId !== factionId && !entry.isDefeated).map(entry => entry.factionId);
         continueEnemies(step, content, battleEngine);
@@ -59,7 +65,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
         for (const id of command.officerIds) officer(state, id).hasActed = true;
         const target = state.provinces.find(entry => entry.provinceId === command.provinceId)!;
         invade(step, content, target, factionId, [...command.officerIds]);
-      } else {
+      } else if (command.kind === 'construct' || command.kind === 'persuade') {
         const { officerId } = command;
         const entry = officer(state, officerId);
         state.actionPoints--;
@@ -79,7 +85,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
           captive.troops = Math.floor(captive.troopLimit * settings.recruitTroopShare);
           step.events.push({ kind: 'officer-joined', officerId: captive.officerId, factionId });
         }
-      }
+      } else applyAdventure(step, command, content);
       return step;
     },
   };

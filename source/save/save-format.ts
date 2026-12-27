@@ -1,3 +1,4 @@
+import { adventureDefaults, officerDefaults } from '../rules/strategy/adventure-defaults.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { isRecord } from '../content/validation.ts';
@@ -13,7 +14,7 @@ function checksum(data: object) {
 
 export function encode(state: StrategyState, note: string, savedAt: string, content: GameContent) {
   const data = {
-    formatVersion: 1, contentId: content.id, contentVersion: content.formatVersion,
+    formatVersion: 2, contentId: content.id, contentVersion: content.formatVersion,
     savedAt, note: Array.from(note.trim()).slice(0, 60).join('').trimEnd(), state,
   };
   return JSON.stringify({ ...data, checksum: checksum(data) });
@@ -30,12 +31,17 @@ export function decode(text: string, content: GameContent) {
   if (!isRecord(value)) return { reason: '存檔格式錯誤' };
   const { checksum: stored, ...data } = value;
   if (checksum(data) !== stored) return { reason: '存檔檢查碼不符，資料已損壞' };
-  if (data.formatVersion !== 1) return { reason: '不支援此存檔格式版本' };
+  if (data.formatVersion !== 1 && data.formatVersion !== 2) return { reason: '不支援此存檔格式版本' };
   if (data.contentId !== content.id) return { reason: '內容包代號不符' };
   if (data.contentVersion !== content.formatVersion) return { reason: '內容包版本不符' };
   const { savedAt, note } = data;
   if (typeof savedAt !== 'string' || !savedAt.trim() || typeof note !== 'string' ||
       note !== note.trim() || Array.from(note).length > 60) return { reason: '存檔時間或備註格式錯誤' };
+  if (data.formatVersion === 1 && isRecord(data.state) && Array.isArray(data.state.officers)) {
+    const officers = data.state.officers.map((entry: unknown) => isRecord(entry)
+      ? { ...entry, ...officerDefaults(content, entry.officerId) } : entry);
+    data.state = { ...data.state, ...adventureDefaults(), officers };
+  }
   let reason = '';
   const state = stateFields(content)(data.state, (field, message) => {
     reason ||= `存檔欄位 ${field} 錯誤，${message}`;
