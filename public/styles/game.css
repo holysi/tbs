@@ -2153,9 +2153,13 @@ button:focus-visible {
   border: 1.5px solid var(--ink-border);
   padding: 8px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 6px;
+}
+
+.strategy-bottom-actions > :nth-last-child(2) {
+  grid-column: span 2;
 }
 
 .end-turn-button {
@@ -3292,6 +3296,22 @@ button:focus-visible {
   display: grid;
   gap: 8px;
   align-content: start;
+}
+
+.duel-fighter-list .unit-card {
+  min-height: 128px;
+}
+
+.duel-fighter-list .portrait-frame {
+  width: 124px;
+}
+
+.duel-fighter-list .portrait-frame img {
+  object-position: center 12%;
+}
+
+.duel-fighter-list .unit-name {
+  font-size: 17px;
 }
 
 .duel-feedback-damage {

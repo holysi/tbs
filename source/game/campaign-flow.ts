@@ -12,7 +12,7 @@ import {
   type BattleSessionSnapshot,
 } from './battle-session.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
-import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
+import { captureFocusKey, captureScroll, restoreFocusByKey, restoreScroll } from './element-helpers.ts';
 import {
   clickFormationSlot,
   cloneFormationState,
@@ -386,6 +386,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     const { state } = snapshot;
     ensureSelectionValid(state);
     const focusKey = captureFocusKey(gameArea);
+    const scrollPositions = captureScroll(gameArea);
     const previousOverlay = activeOverlayKind;
 
     const shell = renderStrategyScreen(gameArea, {
@@ -616,8 +617,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     }
 
     activeOverlayKind = nextOverlayKind;
+    if (overlayElement !== null) shell.append(overlayElement);
+    restoreScroll(gameArea, scrollPositions);
     if (overlayElement !== null) {
-      shell.append(overlayElement);
       const dialogElement = overlayElement.querySelector<HTMLElement>('[role="dialog"]');
       if (dialogElement !== null) {
         if (previousOverlay !== nextOverlayKind) {

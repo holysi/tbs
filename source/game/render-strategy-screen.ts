@@ -896,6 +896,7 @@ export function renderStrategyScreen(
 
   const rightPanel = createElement('aside', 'strategy-right-panel');
   rightPanel.setAttribute('aria-label', '詳細資料與行動面板');
+  rightPanel.dataset['scrollScope'] = JSON.stringify(selection);
   if (selection.kind === 'province') {
     rightPanel.append(buildProvinceDetailPanel(selection.provinceId, options));
   } else if (selection.kind === 'officer') {

@@ -103,7 +103,35 @@ export function restoreFocusByKey(container: HTMLElement, focusKey: string | nul
   for (const candidate of candidates) {
     if (candidate.dataset['focusKey'] !== focusKey) continue;
     if (candidate instanceof HTMLButtonElement && candidate.disabled) return;
-    candidate.focus();
+    candidate.focus({ preventScroll: true });
     return;
+  }
+}
+
+const scrollAreas =
+  '.strategy-right-panel, .roster-scroll-list, .compact-officer-picker, .officer-picker-list, .shop-offers-list, .items-scroll-list, .gallery-grid';
+
+function findScrollAreas(container: HTMLElement): Map<string, HTMLElement> {
+  const areas = new Map<string, HTMLElement>();
+  for (const element of container.querySelectorAll<HTMLElement>(scrollAreas)) {
+    const scope = element.closest<HTMLElement>('[data-scroll-scope]')?.dataset['scrollScope'] ?? '';
+    const name = `${scope}|${element.className}`;
+    let position = 1;
+    while (areas.has(`${name}|${position}`)) position += 1;
+    areas.set(`${name}|${position}`, element);
+  }
+  return areas;
+}
+
+export function captureScroll(container: HTMLElement): Map<string, number> {
+  const positions = new Map<string, number>();
+  for (const [name, element] of findScrollAreas(container)) positions.set(name, element.scrollTop);
+  return positions;
+}
+
+export function restoreScroll(container: HTMLElement, positions: Map<string, number>): void {
+  for (const [name, element] of findScrollAreas(container)) {
+    const position = positions.get(name);
+    if (position !== undefined) element.scrollTop = position;
   }
 }
