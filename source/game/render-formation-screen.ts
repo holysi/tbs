@@ -88,7 +88,7 @@ function buildFormationUnitBody(
     const troopsRow = createElement(
       'div',
       'formation-meta-line',
-      `兵力 ${formatInteger(character.startingTroopLimit)}｜攻${character.abilities.attack} 防${character.abilities.defense} 知${character.abilities.intellect} 速${character.abilities.speed}`,
+      `兵力 ${formatInteger(unit.troops)}｜攻${character.abilities.attack} 防${character.abilities.defense} 知${character.abilities.intellect} 速${character.abilities.speed}`,
     );
     details.append(troopsRow);
   }

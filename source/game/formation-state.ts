@@ -4,6 +4,7 @@ import type { Character, GameContent } from '../contracts/content.ts';
 export type FormationUnit = {
   unitId: string;
   characterId: string;
+  troops: number;
   position: BattlePosition;
 };
 
@@ -104,7 +105,7 @@ function toBattleUnitSetup(
     name: character.name,
     troopTypeId: character.troopTypeId,
     abilities: { ...character.abilities },
-    troops: character.startingTroopLimit,
+    troops: unit.troops,
     position: { ...unit.position },
   };
 }

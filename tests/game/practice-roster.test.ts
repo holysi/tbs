@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
 
@@ -73,4 +74,25 @@ test('名單格式不合法或任一方無人時改依內容順序補齊', () =>
   assert.ok(emptySide.formation.attacker.length > 0);
   assert.ok(emptySide.formation.defender.length > 0);
   assert.ok(emptySide.problems.length > 0);
+});
+
+test('練習名單可以設定敵方兵力，並帶入合戰', () => {
+  const content = loadSampleContent();
+  const roster = JSON.parse(readSamplePracticeRosterText());
+  const { formation, problems } = resolvePracticeRoster(JSON.stringify({ ...roster, defenderTroops: 950 }), content);
+  const setup = buildBattleSetup(formation, content, 1);
+
+  assert.deepEqual(problems, []);
+  assert.ok(setup.attacker.every((unit) => unit.troops === 1000));
+  assert.ok(setup.defender.every((unit) => unit.troops === 950));
+});
+
+test('敵方兵力不正確時回報問題並使用武將兵力上限', () => {
+  const content = loadSampleContent();
+  const roster = JSON.parse(readSamplePracticeRosterText());
+  for (const defenderTroops of [0, -5, 1.5, '950', null]) {
+    const { formation, problems } = resolvePracticeRoster(JSON.stringify({ ...roster, defenderTroops }), content);
+    assert.deepEqual(problems.map((problem) => problem.field), ['defenderTroops']);
+    assert.ok(formation.defender.every((unit) => unit.troops === 1000));
+  }
 });

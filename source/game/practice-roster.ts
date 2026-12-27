@@ -32,6 +32,7 @@ function assignDefaultPositions(
   side: BattleSide,
   troopTypesById: Map<string, TroopType>,
   columnsPerRow: number,
+  troops: number | null = null,
 ): FormationUnit[] {
   const occupied = new Set<string>();
   const units: FormationUnit[] = [];
@@ -45,6 +46,7 @@ function assignDefaultPositions(
     units.push({
       unitId: `${side}-${index + 1}-${character.id}`,
       characterId: character.id,
+      troops: troops ?? character.startingTroopLimit,
       position,
     });
   }
@@ -182,6 +184,18 @@ function resolveSideList(
   return selected;
 }
 
+function resolveDefenderTroops(value: unknown, problems: ContentProblem[]): number | null {
+  if (value === undefined) return null;
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return value;
+  problems.push({
+    file: rosterFileName,
+    entry: '全部',
+    field: 'defenderTroops',
+    message: '敵方兵力必須是正整數，已改用各武將的兵力上限',
+  });
+  return null;
+}
+
 export function resolvePracticeRoster(rawText: string, content: GameContent): PracticeRosterResult {
   let parsed: unknown;
   try {
@@ -244,7 +258,13 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
   return {
     formation: {
       attacker: assignDefaultPositions(attackerCharacters, 'attacker', troopTypesById, columnsPerRow),
-      defender: assignDefaultPositions(defenderCharacters, 'defender', troopTypesById, columnsPerRow),
+      defender: assignDefaultPositions(
+        defenderCharacters,
+        'defender',
+        troopTypesById,
+        columnsPerRow,
+        resolveDefenderTroops(record['defenderTroops'], problems),
+      ),
       selectedUnitId: null,
     },
     problems,
