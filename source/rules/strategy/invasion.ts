@@ -7,14 +7,14 @@ import { campaign, strongest } from './forces.ts';
 export function invade(step: StrategyStep, content: GameContent, target: ProvinceState,
   attackerFactionId: string, attackerIds: string[]) {
   const { state, events } = step;
-  const { settings, scenario } = campaign(content);
+  const { scenario } = campaign(content);
   const { provinceId, factionId: defenderFactionId } = target;
   const playerSide = defenderFactionId === scenario.playerFactionId ? 'defender' : 'attacker';
   const defenderIds = strongest(state, defenderFactionId, content).map(entry => entry.officerId);
   events.push({ kind: 'attack-declared', provinceId, attackerFactionId, defenderFactionId });
   state.pendingBattle = { provinceId, attackerFactionId, defenderFactionId, attackerIds, defenderIds, playerSide };
   if (!defenderIds.length) {
-    if (attackerFactionId === scenario.playerFactionId) reward(step, attackerIds, false, settings);
+    if (attackerFactionId === scenario.playerFactionId) reward(step, attackerIds, false, content);
     conquer(step, content, true);
     state.pendingBattle = null;
   } else if (playerSide === 'defender') {

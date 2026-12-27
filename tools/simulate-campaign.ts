@@ -1,19 +1,14 @@
-import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { loadContent } from '../source/content/load-content.ts';
 import type { GameContent } from '../source/contracts/content.ts';
 import type { StrategyCommand, StrategyState } from '../source/contracts/strategy.ts';
 import { battleEngine } from '../source/rules/battle/battle-engine.ts';
 import { createStrategyEngine } from '../source/rules/strategy/strategy-engine.ts';
 import { strongest } from '../source/rules/strategy/forces.ts';
 
-function read(name: string) {
-  return JSON.parse(readFileSync(new URL('../content/sengoku/' + name + '.json', import.meta.url), 'utf8'));
-}
-
-const content: GameContent = {
-  ...read('content'), battleSettings: read('battle-settings'), troopTypes: read('troop-types'),
-  characters: read('characters'), factions: read('factions'),
-  campaign: { settings: read('strategy-settings'), scenario: read('scenario'), events: read('story-events') },
-};
+const loaded = await loadContent(path => readFile(new URL('../content/sengoku/' + path, import.meta.url), 'utf8'));
+if (!loaded.content?.campaign || loaded.problems.length) throw new Error('內容包錯誤：' + JSON.stringify(loaded.problems));
+const content: GameContent = loaded.content;
 const engine = createStrategyEngine(battleEngine);
 const player = content.campaign!.scenario.playerFactionId;
 
@@ -23,6 +18,15 @@ const enoughStrengthShare = 1.3;
 function chooseAction(state: StrategyState): StrategyCommand {
   const officerIds = strongest(state, player, content).map(entry => entry.officerId);
   if (state.phase === 'choosing-defenders') return { kind: 'choose-defenders', officerIds };
+  for (const { itemId } of state.inventory) {
+    const item = content.adventure?.items.find(entry => entry.id === itemId);
+    if (!item || !['equipment','army-equipment','permit'].includes(item.category)) continue;
+    for (const entry of state.officers) {
+      if (item.category === 'equipment' ? entry.equipment.singleItemId : entry.equipment.specialItemId) continue;
+      const command = { kind: 'equip', itemId, officerId: entry.officerId } as const;
+      if (engine.checkCommand(state, command, content).isAllowed) return command;
+    }
+  }
   const summary = engine.summarizeFaction(state, player, content);
   const settings = content.campaign!.settings;
   for (const entry of state.officers) {
@@ -33,7 +37,8 @@ function chooseAction(state: StrategyState): StrategyCommand {
     if (troops > 0) return { kind: 'replenish', officerId: entry.officerId, troops };
   }
   const available = strongest(state, player, content, state.officers.length);
-  if (!available.length || !state.actionPoints) return { kind: 'end-turn' };
+  if (!state.actionPoints) return { kind: 'end-turn' };
+  if (!available.length) return spareAction(state);
   const isSafe = state.turn + 1 < settings.enemyFirstAttackTurn;
   const spare = isSafe || available.length > defendersToKeep ? available.at(-1)!.officerId : null;
   if (spare) {
@@ -57,6 +62,22 @@ function chooseAction(state: StrategyState): StrategyCommand {
     return { kind: 'attack', provinceId: weakest.provinceId, officerIds: team };
   }
   if (spare && summary.gold >= settings.constructionGold) return { kind: 'construct', officerId: spare };
+  return spareAction(state, spare);
+}
+
+function spareAction(state: StrategyState, spare: string | null = null): StrategyCommand {
+  if (spare) {
+    for (const province of state.provinces) {
+      const command = { kind: 'explore', officerId: spare, provinceId: province.provinceId } as const;
+      const found = state.discoveryProgress.find(entry => entry.provinceId === province.provinceId)?.foundCount ?? 0;
+      const group = content.adventure?.discoveries.find(entry => entry.provinceId === province.provinceId);
+      if (group?.discoveries[found] && engine.checkCommand(state, command, content).isAllowed) return command;
+    }
+  }
+  for (const entry of state.officers) {
+    const command = { kind: 'interact', officerId: entry.officerId } as const;
+    if (engine.checkCommand(state, command, content).isAllowed) return command;
+  }
   return { kind: 'end-turn' };
 }
 

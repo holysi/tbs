@@ -1,3 +1,4 @@
+import { calculateAbilities } from './inventory.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState } from '../../contracts/strategy.ts';
 
@@ -34,8 +35,9 @@ export function strongest(state: StrategyState, factionId: string, content: Game
   const { abilityBonusPerPoint } = content.battleSettings;
   return available(state, factionId).map(entry => {
     const type = troopType(entry, content);
-    const attack = type.attack * (1 + entry.abilities[type.attackAbility] * abilityBonusPerPoint);
-    const defense = type.defense * (1 + entry.abilities.defense * abilityBonusPerPoint);
+    const abilities = calculateAbilities(entry, content);
+    const attack = type.attack * (1 + abilities[type.attackAbility] * abilityBonusPerPoint);
+    const defense = type.defense * (1 + abilities.defense * abilityBonusPerPoint);
     return { officerId: entry.officerId, strength: entry.troops * (attack + defense) };
   }).sort((first, second) => second.strength - first.strength).slice(0, limit);
 }

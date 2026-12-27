@@ -1,3 +1,4 @@
+import { calculateAbilities } from './inventory.ts';
 import type { BattleSetup, BattleSide } from '../../contracts/battle.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerPlacement, StrategyState } from '../../contracts/strategy.ts';
@@ -31,8 +32,8 @@ export function createBattleSetup(state: StrategyState, playerPlacements: Office
   function deploy(side: BattleSide) {
     const placements = pending!.playerSide === side ? playerPlacements : suggestPlacements(state, side, content);
     return placements.map(({ officerId, position }) => {
-      const { name, troopTypeId, abilities, troops } = officer(state, officerId);
-      return { unitId: officerId, characterId: officerId, name, troopTypeId, abilities: { ...abilities },
+      const { name, troopTypeId, troops } = officer(state, officerId);
+      return { unitId: officerId, characterId: officerId, name, troopTypeId, abilities: calculateAbilities(officer(state, officerId), content),
         troops, position: { ...position } };
     });
   }
