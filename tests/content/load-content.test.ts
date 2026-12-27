@@ -16,6 +16,8 @@ test('戰國內容包完整載入', async () => {
   assert.deepEqual(problems, []);
   assert.equal(content?.troopTypes.length, 4);
   assert.equal(content?.characters.length, 8);
+  assert.equal(content?.campaign?.scenario.provinces.length, 5);
+  assert.equal(content?.campaign?.events.length, 29);
 });
 
 for (const file of ['content.json', 'battle-settings.json', 'characters.json', 'troop-types.json', 'factions.json']) {
@@ -60,7 +62,8 @@ test('單筆武將多處錯誤仍保留其他七人', async () => {
   first.abilities.speed = 0.5;
   first.strategy.construction = -1;
   first.startingTroopLimit = 0;
-  const { content, problems } = await replace('characters.json', JSON.stringify(characters));
+  const { content, problems: allProblems } = await replace('characters.json', JSON.stringify(characters));
+  const problems = allProblems.filter(problem => problem.file === 'characters.json');
   assert.deepEqual(content?.characters, characters.slice(1));
   assert.deepEqual(problems.map(problem => problem.field).sort(),
     ['abilities.attack', 'abilities.speed', 'startingTroopLimit', 'strategy.construction']);
@@ -72,7 +75,7 @@ test('缺少代號按順序定位，拒絕非法代號，重複只留第一筆',
   const entries = [null, { ...first, id: undefined }, { ...first, id: 'bad_id' }, first, { ...first, name: '重複' }];
   const result = await replace('characters.json', JSON.stringify(entries));
   assert.deepEqual(result.content?.characters, [first]);
-  assert.deepEqual(result.problems.map(problem => problem.entry), ['第 1 筆', '第 2 筆', 'bad_id', first.id]);
+  assert.deepEqual(result.problems.filter(problem => problem.file === 'characters.json').map(problem => problem.entry), ['第 1 筆', '第 2 筆', 'bad_id', first.id]);
 });
 
 test('立繪限相對路徑', async () => {
@@ -142,4 +145,159 @@ test('兵種可以沒有相剋對象', async () => {
   const { content, problems } = await replace('troop-types.json', JSON.stringify(troops));
   assert.deepEqual(problems, []);
   assert.equal(content?.troopTypes.length, 4);
+});
+
+test('必要戰略檔損壞仍能練習合戰，事件檔損壞只停用事件', async () => {
+  for (const file of ['scenario.json', 'strategy-settings.json', 'story-events.json']) {
+    for (const result of [
+      await replace(file, '{'), await replace(file, 'null'),
+      await loadContent(path => path === file ? Promise.reject(new Error('缺檔')) : readText(path)),
+    ]) {
+      assert.equal(result.content?.characters.length, 8);
+      assert.equal(result.content?.troopTypes.length, 4);
+      if (file === 'story-events.json') assert.deepEqual(result.content?.campaign?.events, []);
+      else assert.equal(result.content?.campaign, null);
+      assert.ok(result.problems.some(problem => problem.file === file));
+    }
+  }
+});
+
+test('逐欄驗證戰略數值', async () => {
+  const file = 'strategy-settings.json';
+  const settings = JSON.parse(await readText(file));
+  const positive = ['actionPointsPerTurn', 'finalTurn', 'goldPerPower', 'costAbilityDivisor', 'costTroopDivisor',
+    'replenishTroopsPerPurchase', 'constructionAbilityDivisor', 'experiencePerLevel', 'maximumLevel', 'enemyFirstAttackTurn'];
+  for (const field of Object.keys(settings)) {
+    const invalid = ['captureChance', 'recruitTroopShare', 'exceededCostIncomeShare'].includes(field) ? [-1, 1.1] :
+      field === 'enemyAttackStrengthShare' ? [0] : [positive.includes(field) ? 0 : -1, 0.5];
+    for (const value of invalid) {
+      const result = await replace(file, JSON.stringify({ ...settings, [field]: value }));
+      assert.equal(result.content?.campaign, null);
+      assert.equal(result.problems[0]?.field, field);
+    }
+  }
+});
+
+test('情境檢查地圖路徑、座標、鄰接、連通、歸屬和唯一性', async () => {
+  const original = await readText('scenario.json');
+  const changes: ((scenario: ReturnType<typeof JSON.parse>) => void)[] = [
+    value => value.mapImage = '../map',
+    value => value.provinces[0].mapPosition.horizontal = -1,
+    value => value.provinces[0].mapPosition.vertical = 101,
+    value => value.provinces.push(value.provinces[0]),
+    value => value.provinces.length = 1,
+    value => value.provinces[0].neighborIds.push('missing'),
+    value => value.provinces[0].neighborIds.push('owari'),
+    value => value.provinces[0].neighborIds.pop(),
+    value => { value.provinces[4].neighborIds = []; value.provinces[2].neighborIds.pop(); },
+    value => value.startingFactions[0].provinceIds.pop(),
+    value => value.startingFactions[0].provinceIds.push('mino'),
+    value => value.startingFactions[0].provinceIds.push('missing'),
+    value => value.startingFactions[0].factionId = 'missing',
+    value => value.startingFactions[1].factionId = 'oda',
+    value => value.playerFactionId = 'missing',
+    value => value.startingFactions[1].characterIds.push('oda-nobunaga'),
+  ];
+  for (const change of changes) {
+    const scenario = JSON.parse(original);
+    change(scenario);
+    const result = await replace('scenario.json', JSON.stringify(scenario));
+    assert.equal(result.content?.campaign, null, String(change));
+    assert.ok(result.problems.some(problem => problem.file === 'scenario.json'));
+  }
+});
+
+test('只略過無效的起始武將引用與無名武將', async () => {
+  const scenario = JSON.parse(await readText('scenario.json'));
+  scenario.startingFactions[0].characterIds.push('missing');
+  const first = scenario.anonymousOfficers[0];
+  const validOfficers = scenario.anonymousOfficers.length;
+  scenario.anonymousOfficers.push(first, { ...first, id: 'oda-nobunaga' }, { ...first, id: 'one', factionId: 'missing' },
+    { ...first, id: 'two', troopTypeId: 'missing' }, null);
+  const result = await replace('scenario.json', JSON.stringify(scenario));
+  assert.equal(result.content?.campaign?.scenario.anonymousOfficers.length, validOfficers);
+  assert.equal(result.content?.campaign?.scenario.startingFactions[0]?.characterIds.length, 3);
+  assert.equal(result.problems.length, 6);
+});
+
+test('旁白與向後引用有效，錯誤事件和依賴它的事件停用', async () => {
+  const line = { characterId: '', speakerName: '旁白', text: '開場' };
+  const events = [
+    { id: 'first', conditions: [{ kind: 'event-finished', eventId: 'second' }] },
+    { id: 'second', results: [{ kind: 'show-dialogue', background: '', lines: [line] }] },
+    { id: 'third', conditions: [{ kind: 'event-finished', eventId: 'fourth' }] },
+    { id: 'fourth', conditions: [{ kind: 'event-finished', eventId: 'missing' }] },
+    { id: 'fifth', conditions: [{ kind: 'province-owned', provinceId: 'missing' }] },
+    { id: 'sixth', conditions: [{ kind: 'character-in-service', characterId: 'missing' }] },
+    { id: 'seventh', results: [{ kind: 'character-joins', characterId: 'missing' }] },
+    { id: 'eighth', results: [{ kind: 'show-dialogue', background: '', lines: [{ ...line, characterId: 'missing' }] }] },
+    { id: 'ninth', results: [{ kind: 'unknown' }] },
+  ].map(event => ({ name: '事件', conditions: [], results: [], ...event }));
+  const result = await replace('story-events.json', JSON.stringify(events));
+  assert.deepEqual(result.content?.campaign?.events, events.slice(0, 2));
+  assert.equal(result.problems.length, 7);
+});
+
+test('冒險主檔損壞保留劇情，附屬檔錯誤只停用相關資料', async () => {
+  for (const file of ['items.json', 'adventure-settings.json', 'personal-skills.json']) {
+    const { content } = await replace(file, '{');
+    assert.equal(content?.adventure, null);
+    assert.equal(content?.campaign?.events.length, 29);
+    assert.ok(content.campaign.events.every(event => event.results.every(result =>
+      !['unlock-picture', 'gain-item', 'learn-skill'].includes(result.kind))));
+  }
+  for (const file of ['duel-enemies.json', 'pictures.json', 'discoveries.json', 'dungeons.json']) {
+    const result = await replace(file, '{');
+    assert.equal(result.content?.adventure?.items.length, 15);
+    assert.ok(result.problems.some(problem => problem.file === file));
+  }
+});
+
+test('技能、兵種、戰利品與發現引用逐筆隔離', async () => {
+  const loaded = await loadContent(async path => {
+    const data = JSON.parse(await readText(path));
+    if (path === 'characters.json' || path === 'duel-enemies.json') data[0].personalSkillId = 'missing';
+    if (path === 'items.json') {
+      data.at(-1).effect.troopTypeId = 'missing';
+      data[1].goldPrice = 0;
+    }
+    if (path === 'discoveries.json') data.push(data.at(-1));
+    return JSON.stringify(data);
+  });
+  assert.equal(loaded.content?.characters.length, 8);
+  assert.equal(loaded.content?.adventure?.items.length, 13);
+  for (const file of ['characters', 'duel-enemies', 'items', 'dungeons', 'discoveries']) {
+    assert.ok(loaded.problems.some(problem => problem.file === file + '.json'));
+  }
+});
+
+test('迷宮層數、房間數、機率、引用與數量均須合法', async () => {
+  const original = await readText('dungeons.json');
+  for (const change of [
+    { provinceId: 'missing' }, { floors: [] }, { floors: [{ rooms: [] }] },
+    { floors: [{ rooms: Array(4).fill({ kind: 'rest', name: '休息', healShare: 0.3 }) }] },
+    ...[{ chance: 2 }, { count: 0 }, { itemId: 'missing' }].map(fields => ({
+      floors: [{ rooms: [{ kind: 'treasure', name: '寶物', loot: [{ itemId: 'banquet', chance: 1, count: 1, ...fields }] }] }],
+    })),
+  ]) {
+    const [first, second] = JSON.parse(original);
+    const loaded = await replace('dungeons.json', JSON.stringify([{ ...first, ...change }, second]));
+    assert.deepEqual(loaded.content?.adventure?.dungeons, [second]);
+    assert.ok(loaded.problems.some(problem => problem.file === 'discoveries.json'));
+  }
+});
+
+test('不合法的劇情獎勵與選項依賴只停用相關事件', async () => {
+  const events = [
+    { kind: 'gain-item', itemId: 'missing', count: 1 },
+    { kind: 'unlock-picture', pictureId: 'missing' },
+    { kind: 'learn-skill', characterId: 'oda-nobunaga', personalSkillId: 'missing' },
+    { kind: 'raise-ability', characterId: 'missing', ability: 'attack', amount: 1 },
+    { kind: 'offer-choice', prompt: '選擇', choices: [{ id: 'one', text: '一', lines: [] }] },
+  ].map((result, index) => ({ id: 'event-' + index, name: '事件', conditions: [], results: [result] }));
+  const branch = { id: 'branch', name: '分支', conditions: [
+    { kind: 'choice-made', eventId: 'event-4', choiceId: 'missing' }], results: [] };
+  const result = await replace('story-events.json', JSON.stringify([...events, branch]));
+  assert.deepEqual(result.content?.campaign?.events, events.slice(-1));
+  assert.equal(result.problems.length, 5);
 });

@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { loadContent } from '../../source/content/load-content.ts';
+import type { StrategyState } from '../../source/contracts/strategy.ts';
+import { createSaveStore } from '../../source/save/save-store.ts';
+
+const { content } = await loadContent(path => readFile('content/sengoku/' + path, 'utf8'));
+assert.ok(content?.campaign);
+const { scenario } = content.campaign;
+const state: StrategyState = {
+  scenarioId: scenario.id, turn: 2, phase: 'player-actions', randomState: 12345, actionPoints: 3,
+  factions: scenario.startingFactions.map(({ factionId, power, gold }) => ({ factionId, power, gold, isDefeated: false })),
+  provinces: scenario.startingFactions.flatMap(({ factionId, provinceIds }) =>
+    provinceIds.map(provinceId => ({ provinceId, factionId }))),
+  officers: content.characters.map(character => {
+    const factionId = scenario.startingFactions.find(entry => entry.characterIds.includes(character.id))?.factionId ?? '';
+    return {
+      officerId: character.id, name: character.name, factionId, originalFactionId: factionId,
+      status: factionId ? 'serving' : 'absent', troopTypeId: character.troopTypeId, abilities: character.abilities, strategy: character.strategy,
+      growthAbilities: character.growthAbilities, level: 1, experience: 0, troops: 500, troopLimit: 1000,
+      personalSkillId: character.personalSkillId, familiarity: 0, lastInteractionTurn: 0, abilityItemUses: 0,
+      equipment: { singleItemId: null, specialItemId: null, isPermitEnabled: true },
+      hasActed: false, isAnonymous: false, availableFromTurn: 1,
+    };
+  }),
+  pendingDungeon: null, inventory: [], discoveryProgress: [], knownDungeonIds: [], clearedDungeonIds: [],
+  storyChoices: [], unlockedPictureIds: [],
+  finishedEventIds: [], waitingEnemyFactionIds: [], pendingBattle: null, outcome: null,
+};
+const slot = 'manual-1';
+function setup() {
+  const files = new Map<string, string>();
+  let step = 0;
+  let failure = 0;
+  function check() {
+    if (++step === failure) throw new Error('儲存空間不足');
+  }
+  const store = createSaveStore({
+    read(name) { check(); return files.get(name) ?? null; },
+    write(name, text) { check(); files.set(name, text); },
+    remove(name) { check(); files.delete(name); },
+  }, () => String(step));
+  const initial = store.save(slot, state, '  備註  ', content!);
+  assert.ok(initial.isSaved, JSON.stringify(initial));
+  const key = [...files.keys()][0]!;
+  return { store, files, key, fail(index: number) { failure = index; step = 0; } };
+}
+
+test('欄位順序、摘要、完整狀態、備註上限、匯出匯入及刪除', () => {
+  const { store } = setup();
+  assert.deepEqual(store.listSlots(content!).map(entry => entry.slotId),
+    ['automatic', ...Array.from({ length: 10 }, (_, index) => 'manual-' + (index + 1))]);
+  const loaded = store.load(slot, content!);
+  assert.ok(loaded.isLoaded && !loaded.isBackup);
+  assert.deepEqual(loaded.state, state);
+  assert.equal(loaded.summary.note, '備註');
+  assert.equal(loaded.summary.provinceCount, 1);
+  const text = store.exportText(slot, content!)!;
+  assert.deepEqual(store.importText('automatic', text, content!),
+    { isSaved:true, summary:{ ...loaded.summary, slotId: 'automatic' }});
+  assert.equal(store.exportText('automatic', content!), text);
+  const saved = store.save(slot, state, '字'.repeat(61), content!);
+  assert.ok(saved.isSaved && saved.summary.note.length === 60);
+  store.remove(slot);
+  assert.equal(store.listSlots(content!)[1]?.status, 'empty');
+  assert.equal(store.save('manual-11', state, '', content!).isSaved, false);
+});
+
+test('暫存寫入、讀回、讀取舊檔、備份、正式寫入和清理失敗仍能讀檔', () => {
+  for (let index = 1; index <= 6; index++) {
+    const { store, fail } = setup();
+    fail(index);
+    const result = store.save(slot, { ...state, turn: 3 }, '', content!);
+    assert.ok(!result.isSaved && result.reason);
+    const loaded = store.load(slot, content!);
+    assert.ok(loaded.isLoaded);
+    assert.equal(loaded.state.turn, index === 6 ? 3 : 2);
+  }
+});
+
+test('竄改數字、錯誤格式、內容包或引用不符時拒絕，正式檔損壞改讀備份', () => {
+  const { store, files, key } = setup();
+  const text = store.exportText(slot, content!)!;
+  for (const invalid of ['{', text.replace('12345', '12346')]) {
+    assert.equal(store.importText(slot, invalid, content!).isSaved, false);
+  }
+  for (const changed of [{ id: 'other' }, { formatVersion: 2 }, { troopTypes: [] }, { factions: [] },
+    { campaign:{ ...content!.campaign!, scenario:{ ...scenario, provinces: [] }}}]) {
+    assert.equal(store.load(slot, { ...content!, ...changed }).isLoaded, false);
+  }
+  assert.ok(store.save(slot, { ...state, turn: 3 }, '', content!).isSaved);
+  files.set(key, text.replace('12345', '12346'));
+  const loaded = store.load(slot, content!);
+  assert.ok(loaded.isLoaded && loaded.isBackup);
+  assert.deepEqual(loaded.state, state);
+});
+
+test('無戰略內容、狀態欄位缺失或巢狀型別不符時不覆寫', () => {
+  const { store } = setup();
+  const missing = { ...content!, campaign:null };
+  assert.equal(store.load(slot, missing).isLoaded, false);
+  assert.equal(store.save(slot, state, '', missing).isSaved, false);
+  assert.equal(store.importText(slot, '{}', missing).isSaved, false);
+  for (const field of Object.keys(state)) {
+    assert.equal(store.save(slot, { ...state, [field]:undefined }, '', content!).isSaved, false);
+  }
+  for (const field of Object.keys(state.officers[0]!)) {
+    assert.equal(store.save(slot, { ...state, officers: [{ ...state.officers[0]!, [field]:null }] }, '', content!).isSaved, false);
+  }
+  assert.ok(store.load(slot, content!).isLoaded);
+});
+
+test('暫存讀回不一致時匯入中止，不覆蓋舊檔', () => {
+  const { store, files } = setup();
+  const original = store.exportText(slot, content!)!;
+  const failing = createSaveStore({
+    read(name) { return name.endsWith('-temporary') ? '損壞' : files.get(name) ?? null; },
+    write(name, text) { files.set(name, text); },
+    remove(name) { files.delete(name); },
+  }, () => '稍後');
+  const result = failing.importText(slot, original, content!);
+  assert.ok(!result.isSaved && result.reason.includes('不符'));
+  assert.equal(store.exportText(slot, content!), original);
+});
+
+test('正式檔損壞後再次寫入失敗時仍保留可讀的備份', () => {
+  const { store, files, key, fail } = setup();
+  assert.ok(store.save(slot, { ...state, turn: 3 }, '', content!).isSaved);
+  files.set(key, '{');
+  fail(4);
+  assert.equal(store.save(slot, { ...state, turn: 4 }, '', content!).isSaved, false);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded && result.isBackup);
+  assert.deepEqual(result.state, state);
+  files.set(key + '-backup', 'null');
+  const damaged = store.load(slot, content!);
+  assert.ok(!damaged.isLoaded && damaged.reason.includes('JSON'));
+  assert.equal(store.listSlots(content!)[1]?.status, 'damaged');
+});
+
+test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () => {
+  const { store } = setup();
+  const original = store.exportText(slot, content!)!;
+  for (const change of [
+    { formatVersion: 3 },
+    { state: { ...state, pendingBattle: { playerSide: 'unknown' } } },
+    { state: { ...state, outcome: { result: 'victory', reason: 0 } } },
+    { state: { ...state, waitingEnemyFactionIds: ['missing'] } },
+    { state: { ...state, factions: [{ ...state.factions[0], gold: '0' }] } },
+  ]) {
+    const data = { ...JSON.parse(original), ...change };
+    delete data.checksum;
+    let hash = 2166136261;
+    for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+    const result = store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!);
+    assert.ok(!result.isSaved && /版本|欄位/.test(result.reason));
+    assert.equal(store.exportText(slot, content!), original);
+  }
+});
+
+test('第一版存檔升級後取得新局預設值', () => {
+  const { store } = setup();
+  const data = JSON.parse(store.exportText(slot, content!)!);
+  assert.equal(data.formatVersion, 2);
+  delete data.checksum;
+  data.formatVersion = 1;
+  for (const field of ['pendingDungeon','inventory','knownDungeonIds','clearedDungeonIds','discoveryProgress',
+    'storyChoices','unlockedPictureIds']) delete data.state[field];
+  for (const entry of data.state.officers) {
+    for (const field of ['personalSkillId','equipment','abilityItemUses','lastInteractionTurn','familiarity']) delete entry[field];
+  }
+  let hash = 2166136261;
+  for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+  assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded);
+  assert.deepEqual(result.state, state);
+});
+
+test('俘虜與轉換勢力保留裝備、熟悉度和選項，錯誤引用無法覆寫', () => {
+  const { store } = setup();
+  const saved = structuredClone(state);
+  const entry = saved.officers[0]!;
+  entry.equipment.singleItemId = 'ogre-mask';
+  entry.equipment.specialItemId = 'gunner-permit';
+  entry.familiarity = 65;
+  entry.personalSkillId = 'demon-king-command';
+  const eventId = 'nobunaga-acquaintance';
+  saved.finishedEventIds = [eventId];
+  saved.storyChoices = [{ eventId, choiceId: 'open-roads' }];
+  saved.knownDungeonIds = ['abandoned-mine'];
+  saved.discoveryProgress = [{ provinceId: 'owari', foundCount: 1 }];
+  saved.unlockedPictureIds = ['nobunaga-rain'];
+  for (const status of ['captive','serving'] as const) {
+    entry.status = status;
+    entry.factionId = 'azai';
+    assert.ok(store.save(slot, saved, '', content!).isSaved);
+    const loaded = store.load(slot, content!);
+    assert.ok(loaded.isLoaded);
+    assert.deepEqual(loaded.state, saved);
+  }
+  for (const invalid of [
+    { storyChoices: [{ eventId, choiceId: 'missing' }] }, { unlockedPictureIds: ['missing'] },
+    { knownDungeonIds: ['missing'] }, { clearedDungeonIds: ['fox-shrine'] },
+    { inventory: [{ itemId: 'unknown', count: 1 }] }, { discoveryProgress: [{ provinceId: 'owari', foundCount: 8 }] },
+    { pendingDungeon: { dungeonId: 'abandoned-mine', officerIds: ['missing'] }, phase: 'dungeon' as const },
+    { officers: [{ ...entry, familiarity: 101 }] }, { officers: [{ ...entry, personalSkillId: 'missing' }] },
+    { officers: [{ ...entry, equipment: { ...entry.equipment, singleItemId: 'banquet' } }] },
+  ]) assert.equal(store.save(slot, { ...saved, ...invalid }, '', content!).isSaved, false);
+});
+
+test('迷宮待處理名單與背包能完整讀回', () => {
+  const { store } = setup();
+  const pending = structuredClone(state);
+  pending.phase = 'dungeon';
+  pending.knownDungeonIds = ['abandoned-mine'];
+  pending.pendingDungeon = { dungeonId: 'abandoned-mine', officerIds: ['oda-nobunaga'] };
+  pending.officers[0]!.hasActed = true;
+  pending.inventory = [{ itemId: 'healing-salve', count: 2 }];
+  assert.ok(store.save(slot, pending, '', content!).isSaved);
+  const loaded = store.load(slot, content!);
+  assert.ok(loaded.isLoaded);
+  assert.deepEqual(loaded.state, pending);
+});

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "abandoned-mine",
+    "name": "廢棄礦坑",
+    "description": "尾張山腳的舊礦坑，傳說深處住著啃食鐵礦的鬼。",
+    "provinceId": "owari",
+    "background": "dungeon-backgrounds/abandoned-mine.png",
+    "floors": [
+      {
+        "rooms": [
+          {
+            "kind": "duel",
+            "name": "山賊的哨站",
+            "enemyIds": [
+              "mine-bandit",
+              "mine-bandit"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 1,
+                "chance": 1
+              },
+              {
+                "itemId": "healing-salve",
+                "count": 1,
+                "chance": 0.5
+              }
+            ]
+          },
+          {
+            "kind": "treasure",
+            "name": "棄置的礦車",
+            "loot": [
+              {
+                "itemId": "healing-salve",
+                "count": 1,
+                "chance": 1
+              },
+              {
+                "itemId": "ration-pills",
+                "count": 1,
+                "chance": 0.3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rooms": [
+          {
+            "kind": "duel",
+            "name": "山賊的巢穴",
+            "enemyIds": [
+              "mine-bandit",
+              "mine-bandit",
+              "mine-bandit"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 2,
+                "chance": 1
+              },
+              {
+                "itemId": "ration-pills",
+                "count": 1,
+                "chance": 0.4
+              }
+            ]
+          },
+          {
+            "kind": "rest",
+            "name": "地下湧泉",
+            "healShare": 0.3
+          }
+        ]
+      },
+      {
+        "rooms": [
+          {
+            "kind": "boss",
+            "name": "鐵鬼的熔爐",
+            "enemyIds": [
+              "iron-ogre"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 3,
+                "chance": 1
+              },
+              {
+                "itemId": "fine-sword",
+                "count": 1,
+                "chance": 0.35
+              },
+              {
+                "itemId": "strategy-book",
+                "count": 1,
+                "chance": 0.25
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fox-shrine",
+    "name": "荒廢的狐神社",
+    "description": "美濃深山的神社，入夜後會飄起無人點燃的燈火。",
+    "provinceId": "mino",
+    "background": "dungeon-backgrounds/fox-shrine.png",
+    "floors": [
+      {
+        "rooms": [
+          {
+            "kind": "duel",
+            "name": "千本鳥居",
+            "enemyIds": [
+              "fox-spirit",
+              "fox-spirit"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 2,
+                "chance": 1
+              },
+              {
+                "itemId": "healing-salve",
+                "count": 1,
+                "chance": 0.5
+              }
+            ]
+          },
+          {
+            "kind": "treasure",
+            "name": "供奉的木箱",
+            "loot": [
+              {
+                "itemId": "healing-salve",
+                "count": 1,
+                "chance": 1
+              },
+              {
+                "itemId": "banquet",
+                "count": 1,
+                "chance": 0.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rooms": [
+          {
+            "kind": "duel",
+            "name": "狐火迴廊",
+            "enemyIds": [
+              "fox-spirit",
+              "fox-spirit",
+              "fox-spirit"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 3,
+                "chance": 1
+              },
+              {
+                "itemId": "strategy-book",
+                "count": 1,
+                "chance": 0.25
+              }
+            ]
+          },
+          {
+            "kind": "rest",
+            "name": "手水舍",
+            "healShare": 0.3
+          }
+        ]
+      },
+      {
+        "rooms": [
+          {
+            "kind": "boss",
+            "name": "九尾的本殿",
+            "enemyIds": [
+              "nine-tailed-fox"
+            ],
+            "loot": [
+              {
+                "itemId": "spirit-stone",
+                "count": 5,
+                "chance": 1
+              },
+              {
+                "itemId": "ogre-mask",
+                "count": 1,
+                "chance": 0.35
+              },
+              {
+                "itemId": "swift-horse",
+                "count": 1,
+                "chance": 0.35
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

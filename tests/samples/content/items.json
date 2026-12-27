@@ -1,0 +1,210 @@
+[
+  {
+    "id": "spirit-stone",
+    "name": "靈石",
+    "category": "special",
+    "description": "迷宮中蘊藏靈氣的石頭，可在商店換取稀有道具。",
+    "icon": "items/spirit-stone.png",
+    "effect": {
+      "kind": "currency"
+    },
+    "goldPrice": null,
+    "spiritStonePrice": null
+  },
+  {
+    "id": "healing-salve",
+    "name": "傷藥",
+    "category": "consumable",
+    "description": "個人戰中恢復一名武將一半體力。",
+    "icon": "items/healing-salve.png",
+    "effect": {
+      "kind": "heal-in-duel",
+      "share": 0.5
+    },
+    "goldPrice": 60,
+    "spiritStonePrice": null
+  },
+  {
+    "id": "ration-pills",
+    "name": "兵糧丸",
+    "category": "consumable",
+    "description": "補滿一名武將的兵力。",
+    "icon": "items/ration-pills.png",
+    "effect": {
+      "kind": "fill-troops"
+    },
+    "goldPrice": 200,
+    "spiritStonePrice": null
+  },
+  {
+    "id": "strategy-book",
+    "name": "軍略書",
+    "category": "consumable",
+    "description": "讓一名武將的一項能力提升 1 點，每人最多使用 2 次。",
+    "icon": "items/strategy-book.png",
+    "effect": {
+      "kind": "raise-ability",
+      "amount": 1,
+      "usesPerOfficer": 2
+    },
+    "goldPrice": 500,
+    "spiritStonePrice": null
+  },
+  {
+    "id": "banquet",
+    "name": "慰勞酒宴",
+    "category": "consumable",
+    "description": "全體武將的熟悉度提升 5 點。",
+    "icon": "items/banquet.png",
+    "effect": {
+      "kind": "raise-all-familiarity",
+      "amount": 5
+    },
+    "goldPrice": 250,
+    "spiritStonePrice": null
+  },
+  {
+    "id": "fine-sword",
+    "name": "名刀",
+    "category": "equipment",
+    "description": "攻 +1。",
+    "icon": "items/fine-sword.png",
+    "effect": {
+      "kind": "equip-abilities",
+      "abilities": {
+        "attack": 1
+      },
+      "isPermanent": false
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 2
+  },
+  {
+    "id": "southern-armor",
+    "name": "南蠻胴具",
+    "category": "equipment",
+    "description": "防 +1。",
+    "icon": "items/southern-armor.png",
+    "effect": {
+      "kind": "equip-abilities",
+      "abilities": {
+        "defense": 1
+      },
+      "isPermanent": false
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 2
+  },
+  {
+    "id": "swift-horse",
+    "name": "駿馬",
+    "category": "equipment",
+    "description": "速 +1。",
+    "icon": "items/swift-horse.png",
+    "effect": {
+      "kind": "equip-abilities",
+      "abilities": {
+        "speed": 1
+      },
+      "isPermanent": false
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 2
+  },
+  {
+    "id": "ogre-mask",
+    "name": "鬼面",
+    "category": "equipment",
+    "description": "攻 +2，但裝上後無法卸除。",
+    "icon": "items/ogre-mask.png",
+    "effect": {
+      "kind": "equip-abilities",
+      "abilities": {
+        "attack": 2
+      },
+      "isPermanent": true
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 3
+  },
+  {
+    "id": "war-fan",
+    "name": "軍配",
+    "category": "army-equipment",
+    "description": "一人裝備，全軍獲得的經驗增加 20%。",
+    "icon": "items/war-fan.png",
+    "effect": {
+      "kind": "army-bonus",
+      "bonus": "experience",
+      "share": 0.2
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 4
+  },
+  {
+    "id": "treasure-bowl",
+    "name": "聚寶盆",
+    "category": "army-equipment",
+    "description": "一人裝備，每回合收入增加 10%。",
+    "icon": "items/treasure-bowl.png",
+    "effect": {
+      "kind": "army-bonus",
+      "bonus": "income",
+      "share": 0.1
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 4
+  },
+  {
+    "id": "ashigaru-permit",
+    "name": "足輕作戰許可證",
+    "category": "permit",
+    "description": "足輕武將裝備後，兵力超過 1,000 人且尚未行動時，每回合自動騷擾相鄰敵軍。",
+    "icon": "items/ashigaru-permit.png",
+    "effect": {
+      "kind": "battle-permit",
+      "troopTypeId": "ashigaru"
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 5
+  },
+  {
+    "id": "cavalry-permit",
+    "name": "騎馬作戰許可證",
+    "category": "permit",
+    "description": "騎馬武將裝備後，兵力超過 1,000 人且尚未行動時，每回合自動騷擾相鄰敵軍。",
+    "icon": "items/cavalry-permit.png",
+    "effect": {
+      "kind": "battle-permit",
+      "troopTypeId": "cavalry"
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 5
+  },
+  {
+    "id": "gunner-permit",
+    "name": "鐵砲作戰許可證",
+    "category": "permit",
+    "description": "鐵砲武將裝備後，兵力超過 1,000 人且尚未行動時，每回合自動騷擾相鄰敵軍。",
+    "icon": "items/gunner-permit.png",
+    "effect": {
+      "kind": "battle-permit",
+      "troopTypeId": "gunner"
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 5
+  },
+  {
+    "id": "onmyoji-permit",
+    "name": "陰陽師作戰許可證",
+    "category": "permit",
+    "description": "陰陽師武將裝備後，兵力超過 1,000 人且尚未行動時，每回合自動騷擾相鄰敵軍。",
+    "icon": "items/onmyoji-permit.png",
+    "effect": {
+      "kind": "battle-permit",
+      "troopTypeId": "onmyoji"
+    },
+    "goldPrice": null,
+    "spiritStonePrice": 5
+  }
+]

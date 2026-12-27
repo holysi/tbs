@@ -19,6 +19,7 @@ export type UnitDisplay = {
   unitId: string;
   characterId: string;
   side: BattleSide;
+  isPlayer: boolean;
   sideLabel: string;
   name: string;
   surnameInitial: string;
@@ -45,6 +46,7 @@ export type UnitDisplay = {
 export type TurnOrderItem = {
   unitId: string;
   side: BattleSide;
+  isPlayer: boolean;
   sideLabel: string;
   name: string;
   troopTypeName: string;
@@ -63,10 +65,20 @@ export type BattleSummaryUnit = {
 
 export type BattleSummary = {
   winner: BattleSide;
+  playerSide: BattleSide;
+  isPlayerVictory: boolean;
   headlineText: string;
   winnerText: string;
   reason: BattleOutcome['reason'];
   reasonText: string;
+  playerTotalTroops: number;
+  playerStartingTroops: number;
+  playerPercentage: number;
+  enemyTotalTroops: number;
+  enemyStartingTroops: number;
+  enemyPercentage: number;
+  playerUnits: BattleSummaryUnit[];
+  enemyUnits: BattleSummaryUnit[];
   attackerTotalTroops: number;
   attackerStartingTroops: number;
   attackerPercentage: number;
@@ -102,8 +114,11 @@ export function resolvePortraitAddress(
   return `${cleanBase}/${cleanPortrait}`;
 }
 
-export function formatSideLabel(side: BattleSide): string {
-  return side === 'attacker' ? '我方' : '敵方';
+export function formatSideLabel(
+  side: BattleSide,
+  playerSide: BattleSide = 'attacker',
+): string {
+  return side === playerSide ? '我方' : '敵方';
 }
 
 function findUnit(units: BattleUnit[], unitId: string): BattleUnit | undefined {
@@ -126,28 +141,53 @@ function findFaction(content: GameContent, factionId: string): Faction | undefin
   return content.factions.find((entry) => entry.id === factionId);
 }
 
+function findFactionForUnit(content: GameContent, characterId: string): Faction | undefined {
+  const character = findCharacter(content, characterId);
+  if (character !== undefined) {
+    return findFaction(content, character.factionId);
+  }
+  const anonymous = content.campaign?.scenario.anonymousOfficers.find(
+    (entry) => entry.id === characterId,
+  );
+  if (anonymous !== undefined) {
+    return findFaction(content, anonymous.factionId);
+  }
+  return undefined;
+}
+
 export function formatStrikeChances(settings: BattleSettings): string {
   const missPercentage = Math.round(settings.missChance * 100);
   const criticalPercentage = Math.round(settings.criticalChance * 100);
   return `每次攻擊和反擊有 ${missPercentage}% 機率落空，${criticalPercentage}% 機率爆擊（傷害 ×${settings.criticalMultiplier}）。`;
 }
 
-export function formatOutcomeReason(outcome: BattleOutcome): string {
+export function formatOutcomeReason(
+  outcome: BattleOutcome,
+  playerSide: BattleSide = 'attacker',
+): string {
   if (outcome.reason === 'retreat') {
-    return '我方主動撤退，保留剩餘兵力';
+    return playerSide === 'attacker' ? '我方主動撤退，保留剩餘兵力' : '敵方主動撤退';
   }
   if (outcome.reason === 'all-routed') {
-    return outcome.winner === 'attacker' ? '敵方部隊全滅' : '我方部隊全滅';
+    return outcome.winner === playerSide ? '敵方部隊全滅' : '我方部隊全滅';
   }
   return '雙方行動次數用盡，依剩餘兵力比例決勝';
 }
 
-export function formatOutcomeHeadline(winner: BattleSide): string {
-  return winner === 'attacker' ? '勝利' : '敗北';
+export function formatOutcomeHeadline(
+  winner: BattleSide,
+  playerSide: BattleSide = 'attacker',
+): string {
+  return winner === playerSide ? '勝利' : '敗北';
 }
 
-export function formatOutcomeWinner(winner: BattleSide): string {
-  return winner === 'attacker' ? '我方（進攻方）獲勝' : '敵方（防守方）獲勝';
+export function formatOutcomeWinner(
+  winner: BattleSide,
+  playerSide: BattleSide = 'attacker',
+): string {
+  const roleLabel = winner === 'attacker' ? '進攻方' : '防守方';
+  const sideLabel = formatSideLabel(winner, playerSide);
+  return `${sideLabel}（${roleLabel}）獲勝`;
 }
 
 export function formatEnemySpeedButtonText(isFast: boolean): string {
@@ -158,6 +198,7 @@ export function formatBattleEvent(
   event: BattleEvent,
   units: BattleUnit[],
   content: GameContent,
+  playerSide: BattleSide = 'attacker',
 ): string {
   const advantagePercent = calculateAdvantagePercentage(content.battleSettings);
   switch (event.kind) {
@@ -216,8 +257,8 @@ export function formatBattleEvent(
       return `${targetName} 兵力歸零，遭到擊潰。`;
     }
     case 'battle-ended': {
-      const winnerText = formatOutcomeWinner(event.outcome.winner);
-      const reasonText = formatOutcomeReason(event.outcome);
+      const winnerText = formatOutcomeWinner(event.outcome.winner, playerSide);
+      const reasonText = formatOutcomeReason(event.outcome, playerSide);
       return `合戰結束：${winnerText}（${reasonText}）。`;
     }
   }
@@ -229,10 +270,11 @@ export function buildUnitDisplay(
   activeUnitId: string | null,
   content: GameContent,
   contentAddress: string,
+  playerSide: BattleSide = 'attacker',
 ): UnitDisplay {
   const troopType = findTroopType(content, unit.troopTypeId);
   const character = findCharacter(content, unit.characterId);
-  const faction = character === undefined ? undefined : findFaction(content, character.factionId);
+  const faction = findFactionForUnit(content, unit.characterId);
   const traitName = troopType?.trait.name ?? '特性';
   const traitDescription = troopType?.trait.description ?? '';
   const troopPercentage =
@@ -250,7 +292,8 @@ export function buildUnitDisplay(
     unitId: unit.unitId,
     characterId: unit.characterId,
     side: unit.side,
-    sideLabel: formatSideLabel(unit.side),
+    isPlayer: unit.side === playerSide,
+    sideLabel: formatSideLabel(unit.side, playerSide),
     name: unit.name,
     surnameInitial: getSurnameInitial(unit.name),
     portraitAddress:
@@ -280,6 +323,7 @@ export function buildTurnOrderDisplay(
   units: BattleUnit[],
   activeUnitId: string | null,
   content: GameContent,
+  playerSide: BattleSide = 'attacker',
 ): TurnOrderItem[] {
   const items: TurnOrderItem[] = [];
   for (let index = 0; index < unitIds.length; index += 1) {
@@ -291,7 +335,8 @@ export function buildTurnOrderDisplay(
     items.push({
       unitId: unit.unitId,
       side: unit.side,
-      sideLabel: formatSideLabel(unit.side),
+      isPlayer: unit.side === playerSide,
+      sideLabel: formatSideLabel(unit.side, playerSide),
       name: unit.name,
       troopTypeName: troopType?.name ?? unit.troopTypeId,
       isCurrent: index === 0 && unit.unitId === activeUnitId,
@@ -321,6 +366,7 @@ function summarizeSideUnits(units: BattleUnit[], content: GameContent): BattleSu
 export function buildBattleSummary(
   state: BattleState,
   content: GameContent,
+  playerSide: BattleSide = 'attacker',
 ): BattleSummary | null {
   if (state.outcome === null) return null;
   const attackerList = state.units.filter((unit) => unit.side === 'attacker');
@@ -329,26 +375,42 @@ export function buildBattleSummary(
   const attackerStartingTroops = attackerList.reduce((sum, unit) => sum + unit.startingTroops, 0);
   const defenderTotalTroops = defenderList.reduce((sum, unit) => sum + unit.troops, 0);
   const defenderStartingTroops = defenderList.reduce((sum, unit) => sum + unit.startingTroops, 0);
+  const attackerPercentage =
+    attackerStartingTroops > 0
+      ? Math.round((attackerTotalTroops / attackerStartingTroops) * 100)
+      : 0;
+  const defenderPercentage =
+    defenderStartingTroops > 0
+      ? Math.round((defenderTotalTroops / defenderStartingTroops) * 100)
+      : 0;
+
+  const attackerUnits = summarizeSideUnits(attackerList, content);
+  const defenderUnits = summarizeSideUnits(defenderList, content);
+  const playerIsAttacker = playerSide === 'attacker';
 
   return {
     winner: state.outcome.winner,
-    headlineText: formatOutcomeHeadline(state.outcome.winner),
-    winnerText: formatOutcomeWinner(state.outcome.winner),
+    playerSide,
+    isPlayerVictory: state.outcome.winner === playerSide,
+    headlineText: formatOutcomeHeadline(state.outcome.winner, playerSide),
+    winnerText: formatOutcomeWinner(state.outcome.winner, playerSide),
     reason: state.outcome.reason,
-    reasonText: formatOutcomeReason(state.outcome),
+    reasonText: formatOutcomeReason(state.outcome, playerSide),
+    playerTotalTroops: playerIsAttacker ? attackerTotalTroops : defenderTotalTroops,
+    playerStartingTroops: playerIsAttacker ? attackerStartingTroops : defenderStartingTroops,
+    playerPercentage: playerIsAttacker ? attackerPercentage : defenderPercentage,
+    enemyTotalTroops: playerIsAttacker ? defenderTotalTroops : attackerTotalTroops,
+    enemyStartingTroops: playerIsAttacker ? defenderStartingTroops : attackerStartingTroops,
+    enemyPercentage: playerIsAttacker ? defenderPercentage : attackerPercentage,
+    playerUnits: playerIsAttacker ? attackerUnits : defenderUnits,
+    enemyUnits: playerIsAttacker ? defenderUnits : attackerUnits,
     attackerTotalTroops,
     attackerStartingTroops,
-    attackerPercentage:
-      attackerStartingTroops > 0
-        ? Math.round((attackerTotalTroops / attackerStartingTroops) * 100)
-        : 0,
+    attackerPercentage,
     defenderTotalTroops,
     defenderStartingTroops,
-    defenderPercentage:
-      defenderStartingTroops > 0
-        ? Math.round((defenderTotalTroops / defenderStartingTroops) * 100)
-        : 0,
-    attackerUnits: summarizeSideUnits(attackerList, content),
-    defenderUnits: summarizeSideUnits(defenderList, content),
+    defenderPercentage,
+    attackerUnits,
+    defenderUnits,
   };
 }

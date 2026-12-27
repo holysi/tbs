@@ -1,0 +1,92 @@
+import { applyAdventure } from './adventure-commands.ts';
+import { calculateAbilities } from './inventory.ts';
+import { calculateExplorationChance, createDungeonSetup, finishDungeon } from './exploration.ts';
+import { triggerPermits } from './permits.ts';
+import type { BattleEngine } from '../../contracts/battle.ts';
+import type { StrategyEngine, StrategyStep } from '../../contracts/strategy.ts';
+import { checkCommand } from './commands.ts';
+import { conquer } from './conquest.ts';
+import { createCampaign } from './create-campaign.ts';
+import { createBattleSetup, suggestPlacements } from './deployment.ts';
+import { calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { continueEnemies } from './enemy-turn.ts';
+import { available, campaign, faction, officer, targets } from './forces.ts';
+import { invade } from './invasion.ts';
+import { resolve } from './resolution.ts';
+
+export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
+  return {
+    calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
+    createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
+    calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
+    listAvailableOfficerIds(state, factionId) {
+      return available(state, factionId).map(entry => entry.officerId);
+    },
+    listAttackableProvinceIds(state, content) {
+      return targets(state, campaign(content).scenario.playerFactionId, content).map(entry => entry.provinceId);
+    },
+    finishBattle(previous, battle, content) {
+      const step: StrategyStep = { state: structuredClone(previous), events: [] };
+      resolve(step, battle, content);
+      if (previous.pendingBattle?.playerSide === 'defender') continueEnemies(step, content, battleEngine);
+      return step;
+    },
+    applyCommand(previous, command, content) {
+      const check = checkCommand(previous, command, content);
+      if (!check.isAllowed) throw new Error(check.reason);
+      const state = structuredClone(previous);
+      const step: StrategyStep = { state, events: [] };
+      const { scenario, settings } = campaign(content);
+      const factionId = scenario.playerFactionId;
+      const player = faction(state, factionId);
+      if (command.kind === 'end-turn') {
+        triggerPermits(step, content);
+        state.waitingEnemyFactionIds = state.factions.filter(entry =>
+          entry.factionId !== factionId && !entry.isDefeated).map(entry => entry.factionId);
+        continueEnemies(step, content, battleEngine);
+      } else if (command.kind === 'choose-defenders') {
+        if (command.officerIds.length) {
+          state.pendingBattle!.defenderIds = [...command.officerIds];
+          state.phase = 'battle';
+        } else {
+          conquer(step, content, true);
+          state.pendingBattle = null;
+          if (!state.outcome) state.phase = 'player-actions';
+          continueEnemies(step, content, battleEngine);
+        }
+      } else if (command.kind === 'replenish') {
+        const { officerId, troops } = command;
+        const gold = calculateReplenishGold(troops, content);
+        player.gold -= gold;
+        officer(state, officerId).troops += troops;
+        step.events.push({ kind: 'troops-replenished', factionId, officerId, troops, gold });
+      } else if (command.kind === 'attack') {
+        state.actionPoints--;
+        for (const id of command.officerIds) officer(state, id).hasActed = true;
+        const target = state.provinces.find(entry => entry.provinceId === command.provinceId)!;
+        invade(step, content, target, factionId, [...command.officerIds]);
+      } else if (command.kind === 'construct' || command.kind === 'persuade') {
+        const { officerId } = command;
+        const entry = officer(state, officerId);
+        state.actionPoints--;
+        entry.hasActed = true;
+        if (command.kind === 'construct') {
+          const amount = settings.constructionBasePower +
+            Math.floor(entry.strategy.construction / settings.constructionAbilityDivisor);
+          player.gold -= settings.constructionGold;
+          player.power += amount;
+          step.events.push({ kind: 'power-increased', factionId, officerId, amount });
+        } else {
+          const captive = officer(state, command.captiveId);
+          player.gold -= calculatePersuasionGold(entry, content);
+          captive.status = 'serving';
+          captive.hasActed = true;
+          captive.availableFromTurn = state.turn;
+          captive.troops = Math.floor(captive.troopLimit * settings.recruitTroopShare);
+          step.events.push({ kind: 'officer-joined', officerId: captive.officerId, factionId });
+        }
+      } else applyAdventure(step, command, content);
+      return step;
+    },
+  };
+}

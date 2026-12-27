@@ -16,10 +16,14 @@ import type { TargetCommandKind, TargetOption } from './battle-targeting.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 
+export type BattleScreenMode = 'practice' | 'campaign';
+
 export type BattleScreenOptions = {
   content: GameContent;
   contentAddress: string;
   snapshot: BattleSessionSnapshot;
+  mode?: BattleScreenMode;
+  screenTitle?: string;
   problems: ContentProblem[];
   problemsExpanded: boolean;
   onToggleProblems: () => void;
@@ -31,8 +35,9 @@ export type BattleScreenOptions = {
   onRequestRetreat: () => void;
   onCancelRetreat: () => void;
   onConfirmRetreat: (turnSequence: number) => void;
-  onRematch: () => void;
-  onReturnToFormation: () => void;
+  onRematch?: () => void;
+  onReturnToFormation?: () => void;
+  onReturnToMap?: () => void;
 };
 
 type UnitCardView = {
@@ -77,21 +82,28 @@ function rowLabel(row: 'front' | 'back'): string {
   return row === 'front' ? '前排' : '後排';
 }
 
+function resolveScreenMode(options: BattleScreenOptions): BattleScreenMode {
+  return options.mode ?? 'practice';
+}
+
 function createUnitCardView(
   unit: BattleUnit,
   options: BattleScreenOptions,
   getLatestOptions: () => BattleScreenOptions,
 ): UnitCardView {
+  const playerSide = options.snapshot.playerSide;
   const display = buildUnitDisplay(
     unit,
     options.snapshot.state.units,
     options.snapshot.state.activeUnitId,
     options.content,
     options.contentAddress,
+    playerSide,
   );
+  const visualSide = display.isPlayer ? 'attacker' : 'defender';
 
   const card = createButton({
-    className: `unit-card unit-side-${display.side}`,
+    className: `unit-card unit-side-${visualSide}`,
     disabled: true,
     focusKey: `battle-unit-${display.unitId}`,
     onClick: () => {
@@ -191,7 +203,9 @@ function updateUnitCardView(
     snapshot.state.activeUnitId,
     content,
     contentAddress,
+    snapshot.playerSide,
   );
+  const visualSide = display.isPlayer ? 'attacker' : 'defender';
   const isSelectingTarget = snapshot.interaction.phase === 'selecting-target';
   const targetOption: TargetOption | undefined = isSelectingTarget
     ? snapshot.targetOptions.get(unit.unitId)
@@ -200,7 +214,7 @@ function updateUnitCardView(
 
   cardView.card.className = [
     'unit-card',
-    `unit-side-${display.side}`,
+    `unit-side-${visualSide}`,
     display.isActive ? 'is-active-unit' : '',
     display.isRouted ? 'is-routed' : '',
     isTargetable ? 'is-targetable' : '',
@@ -266,14 +280,16 @@ function updateUnitCardView(
 
 function buildBattleColumn(
   side: BattleSide,
+  isPlayerColumn: boolean,
   row: 'front' | 'back',
   columnsPerRow: number,
   options: BattleScreenOptions,
   unitCards: Map<string, UnitCardView>,
   getLatestOptions: () => BattleScreenOptions,
 ): HTMLElement {
-  const columnElement = createElement('div', `battlefield-column side-${side}`);
-  const titleText = `${side === 'attacker' ? '我方' : '敵方'}${rowLabel(row)}`;
+  const visualSide = isPlayerColumn ? 'attacker' : 'defender';
+  const columnElement = createElement('div', `battlefield-column side-${visualSide}`);
+  const titleText = `${isPlayerColumn ? '我方' : '敵方'}${rowLabel(row)}`;
   columnElement.append(createElement('h3', 'column-heading', titleText));
 
   const slotList = createElement('div', 'slot-list');
@@ -309,6 +325,7 @@ function renderTurnOrderItems(
     snapshot.state.units,
     snapshot.state.activeUnitId,
     content,
+    snapshot.playerSide,
   );
   if (items.length === 0) {
     list.replaceChildren(createElement('li', 'turn-order-empty', '已無後續行動'));
@@ -316,9 +333,10 @@ function renderTurnOrderItems(
   }
   const elements: HTMLLIElement[] = [];
   for (const item of items) {
+    const visualSide = item.isPlayer ? 'attacker' : 'defender';
     const chip = createElement(
       'li',
-      `turn-chip turn-chip-${item.side} ${item.isCurrent ? 'is-current-turn' : ''}`,
+      `turn-chip turn-chip-${visualSide} ${item.isCurrent ? 'is-current-turn' : ''}`,
     );
     if (item.isCurrent) {
       chip.setAttribute('aria-current', 'step');
@@ -422,7 +440,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
   }
   panel.append(headerRow);
 
-  if (snapshot.interaction.phase === 'confirming-retreat') {
+  if (snapshot.interaction.phase === 'confirming-retreat' && snapshot.playerSide === 'attacker') {
     const confirmBox = createElement('div', 'retreat-confirm-box');
     confirmBox.append(
       createElement(
@@ -451,7 +469,11 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
     return panel;
   }
 
-  const buttonsGrid = createElement('div', 'command-buttons-grid');
+  const showRetreat = snapshot.playerSide === 'attacker';
+  const buttonsGrid = createElement(
+    'div',
+    showRetreat ? 'command-buttons-grid' : 'command-buttons-grid is-three-columns',
+  );
   const summary = snapshot.availableCommands;
   const isSelectingAttack =
     snapshot.interaction.phase === 'selecting-target' &&
@@ -503,18 +525,22 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
     createElement('span', 'command-button-note', '消耗 1 次行動並推進冷卻'),
   );
 
-  const retreatButton = createButton({
-    className: 'command-button command-button-retreat',
-    disabled: !isPlayerTurn || !summary.canRetreat,
-    focusKey: 'command-retreat',
-    onClick: onRequestRetreat,
-  });
-  retreatButton.append(
-    createElement('span', 'command-button-title', '撤退'),
-    createElement('span', 'command-button-note', '立即撤離戰場（需二次確認）'),
-  );
+  buttonsGrid.append(attackButton, traitButton, waitButton);
 
-  buttonsGrid.append(attackButton, traitButton, waitButton, retreatButton);
+  if (showRetreat) {
+    const retreatButton = createButton({
+      className: 'command-button command-button-retreat',
+      disabled: !isPlayerTurn || !summary.canRetreat,
+      focusKey: 'command-retreat',
+      onClick: onRequestRetreat,
+    });
+    retreatButton.append(
+      createElement('span', 'command-button-title', '撤退'),
+      createElement('span', 'command-button-note', '立即撤離戰場（需二次確認）'),
+    );
+    buttonsGrid.append(retreatButton);
+  }
+
   panel.append(buttonsGrid);
 
   const hintText =
@@ -522,15 +548,18 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
       ? `請點選戰場上標示的合法目標以執行「${isSelectingAttack ? '攻擊' : summary.traitLabel}」，或按 Esc 取消。${formatStrikeChances(content.battleSettings)}`
       : snapshot.interaction.phase === 'enemy-waiting'
         ? '敵方正在下達指令，目前無法操作我方指令。'
-        : '請選擇指令。可使用 Tab 與 Enter 鍵操作全部按鈕。';
+        : showRetreat
+          ? '請選擇指令。可使用 Tab 與 Enter 鍵操作全部按鈕。'
+          : '我方為防守方，不可撤退。請選擇指令。';
   panel.append(createElement('p', 'command-hint', hintText));
 
   return panel;
 }
 
 function renderResultBody(options: BattleScreenOptions): HTMLElement {
-  const { content, snapshot, onRematch, onReturnToFormation } = options;
-  const summary = buildBattleSummary(snapshot.state, content);
+  const { content, snapshot, onRematch, onReturnToFormation, onReturnToMap } = options;
+  const mode = resolveScreenMode(options);
+  const summary = buildBattleSummary(snapshot.state, content, snapshot.playerSide);
 
   const resultSection = createElement('section', 'result-section');
   if (summary === null) {
@@ -540,7 +569,7 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
 
   const banner = createElement(
     'div',
-    `result-banner ${summary.winner === 'attacker' ? 'result-victory' : 'result-defeat'}`,
+    `result-banner ${summary.isPlayerVictory ? 'result-victory' : 'result-defeat'}`,
   );
   banner.append(
     createElement('h2', 'result-headline', summary.headlineText),
@@ -551,17 +580,17 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
 
   const columns = createElement('div', 'result-columns');
 
-  const attackerCard = createElement('div', 'result-side-card');
-  attackerCard.append(
+  const playerCard = createElement('div', 'result-side-card');
+  playerCard.append(
     createElement(
       'h3',
       'result-side-title',
-      `我方剩餘兵力：${formatInteger(summary.attackerTotalTroops)} / ${formatInteger(summary.attackerStartingTroops)}（${summary.attackerPercentage}%）`,
+      `我方剩餘兵力：${formatInteger(summary.playerTotalTroops)} / ${formatInteger(summary.playerStartingTroops)}（${summary.playerPercentage}%）`,
     ),
   );
-  const attackerList = createElement('ul', 'result-unit-list');
-  for (const unit of summary.attackerUnits) {
-    attackerList.append(
+  const playerList = createElement('ul', 'result-unit-list');
+  for (const unit of summary.playerUnits) {
+    playerList.append(
       createElement(
         'li',
         `result-unit-item ${unit.isRouted ? 'is-routed' : ''}`,
@@ -569,19 +598,19 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
       ),
     );
   }
-  attackerCard.append(attackerList);
+  playerCard.append(playerList);
 
-  const defenderCard = createElement('div', 'result-side-card');
-  defenderCard.append(
+  const enemyCard = createElement('div', 'result-side-card');
+  enemyCard.append(
     createElement(
       'h3',
       'result-side-title',
-      `敵方剩餘兵力：${formatInteger(summary.defenderTotalTroops)} / ${formatInteger(summary.defenderStartingTroops)}（${summary.defenderPercentage}%）`,
+      `敵方剩餘兵力：${formatInteger(summary.enemyTotalTroops)} / ${formatInteger(summary.enemyStartingTroops)}（${summary.enemyPercentage}%）`,
     ),
   );
-  const defenderList = createElement('ul', 'result-unit-list');
-  for (const unit of summary.defenderUnits) {
-    defenderList.append(
+  const enemyList = createElement('ul', 'result-unit-list');
+  for (const unit of summary.enemyUnits) {
+    enemyList.append(
       createElement(
         'li',
         `result-unit-item ${unit.isRouted ? 'is-routed' : ''}`,
@@ -589,32 +618,54 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
       ),
     );
   }
-  defenderCard.append(defenderList);
+  enemyCard.append(enemyList);
 
-  columns.append(attackerCard, defenderCard, buildBattleLogPanel(snapshot));
+  columns.append(playerCard, enemyCard, buildBattleLogPanel(snapshot));
   resultSection.append(columns);
 
   const actions = createElement('div', 'result-actions');
-  actions.append(
-    createButton({
-      className: 'primary-button',
-      text: '再戰一場',
-      focusKey: 'rematch-battle',
-      onClick: onRematch,
-    }),
-    createButton({
-      className: 'secondary-button',
-      text: '調整布陣',
-      focusKey: 'return-formation',
-      onClick: onReturnToFormation,
-    }),
-  );
+  if (mode === 'campaign') {
+    actions.append(
+      createButton({
+        className: 'primary-button',
+        text: '返回地圖',
+        focusKey: 'return-map',
+        onClick: () => {
+          onReturnToMap?.();
+        },
+      }),
+    );
+  } else {
+    actions.append(
+      createButton({
+        className: 'primary-button',
+        text: '再戰一場',
+        focusKey: 'rematch-battle',
+        onClick: () => {
+          onRematch?.();
+        },
+      }),
+      createButton({
+        className: 'secondary-button',
+        text: '調整布陣',
+        focusKey: 'return-formation',
+        onClick: () => {
+          onReturnToFormation?.();
+        },
+      }),
+    );
+  }
   resultSection.append(actions);
 
   return resultSection;
 }
 
-function renderErrorBody(message: string, onReturnToFormation: () => void): HTMLElement {
+function renderErrorBody(options: BattleScreenOptions): HTMLElement {
+  const mode = resolveScreenMode(options);
+  const message =
+    options.snapshot.interaction.phase === 'error'
+      ? options.snapshot.interaction.message
+      : '合戰發生未知錯誤';
   const section = createElement('section', 'battle-error-section');
   const card = createElement('div', 'status-card status-card-error');
   card.append(
@@ -625,9 +676,15 @@ function renderErrorBody(message: string, onReturnToFormation: () => void): HTML
   actions.append(
     createButton({
       className: 'primary-button',
-      text: '返回布陣畫面',
+      text: mode === 'campaign' ? '返回布陣重新開始' : '返回布陣畫面',
       focusKey: 'return-formation-error',
-      onClick: onReturnToFormation,
+      onClick: () => {
+        if (options.onReturnToFormation !== undefined) {
+          options.onReturnToFormation();
+        } else {
+          options.onReturnToMap?.();
+        }
+      },
     }),
   );
   card.append(actions);
@@ -645,12 +702,13 @@ function createTopBarForStaticScreen(options: BattleScreenOptions): HTMLElement 
     onToggleEnemySpeed,
     onReturnToFormation,
   } = options;
+  const mode = resolveScreenMode(options);
 
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
     createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', `${content.name}｜合戰`),
+    createElement('h1', 'screen-title', options.screenTitle ?? `${content.name}｜合戰`),
   );
   topBar.append(headingGroup);
 
@@ -668,25 +726,33 @@ function createTopBarForStaticScreen(options: BattleScreenOptions): HTMLElement 
       ariaPressed: isFast,
       onClick: onToggleEnemySpeed,
     }),
-    createButton({
-      className: 'secondary-button',
-      text: '返回布陣',
-      focusKey: 'leave-battle',
-      onClick: onReturnToFormation,
-    }),
   );
+  if (mode === 'practice' && onReturnToFormation !== undefined) {
+    topControls.append(
+      createButton({
+        className: 'secondary-button',
+        text: '返回布陣',
+        focusKey: 'leave-battle',
+        onClick: onReturnToFormation,
+      }),
+    );
+  }
   topBar.append(topControls);
   return topBar;
 }
 
 function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView {
+  const mode = resolveScreenMode(options);
+  const playerSide = options.snapshot.playerSide;
+  const enemySide: BattleSide = playerSide === 'attacker' ? 'defender' : 'attacker';
+
   const shell = createElement('div', 'game-shell battle-shell');
 
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
     createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', `${options.content.name}｜合戰`),
+    createElement('h1', 'screen-title', options.screenTitle ?? `${options.content.name}｜合戰`),
   );
   topBar.append(headingGroup);
 
@@ -697,13 +763,16 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
     focusKey: 'speed-toggle',
     onClick: () => view.latestOptions.onToggleEnemySpeed(),
   });
-  const leaveButton = createButton({
-    className: 'secondary-button',
-    text: '返回布陣',
-    focusKey: 'leave-battle',
-    onClick: () => view.latestOptions.onReturnToFormation(),
-  });
-  topControls.append(problemsSlot, speedButton, leaveButton);
+  topControls.append(problemsSlot, speedButton);
+  if (mode === 'practice') {
+    const leaveButton = createButton({
+      className: 'secondary-button',
+      text: '返回布陣',
+      focusKey: 'leave-battle',
+      onClick: () => view.latestOptions.onReturnToFormation?.(),
+    });
+    topControls.append(leaveButton);
+  }
   topBar.append(topControls);
   shell.append(topBar);
 
@@ -720,27 +789,27 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
   const unitCards = new Map<string, UnitCardView>();
   const getLatestOptions = (): BattleScreenOptions => view.latestOptions;
 
-  const attackerGroup = createElement('div', 'side-group side-group-attacker');
-  const attackerColumns = createElement('div', 'side-columns');
-  attackerColumns.append(
-    buildBattleColumn('attacker', 'back', columnsPerRow, options, unitCards, getLatestOptions),
-    buildBattleColumn('attacker', 'front', columnsPerRow, options, unitCards, getLatestOptions),
+  const playerGroup = createElement('div', 'side-group side-group-attacker');
+  const playerColumns = createElement('div', 'side-columns');
+  playerColumns.append(
+    buildBattleColumn(playerSide, true, 'back', columnsPerRow, options, unitCards, getLatestOptions),
+    buildBattleColumn(playerSide, true, 'front', columnsPerRow, options, unitCards, getLatestOptions),
   );
-  attackerGroup.append(attackerColumns);
+  playerGroup.append(playerColumns);
 
   const centerDivider = createElement('div', 'battlefield-divider');
   centerDivider.setAttribute('aria-hidden', 'true');
   centerDivider.append(createElement('span', 'divider-crest', '合'));
 
-  const defenderGroup = createElement('div', 'side-group side-group-defender');
-  const defenderColumns = createElement('div', 'side-columns');
-  defenderColumns.append(
-    buildBattleColumn('defender', 'front', columnsPerRow, options, unitCards, getLatestOptions),
-    buildBattleColumn('defender', 'back', columnsPerRow, options, unitCards, getLatestOptions),
+  const enemyGroup = createElement('div', 'side-group side-group-defender');
+  const enemyColumns = createElement('div', 'side-columns');
+  enemyColumns.append(
+    buildBattleColumn(enemySide, false, 'front', columnsPerRow, options, unitCards, getLatestOptions),
+    buildBattleColumn(enemySide, false, 'back', columnsPerRow, options, unitCards, getLatestOptions),
   );
-  defenderGroup.append(defenderColumns);
+  enemyGroup.append(enemyColumns);
 
-  battlefield.append(attackerGroup, centerDivider, defenderGroup);
+  battlefield.append(playerGroup, centerDivider, enemyGroup);
   shell.append(battlefield);
 
   const bottomArea = createElement('div', 'battle-bottom-area');
@@ -836,15 +905,12 @@ function updateActiveBattleView(view: ActiveBattleView, options: BattleScreenOpt
 }
 
 export function renderBattleScreen(container: HTMLElement, options: BattleScreenOptions): void {
-  const { snapshot, onReturnToFormation } = options;
+  const { snapshot } = options;
 
   if (snapshot.interaction.phase === 'error') {
     activeBattleViews.delete(container);
     const shell = createElement('div', 'game-shell battle-shell');
-    shell.append(
-      createTopBarForStaticScreen(options),
-      renderErrorBody(snapshot.interaction.message, onReturnToFormation),
-    );
+    shell.append(createTopBarForStaticScreen(options), renderErrorBody(options));
     container.replaceChildren(shell);
     return;
   }

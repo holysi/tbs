@@ -13,13 +13,16 @@ export type FormationScreenOptions = {
   content: GameContent;
   contentAddress: string;
   formation: FormationState;
+  playerSide?: BattleSide;
+  screenTitle?: string;
   problems: ContentProblem[];
   problemsExpanded: boolean;
   errorMessage: string | null;
   onToggleProblems: () => void;
-  onClickAttackerSlot: (position: BattlePosition) => void;
+  onClickPlayerSlot: (position: BattlePosition) => void;
   onResetFormation: () => void;
   onStartBattle: () => void;
+  onReturnToTitle?: () => void;
 };
 
 type FormationLookup = {
@@ -48,23 +51,29 @@ function rowLabel(row: 'front' | 'back'): string {
   return row === 'front' ? '前排' : '後排';
 }
 
+function resolveUnitName(unit: FormationUnit, lookup: FormationLookup): string {
+  return unit.name ?? lookup.charactersById.get(unit.characterId)?.name ?? unit.characterId;
+}
+
 function buildFormationUnitBody(
   unit: FormationUnit,
-  side: BattleSide,
+  isPlayerSide: boolean,
   isSelected: boolean,
   lookup: FormationLookup,
   contentAddress: string,
 ): HTMLElement {
   const character = lookup.charactersById.get(unit.characterId);
-  const troopType =
-    character === undefined ? undefined : lookup.troopTypesById.get(character.troopTypeId);
-  const faction = character === undefined ? undefined : lookup.factionsById.get(character.factionId);
+  const troopTypeId = unit.troopTypeId ?? character?.troopTypeId ?? '';
+  const troopType = lookup.troopTypesById.get(troopTypeId);
+  const factionId = unit.factionId ?? character?.factionId ?? '';
+  const faction = lookup.factionsById.get(factionId);
+  const abilities = unit.abilities ?? character?.abilities;
   const strongAgainst =
     troopType !== undefined && troopType.strongAgainst !== ''
       ? lookup.troopTypesById.get(troopType.strongAgainst)?.name ?? ''
       : '';
 
-  const name = character?.name ?? unit.characterId;
+  const name = resolveUnitName(unit, lookup);
   const portraitAddress =
     character === undefined ? null : resolvePortraitAddress(contentAddress, character.portrait);
 
@@ -84,11 +93,11 @@ function buildFormationUnitBody(
   }
   details.append(header);
 
-  if (character !== undefined) {
+  if (abilities !== undefined) {
     const troopsRow = createElement(
       'div',
       'formation-meta-line',
-      `兵力 ${formatInteger(unit.troops)}｜攻${character.abilities.attack} 防${character.abilities.defense} 知${character.abilities.intellect} 速${character.abilities.speed}`,
+      `兵力 ${formatInteger(unit.troops)}｜攻${abilities.attack} 防${abilities.defense} 知${abilities.intellect} 速${abilities.speed}`,
     );
     details.append(troopsRow);
   }
@@ -100,7 +109,7 @@ function buildFormationUnitBody(
   if (strongAgainst !== '') {
     traitParts.push(`剋制：${strongAgainst}`);
   }
-  if (side === 'attacker' && isSelected) {
+  if (isPlayerSide && isSelected) {
     traitParts.push('再點可取消');
   }
   details.append(createElement('div', 'formation-meta-line', traitParts.join('｜')));
@@ -110,17 +119,18 @@ function buildFormationUnitBody(
 }
 
 function buildFormationColumn(
-  side: BattleSide,
+  isPlayerSide: boolean,
   row: 'front' | 'back',
   columnsPerRow: number,
   units: FormationUnit[],
   selectedUnitId: string | null,
   lookup: FormationLookup,
   contentAddress: string,
-  onClickAttackerSlot: (position: BattlePosition) => void,
+  onClickPlayerSlot: (position: BattlePosition) => void,
 ): HTMLElement {
-  const columnElement = createElement('div', `battlefield-column side-${side}`);
-  const titleText = `${side === 'attacker' ? '我方' : '敵方'}${rowLabel(row)}`;
+  const visualSide = isPlayerSide ? 'attacker' : 'defender';
+  const columnElement = createElement('div', `battlefield-column side-${visualSide}`);
+  const titleText = `${isPlayerSide ? '我方' : '敵方'}${rowLabel(row)}`;
   columnElement.append(createElement('h3', 'column-heading', titleText));
 
   const slotList = createElement('div', 'slot-list');
@@ -130,7 +140,7 @@ function buildFormationColumn(
     const unit = findUnitAtPosition(units, position);
     const slotNumber = columnIndex + 1;
 
-    if (side === 'attacker') {
+    if (isPlayerSide) {
       const isSelected = unit !== undefined && unit.unitId === selectedUnitId;
       const canClickEmpty = unit === undefined && selectedUnitId !== null;
       const buttonClass = [
@@ -146,15 +156,15 @@ function buildFormationColumn(
       const slotLabel =
         unit === undefined
           ? `${titleText} 第 ${slotNumber} 格，空位`
-          : `${titleText} 第 ${slotNumber} 格，${lookup.charactersById.get(unit.characterId)?.name ?? unit.characterId}`;
+          : `${titleText} 第 ${slotNumber} 格，${resolveUnitName(unit, lookup)}`;
 
       const button = createButton({
         className: buttonClass,
         disabled: unit === undefined && selectedUnitId === null,
-        focusKey: `formation-attacker-${row}-${columnIndex}`,
+        focusKey: `formation-player-${row}-${columnIndex}`,
         ariaLabel: slotLabel,
         ariaPressed: unit !== undefined ? isSelected : false,
-        onClick: () => onClickAttackerSlot(position),
+        onClick: () => onClickPlayerSlot(position),
       });
 
       if (unit === undefined) {
@@ -166,7 +176,7 @@ function buildFormationColumn(
           ),
         );
       } else {
-        button.append(buildFormationUnitBody(unit, side, isSelected, lookup, contentAddress));
+        button.append(buildFormationUnitBody(unit, true, isSelected, lookup, contentAddress));
       }
       slotList.append(button);
     } else {
@@ -179,7 +189,7 @@ function buildFormationColumn(
       if (unit === undefined) {
         slotCard.append(createElement('span', 'empty-slot-label', `${rowLabel(row)}空位 ${slotNumber}`));
       } else {
-        slotCard.append(buildFormationUnitBody(unit, side, false, lookup, contentAddress));
+        slotCard.append(buildFormationUnitBody(unit, false, false, lookup, contentAddress));
       }
       slotList.append(slotCard);
     }
@@ -201,11 +211,18 @@ export function renderFormationScreen(
     problemsExpanded,
     errorMessage,
     onToggleProblems,
-    onClickAttackerSlot,
+    onClickPlayerSlot,
     onResetFormation,
     onStartBattle,
+    onReturnToTitle,
   } = options;
+  const playerSide: BattleSide = options.playerSide ?? 'attacker';
   const lookup = createLookup(content);
+
+  const playerUnits = playerSide === 'attacker' ? formation.attacker : formation.defender;
+  const enemyUnits = playerSide === 'attacker' ? formation.defender : formation.attacker;
+  const playerRoleLabel = playerSide === 'attacker' ? '進攻方' : '防守方';
+  const enemyRoleLabel = playerSide === 'attacker' ? '防守方' : '進攻方';
 
   const shell = createElement('div', 'game-shell formation-shell');
 
@@ -213,7 +230,7 @@ export function renderFormationScreen(
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
     createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', `${content.name}｜布陣`),
+    createElement('h1', 'screen-title', options.screenTitle ?? `${content.name}｜布陣`),
   );
   topBar.append(headingGroup);
 
@@ -221,6 +238,16 @@ export function renderFormationScreen(
   const problemsControl = createProblemsControl(problems, problemsExpanded, onToggleProblems);
   if (problemsControl !== null) {
     topControls.append(problemsControl);
+  }
+  if (onReturnToTitle !== undefined) {
+    topControls.append(
+      createButton({
+        className: 'secondary-button',
+        text: '回到標題',
+        focusKey: 'formation-return-title',
+        onClick: onReturnToTitle,
+      }),
+    );
   }
   topControls.append(
     createButton({
@@ -243,17 +270,15 @@ export function renderFormationScreen(
   const selectedUnit =
     formation.selectedUnitId === null
       ? undefined
-      : formation.attacker.find((unit) => unit.unitId === formation.selectedUnitId);
+      : playerUnits.find((unit) => unit.unitId === formation.selectedUnitId);
   const selectedName =
-    selectedUnit === undefined
-      ? null
-      : (lookup.charactersById.get(selectedUnit.characterId)?.name ?? selectedUnit.characterId);
+    selectedUnit === undefined ? null : resolveUnitName(selectedUnit, lookup);
 
   const guidanceBar = createElement('div', 'guidance-bar');
   guidanceBar.setAttribute('aria-live', 'polite');
   const guidanceText =
     selectedName === null
-      ? '玩家為進攻方。先點選一名我方武將，再點選我方空格移動或點選其他武將交換位置。'
+      ? `我方為${playerRoleLabel}。先點選一名我方武將，再點選我方空格移動或點選其他武將交換位置。`
       : `已選取「${selectedName}」。請點選我方空格移動、點選另一名我方武將交換位置，或按 Esc 取消。`;
   guidanceBar.append(createElement('p', 'guidance-text', guidanceText));
   if (errorMessage !== null) {
@@ -266,65 +291,65 @@ export function renderFormationScreen(
 
   const columnsPerRow = content.battleSettings.columnsPerRow;
 
-  const attackerGroup = createElement('div', 'side-group side-group-attacker');
-  attackerGroup.append(createElement('h2', 'side-heading', '我方陣營（進攻方・可調整）'));
-  const attackerColumns = createElement('div', 'side-columns');
-  attackerColumns.append(
+  const playerGroup = createElement('div', 'side-group side-group-attacker');
+  playerGroup.append(createElement('h2', 'side-heading', `我方陣營（${playerRoleLabel}・可調整）`));
+  const playerColumns = createElement('div', 'side-columns');
+  playerColumns.append(
     buildFormationColumn(
-      'attacker',
+      true,
       'back',
       columnsPerRow,
-      formation.attacker,
+      playerUnits,
       formation.selectedUnitId,
       lookup,
       contentAddress,
-      onClickAttackerSlot,
+      onClickPlayerSlot,
     ),
     buildFormationColumn(
-      'attacker',
+      true,
       'front',
       columnsPerRow,
-      formation.attacker,
+      playerUnits,
       formation.selectedUnitId,
       lookup,
       contentAddress,
-      onClickAttackerSlot,
+      onClickPlayerSlot,
     ),
   );
-  attackerGroup.append(attackerColumns);
+  playerGroup.append(playerColumns);
 
   const centerDivider = createElement('div', 'battlefield-divider');
   centerDivider.setAttribute('aria-hidden', 'true');
   centerDivider.append(createElement('span', 'divider-crest', '陣'));
 
-  const defenderGroup = createElement('div', 'side-group side-group-defender');
-  defenderGroup.append(createElement('h2', 'side-heading', '敵方陣營（防守方・預覽）'));
-  const defenderColumns = createElement('div', 'side-columns');
-  defenderColumns.append(
+  const enemyGroup = createElement('div', 'side-group side-group-defender');
+  enemyGroup.append(createElement('h2', 'side-heading', `敵方陣營（${enemyRoleLabel}・預覽）`));
+  const enemyColumns = createElement('div', 'side-columns');
+  enemyColumns.append(
     buildFormationColumn(
-      'defender',
+      false,
       'front',
       columnsPerRow,
-      formation.defender,
+      enemyUnits,
       null,
       lookup,
       contentAddress,
-      onClickAttackerSlot,
+      onClickPlayerSlot,
     ),
     buildFormationColumn(
-      'defender',
+      false,
       'back',
       columnsPerRow,
-      formation.defender,
+      enemyUnits,
       null,
       lookup,
       contentAddress,
-      onClickAttackerSlot,
+      onClickPlayerSlot,
     ),
   );
-  defenderGroup.append(defenderColumns);
+  enemyGroup.append(enemyColumns);
 
-  battlefield.append(attackerGroup, centerDivider, defenderGroup);
+  battlefield.append(playerGroup, centerDivider, enemyGroup);
   shell.append(battlefield);
 
   container.replaceChildren(shell);
