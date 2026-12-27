@@ -10,7 +10,7 @@ import type {
 } from '../../../source/contracts/content.ts';
 
 const projectFolder = fileURLToPath(new URL('../../..', import.meta.url));
-const contentFolder = join(projectFolder, 'content', 'sengoku');
+const contentFolder = join(projectFolder, 'tests', 'samples', 'content');
 
 function readJsonFile<Value>(fileName: string): Value {
   const rawText = readFileSync(join(contentFolder, fileName), 'utf8');

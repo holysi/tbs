@@ -7,7 +7,7 @@ import { battleEngine } from '../../../source/rules/battle/battle-engine.ts';
 import { nextRandom } from '../../../source/rules/shared/random.ts';
 
 function read(name: string) {
-  return JSON.parse(readFileSync('content/sengoku/' + name + '.json', 'utf8'));
+  return JSON.parse(readFileSync('tests/samples/content/' + name + '.json', 'utf8'));
 }
 
 const content: GameContent = {
@@ -187,13 +187,38 @@ test('撤退不消耗行動，防守方不可撤退，拒絕非法目標', () =>
   assert.deepEqual(step.events, [{ kind: 'battle-ended', outcome: { winner: 'defender', reason: 'retreat' } }]);
 });
 
-test('自動選擇優先擊潰最多兵力，其次保護最高戰力', () => {
+function choose(state: BattleState) {
+  return battleEngine.chooseCommand(state, content);
+}
+
+test('自動選擇能擊潰敵軍時優先攻擊兵力較多的目標', () => {
   const state = battle(['ashigaru', 'gunner', 'cavalry'], ['gunner', 'gunner']);
   state.activeUnitId = '攻0';
-  assert.deepEqual(battleEngine.chooseCommand(state, content), { kind: 'trait', targetUnitId: '攻1' });
-  state.units[3]!.troops = 10;
-  state.units[4]!.troops = 20;
-  assert.deepEqual(battleEngine.chooseCommand(state, content), { kind: 'attack', targetUnitId: '守1' });
+  state.units[3]!.troops = 120;
+  state.units[4]!.troops = 125;
+  assert.deepEqual(choose(state), { kind: 'attack', targetUnitId: '守1' });
+});
+
+test('自動選擇避開有式神的目標', () => {
+  const state = battle(['gunner'], ['ashigaru', 'ashigaru']);
+  state.activeUnitId = '攻0';
+  state.units[1]!.isShielded = true;
+  assert.deepEqual(choose(state), { kind: 'trait', targetUnitId: '守1' });
+});
+
+test('自動選擇只在能擋下的傷害較多時使用式神', () => {
+  const state = battle(['onmyoji', 'cavalry'], ['gunner']);
+  state.activeUnitId = '攻0';
+  assert.deepEqual(choose(state), { kind: 'trait', targetUnitId: '攻1' });
+  state.units[2]!.troops = 300;
+  assert.deepEqual(choose(state), { kind: 'attack', targetUnitId: '守0' });
+});
+
+test('敵方沒有剩餘行動時自動選擇不使用式神', () => {
+  const state = battle(['onmyoji', 'cavalry'], ['gunner']);
+  state.activeUnitId = '攻0';
+  state.units[2]!.actionsLeft = 0;
+  assert.deepEqual(choose(state), { kind: 'attack', targetUnitId: '守0' });
 });
 
 test('相同種子重播與中途存讀相同，查詢和行動不改動輸入', () => {

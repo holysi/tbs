@@ -1,6 +1,7 @@
 import type { BattleEngine, BattleOutcome, BattleStep, BattleUnit } from '../../contracts/battle.ts';
 import { createBattle } from './create-battle.ts';
-import { chooseCommand, listCommands } from './commands.ts';
+import { chooseCommand } from './choose-command.ts';
+import { listCommands } from './commands.ts';
 import { estimateDamage, offensiveTrait } from './damage.ts';
 import { resolveAttack } from './resolve-attack.ts';
 import { nextUnit, previewTurnOrder, waitTime } from './turns.ts';

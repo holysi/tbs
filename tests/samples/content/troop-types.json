@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ashigaru",
+    "name": "足輕",
+    "attack": 80,
+    "defense": 30,
+    "baseWait": 100,
+    "attackReach": "front",
+    "attackAbility": "attack",
+    "ignoredDefenseShare": 0,
+    "canCounter": true,
+    "provokesCounter": true,
+    "strongAgainst": "onmyoji",
+    "trait": {
+      "kind": "guard-ally",
+      "name": "護衛",
+      "description": "替一名友軍承受下一次攻擊",
+      "cooldown": 2,
+      "damageMultiplier": 1
+    }
+  },
+  {
+    "id": "cavalry",
+    "name": "騎馬",
+    "attack": 55,
+    "defense": 30,
+    "baseWait": 95,
+    "attackReach": "front",
+    "attackAbility": "attack",
+    "ignoredDefenseShare": 0,
+    "canCounter": true,
+    "provokesCounter": true,
+    "strongAgainst": "ashigaru",
+    "trait": {
+      "kind": "charge",
+      "name": "突擊",
+      "description": "可攻擊任何敵軍，傷害 1.2 倍",
+      "cooldown": 2,
+      "damageMultiplier": 1.2
+    }
+  },
+  {
+    "id": "gunner",
+    "name": "鐵砲",
+    "attack": 80,
+    "defense": 20,
+    "baseWait": 125,
+    "attackReach": "all",
+    "attackAbility": "attack",
+    "ignoredDefenseShare": 0,
+    "canCounter": false,
+    "provokesCounter": false,
+    "strongAgainst": "cavalry",
+    "trait": {
+      "kind": "volley",
+      "name": "齊射",
+      "description": "可攻擊任何敵軍，傷害 1.5 倍",
+      "cooldown": 3,
+      "damageMultiplier": 1.5
+    }
+  },
+  {
+    "id": "onmyoji",
+    "name": "陰陽師",
+    "attack": 50,
+    "defense": 25,
+    "baseWait": 100,
+    "attackReach": "all",
+    "attackAbility": "intellect",
+    "ignoredDefenseShare": 0.5,
+    "canCounter": true,
+    "provokesCounter": false,
+    "strongAgainst": "gunner",
+    "trait": {
+      "kind": "shield-ally",
+      "name": "式神",
+      "description": "替一名友軍抵擋下一次攻擊",
+      "cooldown": 3,
+      "damageMultiplier": 1
+    }
+  }
+]
