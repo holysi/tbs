@@ -5,6 +5,7 @@ import {
   buildExportFileName,
   formatSaveSlotDisplay,
   formatSaveSlotTitle,
+  formatSavedTime,
 } from '../../source/game/save-formatters.ts';
 
 test('格式化自動存檔與手動存檔欄位的空白、正常與損壞文字', () => {
@@ -48,4 +49,10 @@ test('格式化自動存檔與手動存檔欄位的空白、正常與損壞文�
 
   assert.equal(buildExportFileName('manual-4'), 'tbs-save-manual-4.json');
   assert.equal(buildExportFileName('automatic'), 'tbs-save-automatic.json');
+});
+
+test('存檔時間以本機時區顯示，無法解析時保留原文', () => {
+  const time = new Date(2026, 11, 28, 1, 5);
+  assert.equal(formatSavedTime(time.toISOString()), '2026-12-28 01:05');
+  assert.equal(formatSavedTime('未知時間'), '未知時間');
 });

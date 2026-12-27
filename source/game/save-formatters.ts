@@ -10,6 +10,14 @@ export type SaveSlotDisplay = {
   isAutomatic: boolean;
 };
 
+export function formatSavedTime(savedAt: string): string {
+  const time = new Date(savedAt);
+  if (Number.isNaN(time.getTime())) return savedAt;
+  const pair = (value: number) => String(value).padStart(2, '0');
+  const date = `${time.getFullYear()}-${pair(time.getMonth() + 1)}-${pair(time.getDate())}`;
+  return `${date} ${pair(time.getHours())}:${pair(time.getMinutes())}`;
+}
+
 export function formatSaveSlotTitle(slotId: SaveSlotId): string {
   if (slotId === 'automatic') return '自動存檔';
   const numberPart = slotId.replace('manual-', '');
@@ -50,7 +58,7 @@ export function formatSaveSlotDisplay(slot: SaveSlot): SaveSlotDisplay {
     title,
     status: 'ready',
     statusLabel: '可讀取',
-    detailText: `第 ${summary.turn} 回合｜領國 ${summary.provinceCount} 國｜${summary.savedAt}`,
+    detailText: `第 ${summary.turn} 回合｜領國 ${summary.provinceCount} 國｜${formatSavedTime(summary.savedAt)}`,
     noteText: summary.note,
     isAutomatic,
   };
