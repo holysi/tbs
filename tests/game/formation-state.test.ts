@@ -3,8 +3,11 @@ import { test } from 'node:test';
 import {
   buildBattleSetup,
   clickFormationSlot,
+  createStrategyFormationState,
+  extractPlayerPlacements,
 } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
+import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
 
 test('布陣可選取武將、移動到空格、交換兩名武將位置並取消選取', () => {
@@ -48,4 +51,38 @@ test('由布陣資料建立合戰初始設定', () => {
   assert.equal(setup.defender.length, 4);
   assert.equal(setup.attacker[0]?.name, '織田信長');
   assert.equal(setup.attacker[0]?.troops, 1000);
+});
+
+test('戰略防守布陣可調整防守方位置並正確轉回 OfficerPlacement，支援無名武將', () => {
+  const content = loadSampleContent();
+  const engine = createFakeStrategyEngine({ enemyAttackOnEndTurn: true });
+  const initial = engine.createCampaign(content, 21).state;
+  const choosing = engine.applyCommand(initial, { kind: 'end-turn' }, content).state;
+  const battleReady = engine.applyCommand(
+    choosing,
+    { kind: 'choose-defenders', officerIds: ['oda-nobunaga', 'kinoshita-hideyoshi'] },
+    content,
+  ).state;
+
+  const attackerPlacements = engine.suggestPlacements(battleReady, 'attacker', content);
+  const defenderPlacements = engine.suggestPlacements(battleReady, 'defender', content);
+  const formation = createStrategyFormationState(
+    attackerPlacements,
+    defenderPlacements,
+    battleReady.officers,
+  );
+
+  assert.ok(formation.attacker.some((unit) => unit.name === '今川足輕大將'));
+  const firstDefender = formation.defender[0];
+  assert.ok(firstDefender);
+  const targetEmpty = { row: 'back' as const, column: 2 };
+  const selected = clickFormationSlot(formation, firstDefender.position, 'defender');
+  const moved = clickFormationSlot(selected, targetEmpty, 'defender');
+
+  const extracted = extractPlayerPlacements(moved, 'defender');
+  const movedPlacement = extracted.find((entry) => entry.officerId === firstDefender.unitId);
+  assert.deepEqual(movedPlacement?.position, targetEmpty);
+
+  const setup = buildBattleSetup(moved, content, 55);
+  assert.ok(setup.attacker.some((unit) => unit.name === '今川足輕大將'));
 });
