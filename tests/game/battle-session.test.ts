@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BattleEngine, BattleState } from '../../source/contracts/battle.ts';
+import { feedbackDurationMilliseconds } from '../../source/game/battle-feedback.ts';
 import {
   createBattleSession,
   fastEnemyDelayMilliseconds,
@@ -15,6 +16,7 @@ import { loadSampleContent, readSamplePracticeRosterText } from './support/sampl
 type ScheduledTask = {
   id: number;
   delayMilliseconds: number;
+  runAtMilliseconds: number;
   callback: () => void;
   cancelled: boolean;
 };
@@ -23,15 +25,18 @@ function createManualScheduler(): {
   scheduler: BattleScheduler;
   tasks: ScheduledTask[];
   runNext(): boolean;
+  advanceBy(milliseconds: number): number;
   pendingCount(): number;
 } {
   let nextId = 1;
+  let nowMilliseconds = 0;
   const tasks: ScheduledTask[] = [];
   const scheduler: BattleScheduler = {
     schedule(callback, delayMilliseconds) {
       const task: ScheduledTask = {
         id: nextId,
         delayMilliseconds,
+        runAtMilliseconds: nowMilliseconds + delayMilliseconds,
         callback,
         cancelled: false,
       };
@@ -46,15 +51,40 @@ function createManualScheduler(): {
       }
     },
   };
+  function findEarliestPendingTask(): ScheduledTask | undefined {
+    let earliest: ScheduledTask | undefined;
+    for (const task of tasks) {
+      if (task.cancelled) continue;
+      if (earliest === undefined || task.runAtMilliseconds < earliest.runAtMilliseconds) {
+        earliest = task;
+      }
+    }
+    return earliest;
+  }
   return {
     scheduler,
     tasks,
     runNext() {
-      const nextTask = tasks.find((task) => !task.cancelled);
+      const nextTask = findEarliestPendingTask();
       if (nextTask === undefined) return false;
+      nowMilliseconds = Math.max(nowMilliseconds, nextTask.runAtMilliseconds);
       nextTask.cancelled = true;
       nextTask.callback();
       return true;
+    },
+    advanceBy(milliseconds: number) {
+      const targetTime = nowMilliseconds + milliseconds;
+      let ranCount = 0;
+      while (true) {
+        const nextTask = findEarliestPendingTask();
+        if (nextTask === undefined || nextTask.runAtMilliseconds > targetTime) break;
+        nowMilliseconds = Math.max(nowMilliseconds, nextTask.runAtMilliseconds);
+        nextTask.cancelled = true;
+        nextTask.callback();
+        ranCount += 1;
+      }
+      nowMilliseconds = targetTime;
+      return ranCount;
     },
     pendingCount() {
       return tasks.filter((task) => !task.cancelled).length;
@@ -323,4 +353,107 @@ test('取消選擇目標後清空可選目標清單並回到待命狀態', () =>
   assert.equal(session.cancelSelection(), true);
   assert.equal(session.getSnapshot().interaction.phase, 'player-idle');
   assert.equal(session.getSnapshot().targetOptions.size, 0);
+});
+
+test('受擊回饋於 900 毫秒後自動消失，且不阻擋下一次玩家操作', () => {
+  const { content, setup } = createStartingBattle();
+  const baseEngine = createPracticeBattleEngine();
+  const trackedEngine: BattleEngine = {
+    ...baseEngine,
+    createBattle(battleSetup, battleContent): BattleState {
+      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const attackerFront = state.units.find(
+        (unit) => unit.side === 'attacker' && unit.characterId === 'kinoshita-hideyoshi',
+      );
+      assert.ok(attackerFront);
+      const adjustedUnits = state.units.map((unit) => ({
+        ...unit,
+        nextActionAt:
+          unit.unitId === attackerFront.unitId ? 5 : unit.side === 'attacker' ? 10 : 500,
+      }));
+      return { ...state, units: adjustedUnits, activeUnitId: attackerFront.unitId };
+    },
+  };
+
+  const manual = createManualScheduler();
+  const session = createBattleSession({
+    battleEngine: trackedEngine,
+    content,
+    setup,
+    scheduler: manual.scheduler,
+    onChange() {},
+  });
+
+  session.start();
+  const initialSnapshot = session.getSnapshot();
+  assert.equal(initialSnapshot.feedbackItems.length, 0);
+
+  assert.equal(session.selectCommandKind('attack'), true);
+  const frontEnemy = initialSnapshot.state.units.find(
+    (unit) => unit.side === 'defender' && unit.position.row === 'front',
+  );
+  assert.ok(frontEnemy);
+  assert.equal(session.submitTarget(frontEnemy.unitId, initialSnapshot.turnSequence), true);
+
+  const afterHit = session.getSnapshot();
+  assert.equal(afterHit.interaction.phase, 'player-idle');
+  assert.ok(
+    afterHit.feedbackItems.some(
+      (item) => item.unitId === frontEnemy.unitId && item.kind === 'damage' && item.text.startsWith('−'),
+    ),
+  );
+  assert.ok(
+    afterHit.feedbackItems.some(
+      (item) => item.kind === 'counter' && item.text.startsWith('−'),
+    ),
+  );
+
+  assert.equal(session.submitWait(afterHit.turnSequence), true);
+  assert.equal(session.getSnapshot().feedbackItems.length, afterHit.feedbackItems.length);
+
+  manual.advanceBy(feedbackDurationMilliseconds - 1);
+  assert.equal(session.getSnapshot().feedbackItems.length, afterHit.feedbackItems.length);
+
+  manual.advanceBy(1);
+  assert.equal(session.getSnapshot().feedbackItems.length, 0);
+});
+
+test('離開合戰時會取消尚未到期的受擊回饋計時器', () => {
+  const { content, setup } = createStartingBattle();
+  const baseEngine = createPracticeBattleEngine();
+  const trackedEngine: BattleEngine = {
+    ...baseEngine,
+    createBattle(battleSetup, battleContent): BattleState {
+      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const firstAttacker = state.units.find((unit) => unit.side === 'attacker');
+      assert.ok(firstAttacker);
+      const adjustedUnits = state.units.map((unit) => ({
+        ...unit,
+        nextActionAt: unit.side === 'attacker' ? 10 : 500,
+      }));
+      return { ...state, units: adjustedUnits, activeUnitId: firstAttacker.unitId };
+    },
+  };
+
+  const manual = createManualScheduler();
+  const session = createBattleSession({
+    battleEngine: trackedEngine,
+    content,
+    setup,
+    scheduler: manual.scheduler,
+    onChange() {},
+  });
+
+  session.start();
+  const snapshot = session.getSnapshot();
+  assert.equal(session.selectCommandKind('attack'), true);
+  const frontEnemy = snapshot.state.units.find(
+    (unit) => unit.side === 'defender' && unit.position.row === 'front',
+  );
+  assert.ok(frontEnemy);
+  assert.equal(session.submitTarget(frontEnemy.unitId, snapshot.turnSequence), true);
+  assert.ok(manual.pendingCount() >= 1);
+
+  session.dispose();
+  assert.equal(manual.pendingCount(), 0);
 });

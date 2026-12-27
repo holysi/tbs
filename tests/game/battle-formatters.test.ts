@@ -7,6 +7,7 @@ import {
   buildUnitDisplay,
   calculateAdvantagePercentage,
   formatBattleEvent,
+  formatEnemySpeedButtonText,
   getSurnameInitial,
   resolvePortraitAddress,
 } from '../../source/game/battle-formatters.ts';
@@ -214,9 +215,9 @@ test('建立行動順序顯示並標記目前行動部隊', () => {
   assert.ok(items[0]?.troopTypeName.length);
 });
 
-test('建立合戰結果摘要包含雙方剩餘兵力與勝負原因', () => {
+test('建立合戰結果摘要包含勝利或敗北標題、雙方剩餘兵力與勝負原因', () => {
   const { state, content } = createInitialState();
-  const endedState: BattleState = {
+  const victoryState: BattleState = {
     ...state,
     units: state.units.map((unit) =>
       unit.side === 'defender' ? { ...unit, troops: 0 } : { ...unit, troops: 750 },
@@ -224,12 +225,33 @@ test('建立合戰結果摘要包含雙方剩餘兵力與勝負原因', () => {
     activeUnitId: null,
     outcome: { winner: 'attacker', reason: 'all-routed' },
   };
-  const summary = buildBattleSummary(endedState, content);
-  assert.ok(summary !== null);
-  assert.match(summary.winnerText, /我方/);
-  assert.match(summary.reasonText, /全滅/);
-  assert.equal(summary.attackerTotalTroops, 3000);
-  assert.equal(summary.attackerStartingTroops, 4000);
-  assert.equal(summary.defenderTotalTroops, 0);
-  assert.equal(summary.defenderStartingTroops, 4000);
+  const victorySummary = buildBattleSummary(victoryState, content);
+  assert.ok(victorySummary !== null);
+  assert.equal(victorySummary.headlineText, '勝利');
+  assert.match(victorySummary.winnerText, /我方/);
+  assert.match(victorySummary.reasonText, /全滅/);
+  assert.equal(victorySummary.attackerTotalTroops, 3000);
+  assert.equal(victorySummary.attackerStartingTroops, 4000);
+  assert.equal(victorySummary.defenderTotalTroops, 0);
+  assert.equal(victorySummary.defenderStartingTroops, 4000);
+
+  const defeatState: BattleState = {
+    ...state,
+    activeUnitId: null,
+    outcome: { winner: 'defender', reason: 'retreat' },
+  };
+  const defeatSummary = buildBattleSummary(defeatState, content);
+  assert.ok(defeatSummary !== null);
+  assert.equal(defeatSummary.headlineText, '敗北');
+  assert.match(defeatSummary.winnerText, /敵方/);
+  assert.match(defeatSummary.reasonText, /撤退/);
+});
+
+test('敵方速度按鈕文字只顯示標準或快速且不包含毫秒', () => {
+  const normalText = formatEnemySpeedButtonText(false);
+  const fastText = formatEnemySpeedButtonText(true);
+  assert.match(normalText, /標準/);
+  assert.doesNotMatch(normalText, /毫秒|\d/);
+  assert.match(fastText, /快速/);
+  assert.doesNotMatch(fastText, /毫秒|\d/);
 });

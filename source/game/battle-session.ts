@@ -1,10 +1,16 @@
 import type {
   BattleCommand,
   BattleEngine,
+  BattleEvent,
   BattleSetup,
   BattleState,
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
+import {
+  extractBattleFeedback,
+  feedbackDurationMilliseconds,
+  type UnitFeedbackItem,
+} from './battle-feedback.ts';
 import { formatBattleEvent } from './battle-formatters.ts';
 import {
   buildTargetOptions,
@@ -37,6 +43,7 @@ export type BattleInteractionState =
   | { phase: 'error'; message: string };
 
 export type BattleSessionSnapshot = {
+  battleId: number;
   state: BattleState;
   interaction: BattleInteractionState;
   turnSequence: number;
@@ -44,6 +51,7 @@ export type BattleSessionSnapshot = {
   availableCommands: AvailableCommandsSummary;
   targetOptions: Map<string, TargetOption>;
   logEntries: BattleLogEntry[];
+  feedbackItems: UnitFeedbackItem[];
   enemyDelayMilliseconds: number;
 };
 
@@ -70,6 +78,8 @@ export type BattleSession = {
   dispose(): void;
 };
 
+let nextBattleSessionId = 1;
+
 function describeError(error: unknown): string {
   if (error instanceof Error && error.message.trim() !== '') {
     return error.message;
@@ -80,6 +90,7 @@ function describeError(error: unknown): string {
 export function createBattleSession(options: BattleSessionOptions): BattleSession {
   const { battleEngine, content, setup, scheduler, onChange } = options;
 
+  let battleId = 0;
   let state: BattleState = {
     units: [],
     activeUnitId: null,
@@ -89,12 +100,15 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   let interaction: BattleInteractionState = { phase: 'busy' };
   let turnSequence = 0;
   let nextLogId = 1;
+  let nextFeedbackId = 1;
   let logEntries: BattleLogEntry[] = [];
+  let activeFeedback: UnitFeedbackItem[] = [];
   let enemyDelayMilliseconds =
     options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
       ? fastEnemyDelayMilliseconds
       : normalEnemyDelayMilliseconds;
   let pendingTimerHandle: number | null = null;
+  const feedbackTimerHandles = new Set<number>();
   let disposed = false;
 
   let cachedTurnOrder: string[] = [];
@@ -117,8 +131,17 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     }
   }
 
+  function cancelFeedbackTimers(): void {
+    for (const handle of feedbackTimerHandles) {
+      scheduler.cancel(handle);
+    }
+    feedbackTimerHandles.clear();
+  }
+
   function enterError(error: unknown): void {
     cancelPendingTimer();
+    cancelFeedbackTimers();
+    activeFeedback = [];
     interaction = {
       phase: 'error',
       message: `合戰執行發生錯誤：${describeError(error)}`,
@@ -157,6 +180,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
 
   function buildSnapshot(): BattleSessionSnapshot {
     return {
+      battleId,
       state,
       interaction,
       turnSequence,
@@ -164,6 +188,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       availableCommands: { ...cachedSummary },
       targetOptions: new Map(cachedTargets),
       logEntries: [...logEntries],
+      feedbackItems: [...activeFeedback],
       enemyDelayMilliseconds,
     };
   }
@@ -174,7 +199,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     onChange(buildSnapshot());
   }
 
-  function recordEvents(events: ReturnType<BattleEngine['applyCommand']>['events']): void {
+  function recordEvents(events: BattleEvent[]): void {
     for (const event of events) {
       const entry: BattleLogEntry = {
         id: nextLogId,
@@ -182,6 +207,26 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       };
       nextLogId += 1;
       logEntries = [entry, ...logEntries];
+    }
+  }
+
+  function scheduleFeedback(events: BattleEvent[]): void {
+    const created = extractBattleFeedback(events, nextFeedbackId);
+    if (created.length === 0) return;
+    nextFeedbackId += created.length;
+    activeFeedback = [...activeFeedback, ...created];
+    const createdIds = new Set(created.map((item) => item.id));
+    let completed = false;
+    let timerHandle = 0;
+    timerHandle = scheduler.schedule(() => {
+      completed = true;
+      feedbackTimerHandles.delete(timerHandle);
+      if (disposed) return;
+      activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
+      onChange(buildSnapshot());
+    }, feedbackDurationMilliseconds);
+    if (!completed) {
+      feedbackTimerHandles.add(timerHandle);
     }
   }
 
@@ -229,6 +274,12 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       const step = battleEngine.applyCommand(state, command, content);
       state = step.state;
       recordEvents(step.events);
+      if (state.outcome === null) {
+        scheduleFeedback(step.events);
+      } else {
+        cancelFeedbackTimers();
+        activeFeedback = [];
+      }
     } catch (error) {
       enterError(error);
       return;
@@ -268,7 +319,11 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     start(): void {
       if (disposed) return;
       cancelPendingTimer();
+      cancelFeedbackTimers();
+      battleId = nextBattleSessionId;
+      nextBattleSessionId += 1;
       logEntries = [];
+      activeFeedback = [];
       turnSequence = 0;
       try {
         state = battleEngine.createBattle(setup, content);
@@ -359,6 +414,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     dispose(): void {
       disposed = true;
       cancelPendingTimer();
+      cancelFeedbackTimers();
     },
   };
 }

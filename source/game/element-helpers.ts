@@ -81,6 +81,10 @@ export function createPortraitBox(
     });
     image.src = portraitAddress;
     frame.append(image);
+    if (image.complete && image.naturalWidth > 0) {
+      image.hidden = false;
+      crest.hidden = true;
+    }
   }
 
   return frame;

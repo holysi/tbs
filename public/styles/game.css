@@ -56,6 +56,10 @@ body {
   overflow: hidden;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 button {
   font-family: inherit;
   color: inherit;
@@ -78,18 +82,18 @@ button:focus-visible {
   width: 100%;
   max-width: 1920px;
   margin: 0 auto;
-  padding: 8px 14px 10px;
+  padding: 6px 12px 8px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   overflow: hidden;
 }
 
 .formation-shell {
-  grid-template-rows: 46px auto minmax(0, 1fr);
+  grid-template-rows: 42px auto minmax(0, 1fr);
 }
 
 .battle-shell {
-  grid-template-rows: 46px 40px minmax(0, 1fr) 168px;
+  grid-template-rows: 42px 36px minmax(0, 1fr) 156px;
 }
 
 .top-bar {
@@ -97,7 +101,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 12px;
+  padding: 4px 12px;
   background: var(--washi-card);
   border: 1.5px solid var(--ink-border);
   box-shadow: inset 0 0 0 2px var(--washi-base), inset 0 0 0 3px var(--line-soft);
@@ -206,6 +210,11 @@ button:focus-visible {
 .compact-button {
   padding: 4px 10px;
   font-size: 12px;
+}
+
+.problems-slot {
+  display: flex;
+  align-items: center;
 }
 
 .problems-control {
@@ -470,9 +479,9 @@ button:focus-visible {
 .battlefield-column {
   min-height: 0;
   display: grid;
-  grid-template-rows: 22px minmax(0, 1fr);
+  grid-template-rows: 18px minmax(0, 1fr);
   gap: 4px;
-  padding: 5px;
+  padding: 4px;
   background: rgba(251, 248, 240, 0.72);
   border: 1px solid var(--line-soft);
 }
@@ -559,6 +568,9 @@ button:focus-visible {
 }
 
 .formation-slot-occupied {
+  padding: 0;
+  align-items: stretch;
+  overflow: hidden;
   border-color: var(--ink-border);
 }
 
@@ -588,35 +600,37 @@ button:focus-visible {
 
 .formation-unit-inner {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: 0;
   width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
 }
 
 .formation-unit-details {
   display: grid;
-  gap: 3px;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 10px;
   min-width: 0;
   flex: 1;
 }
 
 .formation-meta-line {
   font-size: 11.5px;
+  line-height: 1.3;
   color: var(--ink-medium);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .unit-card {
-  padding: 6px 8px;
+  position: relative;
+  padding: 0;
   border: 1.5px solid var(--ink-border);
   background: var(--washi-card);
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
+  flex-direction: row;
+  align-items: stretch;
   overflow: hidden;
   transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
@@ -662,67 +676,84 @@ button:focus-visible {
   opacity: 0.62;
 }
 
-.unit-card-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-}
-
 .portrait-frame {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--ink-border);
+  position: relative;
+  width: 76px;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  border: 0;
+  border-right: 3px solid var(--ink-border);
   background: var(--washi-deep);
-  border-radius: 2px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   overflow: hidden;
 }
 
+.formation-slot-occupied .portrait-frame {
+  width: 84px;
+}
+
 .portrait-initial {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--ink-strong);
   line-height: 1;
 }
 
 .portrait-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
 }
 
-.unit-card-info {
+.unit-card-body {
   flex: 1;
   min-width: 0;
-  display: grid;
+  min-height: 0;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.unit-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: 3px;
 }
 
 .unit-card-header {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: nowrap;
   min-width: 0;
 }
 
 .unit-name {
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .troop-badge {
-  font-size: 11px;
-  padding: 1px 5px;
+  font-size: 10.5px;
+  line-height: 1.15;
+  padding: 1px 4px;
   border: 1px solid var(--line-soft);
   background: var(--washi-base);
   color: var(--ink-medium);
@@ -731,9 +762,10 @@ button:focus-visible {
 }
 
 .status-pill {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 1px 5px;
+  line-height: 1.15;
+  padding: 1px 4px;
   border-radius: 2px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -783,6 +815,7 @@ button:focus-visible {
 .troops-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, #3f6a47, #5b8c5a);
+  transition: width 360ms ease-out;
 }
 
 .troops-bar-fill.is-low {
@@ -796,8 +829,9 @@ button:focus-visible {
 }
 
 .troops-value {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -806,13 +840,26 @@ button:focus-visible {
 .unit-status-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.unit-status-row .status-pill {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.unit-status-row .status-pill-shield {
+  flex-shrink: 0;
 }
 
 .stat-chip {
-  font-size: 11px;
-  padding: 1px 5px;
+  font-size: 10.5px;
+  line-height: 1.15;
+  padding: 1px 4px;
   background: var(--washi-base);
   border: 1px solid var(--line-soft);
   color: var(--ink-medium);
@@ -836,21 +883,110 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 3px 6px;
+  gap: 4px;
+  padding: 2px 5px;
   background: var(--defender-soft);
   border: 1px solid var(--defender-accent);
-  font-size: 11.5px;
+  font-size: 10.5px;
+  line-height: 1.15;
   font-weight: 700;
   color: var(--ink-strong);
+  min-width: 0;
+}
+
+.target-damage-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .advantage-pill {
   background: var(--gold-dark);
   color: var(--washi-card);
-  padding: 1px 5px;
-  font-size: 11px;
+  padding: 1px 4px;
+  font-size: 10px;
+  line-height: 1.15;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.unit-feedback-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.unit-feedback-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 2px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 8px rgba(30, 27, 24, 0.34);
+  animation: feedback-rise 900ms ease-out forwards;
+}
+
+.unit-feedback-damage {
+  background: rgba(143, 45, 36, 0.94);
+  color: var(--washi-card);
+  border: 1.5px solid var(--gold-soft);
+}
+
+.unit-feedback-counter {
+  background: rgba(135, 94, 16, 0.95);
+  color: var(--washi-card);
+  border: 1.5px solid var(--washi-card);
+}
+
+.unit-feedback-guard {
+  background: rgba(35, 73, 107, 0.95);
+  color: var(--washi-card);
+  border: 1.5px solid var(--gold-soft);
+}
+
+.unit-feedback-shield {
+  background: rgba(91, 59, 117, 0.95);
+  color: var(--washi-card);
+  border: 1.5px solid var(--gold-soft);
+}
+
+@keyframes feedback-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1);
+  }
+}
+
+.command-panel-slot {
+  min-height: 0;
+  display: flex;
+}
+
+.command-panel-slot > .command-panel {
+  width: 100%;
 }
 
 .battle-bottom-area {
@@ -1040,15 +1176,35 @@ button:focus-visible {
   background: var(--defender-soft);
 }
 
+.result-headline {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+}
+
+.result-victory .result-headline {
+  color: var(--gold-dark);
+}
+
+.result-defeat .result-headline {
+  color: var(--defender-accent);
+}
+
 .result-winner {
   margin: 0 0 4px;
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-strong);
 }
 
 .result-reason {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink-medium);
 }
 
@@ -1106,12 +1262,16 @@ button:focus-visible {
 
 @media (min-width: 1600px) and (min-height: 900px) {
   .game-shell {
-    padding: 14px 24px 16px;
-    gap: 12px;
+    padding: 12px 22px 14px;
+    gap: 10px;
+  }
+
+  .formation-shell {
+    grid-template-rows: 52px auto minmax(0, 1fr);
   }
 
   .battle-shell {
-    grid-template-rows: 54px 48px minmax(0, 1fr) 210px;
+    grid-template-rows: 52px 46px minmax(0, 1fr) 204px;
   }
 
   .screen-title {
@@ -1119,21 +1279,54 @@ button:focus-visible {
   }
 
   .portrait-frame {
-    width: 56px;
-    height: 56px;
+    width: 110px;
+  }
+
+  .formation-slot-occupied .portrait-frame {
+    width: 120px;
   }
 
   .portrait-initial {
-    font-size: 26px;
+    font-size: 44px;
+  }
+
+  .unit-card-body {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .unit-card-info {
+    gap: 5px;
   }
 
   .unit-name {
     font-size: 16px;
   }
 
-  .unit-card {
-    padding: 10px 12px;
-    gap: 6px;
+  .troop-badge,
+  .status-pill,
+  .stat-chip,
+  .troops-value,
+  .target-preview-bar,
+  .advantage-pill {
+    font-size: 12.5px;
+  }
+
+  .unit-feedback-badge {
+    font-size: 22px;
+    padding: 3px 12px;
+  }
+
+  .result-headline {
+    font-size: 52px;
+  }
+
+  .result-winner {
+    font-size: 20px;
+  }
+
+  .result-reason {
+    font-size: 15px;
   }
 
   .command-button-title {
@@ -1141,9 +1334,7 @@ button:focus-visible {
   }
 
   .command-button-note,
-  .battle-log-item,
-  .stat-chip,
-  .troops-value {
+  .battle-log-item {
     font-size: 13px;
   }
 }
@@ -1156,5 +1347,11 @@ button:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .unit-feedback-badge {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
 }

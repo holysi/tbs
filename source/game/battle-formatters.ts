@@ -63,6 +63,7 @@ export type BattleSummaryUnit = {
 
 export type BattleSummary = {
   winner: BattleSide;
+  headlineText: string;
   winnerText: string;
   reason: BattleOutcome['reason'];
   reasonText: string;
@@ -135,8 +136,16 @@ export function formatOutcomeReason(outcome: BattleOutcome): string {
   return '雙方行動次數用盡，依剩餘兵力比例決勝';
 }
 
+export function formatOutcomeHeadline(winner: BattleSide): string {
+  return winner === 'attacker' ? '勝利' : '敗北';
+}
+
 export function formatOutcomeWinner(winner: BattleSide): string {
   return winner === 'attacker' ? '我方（進攻方）獲勝' : '敵方（防守方）獲勝';
+}
+
+export function formatEnemySpeedButtonText(isFast: boolean): string {
+  return isFast ? '敵方速度：快速' : '敵方速度：標準';
 }
 
 export function formatBattleEvent(
@@ -308,6 +317,7 @@ export function buildBattleSummary(
 
   return {
     winner: state.outcome.winner,
+    headlineText: formatOutcomeHeadline(state.outcome.winner),
     winnerText: formatOutcomeWinner(state.outcome.winner),
     reason: state.outcome.reason,
     reasonText: formatOutcomeReason(state.outcome),
