@@ -1,0 +1,22 @@
+[
+  {
+    "id": "oda",
+    "name": "織田家",
+    "color": "#b8860b"
+  },
+  {
+    "id": "imagawa",
+    "name": "今川家",
+    "color": "#7a3b8f"
+  },
+  {
+    "id": "azai",
+    "name": "淺井家",
+    "color": "#2f6f9f"
+  },
+  {
+    "id": "wandering",
+    "name": "在野",
+    "color": "#6b6b6b"
+  }
+]

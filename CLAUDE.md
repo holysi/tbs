@@ -1,3 +1,5 @@
+開發規則見 [AGENTS.md](AGENTS.md)，修改程式前必讀。
+
 ## Agent skills
 
 ### Issue tracker
