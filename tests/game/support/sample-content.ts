@@ -8,6 +8,8 @@ import type {
   GameContent,
   TroopType,
 } from '../../../source/contracts/content.ts';
+import type { AdventureContent } from '../../../source/contracts/adventure.ts';
+import type { Scenario, StoryEvent, StrategySettings } from '../../../source/contracts/strategy.ts';
 
 const projectFolder = fileURLToPath(new URL('../../..', import.meta.url));
 const contentFolder = join(projectFolder, 'tests', 'samples', 'content');
@@ -31,6 +33,20 @@ export function loadSampleContent(): GameContent {
     factions,
     troopTypes,
     characters,
+    campaign: {
+      settings: readJsonFile<StrategySettings>('strategy-settings.json'),
+      scenario: readJsonFile<Scenario>('scenario.json'),
+      events: readJsonFile<StoryEvent[]>('story-events.json'),
+    },
+    adventure: {
+      settings: readJsonFile<AdventureContent['settings']>('adventure-settings.json'),
+      items: readJsonFile<AdventureContent['items']>('items.json'),
+      personalSkills: readJsonFile<AdventureContent['personalSkills']>('personal-skills.json'),
+      duelEnemies: readJsonFile<AdventureContent['duelEnemies']>('duel-enemies.json'),
+      dungeons: readJsonFile<AdventureContent['dungeons']>('dungeons.json'),
+      discoveries: readJsonFile<AdventureContent['discoveries']>('discoveries.json'),
+      pictures: readJsonFile<AdventureContent['pictures']>('pictures.json'),
+    },
   };
 }
 
