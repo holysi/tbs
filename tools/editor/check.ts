@@ -4,7 +4,7 @@ import { isRecord } from '../../source/content/validation.ts';
 import type { ContentProblem } from '../../source/contracts/content.ts';
 import type { ContentCheck, ContentFile } from '../../source/contracts/editor.ts';
 
-const imageFields = new Set(['portrait', 'icon', 'image', 'background', 'mapImage']);
+const imageFields = new Set(['portrait', 'icon', 'image', 'background', 'mapImage', 'battleBackground']);
 const references = new Map([
   ['characterId', 'characters.json'], ['characterIds', 'characters.json'],
   ['factionId', 'factions.json'], ['playerFactionId', 'factions.json'],

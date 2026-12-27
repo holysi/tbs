@@ -39,6 +39,7 @@ export type Scenario = {
   introduction: string;
   playerFactionId: string;
   mapImage: string;
+  battleBackground: string;
   provinces: Province[];
   startingFactions: StartingFaction[];
   anonymousOfficers: AnonymousOfficer[];

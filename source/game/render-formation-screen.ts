@@ -1,5 +1,6 @@
 import type { BattlePosition, BattleSide } from '../contracts/battle.ts';
 import type { Character, ContentProblem, Faction, GameContent, TroopType } from '../contracts/content.ts';
+import { attachBattlefieldBackground } from './battlefield-background.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -288,6 +289,7 @@ export function renderFormationScreen(
 
   const battlefield = createElement('section', 'battlefield-board');
   battlefield.setAttribute('aria-label', '布陣配置區');
+  attachBattlefieldBackground(battlefield, contentAddress, content);
 
   const columnsPerRow = content.battleSettings.columnsPerRow;
 

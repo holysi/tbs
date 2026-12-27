@@ -182,6 +182,7 @@ test('情境檢查地圖路徑、座標、鄰接、連通、歸屬和唯一性',
   const original = await readText('scenario.json');
   const changes: ((scenario: ReturnType<typeof JSON.parse>) => void)[] = [
     value => value.mapImage = '../map',
+    value => value.battleBackground = '../battle',
     value => value.provinces[0].mapPosition.horizontal = -1,
     value => value.provinces[0].mapPosition.vertical = 101,
     value => value.provinces.push(value.provinces[0]),

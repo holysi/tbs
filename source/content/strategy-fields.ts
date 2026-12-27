@@ -41,6 +41,7 @@ export const scenarioFields = record<Scenario>({
   introduction: text,
   playerFactionId: identifier,
   mapImage: imagePath,
+  battleBackground: imagePath,
   provinces: arrayOf(record({
     id: identifier, name: text, description: text, neighborIds: arrayOf(identifier),
     mapPosition: record({ horizontal: coordinate, vertical: coordinate }),
