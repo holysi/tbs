@@ -118,13 +118,13 @@ test('拒絕符號連結與越界內容包', async context => {
   settings.data.actionsPerUnit++;
   const path = join(folder, settings.file);
   renameSync(path, path + '.original');
-  symlinkSync(path + '.original', path);
+  symlinkSync(process.platform === 'win32' ? folder : path + '.original', path, 'junction');
   assert.equal((await service.saveChanges([settings])).isSaved, false);
-  symlinkSync(folder, join(root, 'content', 'linked'), 'dir');
+  symlinkSync(folder, join(root, 'content', 'linked'), 'junction');
   for (const name of ['linked', '../sample']) {
     await assert.rejects(async () => createEditor(root, name).readPack());
   }
-  symlinkSync(folder, join(root, '.editor-backups'), 'dir');
+  symlinkSync(folder, join(root, '.editor-backups'), 'junction');
   const characters = await change('characters.json');
   characters.data[0].name += '改';
   assert.equal((await service.saveChanges([characters])).isSaved, false);
@@ -214,7 +214,7 @@ test('本機服務提供編輯器與建置檔案，存檔時只更新指定內�
   for (const name of ['public', 'build']) mkdirSync(join(root, name));
   writeFileSync(join(root, 'public', 'editor.html'), '編輯器');
   writeFileSync(join(root, 'build', 'sample.js'), '測試');
-  symlinkSync(folder, join(root, 'build', 'linked'), 'dir');
+  symlinkSync(folder, join(root, 'build', 'linked'), 'junction');
   const server = startServer(root, 'sample', 0);
   context.after(() => { server.close(); });
   await once(server, 'listening');
