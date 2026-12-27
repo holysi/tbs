@@ -259,3 +259,52 @@ test('敵方速度按鈕文字只顯示標準或快速且不包含毫秒', () =>
   assert.match(fastText, /快速/);
   assert.doesNotMatch(fastText, /毫秒|\d/);
 });
+
+test('玩家為防守方時以防守方角度顯示我方與勝負文字，無名武將用姓名首字代替立繪', () => {
+  const { state, content } = createInitialState();
+  const defenderWonState: BattleState = {
+    ...state,
+    units: state.units.map((unit) =>
+      unit.side === 'attacker' ? { ...unit, troops: 0 } : { ...unit, troops: 800 },
+    ),
+    activeUnitId: null,
+    outcome: { winner: 'defender', reason: 'all-routed' },
+  };
+  const defenderVictory = buildBattleSummary(defenderWonState, content, 'defender');
+  assert.ok(defenderVictory !== null);
+  assert.equal(defenderVictory.isPlayerVictory, true);
+  assert.equal(defenderVictory.headlineText, '勝利');
+  assert.match(defenderVictory.winnerText, /我方.*防守方.*獲勝/);
+  assert.match(defenderVictory.reasonText, /敵方部隊全滅/);
+  assert.equal(defenderVictory.playerTotalTroops, 3200);
+  assert.equal(defenderVictory.enemyTotalTroops, 0);
+
+  const attackerWonEvent: BattleEvent = {
+    kind: 'battle-ended',
+    outcome: { winner: 'attacker', reason: 'all-routed' },
+  };
+  const defeatEventText = formatBattleEvent(attackerWonEvent, state.units, content, 'defender');
+  assert.match(defeatEventText, /敵方.*進攻方.*獲勝/);
+  assert.match(defeatEventText, /我方部隊全滅/);
+
+  const baseUnit = state.units[0];
+  assert.ok(baseUnit);
+  const anonymousUnit = {
+    ...baseUnit,
+    unitId: 'imagawa-spear-captain',
+    characterId: 'imagawa-spear-captain',
+    name: '今川足輕大將',
+    side: 'attacker' as const,
+  };
+  const display = buildUnitDisplay(
+    anonymousUnit,
+    [anonymousUnit],
+    null,
+    content,
+    '/content/sengoku',
+    'defender',
+  );
+  assert.equal(display.sideLabel, '敵方');
+  assert.equal(display.portraitAddress, null);
+  assert.equal(display.surnameInitial, '今');
+});

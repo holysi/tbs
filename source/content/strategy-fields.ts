@@ -1,0 +1,57 @@
+import type { Scenario, StrategySettings } from '../contracts/strategy.ts';
+import { identifier, text, positiveInteger, nonnegativeInteger, score, share, imagePath } from './content-fields.ts';
+import { arrayOf, record, rule } from './validation.ts';
+
+export const strategySettings = record<StrategySettings>({
+  actionPointsPerTurn: positiveInteger,
+  finalTurn: positiveInteger,
+  goldPerPower: positiveInteger,
+  powerPerProvince: nonnegativeInteger,
+  costAbilityDivisor: positiveInteger,
+  costTroopDivisor: positiveInteger,
+  exceededCostIncomeShare: share,
+  replenishTroopsPerPurchase: positiveInteger,
+  replenishGoldPerPurchase: nonnegativeInteger,
+  constructionGold: nonnegativeInteger,
+  constructionBasePower: nonnegativeInteger,
+  constructionAbilityDivisor: positiveInteger,
+  persuasionGold: nonnegativeInteger,
+  persuasionDiscountPerNegotiation: nonnegativeInteger,
+  recruitTroopShare: share,
+  captureChance: share,
+  returnDelayTurns: nonnegativeInteger,
+  restTurns: nonnegativeInteger,
+  sortieExperience: nonnegativeInteger,
+  victoryExperience: nonnegativeInteger,
+  experiencePerLevel: positiveInteger,
+  maximumLevel: positiveInteger,
+  troopLimitPerLevel: nonnegativeInteger,
+  enemyAttackStrengthShare: rule((value): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0, '必須是大於零的數字'),
+  enemyFirstAttackTurn: positiveInteger,
+  enemyConstructionPower: nonnegativeInteger,
+});
+
+const coordinate = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 100,
+  '座標必須介於 0 和 100 之間');
+
+export const scenarioFields = record<Scenario>({
+  id: identifier,
+  name: text,
+  introduction: text,
+  playerFactionId: identifier,
+  mapImage: imagePath,
+  provinces: arrayOf(record({
+    id: identifier, name: text, description: text, neighborIds: arrayOf(identifier),
+    mapPosition: record({ horizontal: coordinate, vertical: coordinate }),
+  })),
+  startingFactions: arrayOf(record({
+    factionId: identifier, provinceIds: arrayOf(identifier), characterIds: arrayOf(identifier, true),
+    power: nonnegativeInteger, gold: nonnegativeInteger,
+  })),
+  anonymousOfficers: arrayOf(record({
+    id: identifier, name: text, factionId: identifier, troopTypeId: identifier,
+    abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
+    troopLimit: nonnegativeInteger,
+  }), true),
+});

@@ -66,6 +66,12 @@ export const troopType = record<TroopType>({
   }),
 });
 
+const growthAbility = choice('attack', 'defense', 'intellect', 'speed');
+
+export const imagePath = rule((value): value is string => typeof value === 'string' && value.trim().length > 0 &&
+    !value.startsWith('/') && !value.includes('..') && !value.includes('\\') && !value.includes(':'),
+    '圖片必須是相對路徑，不可包含連續兩個點、反斜線或冒號');
+
 export const character = record<Character>({
   id: identifier,
   name: text,
@@ -73,8 +79,16 @@ export const character = record<Character>({
   troopTypeId: identifier,
   abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
   strategy: record({ exploration: score, negotiation: score, construction: score }),
+  growthAbilities: (value, report, field) => {
+    if (!Array.isArray(value) || value.length === 0) {
+      report(field, '必須是至少有一項能力的陣列');
+      return undefined;
+    }
+    const abilities = value.map((entry, index) => growthAbility(entry, report, `${field}.${index + 1}`));
+    return abilities.every(entry => entry !== undefined) ? abilities : undefined;
+  },
   startingTroopLimit: positiveInteger,
-  portrait: rule((value): value is string => typeof value === 'string' && value.trim().length > 0 &&
-    !value.startsWith('/') && !value.includes('..') && !value.includes('\\') && !value.includes(':'),
-    '立繪必須是相對路徑，不可包含連續兩個點、反斜線或冒號'),
+  portrait: imagePath,
 });
+
+export { identifier, text, boolean, positiveInteger, nonnegativeInteger, score, share, choice, growthAbility };
