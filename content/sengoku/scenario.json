@@ -124,7 +124,7 @@
         "intellect": 2,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "imagawa-cavalry-captain",
@@ -137,7 +137,7 @@
         "intellect": 2,
         "speed": 4
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "azai-spear-captain",
@@ -150,7 +150,7 @@
         "intellect": 2,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "azai-onmyoji",
@@ -163,7 +163,7 @@
         "intellect": 4,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "oda-spear-captain",
@@ -202,7 +202,7 @@
         "intellect": 2,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "imagawa-gunner-captain",
@@ -215,7 +215,7 @@
         "intellect": 3,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "azai-gate-captain",
@@ -228,7 +228,7 @@
         "intellect": 2,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     },
     {
       "id": "azai-gunner-captain",
@@ -241,7 +241,7 @@
         "intellect": 3,
         "speed": 3
       },
-      "troopLimit": 800
+      "troopLimit": 950
     }
   ]
 }

@@ -116,7 +116,7 @@
       "intellect"
     ],
     "personalSkillId": "patient-guard",
-    "startingTroopLimit": 1000,
+    "startingTroopLimit": 1300,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
   {
@@ -140,7 +140,7 @@
       "defense"
     ],
     "personalSkillId": "meditation",
-    "startingTroopLimit": 1000,
+    "startingTroopLimit": 1300,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
   {
@@ -164,7 +164,7 @@
       "defense"
     ],
     "personalSkillId": "hawk-charge",
-    "startingTroopLimit": 1000,
+    "startingTroopLimit": 1300,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
   {
@@ -188,7 +188,7 @@
       "speed"
     ],
     "personalSkillId": "crow-shot",
-    "startingTroopLimit": 1000,
+    "startingTroopLimit": 1300,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   }
 ]
