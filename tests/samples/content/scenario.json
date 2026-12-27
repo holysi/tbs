@@ -4,6 +4,7 @@
   "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，織田家只有一國之地。三十個月之內，助信長平定五國。",
   "playerFactionId": "oda",
   "mapImage": "maps/central-provinces.png",
+  "battleBackground": "battle-backgrounds/plains.png",
   "provinces": [
     {
       "id": "owari",

@@ -1,5 +1,6 @@
 import type { BattleSide, BattleUnit } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
+import { attachBattlefieldBackground } from './battlefield-background.ts';
 import {
   buildBattleSummary,
   buildTurnOrderDisplay,
@@ -785,6 +786,7 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
 
   const battlefield = createElement('section', 'battlefield-board');
   battlefield.setAttribute('aria-label', '合戰戰場');
+  attachBattlefieldBackground(battlefield, options.contentAddress, options.content);
   const columnsPerRow = options.content.battleSettings.columnsPerRow;
   const unitCards = new Map<string, UnitCardView>();
   const getLatestOptions = (): BattleScreenOptions => view.latestOptions;
