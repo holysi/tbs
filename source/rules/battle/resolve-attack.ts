@@ -11,17 +11,29 @@ export function resolveAttack(previous: BattleState, targetUnitId: string, isTra
   const events: BattleEvent[] = [];
   const settings = content.battleSettings;
 
-  function strike(from: BattleUnit, to: BattleUnit, isCounter: boolean) {
+  function drawRandom() {
     const random = nextRandom(state.randomState);
     state.randomState = random.nextState;
-    const roll = settings.randomMinimum + random.value * (settings.randomMaximum - settings.randomMinimum);
-    const multiplier = isCounter ? settings.counterMultiplier : isTrait ? troopType(from, content).trait.damageMultiplier : 1;
+    return random.value;
+  }
+
+  function strike(from: BattleUnit, to: BattleUnit, isCounter: boolean) {
+    const roll = settings.randomMinimum + drawRandom() * (settings.randomMaximum - settings.randomMinimum);
+    const fate = drawRandom();
+    const strikeDetails = {
+      sourceUnitId: from.unitId, targetUnitId: to.unitId, isCounter, isTrait: isTrait && !isCounter,
+    };
+    if (fate < settings.missChance) {
+      events.push({ kind: 'missed', ...strikeDetails });
+      return;
+    }
+    const isCritical = fate < settings.missChance + settings.criticalChance;
+    const actionMultiplier = isCounter ? settings.counterMultiplier :
+      isTrait ? troopType(from, content).trait.damageMultiplier : 1;
+    const multiplier = actionMultiplier * (isCritical ? settings.criticalMultiplier : 1);
     const result = damage(from, to, content, multiplier, roll);
     to.troops -= result.amount;
-    events.push({
-      kind: 'damage', sourceUnitId: from.unitId, targetUnitId: to.unitId,
-      isCounter, isTrait: isTrait && !isCounter, ...result,
-    });
+    events.push({ kind: 'damage', ...strikeDetails, ...result, isCritical });
     if (to.troops === 0) {
       events.push({ kind: 'routed', targetUnitId: to.unitId });
       for (const unit of state.units) {

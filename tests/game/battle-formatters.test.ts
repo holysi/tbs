@@ -54,6 +54,7 @@ test('格式化每一種合戰事件文字', () => {
     isCounter: false,
     isTrait: false,
     hasAdvantage: false,
+    isCritical: false,
   };
   assert.match(formatBattleEvent(normalDamage, state.units, content), /織田信長.*松平元康.*142/);
   assert.doesNotMatch(formatBattleEvent(normalDamage, state.units, content), /相剋/);
@@ -66,6 +67,7 @@ test('格式化每一種合戰事件文字', () => {
     isCounter: false,
     isTrait: false,
     hasAdvantage: true,
+    isCritical: false,
   };
   assert.match(formatBattleEvent(advantageDamage, state.units, content), /相剋 \+20%/);
 
@@ -86,6 +88,7 @@ test('格式化每一種合戰事件文字', () => {
     isCounter: false,
     isTrait: true,
     hasAdvantage: true,
+    isCritical: false,
   };
   assert.match(formatBattleEvent(traitDamage, state.units, content), /前田利家.*突擊.*松平元康.*150.*相剋 \+20%/);
 
@@ -97,6 +100,7 @@ test('格式化每一種合戰事件文字', () => {
     isCounter: true,
     isTrait: false,
     hasAdvantage: false,
+    isCritical: false,
   };
   assert.match(formatBattleEvent(counterDamage, state.units, content), /松平元康.*反擊.*木下秀吉.*38/);
 

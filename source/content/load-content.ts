@@ -57,6 +57,10 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     reportSettings('randomMaximum', '亂數上限不可小於下限');
     battleSettings = undefined;
   }
+  if (battleSettings && battleSettings.missChance + battleSettings.criticalChance > 1) {
+    reportSettings('criticalChance', '落空和爆擊機率相加不可超過 1');
+    battleSettings = undefined;
+  }
 
   const factions = await list('factions.json', faction);
   const troopTypes = await list('troop-types.json', troopType);

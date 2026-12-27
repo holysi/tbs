@@ -6,6 +6,7 @@ import {
   buildUnitDisplay,
   formatEnemySpeedButtonText,
   formatInteger,
+  formatStrikeChances,
 } from './battle-formatters.ts';
 import {
   fastEnemyDelayMilliseconds,
@@ -518,7 +519,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
 
   const hintText =
     snapshot.interaction.phase === 'selecting-target'
-      ? `請點選戰場上標示的合法目標以執行「${isSelectingAttack ? '攻擊' : summary.traitLabel}」，或按 Esc 取消。`
+      ? `請點選戰場上標示的合法目標以執行「${isSelectingAttack ? '攻擊' : summary.traitLabel}」，或按 Esc 取消。${formatStrikeChances(content.battleSettings)}`
       : snapshot.interaction.phase === 'enemy-waiting'
         ? '敵方正在下達指令，目前無法操作我方指令。'
         : '請選擇指令。可使用 Tab 與 Enter 鍵操作全部按鈕。';

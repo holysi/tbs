@@ -37,6 +37,8 @@ test('必要檔案逐欄檢查版本、範圍和亂數順序', async () => {
     ['content.json', { formatVersion: 2, id: 'Bad', name: '' }],
     ['battle-settings.json', { actionsPerUnit: 0, columnsPerRow: 1.5, damageScale: -1, counterMultiplier: 999 }],
     ['battle-settings.json', { randomMaximum: 0.1 }],
+    ['battle-settings.json', { criticalChance: 1.1 }],
+    ['battle-settings.json', { missChance: 1.5 }],
   ] as const) {
     const original = JSON.parse(await readText(file));
     const result = await replace(file, JSON.stringify({ ...original, ...changes }));
@@ -44,6 +46,10 @@ test('必要檔案逐欄檢查版本、範圍和亂數順序', async () => {
     assert.deepEqual(result.problems.map(problem => problem.field).sort(), Object.keys(changes).sort());
   }
   const settings = await readText('battle-settings.json');
+  const excessive = await replace('battle-settings.json',
+    JSON.stringify({ ...JSON.parse(settings), missChance: 0.6, criticalChance: 0.6 }));
+  assert.equal(excessive.content, null);
+  assert.deepEqual(excessive.problems.map(problem => problem.field), ['criticalChance']);
   assert.equal((await replace('battle-settings.json', settings.replace('0.25', '1e999'))).content, null);
 });
 

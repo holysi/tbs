@@ -313,6 +313,7 @@ export function createPracticeBattleEngine(): BattleEngine {
             isCounter: false,
             isTrait: usedTrait,
             hasAdvantage: damageInfo.hasAdvantage,
+            isCritical: false,
           });
           if (receiver.troops === 0) {
             events.push({ kind: 'routed', targetUnitId: receiver.unitId });
@@ -340,6 +341,7 @@ export function createPracticeBattleEngine(): BattleEngine {
                 isCounter: true,
                 isTrait: false,
                 hasAdvantage: counterInfo.hasAdvantage,
+                isCritical: false,
               });
               if (activeUnit.troops === 0) {
                 events.push({ kind: 'routed', targetUnitId: activeUnit.unitId });

@@ -16,6 +16,7 @@ test('從一般攻擊與反擊事件計算受擊數字回饋', () => {
       isCounter: false,
       isTrait: false,
       hasAdvantage: false,
+      isCritical: false,
     },
     {
       kind: 'damage',
@@ -25,6 +26,7 @@ test('從一般攻擊與反擊事件計算受擊數字回饋', () => {
       isCounter: true,
       isTrait: false,
       hasAdvantage: false,
+      isCritical: false,
     },
   ];
 
@@ -60,6 +62,7 @@ test('護衛承受與式神抵擋時於承受部隊顯示護衛與抵擋文字',
       isCounter: false,
       isTrait: true,
       hasAdvantage: true,
+      isCritical: false,
     },
   ];
 

@@ -57,6 +57,7 @@ export const battleEngine: BattleEngine;
 - 使用特性後 `cooldownLeft` 設為 `cooldown`。之後該部隊每完成一次其他行動就減 1，為 0 時可再使用。
 - `guard-ally` 的目標是尚未被護衛的其他友軍。該友軍下一次被攻擊時，改由護衛者承受，傷害和相剋依護衛者重新計算，然後護衛解除。護衛者被擊潰時護衛立即解除。
 - `shield-ally` 的目標是尚未有式神的其他友軍。式神完全抵擋一次攻擊，抵擋時不造成傷害也不反擊。先處理護衛，再處理承受者的式神。
+- 每次攻擊和反擊各判定一次：`missChance` 落空、`criticalChance` 爆擊，爆擊傷害再乘 `criticalMultiplier`。攻擊落空時仍會被反擊。被式神抵擋時不判定。
 - 反擊條件：攻擊方兵種 `provokesCounter`、承受者 `canCounter`、承受者仍存活。反擊以承受攻擊後的兵力計算，再乘 `counterMultiplier`，不觸發護衛、式神或另一次反擊。
 - 一方全滅時立即結束，原因是 `all-routed`。沒有部隊能行動時，比較雙方剩餘兵力總和 ÷ 開戰兵力總和，較高者獲勝，相同時防守方獲勝，原因是 `remaining-troops`。
 - `applyCommand` 收到不在 `listCommands` 內的指令，或合戰已結束時，丟出繁體中文 `Error`。
