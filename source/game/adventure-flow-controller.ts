@@ -2,7 +2,8 @@ import type { SoundCue } from '../contracts/sound.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
-import { type BattleScheduler } from './battle-session.ts';
+import { describeError } from './describe-error.ts';
+import { type BattleScheduler } from './action-playback.ts';
 import {
   buildDungeonResultSummary,
   formatDungeonLog,
@@ -75,13 +76,6 @@ export type AdventureFlowController = {
   handleKeyDown(event: KeyboardEvent, snapshot: StrategySessionSnapshot): boolean;
   dispose(): void;
 };
-
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== '') {
-    return error.message;
-  }
-  return '發生未知錯誤';
-}
 
 export function createAdventureFlowController(
   options: AdventureFlowControllerOptions,
@@ -277,7 +271,7 @@ export function createAdventureFlowController(
     try {
       setup = strategyEngine.createDungeonSetup(snapshot.state, content);
     } catch (error) {
-      dungeonSetupError = `無法建立迷宮設定：${describeError(error)}`;
+      dungeonSetupError = `無法建立迷宮設定：${describeError(error, '發生未知錯誤')}`;
       renderDungeonErrorFallback(snapshot);
       return;
     }
@@ -487,7 +481,7 @@ export function createAdventureFlowController(
           onRequestRender();
         }
       } catch (error) {
-        dungeonSetupError = `迷宮委任失敗：${describeError(error)}`;
+        dungeonSetupError = `迷宮委任失敗：${describeError(error, '發生未知錯誤')}`;
         renderDungeonErrorFallback(latestSnapshot);
       }
     },
