@@ -5,7 +5,7 @@ import { explore } from './exploration.ts';
 import { changeCount, itemEffect, raiseAbility, raiseFamiliarity } from './inventory.ts';
 import { triggerStory } from './story.ts';
 
-type AdventureCommand = Exclude<StrategyCommand, { kind: 'attack' | 'construct' | 'persuade' |
+type AdventureCommand = Exclude<StrategyCommand, { kind: 'attack' | 'search-talent' | 'construct' | 'persuade' |
   'replenish' | 'choose-defenders' | 'end-turn' }>;
 
 export function adventureRejection(state: StrategyState, command: AdventureCommand, content: GameContent) {

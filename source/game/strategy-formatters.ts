@@ -17,6 +17,7 @@ export type TopBarDisplay = {
   spiritStoneText: string | null;
   powerText: string;
   costText: string;
+  costTooltipText: string;
   incomeText: string;
   isCostExceeded: boolean;
   costWarningText: string | null;
@@ -57,8 +58,13 @@ export type PersuasionActionPreview = {
   goldCost: number;
   initialTroops: number;
   captiveCost: number;
+  currentTotalCost: number;
   resultingTotalCost: number;
   factionPower: number;
+  currentExpectedIncome: number;
+  resultingExpectedIncome: number;
+  resultingExcessCost: number;
+  resultingIncomeShare: number;
   check: StrategyCheck;
 };
 
@@ -138,6 +144,12 @@ export function formatAbilityLabel(ability: AbilityName): string {
   return abilityLabels[ability];
 }
 
+export function formatSharePercentage(share: number): string {
+  const clamped = Math.max(0, Math.min(1, share));
+  const percentage = Math.round(clamped * 1000) / 10;
+  return `${percentage}%`;
+}
+
 export function calculateOfficerStrength(officer: OfficerState, content: GameContent): number {
   const troopType = findTroopType(content, officer.troopTypeId);
   if (troopType === undefined || officer.troops <= 0) return 0;
@@ -185,7 +197,8 @@ export function buildTopBarDisplay(
       goldText: '金錢 0',
       spiritStoneText,
       powerText: '國力 0',
-      costText: '總 COST 0 / 0',
+      costText: '養兵負擔 0／國力 0',
+      costTooltipText: '武將越多、越強，負擔越高。超過國力時會減少回合收入。建設和佔領可以提高國力。',
       incomeText: '預計收入 +0',
       isCostExceeded: false,
       costWarningText: null,
@@ -194,6 +207,8 @@ export function buildTopBarDisplay(
 
   const { settings, scenario } = campaign;
   const summary = strategyEngine.summarizeFaction(state, scenario.playerFactionId, content);
+  const lossPerExcessText = formatSharePercentage(settings.incomeLossPerExcessCost);
+  const reductionShare = Math.max(0, Math.round((1 - summary.incomeShare) * 10000) / 10000);
 
   return {
     turnText: `第 ${state.turn} / ${settings.finalTurn} 回合`,
@@ -201,10 +216,13 @@ export function buildTopBarDisplay(
     goldText: `金錢 ${formatInteger(summary.gold)}`,
     spiritStoneText,
     powerText: `國力 ${formatInteger(summary.power)}`,
-    costText: `總 COST ${formatInteger(summary.totalCost)} / ${formatInteger(summary.power)}`,
+    costText: `養兵負擔 ${formatInteger(summary.totalCost)}／國力 ${formatInteger(summary.power)}`,
+    costTooltipText: `武將越多、越強，負擔越高。超過國力時，每超過 1 點，收入就減少 ${lossPerExcessText}。建設和佔領可以提高國力。`,
     incomeText: `預計收入 +${formatInteger(summary.expectedIncome)}`,
     isCostExceeded: summary.isCostExceeded,
-    costWarningText: summary.isCostExceeded ? '總 COST 超過國力，下回合收入減半' : null,
+    costWarningText: summary.isCostExceeded
+      ? `養兵負擔超過國力 ${formatInteger(summary.excessCost)} 點，收入減少 ${formatSharePercentage(reductionShare)}`
+      : null,
   };
 }
 
@@ -231,7 +249,7 @@ export function formatStrategyEvent(
       return `進入第 ${event.turn} 回合。`;
     case 'income-received':
       return event.isReduced
-        ? `取得回合收入 ${formatInteger(event.gold)} 金（因總 COST 超過國力，收入減半）。`
+        ? `取得回合收入 ${formatInteger(event.gold)} 金（因養兵負擔超過國力，收入減少）。`
         : `取得回合收入 ${formatInteger(event.gold)} 金。`;
     case 'attack-declared': {
       const attackerName = findFactionName(content, event.attackerFactionId);
@@ -287,6 +305,18 @@ export function formatStrategyEvent(
       const officerName = findOfficerName(state, content, event.officerId);
       const factionName = findFactionName(content, event.factionId);
       return `${officerName}返回${factionName}陣營。`;
+    }
+    case 'talent-recruited': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      const searcherName = findOfficerName(state, content, event.searcherId);
+      const officerName = findOfficerName(state, content, event.officerId);
+      const poolLabel = event.isRoaming ? '流動人才' : '固定人才';
+      return `${searcherName}在「${provinceName}」尋才成功，登用${poolLabel}「${officerName}」。`;
+    }
+    case 'talent-not-recruited': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      const searcherName = findOfficerName(state, content, event.searcherId);
+      return `${searcherName}在「${provinceName}」尋才未獲回應，未能登用人才。`;
     }
     case 'experience-gained': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -501,6 +531,18 @@ export function summarizePersuasionAction(
     campaign === null
       ? null
       : strategyEngine.summarizeFaction(state, playerFactionId, content);
+  const simulatedState: StrategyState = {
+    ...state,
+    officers: state.officers.map((entry) =>
+      entry.officerId === captive.officerId
+        ? { ...entry, status: 'serving', factionId: playerFactionId }
+        : entry,
+    ),
+  };
+  const resultingSummary =
+    campaign === null
+      ? null
+      : strategyEngine.summarizeFaction(simulatedState, playerFactionId, content);
   const goldCost = strategyEngine.calculatePersuasionGold(persuader, content);
   const captiveCost = strategyEngine.calculateOfficerCost(captive, content);
   const initialTroops =
@@ -519,8 +561,13 @@ export function summarizePersuasionAction(
     goldCost,
     initialTroops,
     captiveCost,
-    resultingTotalCost: (summary?.totalCost ?? 0) + captiveCost,
-    factionPower: summary?.power ?? 0,
+    currentTotalCost: summary?.totalCost ?? 0,
+    resultingTotalCost: resultingSummary?.totalCost ?? (summary?.totalCost ?? 0) + captiveCost,
+    factionPower: resultingSummary?.power ?? summary?.power ?? 0,
+    currentExpectedIncome: summary?.expectedIncome ?? 0,
+    resultingExpectedIncome: resultingSummary?.expectedIncome ?? summary?.expectedIncome ?? 0,
+    resultingExcessCost: resultingSummary?.excessCost ?? 0,
+    resultingIncomeShare: resultingSummary?.incomeShare ?? 1,
     check,
   };
 }

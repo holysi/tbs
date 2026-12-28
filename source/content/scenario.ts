@@ -57,6 +57,32 @@ export function checkScenario(scenario: Scenario, factionIds: Set<string>, chara
   for (const province of provinces.keys()) {
     if (!occupied.has(province)) reject('startingFactions', `領國 ${province} 未分配`);
   }
+  const locations = new Set<string>();
+  const pools = scenario.talentPools;
+  function talents(ids: string[], field: string) {
+    return ids.filter((id, index) => {
+      const path = field + '.' + (index + 1);
+      if (!characterIds.has(id)) report(path, '武將不存在，已略過');
+      else if (assigned.has(id)) report(path, '武將已分配，已略過');
+      else {
+        assigned.add(id);
+        return true;
+      }
+      return false;
+    });
+  }
+  pools.settled = pools.settled.filter((group, index) => {
+    const field = 'talentPools.settled.' + (index + 1);
+    if (!provinces.has(group.provinceId)) report(field + '.provinceId', '領國不存在，已略過');
+    else if (locations.has(group.provinceId)) report(field + '.provinceId', '領國重複，已略過');
+    else {
+      locations.add(group.provinceId);
+      group.characterIds = talents(group.characterIds, field + '.characterIds');
+      return true;
+    }
+    return false;
+  });
+  pools.roamingCharacterIds = talents(pools.roamingCharacterIds, 'talentPools.roamingCharacterIds');
   const officers = new Set(characterIds);
   scenario.anonymousOfficers = scenario.anonymousOfficers.filter(officer => {
     const field = `anonymousOfficers.${officer.id}`;

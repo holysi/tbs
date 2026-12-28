@@ -22,6 +22,7 @@ function reject(state: StrategyState, ...commands: StrategyCommand[]) {
 
 test('探索、零兵力入迷宮、戰敗耗藥及首次通關', () => {
   const state = start();
+  state.randomState = 7;
   reject(state, enter, { ...explore, provinceId: 'mino' });
   const found = apply(state, explore);
   assert.deepEqual(found.knownDungeonIds, [enter.dungeonId]);

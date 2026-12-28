@@ -190,5 +190,101 @@
     "personalSkillId": "crow-shot",
     "startingTroopLimit": 1000,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
+  },
+  {
+    "id": "settled-talent",
+    "name": "固定人才",
+    "factionId": "wandering",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkillId": "triple-volley",
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "second-settled-talent",
+    "name": "第二名固定人才",
+    "factionId": "wandering",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkillId": "triple-volley",
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "roaming-talent",
+    "name": "流動人才",
+    "factionId": "wandering",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkillId": "triple-volley",
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "second-roaming-talent",
+    "name": "第二名流動人才",
+    "factionId": "wandering",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkillId": "triple-volley",
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
   }
 ]
