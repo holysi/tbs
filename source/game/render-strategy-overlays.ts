@@ -44,6 +44,17 @@ export type EndTurnConfirmOverlayOptions = {
   onCancel: () => void;
 };
 
+export type TalentRecruitedOverlayOptions = {
+  content: GameContent;
+  contentAddress: string;
+  state: StrategyState;
+  provinceId: string;
+  searcherId: string;
+  officerId: string;
+  isRoaming: boolean;
+  onClose: () => void;
+};
+
 export function createDialogueOverlay(options: DialogueOverlayOptions): HTMLElement {
   const { content, contentAddress, dialogue, onAdvance, onSkip } = options;
   const backdrop = createElement('div', 'modal-backdrop dialogue-backdrop');
@@ -180,10 +191,11 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
   const attackerFaction = content.factions.find((entry) => entry.id === pending.attackerFactionId);
   const attackerStrength = calculateCombinedStrength(state.officers, pending.attackerIds, content);
   const selectedStrength = calculateCombinedStrength(state.officers, selectedDefenderIds, content);
-  const availableIds = strategyEngine.listAvailableOfficerIds(
+  const defenderChoices = strategyEngine.listDefenderChoices(
     state,
     campaign.scenario.playerFactionId,
   );
+  const hasTiredChoices = defenderChoices.some((choice) => choice.isTired);
   const maximumUnits = content.battleSettings.maximumUnitsPerSide;
 
   dialog.append(
@@ -222,6 +234,16 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
     .join('、');
   dialog.append(createElement('p', 'defender-enemy-roster', `敵方陣容：${attackerListText}`));
 
+  if (hasTiredChoices) {
+    dialog.append(
+      createElement(
+        'p',
+        'tired-notice-banner',
+        '標示「疲勞」的武將本回合已行動，參加防守後，下回合必須休息。',
+      ),
+    );
+  }
+
   if (errorMessage !== null) {
     const errorBanner = createElement('p', 'inline-error', errorMessage);
     errorBanner.setAttribute('role', 'alert');
@@ -259,7 +281,13 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
   }
 
   const pickerList = createElement('div', 'officer-picker-list');
-  for (const officerId of availableIds) {
+  if (defenderChoices.length === 0) {
+    pickerList.append(
+      createElement('p', 'detail-hint', '目前沒有可出戰防守的武將，僅能放棄領國。'),
+    );
+  }
+  for (const choice of defenderChoices) {
+    const officerId = choice.officerId;
     const officer = state.officers.find((entry) => entry.officerId === officerId);
     if (officer === undefined) continue;
     const isSelected = selectedDefenderIds.includes(officerId);
@@ -271,7 +299,7 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
     const disabledByLimit = !isSelected && selectedDefenderIds.length >= maximumUnits;
 
     const optionButton = createButton({
-      className: `officer-picker-item ${isSelected ? 'is-selected' : ''}`,
+      className: `officer-picker-item ${isSelected ? 'is-selected' : ''} ${choice.isTired ? 'is-tired' : ''}`,
       disabled: disabledByLimit,
       focusKey: `defender-option-${officerId}`,
       ariaPressed: isSelected,
@@ -285,14 +313,26 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
       ),
     );
     const details = createElement('div', 'officer-picker-details');
+    const nameRow = createElement('div', 'officer-picker-name-row');
+    nameRow.append(
+      createElement('span', 'officer-picker-name', `${officer.name}（${troopType?.name ?? ''}）`),
+    );
+    if (choice.isTired) {
+      nameRow.append(createElement('span', 'tired-badge', '疲勞'));
+    }
     details.append(
-      createElement('div', 'officer-picker-name', `${officer.name}（${troopType?.name ?? ''}）`),
+      nameRow,
       createElement(
         'div',
         'officer-picker-meta',
         `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}｜戰力 ${formatInteger(calculateOfficerStrength(officer, content))}`,
       ),
     );
+    if (choice.isTired) {
+      details.append(
+        createElement('div', 'officer-picker-tired-note', '參加防守後，下回合必須休息'),
+      );
+    }
     optionButton.append(
       details,
       createElement('span', 'officer-picker-tag', isSelected ? '已選取' : '選擇'),
@@ -361,6 +401,107 @@ export function createEndTurnConfirmOverlay(options: EndTurnConfirmOverlayOption
       text: '確認結束回合',
       focusKey: 'end-turn-confirm',
       onClick: onConfirm,
+    }),
+  );
+  dialog.append(actions);
+  backdrop.append(dialog);
+  return backdrop;
+}
+
+export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOptions): HTMLElement {
+  const { content, contentAddress, state, provinceId, searcherId, officerId, isRoaming, onClose } =
+    options;
+  const backdrop = createElement('div', 'modal-backdrop');
+  const dialog = createElement('div', 'modal-dialog talent-recruited-dialog');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', '尋才登用成功');
+
+  const provinceName =
+    content.campaign?.scenario.provinces.find((entry) => entry.id === provinceId)?.name ??
+    provinceId;
+  const searcher = state.officers.find((entry) => entry.officerId === searcherId);
+  const officer = state.officers.find((entry) => entry.officerId === officerId);
+  const character = content.characters.find((entry) => entry.id === officerId);
+  const officerName = officer?.name ?? character?.name ?? officerId;
+  const troopTypeId = officer?.troopTypeId ?? character?.troopTypeId ?? '';
+  const troopType = content.troopTypes.find((entry) => entry.id === troopTypeId);
+  const factionId = officer?.factionId ?? content.campaign?.scenario.playerFactionId ?? '';
+  const faction = content.factions.find((entry) => entry.id === factionId);
+  const portraitAddress =
+    character === undefined ? null : resolvePortraitAddress(contentAddress, character.portrait);
+  const poolLabel = isRoaming ? '流動人才' : '固定人才';
+
+  dialog.append(
+    createElement('h2', 'modal-title', '尋才登用成功！'),
+    createElement(
+      'p',
+      'modal-subtitle',
+      `${searcher?.name ?? searcherId}在「${provinceName}」成功登用${poolLabel}。`,
+    ),
+  );
+
+  const profileRow = createElement('div', 'detail-officer-profile talent-recruited-profile');
+  profileRow.append(
+    createPortraitBox(
+      portraitAddress,
+      getSurnameInitial(officerName),
+      faction?.color ?? '#6b6b6b',
+    ),
+  );
+  const summary = createElement('div', 'detail-officer-summary');
+  const titleLine = createElement('div', 'talent-recruited-title-row');
+  titleLine.append(
+    createElement('h3', 'detail-heading', officerName),
+    createElement('span', 'talent-pool-badge', poolLabel),
+  );
+  summary.append(
+    titleLine,
+    createElement('p', 'detail-subtitle', `兵種：${troopType?.name ?? troopTypeId}`),
+  );
+  if (officer !== undefined) {
+    summary.append(
+      createElement(
+        'p',
+        'detail-meta',
+        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}`,
+      ),
+    );
+  }
+  profileRow.append(summary);
+  dialog.append(profileRow);
+
+  const abilities = officer?.abilities ?? character?.abilities;
+  const strategy = officer?.strategy ?? character?.strategy;
+  if (abilities !== undefined && strategy !== undefined) {
+    const statsGrid = createElement('dl', 'officer-stats-grid');
+    const statItems: Array<[string, number]> = [
+      ['攻', abilities.attack],
+      ['防', abilities.defense],
+      ['知', abilities.intellect],
+      ['速', abilities.speed],
+      ['探索', strategy.exploration],
+      ['交涉', strategy.negotiation],
+      ['建設', strategy.construction],
+    ];
+    for (const [label, value] of statItems) {
+      const cell = createElement('div', 'officer-stat-cell');
+      cell.append(
+        createElement('dt', 'officer-stat-label', label),
+        createElement('dd', 'officer-stat-value', String(value)),
+      );
+      statsGrid.append(cell);
+    }
+    dialog.append(statsGrid);
+  }
+
+  const actions = createElement('div', 'modal-actions');
+  actions.append(
+    createButton({
+      className: 'primary-button',
+      text: '確認',
+      focusKey: 'talent-recruited-close',
+      onClick: onClose,
     }),
   );
   dialog.append(actions);

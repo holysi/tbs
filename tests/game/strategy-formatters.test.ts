@@ -16,7 +16,7 @@ import {
 import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 
-test('頂部資訊與 COST 超過國力時的警告文字', () => {
+test('頂部資訊與養兵負擔超過國力時的說明與減收比例文字', () => {
   const content = loadSampleContent();
   const engine = createFakeStrategyEngine();
   const initial = engine.createCampaign(content, 11).state;
@@ -26,9 +26,29 @@ test('頂部資訊與 COST 超過國力時的警告文字', () => {
   assert.equal(normalDisplay.actionPointsText, '行動點 4 / 4');
   assert.match(normalDisplay.goldText, /500/);
   assert.match(normalDisplay.powerText, /25/);
-  assert.match(normalDisplay.costText, /23 \/ 25/);
+  assert.equal(normalDisplay.costText, '養兵負擔 23／國力 25');
+  assert.equal(
+    normalDisplay.costTooltipText,
+    '武將越多、越強，負擔越高。超過國力時，每超過 1 點，收入就減少 5%。建設和佔領可以提高國力。',
+  );
   assert.match(normalDisplay.incomeText, /250/);
   assert.equal(normalDisplay.costWarningText, null);
+
+  const customLossContent = {
+    ...content,
+    campaign: {
+      ...content.campaign!,
+      settings: {
+        ...content.campaign!.settings,
+        incomeLossPerExcessCost: 0.08,
+      },
+    },
+  };
+  const customDisplay = buildTopBarDisplay(initial, customLossContent, engine);
+  assert.equal(
+    customDisplay.costTooltipText,
+    '武將越多、越強，負擔越高。超過國力時，每超過 1 點，收入就減少 8%。建設和佔領可以提高國力。',
+  );
 
   const lowPowerState = {
     ...initial,
@@ -37,10 +57,11 @@ test('頂部資訊與 COST 超過國力時的警告文字', () => {
     ),
   };
   const exceededDisplay = buildTopBarDisplay(lowPowerState, content, engine);
-  assert.match(exceededDisplay.costText, /23 \/ 20/);
-  assert.match(exceededDisplay.incomeText, /100/);
+  assert.equal(exceededDisplay.costText, '養兵負擔 23／國力 20');
+  assert.match(exceededDisplay.incomeText, /170/);
   assert.ok(exceededDisplay.costWarningText !== null);
-  assert.match(exceededDisplay.costWarningText, /收入減半/);
+  assert.match(exceededDisplay.costWarningText, /15%/);
+  assert.doesNotMatch(exceededDisplay.costWarningText, /COST/);
 });
 
 test('武將狀態文字區分可行動、已行動、第 N 回合恢復與兵力為零', () => {
@@ -149,12 +170,32 @@ test('格式化全部 18 種戰略事件文字', () => {
       ownTroopsLost: 100,
     },
     { kind: 'dungeon-finished', dungeonId: 'abandoned-mine', result: 'cleared', isFirstClear: true },
+    {
+      kind: 'talent-recruited',
+      provinceId: 'owari',
+      searcherId: 'kinoshita-hideyoshi',
+      officerId: 'settled-talent',
+      isRoaming: false,
+    },
+    {
+      kind: 'talent-recruited',
+      provinceId: 'owari',
+      searcherId: 'kinoshita-hideyoshi',
+      officerId: 'roaming-talent',
+      isRoaming: true,
+    },
+    {
+      kind: 'talent-not-recruited',
+      provinceId: 'owari',
+      searcherId: 'kinoshita-hideyoshi',
+    },
   ];
 
   const texts = events.map((event) => formatStrategyEvent(event, state, content));
   assert.match(texts[0] ?? '', /第 2 回合/);
   assert.match(texts[1] ?? '', /收入.*250/);
-  assert.match(texts[2] ?? '', /減半.*100|100.*減半/);
+  assert.match(texts[2] ?? '', /養兵負擔.*減少|減少.*100/);
+  assert.doesNotMatch(texts[2] ?? '', /COST/);
   assert.match(texts[3] ?? '', /織田.*三河/);
   assert.match(texts[4] ?? '', /三河.*織田.*獲勝/);
   assert.match(texts[5] ?? '', /美濃.*自動|美濃.*今川/);
@@ -191,6 +232,12 @@ test('格式化全部 18 種戰略事件文字', () => {
   assert.match(texts[36] ?? '', /織田信長.*熟悉度.*15/);
   assert.match(texts[37] ?? '', /織田信長.*松平元康.*500/);
   assert.match(texts[38] ?? '', /廢棄礦坑.*通關/);
+  assert.match(texts[39] ?? '', /木下秀吉.*尾張.*固定人才.*「固定人才」/);
+  assert.doesNotMatch(texts[39] ?? '', /owari|kinoshita-hideyoshi|settled-talent/);
+  assert.match(texts[40] ?? '', /木下秀吉.*尾張.*流動人才.*「流動人才」/);
+  assert.doesNotMatch(texts[40] ?? '', /owari|kinoshita-hideyoshi|roaming-talent/);
+  assert.match(texts[41] ?? '', /木下秀吉.*尾張.*尋才/);
+  assert.doesNotMatch(texts[41] ?? '', /owari|kinoshita-hideyoshi/);
 });
 
 test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
@@ -240,8 +287,12 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
   const persuasionPreview = summarizePersuasionAction(state, hideyoshi, captive, content, engine);
   assert.equal(persuasionPreview.goldCost, 70);
   assert.equal(persuasionPreview.initialTroops, 500);
-  assert.equal(persuasionPreview.check.isAllowed, false);
-  assert.match(persuasionPreview.check.reason, /國力/);
+  assert.equal(persuasionPreview.check.isAllowed, true);
+  assert.equal(persuasionPreview.currentTotalCost, 23);
+  assert.equal(persuasionPreview.resultingTotalCost, 31);
+  assert.equal(persuasionPreview.currentExpectedIncome, 250);
+  assert.equal(persuasionPreview.resultingExpectedIncome, 175);
+  assert.equal(persuasionPreview.resultingExcessCost, 6);
 
   assert.ok(calculateOfficerStrength(nobunaga, content) > 0);
 });
