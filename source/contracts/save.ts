@@ -1,7 +1,7 @@
 import type { GameContent } from './content.ts';
 import type { StrategyState } from './strategy.ts';
 
-export type SaveSlotId = 'automatic' | `manual-${number}`;
+export type SaveSlotId = 'automatic' | 'quick' | `manual-${number}`;
 
 export type SaveSummary = {
   slotId: SaveSlotId;

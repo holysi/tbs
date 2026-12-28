@@ -15,9 +15,17 @@ export function calculatePersuasionGold(entry: OfficerState, content: GameConten
   return Math.max(0, persuasionGold - entry.strategy.negotiation * persuasionDiscountPerNegotiation);
 }
 
-export function calculateReplenishGold(troops: number, content: GameContent) {
-  const { replenishTroopsPerPurchase, replenishGoldPerPurchase } = campaign(content).settings;
-  return Math.ceil(troops / replenishTroopsPerPurchase) * replenishGoldPerPurchase;
+export function calculateReplenishGold(troops: number, content: GameContent, isEmergency = false) {
+  const { replenishTroopsPerPurchase, replenishGoldPerPurchase, emergencyReplenishPriceMultiplier } = campaign(content).settings;
+  const gold = Math.ceil(troops / replenishTroopsPerPurchase) * replenishGoldPerPurchase;
+  return isEmergency ? Math.ceil(Number((gold * emergencyReplenishPriceMultiplier).toFixed(6))) : gold;
+}
+
+export function calculateAffordableTroops(gold: number, content: GameContent, isEmergency = false) {
+  const { replenishTroopsPerPurchase, replenishGoldPerPurchase, emergencyReplenishPriceMultiplier } = campaign(content).settings;
+  const price = replenishGoldPerPurchase * (isEmergency ? emergencyReplenishPriceMultiplier : 1);
+  if (price === 0) return Number.MAX_SAFE_INTEGER;
+  return Math.floor(Number((gold / price).toFixed(6))) * replenishTroopsPerPurchase;
 }
 
 export function summarizeFaction(state: StrategyState, factionId: string, content: GameContent) {

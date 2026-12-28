@@ -3,6 +3,7 @@ import type {
   DungeonRunState,
   ItemStack,
 } from '../../../source/contracts/adventure.ts';
+import { calculateAffordableTroops, calculateReplenishGold } from '../../../source/rules/strategy/economy.ts';
 import { calculateDefeatExperience } from '../../../source/rules/dungeon/enemies.ts';
 import type { BattlePosition, BattleSetup, BattleSide, BattleState } from '../../../source/contracts/battle.ts';
 import type { AbilityScores, GameContent, TroopType } from '../../../source/contracts/content.ts';
@@ -1022,6 +1023,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           officerId: officer.officerId,
           troops: command.troops,
           gold,
+          isEmergency: state.phase === 'choosing-defenders',
         });
         return { state: next, events };
       }
@@ -1242,9 +1244,9 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       const tired: DefenderChoice[] = [];
       for (const officer of eligible) {
         if (officer.hasActed) {
-          tired.push({ officerId: officer.officerId, isTired: true });
+          tired.push({ officerId: officer.officerId, isTired: true, needsTroops: false });
         } else {
-          fresh.push({ officerId: officer.officerId, isTired: false });
+          fresh.push({ officerId: officer.officerId, isTired: false, needsTroops: false });
         }
       }
       return [...fresh, ...tired];
@@ -1769,11 +1771,8 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       };
     },
 
-    calculateReplenishGold(troops: number, content: GameContent): number {
-      const settings = requireCampaign(content).settings;
-      if (troops <= 0) return 0;
-      return Math.ceil(troops / settings.replenishTroopsPerPurchase) * settings.replenishGoldPerPurchase;
-    },
+    calculateReplenishGold,
+    calculateAffordableTroops,
   };
 
   function applySingleLevelUp(

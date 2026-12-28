@@ -60,7 +60,7 @@ export type StrategySession = {
   loadCampaignState(loadedState: StrategyState, noticeMessage: string | null): void;
   getSnapshot(): StrategySessionSnapshot;
   submitCommand(command: StrategyCommand, expectedCommandSequence: number): boolean;
-  submitReplenishAll(expectedCommandSequence: number): boolean;
+  submitReplenishAll(expectedCommandSequence: number, officerIds?: string[]): boolean;
   completeBattle(battleState: BattleState, expectedBattleSequence: number): boolean;
   completeDungeon(runState: DungeonRunState, expectedDungeonSequence: number): boolean;
   getLastDungeonFinishStep(): StrategyStep | null;
@@ -336,10 +336,10 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       }
     },
 
-    submitReplenishAll(expectedCommandSequence: number): boolean {
+    submitReplenishAll(expectedCommandSequence: number, officerIds?: string[]): boolean {
       if (isSubmitting) return false;
       if (expectedCommandSequence !== commandSequence) return false;
-      const plan = planReplenishAll(state, content, strategyEngine);
+      const plan = planReplenishAll(state, content, strategyEngine, officerIds);
       if (plan.items.length === 0) {
         errorMessage = '目前沒有可補充兵力的武將或金錢不足';
         emitChange();

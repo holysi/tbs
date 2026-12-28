@@ -65,6 +65,7 @@ export type StrategySettings = {
   minimumIncomeShare: number;
   replenishTroopsPerPurchase: number;
   replenishGoldPerPurchase: number;
+  emergencyReplenishPriceMultiplier: number;
   constructionGold: number;
   constructionBasePower: number;
   constructionAbilityDivisor: number;
@@ -273,7 +274,7 @@ export type StrategyEvent =
       isUndefended: boolean;
     }
   | { kind: 'power-increased'; factionId: string; officerId: string | null; amount: number }
-  | { kind: 'troops-replenished'; factionId: string; officerId: string | null; troops: number; gold: number }
+  | { kind: 'troops-replenished'; factionId: string; officerId: string | null; troops: number; gold: number; isEmergency: boolean }
   | { kind: 'officer-resting'; officerId: string; availableFromTurn: number }
   | { kind: 'officer-captured'; officerId: string }
   | { kind: 'officer-joined'; officerId: string; factionId: string }
@@ -337,7 +338,7 @@ export type FactionSummary = {
   strength: number;
 };
 
-export type DefenderChoice = { officerId: string; isTired: boolean };
+export type DefenderChoice = { officerId: string; isTired: boolean; needsTroops: boolean };
 
 export type OfficerSkill = {
   skill: PersonalSkill;
@@ -399,5 +400,6 @@ export type StrategyEngine = {
   calculateTroopLimit(leadership: number, level: number, content: GameContent): number;
   calculateActionPoints(power: number, content: GameContent): ActionPointAllowance;
   inspectProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceIntelligence | null;
-  calculateReplenishGold(troops: number, content: GameContent): number;
+  calculateReplenishGold(troops: number, content: GameContent, isEmergency?: boolean): number;
+  calculateAffordableTroops(gold: number, content: GameContent, isEmergency?: boolean): number;
 };

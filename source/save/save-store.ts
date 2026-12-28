@@ -2,7 +2,7 @@ import type { GameContent } from '../contracts/content.ts';
 import type { SaveResult, SaveSlotId, SaveStorage, SaveStore, SaveSummary } from '../contracts/save.ts';
 import { decode, encode } from './save-format.ts';
 
-const slots: SaveSlotId[] = ['automatic'];
+const slots: SaveSlotId[] = ['automatic', 'quick'];
 for (let number = 1; number <= 10; number++) slots.push(`manual-${number}`);
 
 function inspect(slotId: SaveSlotId, text: string, content: GameContent) {

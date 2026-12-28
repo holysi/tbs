@@ -2316,16 +2316,22 @@ button:focus-visible {
   border: 1.5px solid var(--ink-border);
   padding: 8px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 6px;
 }
 
-.strategy-bottom-actions > :nth-last-child(2) {
-  grid-column: span 2;
+.strategy-bottom-actions > button {
+  grid-column: span 4;
 }
 
-.end-turn-button {
+.strategy-bottom-actions > .save-action {
+  grid-column: span 3;
+  padding-inline: 2px;
+  white-space: nowrap;
+}
+
+.strategy-bottom-actions > .end-turn-button {
   grid-column: 1 / -1;
   font-family: var(--font-serif);
   font-size: 15px;
@@ -3993,4 +3999,74 @@ button:focus-visible {
   .tactic-show * {
     animation: none !important;
   }
+}
+
+.command-panel [data-hotkey] {
+  position: relative;
+  padding-right: 32px;
+}
+
+.hotkey-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--ink-border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--washi-card);
+  color: var(--ink-strong);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+:disabled > .hotkey-badge {
+  opacity: 0.5;
+}
+
+.emergency-replenish-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-dark);
+  font-size: 13px;
+}
+
+.emergency-replenish-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.emergency-replenish-box button {
+  flex-shrink: 0;
+}
+
+.quick-notice {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 70;
+  max-width: 90vw;
+  padding: 10px 18px;
+  transform: translateX(-50%);
+  background: var(--ink-strong);
+  border: 1px solid var(--gold-dark);
+  color: var(--washi-card);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.quick-notice[hidden] {
+  display: none;
+}
+
+.quick-notice.is-error {
+  background: var(--defender-accent);
 }
