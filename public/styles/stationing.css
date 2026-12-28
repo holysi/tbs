@@ -1,0 +1,350 @@
+.officer-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 13px;
+  color: inherit;
+  background: var(--washi-base);
+  border: 1.5px solid var(--line-soft);
+  border-radius: 2px;
+}
+
+.officer-tile .portrait-frame {
+  width: 38px;
+  height: 42px;
+  align-self: center;
+  border: 1px solid var(--ink-border);
+}
+
+.officer-tile .portrait-initial,
+.siege-card-face .portrait-initial {
+  font-size: 18px;
+}
+
+button.officer-tile:not(:disabled):hover {
+  background: var(--gold-soft);
+  border-color: var(--gold-dark);
+}
+
+button.officer-tile:disabled {
+  opacity: 0.62;
+}
+
+.officer-tile.is-selected {
+  background: var(--gold-soft);
+  border-color: var(--gold-dark);
+  box-shadow: inset 0 0 0 1px var(--gold-dark);
+}
+
+.officer-tile-text {
+  display: grid;
+  min-width: 0;
+}
+
+.officer-tile-meta {
+  font-size: 12px;
+  color: var(--ink-medium);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.officer-tile-note {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.siege-dialog {
+  width: min(960px, 94vw);
+  max-height: 94vh;
+  overflow-y: auto;
+}
+
+.siege-dialog .strength-comparison-box {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.siege-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.siege-team {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border: 1.5px solid var(--line-soft);
+}
+
+.siege-team.is-active {
+  border-color: var(--gold-dark);
+}
+
+.siege-team-total {
+  margin: auto 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.siege-pool {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  max-height: 30vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.siege-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.siege-versus-mark {
+  align-self: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.siege-side {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.siege-card {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 8px;
+  text-align: left;
+  color: inherit;
+  background: var(--washi-base);
+  border: 1.5px solid var(--line-soft);
+  border-radius: 2px;
+}
+
+button.siege-card:hover {
+  border-color: var(--gold-dark);
+}
+
+.siege-card.is-fighting {
+  background: var(--gold-soft);
+  border-color: var(--gold-dark);
+  box-shadow: inset 0 0 0 1px var(--gold-dark);
+}
+
+.siege-card.is-defeated {
+  opacity: 0.55;
+}
+
+.siege-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.siege-card-faces {
+  display: flex;
+  gap: 5px;
+}
+
+.siege-card-face {
+  display: grid;
+  gap: 2px;
+  width: 62px;
+  text-align: center;
+}
+
+.siege-card-face .portrait-frame {
+  width: 62px;
+  height: 60px;
+  border: 1px solid var(--ink-border);
+}
+
+.siege-card-face small {
+  overflow: hidden;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.siege-card-troops {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.siege-round-list {
+  margin: 0;
+  padding: 8px 10px 8px 30px;
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--washi-base);
+  border: 1px solid var(--line-soft);
+}
+
+.retreat-shelter-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.retreat-shelter-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  background: var(--washi-base);
+  border: 1px solid var(--line-soft);
+}
+
+.retreat-shelter-list li.is-over {
+  color: var(--defender-accent);
+  border-color: var(--defender-accent);
+}
+
+.retreat-rows {
+  display: grid;
+  gap: 5px;
+}
+
+.retreat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 8px;
+  align-items: center;
+}
+
+.roster-group-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  color: inherit;
+  background: var(--washi-deep);
+  border: 0;
+  border-left: 3px solid var(--ink-border);
+}
+
+.roster-group-header.is-selected {
+  background: var(--gold-soft);
+  border-left-color: var(--gold-dark);
+}
+
+.station-section,
+.station-officer-list {
+  display: grid;
+  gap: 5px;
+}
+
+.station-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.station-toolbar .section-subheading {
+  margin: 0 auto 0 0;
+}
+
+.station-orders {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: 0 -6px 12px rgba(30, 27, 24, 0.18);
+}
+
+.station-order-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.station-order-buttons button {
+  flex: 1 1 auto;
+}
+
+.troops-bar-fill.is-over-limit {
+  background: var(--defender-accent);
+}
+
+.province-node-force {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.province-node-force.is-over-limit {
+  color: var(--defender-accent);
+}
+
+.province-capital-mark {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--washi-card);
+  background: var(--ink-strong);
+  border-radius: 2px;
+}
+
+.province-destination-badge,
+.province-arriving-badge {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--washi-card);
+  background: #355e3f;
+  border-radius: 2px;
+}
+
+.province-destination-badge.is-attack {
+  background: var(--defender-accent);
+}
+
+.province-destination-badge.is-full {
+  background: var(--ink-soft);
+}
+
+.province-node.is-destination-station {
+  box-shadow: 0 0 0 3px #3f6f4a, 0 4px 12px rgba(30, 60, 30, 0.3);
+}
+
+.province-node.is-destination-attack {
+  box-shadow: 0 0 0 3px var(--defender-accent), 0 4px 12px rgba(143, 45, 36, 0.3);
+}
+
+.province-node.is-dimmed {
+  filter: saturate(0.3) contrast(0.62) brightness(1.12);
+}
+
+@media (max-width: 760px) {
+  .siege-team-grid,
+  .siege-pool,
+  .siege-versus,
+  .siege-dialog .strength-comparison-box,
+  .retreat-shelter-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reserve-card .troops-bar-track {
+  width: 100%;
+  min-height: 9px;
+}

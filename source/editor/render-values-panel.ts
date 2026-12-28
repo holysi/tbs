@@ -576,9 +576,32 @@ function renderSettingsSection(options: ValuesPanelOptions): HTMLElement {
     );
   }
 
+  if (section === 'strategy-settings.json' && searchQuery.trim() === '') {
+    grid.append(renderGarrisonTroopTypeField(options, readString(data, 'garrisonTroopTypeId')));
+  }
+
   card.append(grid);
   wrapper.append(card);
   return wrapper;
+}
+
+function renderGarrisonTroopTypeField(options: ValuesPanelOptions, value: string): HTMLElement {
+  const file = 'strategy-settings.json';
+  const fieldPath = 'garrisonTroopTypeId';
+  const isModified = isFieldModified(options.state, file, null, fieldPath);
+  return renderSelectField({
+    fieldPath,
+    label: '守備隊兵種',
+    value,
+    choices: getCollectionEntries(options.state, 'troop-types.json').map((entry) => ({
+      value: readString(entry, 'id'),
+      label: readString(entry, 'name'),
+    })),
+    description: '沒有武將時，由預備兵守城的部隊使用的兵種。',
+    isModified,
+    onChange: (next) => options.onUpdateField(file, null, fieldPath, next),
+    ...(isModified ? { onRevert: () => options.onRevertField(file, null, fieldPath) } : {}),
+  });
 }
 
 function createDefaultItemEffect(state: EditorState, kind: ItemEffect['kind']): ItemEffect {

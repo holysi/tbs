@@ -6,7 +6,7 @@ import { attack, content, end, engine, officerId, start } from './support.ts';
 const construct = { kind: 'construct', officerId } as const;
 const replenish = { kind: 'replenish', officerId, troops: 11 } as const;
 const persuade = { kind: 'persuade', officerId, captiveId: 'azai-nagamasa' } as const;
-const defense = { kind: 'choose-defenders' as const, officerIds: [officerId] };
+const defense = { kind: 'choose-defenders' as const, teams: [[officerId]] };
 
 function reject(state: StrategyState, ...commands: StrategyCommand[]) {
   for (const command of commands) {
@@ -28,6 +28,7 @@ test('開局、國力、建設、休息中補兵和超額收入', () => {
   assert.equal(state.actionPoints, 3);
   reject(state, construct, attack, persuade);
   state.officers[0]!.troops -= 11;
+  state.provinces[0]!.reserves = 0;
   state.officers[0]!.availableFromTurn = 3;
   state.factions[0]!.power = 21;
   state.actionPoints = 0;
@@ -43,14 +44,14 @@ test('拒絕錯誤階段、目標、名單、兵數、金錢及行動點', () =>
   reject(state, defense, persuade, replenish, { ...construct, officerId: '不存在' },
     { ...replenish, officerId: persuade.captiveId }, { ...persuade, captiveId: '' });
   for (const provinceId of ['omi', 'owari', '']) reject(state, { ...attack, provinceId });
-  reject(state, { ...attack, officerIds: [] });
+  reject(state, { ...attack, teams: [] }, { ...attack, teams: [[]] });
   state.officers[0]!.troops -= 11;
   for (const troops of [-1, 0, 1.5, 12]) reject(state, { ...replenish, troops });
   const pending = engine.applyCommand(state, attack, content).state;
   reject(pending, end, defense, construct, replenish, attack, persuade);
   for (const officerIds of [[officerId, officerId], [''], [persuade.captiveId], Array(5).fill(officerId)]) {
-    reject(state, { ...attack, officerIds });
-    reject({ ...pending, phase: 'choosing-defenders' }, { ...defense, officerIds });
+    reject(state, { ...attack, teams: [officerIds] });
+    reject({ ...pending, phase: 'choosing-defenders' }, { ...defense, teams: [officerIds] });
   }
   state.actionPoints = 0;
   reject(state, construct, attack, persuade);

@@ -12,10 +12,10 @@ import {
 } from '../../source/game/render-strategy-screen.ts';
 import { renderScenarioIntroScreen } from '../../source/game/render-title-screen.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
+import { forecastSiege } from '../../source/game/siege-summary.ts';
 import {
   buildTopBarDisplay,
   formatStrategyEvent,
-  summarizeAttackAction,
 } from '../../source/game/strategy-formatters.ts';
 import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
@@ -75,7 +75,7 @@ function buildStrategyOptions(
     errorMessage: null,
     leftTab: 'officers',
     selection: { kind: 'province', provinceId: 'mikawa' },
-    selectedAttackerIds: ['oda-nobunaga'],
+    pickedOfficerIds: [],
     replenishAmount: 100,
     selectedPersuaderId: null,
     pendingConfirmation: null,
@@ -88,12 +88,16 @@ function buildStrategyOptions(
     onSelectProvince() {},
     onSelectOfficer() {},
     onSelectCaptive() {},
-    onToggleAttacker() {},
+    onSelectRear() {},
+    onPickOfficers() {},
+    onSelectDestination() {},
+    onOpenSiege() {},
+    onAssignWork() {},
+    onReplenishOfficers() {},
     onChangeReplenishAmount() {},
     onSubmitReplenish() {},
     onSelectPersuader() {},
     onSetPendingConfirmation() {},
-    onConfirmAttack() {},
     onConfirmConstruct() {},
     onConfirmPersuade() {},
     onConfirmReplenishAll() {},
@@ -127,10 +131,10 @@ test('沒有情報時畫面、領國資料與進攻戰力比較不出現敵方�
     assert.ok(distinctSummary.strength > 0);
     assert.notEqual(enemyPowerText, '47');
 
-    const preview = summarizeAttackAction(
+    const preview = forecastSiege(
       distinctEnemyState,
       'mikawa',
-      ['oda-nobunaga'],
+      [['oda-nobunaga']],
       content,
       engine,
     );
@@ -160,7 +164,7 @@ test('沒有情報時畫面、領國資料與進攻戰力比較不出現敵方�
   }
 });
 
-test('有情報時顯示到期回合、國力、戰力、敵將與在野武將名單，同勢力另一領國亦顯示國力戰力，地圖有非顏色標示', () => {
+test('有情報時顯示到期回合、國力、戰力、敵將與在野武將名單，同勢力另一領國只顯示國力，地圖有非顏色標示', () => {
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
@@ -172,7 +176,7 @@ test('有情報時顯示到期回合、國力、戰力、敵將與在野武將�
         faction.factionId === 'imagawa' ? { ...faction, power: 47 } : faction,
       ),
       officers: initial.officers.map((officer) => {
-        if (officer.officerId === 'taigen-sessai') {
+        if (officer.officerId === 'imagawa-cavalry-captain') {
           return { ...officer, availableFromTurn: 4 };
         }
         if (officer.officerId === 'settled-talent') {
@@ -213,7 +217,7 @@ test('有情報時顯示到期回合、國力、戰力、敵將與在野武將�
     assert.equal(mikawaScreen.textContent.includes('松平元康'), true);
     assert.equal(mikawaScreen.textContent.includes('足輕'), true);
     assert.equal(mikawaScreen.textContent.includes('可出戰'), true);
-    assert.equal(mikawaScreen.textContent.includes('太原雪齋'), true);
+    assert.equal(mikawaScreen.textContent.includes('今川騎馬大將'), true);
     assert.equal(mikawaScreen.textContent.includes('無法出戰'), true);
     assert.equal(mikawaScreen.textContent.includes('固定人才'), true);
     assert.equal(mikawaScreen.textContent.includes('統御 5'), true);
@@ -236,7 +240,8 @@ test('有情報時顯示到期回合、國力、戰力、敵將與在野武將�
     ) as unknown as FakeElement;
 
     assert.equal(surugaScreen.textContent.includes('47'), true);
-    assert.equal(surugaScreen.textContent.includes(formatInteger(intel.strength)), true);
+    assert.equal(engine.inspectProvince(scoutedState, 'suruga', content), null);
+    assert.equal(surugaScreen.textContent.includes(formatInteger(intel.strength)), false);
     assert.equal(surugaScreen.textContent.includes('尚未偵查'), false);
 
     const emptyTalentState: StrategyState = {

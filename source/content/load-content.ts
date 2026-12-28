@@ -151,6 +151,10 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
       reportSettings('maximumActionPoints', '行動點上限不能小於基礎行動點');
       return null;
     }
+    if (settings && !troopIds.has(settings.garrisonTroopTypeId)) {
+      reportSettings('garrisonTroopTypeId', '守備隊兵種不存在');
+      return null;
+    }
     const characterIds = new Set(characters.map(character => character.id));
     if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
     const provinces = new Set(scenario.provinces.map(province => province.id));

@@ -7,7 +7,9 @@ export type QuickSaveResult = { isSaved: boolean; message: string };
 const resumeNotes: Partial<Record<StrategyState['phase'], string>> = {
   battle: '讀檔後從這場合戰的布陣開始。',
   dungeon: '讀檔後從迷宮入口開始。',
-  'choosing-defenders': '讀檔後從選擇防守武將開始。',
+  'choosing-defenders': '讀檔後從編排守城隊伍開始。',
+  'choosing-team': '讀檔後從選擇上場隊伍開始。',
+  'choosing-retreat': '讀檔後從選擇撤退地點開始。',
 };
 
 export function saveQuickly(saveStore: SaveStore, state: StrategyState, content: GameContent): QuickSaveResult {

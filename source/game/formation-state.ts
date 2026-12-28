@@ -5,7 +5,7 @@ import type {
   BattleUnitSetup,
 } from '../contracts/battle.ts';
 import type { AbilityScores, Character, GameContent } from '../contracts/content.ts';
-import type { OfficerPlacement, OfficerState } from '../contracts/strategy.ts';
+import type { BattleOfficer, OfficerPlacement } from '../contracts/strategy.ts';
 
 export type FormationUnit = {
   unitId: string;
@@ -120,9 +120,9 @@ export function clickFormationSlot(
 
 function toFormationUnitsFromPlacements(
   placements: OfficerPlacement[],
-  officers: OfficerState[],
+  officers: BattleOfficer[],
 ): FormationUnit[] {
-  const officersById = new Map<string, OfficerState>();
+  const officersById = new Map<string, BattleOfficer>();
   for (const officer of officers) {
     officersById.set(officer.officerId, officer);
   }
@@ -147,7 +147,7 @@ function toFormationUnitsFromPlacements(
 export function createStrategyFormationState(
   attackerPlacements: OfficerPlacement[],
   defenderPlacements: OfficerPlacement[],
-  officers: OfficerState[],
+  officers: BattleOfficer[],
 ): FormationState {
   return {
     attacker: toFormationUnitsFromPlacements(attackerPlacements, officers),

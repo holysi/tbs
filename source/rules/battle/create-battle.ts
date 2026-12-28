@@ -19,6 +19,8 @@ export function createBattle(setup: BattleSetup, content: GameContent): BattleSt
       if (positions.has(row + column)) throw new Error('布陣位置重複');
       positions.add(row + column);
       if (!Number.isInteger(unit.troops) || unit.troops <= 0) throw new Error('兵力必須是正整數');
+      const { damageReduction = 0 } = unit;
+      if (!(damageReduction >= 0 && damageReduction < 1)) throw new Error('減傷比例必須介於 0 和 1 之間');
       for (const name of ['attack', 'defense', 'intellect', 'speed'] as const) {
         const score = unit.abilities?.[name];
         if (!Number.isInteger(score) || score < 0 || score > 9) throw new Error('能力必須是 0 到 9 的整數');

@@ -1,11 +1,18 @@
-import { calculateAffordableTroops } from '../../../source/rules/strategy/economy.ts';
+import { calculateAffordableTroops, calculateReplenishGold } from '../../../source/rules/strategy/economy.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StrategyCommand, StrategyState } from '../../../source/contracts/strategy.ts';
-import { attack, content, end, engine, start } from './support.ts';
+import { attack, content, end, engine, gather, send, start as begin } from './support.ts';
 
 const { settings } = content.campaign!;
 const maximumUnits = content.battleSettings.maximumUnitsPerSide;
+
+function start() {
+  const state = begin();
+  for (const entry of state.provinces) entry.reserves = 0;
+  gather(state, 'azai', 'mino');
+  return gather(state, 'imagawa', 'mikawa');
+}
 
 function treasury(state: StrategyState, factionId: string) {
   return state.factions.find(entry => entry.factionId === factionId)!;
@@ -30,13 +37,13 @@ function underAttack(troops: number, gold: number) {
 }
 
 test('緊急補兵的費用是平時的倍率，負擔得起的人數不會超過金錢', () => {
-  assert.equal(engine.calculateReplenishGold(100, content), 30);
-  assert.equal(engine.calculateReplenishGold(100, content, true), 45);
-  assert.equal(engine.calculateReplenishGold(1, content, true), 5);
+  assert.equal(calculateReplenishGold(100, content), 30);
+  assert.equal(calculateReplenishGold(100, content, true), 45);
+  assert.equal(calculateReplenishGold(1, content, true), 5);
   for (const gold of [0, 4, 5, 9, 10, 44, 45, 1000]) {
     const troops = calculateAffordableTroops(gold, content, true);
-    assert.ok(engine.calculateReplenishGold(troops, content, true) <= gold);
-    assert.ok(engine.calculateReplenishGold(troops + settings.replenishTroopsPerPurchase, content, true) > gold);
+    assert.ok(calculateReplenishGold(troops, content, true) <= gold);
+    assert.ok(calculateReplenishGold(troops + settings.replenishTroopsPerPurchase, content, true) > gold);
   }
 });
 
@@ -48,9 +55,9 @@ test('電腦被攻打時自動花錢補滿出戰部隊，再開始合戰', () =>
   const step = engine.applyCommand(state, attack, content);
   const event = step.events.find(entry => entry.kind === 'troops-replenished')!;
   assert.ok(event.kind === 'troops-replenished' && event.isEmergency && event.factionId === factionId);
-  assert.equal(step.state.phase, 'battle');
-  assert.equal(step.state.pendingBattle!.defenderIds.length, Math.min(maximumUnits, serving(state, factionId).length));
-  for (const id of step.state.pendingBattle!.defenderIds) {
+  assert.equal(step.state.phase, 'choosing-team');
+  assert.equal(step.state.pendingBattle!.defenderTeams[0]!.officerIds.length, Math.min(maximumUnits, serving(state, factionId).length));
+  for (const id of step.state.pendingBattle!.defenderTeams[0]!.officerIds) {
     const entry = step.state.officers.find(value => value.officerId === id)!;
     assert.ok(entry.troops >= entry.troopLimit);
   }
@@ -91,17 +98,19 @@ test('玩家被攻打時自己決定是否補兵，費用較高且不耗行動�
   assert.equal(ready.actionPoints, state.actionPoints);
   assert.equal(ready.phase, 'choosing-defenders');
   assert.ok(events.some(event => event.kind === 'troops-replenished' && event.isEmergency));
-  const battle = engine.applyCommand(ready, { kind: 'choose-defenders', officerIds: [first!.officerId] }, data).state;
-  assert.equal(battle.phase, 'battle');
+  const teams = [serving(ready, 'oda').map(entry => entry.officerId)];
+  const siege = engine.applyCommand(ready, { kind: 'choose-defenders', teams }, data).state;
+  assert.equal(siege.phase, 'choosing-team');
+  assert.equal(engine.applyCommand(siege, send, data).state.phase, 'battle');
 });
 
 test('玩家全軍沒有兵但有錢時仍可補兵防守，沒有錢才直接失守', () => {
   const { data, step: { state } } = underAttack(0, 1000);
   assert.equal(state.phase, 'choosing-defenders');
-  const choices = engine.listDefenderChoices(state, 'oda');
+  const choices = engine.listDefenderChoices(state, content);
   assert.ok(choices.length && choices.every(entry => entry.needsTroops));
   const { officerId } = choices[0]!;
-  const defend = { kind: 'choose-defenders', officerIds: [officerId] } satisfies StrategyCommand;
+  const defend = { kind: 'choose-defenders', teams: [[officerId]] } satisfies StrategyCommand;
   assert.equal(engine.checkCommand(state, defend, data).isAllowed, false);
   const ready = engine.applyCommand(state, { kind: 'replenish', officerId, troops: 100 }, data).state;
   assert.equal(engine.checkCommand(ready, defend, data).isAllowed, true);

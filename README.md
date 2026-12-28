@@ -24,7 +24,7 @@ npm run play
 | `npm run edit` | 開啟角色與數值編輯器：<http://localhost:5171> |
 | `npm run play` 後開啟 <http://localhost:5170/effects.html> | 逐一試聽音效、特效、戰法演出和部隊動作，只供開發使用，不隨遊戲發行 |
 | `npm run simulate` | 模擬各種編隊的勝率 |
-| `npm run simulate:campaign` | 模擬整場戰役的勝率和回合數 |
+| `npm run simulate:campaign` | 模擬整場戰役的勝率和回合數，後面可加打法（eager、patient、massed）和局數 |
 | `npm run simulate:dungeons` | 模擬各等級隊伍的迷宮通關率 |
 
 ## 修改內容

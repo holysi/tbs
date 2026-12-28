@@ -25,18 +25,6 @@ export type TopBarDisplay = {
   costWarningText: string | null;
 };
 
-export type AttackActionPreview = {
-  provinceId: string;
-  provinceName: string;
-  defenderFactionName: string;
-  actionPointCost: number;
-  goldCost: number;
-  powerGain: number;
-  selectedStrength: number;
-  enemyStrength: number | null;
-  check: StrategyCheck;
-};
-
 export type ScoutActionPreview = {
   actionPointCost: number;
   goldCost: number;
@@ -50,6 +38,7 @@ export type ReplenishActionPreview = {
   officerId: string;
   troopsToAdd: number;
   goldCost: number;
+  reserveTroops: number;
   resultingTroops: number;
   check: StrategyCheck;
 };
@@ -108,15 +97,15 @@ const abilityLabels: Record<AbilityName, string> = {
   speed: '速',
 };
 
-function findFactionName(content: GameContent, factionId: string): string {
+export function findFactionName(content: GameContent, factionId: string): string {
   return content.factions.find((entry) => entry.id === factionId)?.name ?? factionId;
 }
 
-function findProvinceName(content: GameContent, provinceId: string): string {
+export function findProvinceName(content: GameContent, provinceId: string): string {
   return content.campaign?.scenario.provinces.find((entry) => entry.id === provinceId)?.name ?? provinceId;
 }
 
-function findOfficerName(state: StrategyState, content: GameContent, officerId: string): string {
+export function findOfficerName(state: StrategyState, content: GameContent, officerId: string): string {
   const fromState = state.officers.find((entry) => entry.officerId === officerId);
   if (fromState !== undefined) return fromState.name;
   const fromCharacter = content.characters.find((entry) => entry.id === officerId);
@@ -265,7 +254,14 @@ export function buildTopBarDisplay(
   };
 }
 
-export function formatOfficerStatusText(officer: OfficerState, currentTurn: number): string {
+export function formatOfficerStatusText(
+  officer: OfficerState,
+  currentTurn: number,
+  content: GameContent,
+): string {
+  if (officer.destinationProvinceId !== '') {
+    return `前往${findProvinceName(content, officer.destinationProvinceId)}`;
+  }
   if (officer.availableFromTurn > currentTurn) {
     return `第 ${officer.availableFromTurn} 回合恢復`;
   }
@@ -300,8 +296,35 @@ export function formatStrategyEvent(
       const provinceName = findProvinceName(content, event.provinceId);
       const winnerName = findFactionName(content, event.winnerFactionId);
       const modeSuffix = event.isAutomatic ? '（自動交戰）' : '';
-      return `「${provinceName}」合戰分出勝負，由${winnerName}獲勝${modeSuffix}。`;
+      return `「${provinceName}」第 ${event.round} 輪合戰，由${winnerName}獲勝${modeSuffix}。`;
     }
+    case 'province-held': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      const attackerName = findFactionName(content, event.attackerFactionId);
+      const defenderName = findFactionName(content, event.factionId);
+      return event.isWithdrawal
+        ? `${attackerName}從「${provinceName}」撤退，${defenderName}守住了城。`
+        : `${defenderName}擊退${attackerName}，守住「${provinceName}」。`;
+    }
+    case 'officers-stationed': {
+      const names = event.officerIds.map((id) => findOfficerName(state, content, id)).join('、');
+      return `${names}前往「${findProvinceName(content, event.provinceId)}」，下回合抵達。`;
+    }
+    case 'officer-arrived':
+      return `${findOfficerName(state, content, event.officerId)}抵達「${findProvinceName(content, event.provinceId)}」。`;
+    case 'officer-retreated': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      if (event.provinceId === '') return `${officerName}沒有可去的城，到後方待命。`;
+      const remnantText =
+        event.troops > 0 ? `，殘兵 ${formatInteger(event.troops)} 人編入預備兵` : '';
+      return `${officerName}撤退到「${findProvinceName(content, event.provinceId)}」${remnantText}。`;
+    }
+    case 'reserves-fled':
+      return `「${findProvinceName(content, event.fromProvinceId)}」的預備兵 ${formatInteger(event.troops)} 人逃往「${findProvinceName(content, event.provinceId)}」。`;
+    case 'reserves-dismissed':
+      return `超過上限的預備兵返鄉 ${formatInteger(event.troops)} 人。`;
+    case 'capital-moved':
+      return `${findFactionName(content, event.factionId)}的主城遷到「${findProvinceName(content, event.provinceId)}」。`;
     case 'province-taken': {
       const provinceName = findProvinceName(content, event.provinceId);
       const winnerName = findFactionName(content, event.factionId);
@@ -324,7 +347,7 @@ export function formatStrategyEvent(
       const label = event.isEmergency ? '緊急補充兵力' : '補充兵力';
       if (event.officerId !== null) {
         const officerName = findOfficerName(state, content, event.officerId);
-        return `${officerName}${label} ${formatInteger(event.troops)} 人（花費 ${formatInteger(event.gold)} 金）。`;
+        return `${officerName}${label} ${formatInteger(event.troops)} 人（預備兵 ${formatInteger(event.reserveTroops)} 人，花費 ${formatInteger(event.gold)} 金）。`;
       }
       return event.isEmergency
         ? `${factionName}防守部隊緊急補充兵力 ${formatInteger(event.troops)} 人（花費 ${formatInteger(event.gold)} 金）。`
@@ -482,38 +505,6 @@ export function formatStrategyEvent(
   }
 }
 
-export function summarizeAttackAction(
-  state: StrategyState,
-  provinceId: string,
-  officerIds: string[],
-  content: GameContent,
-  strategyEngine: StrategyEngine,
-): AttackActionPreview {
-  const provinceName = findProvinceName(content, provinceId);
-  const provinceState = state.provinces.find((entry) => entry.provinceId === provinceId);
-  const defenderFactionId = provinceState?.factionId ?? '';
-  const defenderFactionName = findFactionName(content, defenderFactionId);
-  const intelligence = findFactionIntelligence(state, defenderFactionId, content, strategyEngine);
-  const selectedStrength = calculateCombinedStrength(state.officers, officerIds, content, strategyEngine);
-  const check = strategyEngine.checkCommand(
-    state,
-    { kind: 'attack', provinceId, officerIds },
-    content,
-  );
-
-  return {
-    provinceId,
-    provinceName,
-    defenderFactionName,
-    actionPointCost: 1,
-    goldCost: 0,
-    powerGain: content.campaign?.settings.powerPerProvince ?? 0,
-    selectedStrength,
-    enemyStrength: intelligence?.strength ?? null,
-    check,
-  };
-}
-
 export function summarizeScoutAction(
   state: StrategyState,
   provinceId: string,
@@ -542,8 +533,10 @@ export function summarizeReplenishAction(
 ): ReplenishActionPreview {
   const missing = Math.max(0, officer.troopLimit - officer.troops);
   const clampedTroops = Number.isFinite(troops) ? Math.max(0, Math.min(missing, Math.floor(troops))) : 0;
-  const goldCost =
-    clampedTroops > 0 ? strategyEngine.calculateReplenishGold(clampedTroops, content) : 0;
+  const quote =
+    clampedTroops > 0
+      ? strategyEngine.quoteReplenishment(state, officer.officerId, clampedTroops, content)
+      : { gold: 0, reserveTroops: 0 };
   const check: StrategyCheck =
     clampedTroops <= 0
       ? { isAllowed: false, reason: missing === 0 ? '兵力已滿' : '請輸入大於 0 的補兵人數' }
@@ -556,7 +549,8 @@ export function summarizeReplenishAction(
   return {
     officerId: officer.officerId,
     troopsToAdd: clampedTroops,
-    goldCost,
+    goldCost: quote.gold,
+    reserveTroops: quote.reserveTroops,
     resultingTroops: officer.troops + clampedTroops,
     check,
   };

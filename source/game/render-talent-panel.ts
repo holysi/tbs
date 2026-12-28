@@ -28,7 +28,9 @@ export function buildProvinceTalentSection(
   const playerFactionId = campaign.scenario.playerFactionId;
   const province = campaign.scenario.provinces.find((entry) => entry.id === provinceId);
   const provinceName = province?.name ?? provinceId;
-  const availableIds = strategyEngine.listAvailableOfficerIds(state, playerFactionId);
+  const availableIds = strategyEngine
+    .listAvailableOfficerIds(state, playerFactionId)
+    .filter((id) => state.officers.some((entry) => entry.officerId === id && entry.locationProvinceId === provinceId));
   const talentCount = strategyEngine.countTalents(state, provinceId);
   const totalTalents = talentCount.settled + talentCount.roaming;
 
@@ -130,7 +132,7 @@ export function buildProvinceTalentSection(
     }
   } else {
     const disabledReason =
-      totalTalents <= 0 ? '這裡目前沒有在野人才。' : '目前沒有可派遣尋才的武將。';
+      totalTalents <= 0 ? '這裡目前沒有在野人才。' : '這座城沒有可派遣尋才的武將。';
     talentCard.append(
       createElement('p', 'inline-error', disabledReason),
       createButton({
