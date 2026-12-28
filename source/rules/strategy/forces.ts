@@ -47,15 +47,18 @@ export function strongestDefenders(state: StrategyState, factionId: string, cont
   return rank(defenders(state, factionId), content, content.battleSettings.maximumUnitsPerSide);
 }
 
-export function rank(candidates: OfficerState[], content: GameContent, limit: number) {
+export function calculateOfficerStrength(entry: OfficerState, content: GameContent) {
   const { abilityBonusPerPoint } = content.battleSettings;
-  return candidates.map(entry => {
-    const type = troopType(entry, content);
-    const abilities = calculateAbilities(entry, content);
-    const attack = type.attack * (1 + abilities[type.attackAbility] * abilityBonusPerPoint);
-    const defense = type.defense * (1 + abilities.defense * abilityBonusPerPoint);
-    return { officerId: entry.officerId, strength: entry.troops * (attack + defense) };
-  }).sort((first, second) => second.strength - first.strength).slice(0, limit);
+  const type = troopType(entry, content);
+  const abilities = calculateAbilities(entry, content);
+  const attack = type.attack * (1 + abilities[type.attackAbility] * abilityBonusPerPoint);
+  const defense = type.defense * (1 + abilities.defense * abilityBonusPerPoint);
+  return entry.troops * (attack + defense);
+}
+
+export function rank(candidates: OfficerState[], content: GameContent, limit: number) {
+  return candidates.map(entry => ({ officerId: entry.officerId, strength: calculateOfficerStrength(entry, content) }))
+    .sort((first, second) => second.strength - first.strength).slice(0, limit);
 }
 
 export function targets(state: StrategyState, factionId: string, content: GameContent) {

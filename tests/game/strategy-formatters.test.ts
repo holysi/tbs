@@ -3,11 +3,9 @@ import { test } from 'node:test';
 import type { OfficerState, StrategyEvent } from '../../source/contracts/strategy.ts';
 import {
   buildTopBarDisplay,
-  calculateOfficerStrength,
   formatCampaignOutcome,
   formatOfficerStatusText,
   formatStrategyEvent,
-  planReplenishAll,
   summarizeAttackAction,
   summarizeConstructionAction,
   summarizePersuasionAction,
@@ -295,7 +293,7 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
   assert.equal(persuasionPreview.resultingExpectedIncome, 175);
   assert.equal(persuasionPreview.resultingExcessCost, 6);
 
-  assert.ok(calculateOfficerStrength(nobunaga, content) > 0);
+  assert.ok(engine.calculateOfficerStrength(nobunaga, content) > 0);
 });
 
 test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
@@ -318,7 +316,7 @@ test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
     officers,
   };
 
-  const plan = planReplenishAll(limitedGoldState, content, engine);
+  const plan = engine.planReplenishment(limitedGoldState, content);
   assert.equal(plan.items.length, 2);
   assert.equal(plan.items[0]?.officerId, 'oda-nobunaga');
   assert.equal(plan.items[0]?.troops, 200);

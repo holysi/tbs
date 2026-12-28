@@ -1,3 +1,4 @@
+import { calculateAffordableTroops } from '../../../source/rules/strategy/economy.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StrategyCommand, StrategyState } from '../../../source/contracts/strategy.ts';
@@ -33,7 +34,7 @@ test('緊急補兵的費用是平時的倍率，負擔得起的人數不會超�
   assert.equal(engine.calculateReplenishGold(100, content, true), 45);
   assert.equal(engine.calculateReplenishGold(1, content, true), 5);
   for (const gold of [0, 4, 5, 9, 10, 44, 45, 1000]) {
-    const troops = engine.calculateAffordableTroops(gold, content, true);
+    const troops = calculateAffordableTroops(gold, content, true);
     assert.ok(engine.calculateReplenishGold(troops, content, true) <= gold);
     assert.ok(engine.calculateReplenishGold(troops + settings.replenishTroopsPerPurchase, content, true) > gold);
   }

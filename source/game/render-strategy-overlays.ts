@@ -12,7 +12,7 @@ import {
   type DungeonResultSummary,
 } from './duel-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
-import { calculateCombinedStrength, calculateOfficerStrength, planReplenishAll } from './strategy-formatters.ts';
+import { calculateCombinedStrength } from './strategy-formatters.ts';
 
 export type DialogueOverlayOptions = {
   content: GameContent;
@@ -174,7 +174,7 @@ export function createEnemySummaryOverlay(options: EnemySummaryOverlayOptions): 
 function createEmergencyReplenishBox(options: DefenderChoiceOverlayOptions): HTMLElement {
   const { content, state, strategyEngine, selectedDefenderIds, onReplenishDefenders } = options;
   const { scenario, settings } = content.campaign!;
-  const plan = planReplenishAll(state, content, strategyEngine, selectedDefenderIds);
+  const plan = strategyEngine.planReplenishment(state, content, selectedDefenderIds);
   const gold = state.factions.find((entry) => entry.factionId === scenario.playerFactionId)?.gold ?? 0;
   const box = createElement('div', 'emergency-replenish-box');
   let message = `已選武將缺 ${formatInteger(plan.missingTotalTroops)} 人。`;
@@ -237,8 +237,8 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
 
   const province = campaign.scenario.provinces.find((entry) => entry.id === pending.provinceId);
   const attackerFaction = content.factions.find((entry) => entry.id === pending.attackerFactionId);
-  const attackerStrength = calculateCombinedStrength(state.officers, pending.attackerIds, content);
-  const selectedStrength = calculateCombinedStrength(state.officers, selectedDefenderIds, content);
+  const attackerStrength = calculateCombinedStrength(state.officers, pending.attackerIds, content, strategyEngine);
+  const selectedStrength = calculateCombinedStrength(state.officers, selectedDefenderIds, content, strategyEngine);
   const defenderChoices = strategyEngine.listDefenderChoices(
     state,
     campaign.scenario.playerFactionId,
@@ -376,7 +376,7 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
       createElement(
         'div',
         'officer-picker-meta',
-        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}｜戰力 ${formatInteger(calculateOfficerStrength(officer, content))}`,
+        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}｜戰力 ${formatInteger(strategyEngine.calculateOfficerStrength(officer, content))}`,
       ),
     );
     if (choice.isTired) {

@@ -1,4 +1,4 @@
-import type { AbilityName, GameContent, TroopType } from '../contracts/content.ts';
+import type { AbilityName, GameContent } from '../contracts/content.ts';
 import type {
   CampaignOutcome,
   OfficerState,
@@ -94,21 +94,6 @@ export type PersuasionActionPreview = {
   check: StrategyCheck;
 };
 
-export type ReplenishPlanItem = {
-  officerId: string;
-  officerName: string;
-  troops: number;
-  gold: number;
-};
-
-export type ReplenishAllPlan = {
-  items: ReplenishPlanItem[];
-  totalTroops: number;
-  totalGold: number;
-  missingTotalTroops: number;
-  isPartial: boolean;
-};
-
 export type CampaignOutcomeDisplay = {
   isVictory: boolean;
   headline: string;
@@ -143,10 +128,6 @@ function findOfficerName(state: StrategyState, content: GameContent, officerId: 
   return officerId;
 }
 
-function findTroopType(content: GameContent, troopTypeId: string): TroopType | undefined {
-  return content.troopTypes.find((entry) => entry.id === troopTypeId);
-}
-
 function findItemName(content: GameContent, itemId: string): string {
   return content.adventure?.items.find((entry) => entry.id === itemId)?.name ?? itemId;
 }
@@ -176,29 +157,17 @@ export function formatSharePercentage(share: number): string {
   return `${percentage}%`;
 }
 
-export function calculateOfficerStrength(officer: OfficerState, content: GameContent): number {
-  const troopType = findTroopType(content, officer.troopTypeId);
-  if (troopType === undefined || officer.troops <= 0) return 0;
-  const bonusPerPoint = content.battleSettings.abilityBonusPerPoint;
-  const attackAbility =
-    troopType.attackAbility === 'intellect'
-      ? officer.abilities.intellect
-      : officer.abilities.attack;
-  const effectiveAttack = troopType.attack * (1 + attackAbility * bonusPerPoint);
-  const effectiveDefense = troopType.defense * (1 + officer.abilities.defense * bonusPerPoint);
-  return Math.round(officer.troops * (effectiveAttack + effectiveDefense));
-}
-
 export function calculateCombinedStrength(
   officers: OfficerState[],
   officerIds: string[],
   content: GameContent,
+  strategyEngine: StrategyEngine,
 ): number {
   let total = 0;
   for (const officerId of officerIds) {
     const officer = officers.find((entry) => entry.officerId === officerId);
     if (officer !== undefined) {
-      total += calculateOfficerStrength(officer, content);
+      total += strategyEngine.calculateOfficerStrength(officer, content);
     }
   }
   return total;
@@ -525,7 +494,7 @@ export function summarizeAttackAction(
   const defenderFactionId = provinceState?.factionId ?? '';
   const defenderFactionName = findFactionName(content, defenderFactionId);
   const intelligence = findFactionIntelligence(state, defenderFactionId, content, strategyEngine);
-  const selectedStrength = calculateCombinedStrength(state.officers, officerIds, content);
+  const selectedStrength = calculateCombinedStrength(state.officers, officerIds, content, strategyEngine);
   const check = strategyEngine.checkCommand(
     state,
     { kind: 'attack', provinceId, officerIds },
@@ -602,10 +571,7 @@ export function summarizeConstructionAction(
   const settings = content.campaign?.settings;
   const goldCost = settings?.constructionGold ?? 0;
   const powerGain =
-    settings === undefined
-      ? 0
-      : settings.constructionBasePower +
-        Math.floor(officer.strategy.construction / settings.constructionAbilityDivisor);
+    settings === undefined ? 0 : strategyEngine.calculateConstructionPower(officer, content);
   const check = strategyEngine.checkCommand(
     state,
     { kind: 'construct', officerId: officer.officerId },
@@ -707,44 +673,6 @@ export function summarizePersuasionAction(
     resultingExcessCost: resultingSummary?.excessCost ?? 0,
     resultingIncomeShare: resultingSummary?.incomeShare ?? 1,
     check,
-  };
-}
-
-export function planReplenishAll(
-  state: StrategyState,
-  content: GameContent,
-  strategyEngine: StrategyEngine,
-  officerIds?: string[],
-): ReplenishAllPlan {
-  const playerFactionId = content.campaign?.scenario.playerFactionId;
-  const isEmergency = state.phase === 'choosing-defenders';
-  let remainingGold = state.factions.find((entry) => entry.factionId === playerFactionId)?.gold ?? 0;
-  let missingTotalTroops = 0;
-  let totalTroops = 0;
-  let totalGold = 0;
-  const items: ReplenishPlanItem[] = [];
-
-  for (const officer of state.officers) {
-    if (officer.factionId !== playerFactionId || officer.status !== 'serving') continue;
-    if (officerIds !== undefined && !officerIds.includes(officer.officerId)) continue;
-    const missing = Math.max(0, officer.troopLimit - officer.troops);
-    missingTotalTroops += missing;
-    const affordable = strategyEngine.calculateAffordableTroops(remainingGold, content, isEmergency);
-    const troops = Math.min(missing, affordable);
-    if (troops <= 0) continue;
-    const gold = strategyEngine.calculateReplenishGold(troops, content, isEmergency);
-    items.push({ officerId: officer.officerId, officerName: officer.name, troops, gold });
-    remainingGold -= gold;
-    totalTroops += troops;
-    totalGold += gold;
-  }
-
-  return {
-    items,
-    totalTroops,
-    totalGold,
-    missingTotalTroops,
-    isPartial: totalTroops < missingTotalTroops,
   };
 }
 

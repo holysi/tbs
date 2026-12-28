@@ -80,6 +80,9 @@ export type AdventureSettings = {
   explorationExhaustedGold: number;
   interactionFamiliarity: number;
   victoryFamiliarity: number;
+  acquaintanceFamiliarity: number;
+  trustFamiliarity: number;
+  bondFamiliarity: number;
   maximumFamiliarity: number;
   dungeonStrengthPerExperience: number;
   dungeonFamiliarity: number;
