@@ -16,7 +16,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-20, -17)，邊緣以同模型和提示詞補繪，種子 96510949293260"
   },
   {
     "file": "characters/kinoshita-hideyoshi/portrait-normal.png",
@@ -35,7 +35,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 0.925，位移 (40, 28)，邊緣以同模型和提示詞補繪，種子 244497578436539"
   },
   {
     "file": "characters/maeda-toshiie/portrait-normal.png",
@@ -54,7 +54,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1.327，位移 (-157, -25)"
   },
   {
     "file": "characters/akechi-mitsuhide/portrait-normal.png",
@@ -73,7 +73,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1.172，位移 (-83, -94)"
   },
   {
     "file": "characters/matsudaira-motoyasu/portrait-normal.png",
@@ -92,7 +92,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (8, -15)，邊緣以同模型和提示詞補繪，種子 165882936549342"
   },
   {
     "file": "characters/taigen-sessai/portrait-normal.png",
@@ -111,7 +111,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (2, 67)，邊緣以同模型和提示詞補繪，種子 205255876347079"
   },
   {
     "file": "characters/azai-nagamasa/portrait-normal.png",
@@ -130,7 +130,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (10, -43)，邊緣以同模型和提示詞補繪，種子 228684787691341"
   },
   {
     "file": "characters/saika-magoichi/portrait-normal.png",
@@ -149,7 +149,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除左右下角的印章狀雜紋"
+    "edits": "移除左右下角的印章狀雜紋；依立繪標準對齊：縮放 0.983，位移 (15, 23)，邊緣以同模型和提示詞補繪，種子 87577893179611"
   },
   {
     "file": "pictures/nobunaga-market.png",
@@ -662,7 +662,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.966，位移 (2, -22)，邊緣以同模型和提示詞補繪，種子 83502914539513"
   },
   {
     "file": "characters/sassa-narimasa/portrait-normal.png",
@@ -681,7 +681,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (9, -18)，邊緣以同模型和提示詞補繪，種子 122986515225260"
   },
   {
     "file": "characters/ikeda-tsuneoki/portrait-normal.png",
@@ -700,7 +700,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-12, 23)，邊緣以同模型和提示詞補繪，種子 253797521227804"
   },
   {
     "file": "characters/hachisuka-koroku/portrait-normal.png",
@@ -719,7 +719,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-16, 20)，邊緣以同模型和提示詞補繪，種子 44591727234967"
   },
   {
     "file": "characters/takenaka-hanbei/portrait-normal.png",
@@ -738,7 +738,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.92，位移 (18, 11)，邊緣以同模型和提示詞補繪，種子 47043298626943"
   },
   {
     "file": "characters/inaba-ittetsu/portrait-normal.png",
@@ -757,7 +757,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-12, -17)，邊緣以同模型和提示詞補繪，種子 24352153826244"
   },
   {
     "file": "characters/ando-morinari/portrait-normal.png",
@@ -776,7 +776,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (11, 22)，邊緣以同模型和提示詞補繪，種子 209152226329304"
   },
   {
     "file": "characters/ujiie-bokuzen/portrait-normal.png",
@@ -795,7 +795,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.056，位移 (-24, 67)"
   },
   {
     "file": "characters/honda-tadakatsu/portrait-normal.png",
@@ -814,7 +814,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1.22，位移 (-82, -62)"
   },
   {
     "file": "characters/sakai-tadatsugu/portrait-normal.png",
@@ -833,7 +833,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.896，位移 (26, 19)，邊緣以同模型和提示詞補繪，種子 140146050287164"
   },
   {
     "file": "characters/sakakibara-yasumasa/portrait-normal.png",
@@ -852,7 +852,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (9, 2)，邊緣以同模型和提示詞補繪，種子 271047333987547"
   },
   {
     "file": "characters/todo-takatora/portrait-normal.png",
@@ -871,7 +871,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.163，位移 (-80, 17)"
   },
   {
     "file": "characters/ishida-mitsunari/portrait-normal.png",
@@ -890,7 +890,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.896，位移 (52, 6)，邊緣以同模型和提示詞補繪，種子 145183871168893"
   },
   {
     "file": "characters/otani-yoshitsugu/portrait-normal.png",
@@ -909,7 +909,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (11, -22)，邊緣以同模型和提示詞補繪，種子 173973941198476"
   },
   {
     "file": "characters/gamo-ujisato/portrait-normal.png",
@@ -928,7 +928,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.878，位移 (58, 49)，邊緣以同模型和提示詞補繪，種子 11920997123507"
   },
   {
     "file": "characters/ii-naotora/portrait-normal.png",
@@ -947,7 +947,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-40, 32)，邊緣以同模型和提示詞補繪，種子 218055723095617"
   },
   {
     "file": "characters/asahina-yasutomo/portrait-normal.png",
@@ -966,7 +966,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.93，位移 (35, 5)，邊緣以同模型和提示詞補繪，種子 240815932178965"
   },
   {
     "file": "characters/okabe-motonobu/portrait-normal.png",
@@ -985,7 +985,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-20, -30)，邊緣以同模型和提示詞補繪，種子 169499936419423"
   },
   {
     "file": "characters/maeda-keiji/portrait-normal.png",
@@ -1004,7 +1004,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.293，位移 (-192, -12)"
   },
   {
     "file": "characters/yamanaka-shikanosuke/portrait-normal.png",
@@ -1023,7 +1023,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (25, 17)，邊緣以同模型和提示詞補繪，種子 145894511803049"
   },
   {
     "file": "characters/hattori-hanzo/portrait-normal.png",
@@ -1042,7 +1042,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.966，位移 (-38, -3)，邊緣以同模型和提示詞補繪，種子 165086519345640"
   },
   {
     "file": "characters/momochi-sandayu/portrait-normal.png",
@@ -1061,7 +1061,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (11, 55)，邊緣以同模型和提示詞補繪，種子 266235354285301"
   },
   {
     "file": "characters/kashin-koji/portrait-normal.png",
@@ -1080,7 +1080,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.056，位移 (-17, 2)"
   },
   {
     "file": "characters/kamiizumi-nobutsuna/portrait-normal.png",
@@ -1099,7 +1099,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-40, 32)，邊緣以同模型和提示詞補繪，種子 222831338345061"
   },
   {
     "file": "characters/shima-sakon/portrait-normal.png",
@@ -1118,7 +1118,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.86，位移 (43, 54)，邊緣以同模型和提示詞補繪，種子 261115248887806"
   },
   {
     "file": "characters/kani-saizo/portrait-normal.png",
@@ -1137,7 +1137,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.896，位移 (17, 13)，邊緣以同模型和提示詞補繪，種子 79671243664548"
   },
   {
     "file": "characters/takigawa-kazumasu/portrait-normal.png",
@@ -1156,7 +1156,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (35, 12)，邊緣以同模型和提示詞補繪，種子 13675347810445"
   },
   {
     "file": "characters/tsuchimikado-arinaga/portrait-normal.png",
@@ -1175,7 +1175,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.079，位移 (-27, -41)"
   },
   {
     "file": "characters/mochizuki-chiyome/portrait-normal.png",
@@ -1194,7 +1194,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-13, 5)，邊緣以同模型和提示詞補繪，種子 155242836241548"
   },
   {
     "file": "characters/hosokawa-fujitaka/portrait-normal.png",
@@ -1213,7 +1213,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-21, 7)，邊緣以同模型和提示詞補繪，種子 100360716738667"
   },
   {
     "file": "characters/shibata-katsuie/portrait-normal.png",
@@ -1232,7 +1232,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1.087，位移 (-39, -24)"
   },
   {
     "file": "characters/murai-sadakatsu/portrait-normal.png",
@@ -1251,7 +1251,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.983，位移 (18, 1)，邊緣以同模型和提示詞補繪，種子 78689724850776"
   },
   {
     "file": "characters/mori-yoshinari/portrait-normal.png",
@@ -1270,7 +1270,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-20, 8)，邊緣以同模型和提示詞補繪，種子 254172690561317"
   },
   {
     "file": "characters/hori-hidemasa/portrait-normal.png",
@@ -1289,7 +1289,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.896，位移 (-3, -18)，邊緣以同模型和提示詞補繪，種子 279560833410741"
   },
   {
     "file": "characters/sengoku-hidehisa/portrait-normal.png",
@@ -1308,7 +1308,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-12, -20)，邊緣以同模型和提示詞補繪，種子 115486975999591"
   },
   {
     "file": "characters/ishikawa-kazumasa/portrait-normal.png",
@@ -1327,7 +1327,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-26, 0)，邊緣以同模型和提示詞補繪，種子 18168559771782"
   },
   {
     "file": "characters/torii-mototada/portrait-normal.png",
@@ -1346,7 +1346,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.925，位移 (42, 42)，邊緣以同模型和提示詞補繪，種子 268212342398370"
   },
   {
     "file": "characters/isono-kazumasa/portrait-normal.png",
@@ -1365,7 +1365,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.92，位移 (14, -8)，邊緣以同模型和提示詞補繪，種子 20073334392621"
   },
   {
     "file": "characters/imagawa-ujizane/portrait-normal.png",
@@ -1384,7 +1384,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1.02，位移 (2, -2)，邊緣以同模型和提示詞補繪，種子 134124566993664"
   },
   {
     "file": "characters/yamada-nagamasa/portrait-normal.png",
@@ -1403,7 +1403,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.961，位移 (24, -9)，邊緣以同模型和提示詞補繪，種子 253270714445569"
   },
   {
     "file": "maps/fifteen-provinces.png",
@@ -1441,7 +1441,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-35, 20)，邊緣以同模型和提示詞補繪，種子 99619203277944"
   },
   {
     "file": "characters/takeda-nobushige/portrait-normal.png",
@@ -1460,7 +1460,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-21, 3)，邊緣以同模型和提示詞補繪，種子 153947483134632"
   },
   {
     "file": "characters/takeda-nobukado/portrait-normal.png",
@@ -1479,7 +1479,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.915，位移 (23, 36)，邊緣以同模型和提示詞補繪，種子 140195125511110"
   },
   {
     "file": "characters/takeda-katsuyori/portrait-normal.png",
@@ -1498,7 +1498,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.034，位移 (-5, -38)"
   },
   {
     "file": "characters/yamamoto-kansuke/portrait-normal.png",
@@ -1517,7 +1517,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.823，位移 (83, 74)，邊緣以同模型和提示詞補繪，種子 168733938062709"
   },
   {
     "file": "characters/baba-nobuharu/portrait-normal.png",
@@ -1536,7 +1536,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (3, 7)，邊緣以同模型和提示詞補繪，種子 157983736563081"
   },
   {
     "file": "characters/yamagata-masakage/portrait-normal.png",
@@ -1555,7 +1555,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.064，位移 (-57, 29)，邊緣以同模型和提示詞補繪，種子 50784080448582"
   },
   {
     "file": "characters/kosaka-masanobu/portrait-normal.png",
@@ -1574,7 +1574,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.966，位移 (-35, 21)，邊緣以同模型和提示詞補繪，種子 206620390770479"
   },
   {
     "file": "characters/naito-masatoyo/portrait-normal.png",
@@ -1593,7 +1593,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.94，位移 (27, -3)，邊緣以同模型和提示詞補繪，種子 235119544109893"
   },
   {
     "file": "characters/sanada-yukitaka/portrait-normal.png",
@@ -1612,7 +1612,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.034，位移 (1, 33)，邊緣以同模型和提示詞補繪，種子 21887907185355"
   },
   {
     "file": "characters/sanada-nobutsuna/portrait-normal.png",
@@ -1631,7 +1631,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.935，位移 (25, 29)，邊緣以同模型和提示詞補繪，種子 207525395040692"
   },
   {
     "file": "characters/sanada-masayuki/portrait-normal.png",
@@ -1650,7 +1650,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (10, 40)，邊緣以同模型和提示詞補繪，種子 267913022228588"
   },
   {
     "file": "characters/akiyama-torashige/portrait-normal.png",
@@ -1669,7 +1669,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.983，位移 (7, -27)，邊緣以同模型和提示詞補繪，種子 270902365919280"
   },
   {
     "file": "characters/oyamada-nobushige/portrait-normal.png",
@@ -1688,7 +1688,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (28, 28)，邊緣以同模型和提示詞補繪，種子 169453319538373"
   },
   {
     "file": "characters/anayama-nobukimi/portrait-normal.png",
@@ -1707,7 +1707,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-56, 17)，邊緣以同模型和提示詞補繪，種子 17829936036402"
   },
   {
     "file": "characters/hara-toratane/portrait-normal.png",
@@ -1726,7 +1726,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1.014，位移 (-33, 4)，邊緣以同模型和提示詞補繪，種子 7062795024811"
   },
   {
     "file": "characters/amari-torayasu/portrait-normal.png",
@@ -1745,7 +1745,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-46, 17)，邊緣以同模型和提示詞補繪，種子 81093013615474"
   },
   {
     "file": "characters/itagaki-nobukata/portrait-normal.png",
@@ -1764,7 +1764,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-18, 8)，邊緣以同模型和提示詞補繪，種子 263277884707377"
   },
   {
     "file": "characters/kiso-yoshimasa/portrait-normal.png",
@@ -1783,7 +1783,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1.119，位移 (-41, -27)"
   },
   {
     "file": "characters/tsuchiya-masatsugu/portrait-normal.png",
@@ -1802,7 +1802,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": null
+    "edits": "依立繪標準對齊：縮放 1，位移 (-26, -40)，邊緣以同模型和提示詞補繪，種子 267358070010230"
   },
   {
     "file": "characters/miyoshi-nagayoshi/portrait-normal.png",
@@ -1821,7 +1821,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1.049，位移 (-11, -40)"
   },
   {
     "file": "characters/matsunaga-hisahide/portrait-normal.png",
@@ -1840,7 +1840,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (3, 10)，邊緣以同模型和提示詞補繪，種子 131460549188550"
   },
   {
     "file": "characters/miyoshi-yoshikata/portrait-normal.png",
@@ -1859,7 +1859,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (9, 33)，邊緣以同模型和提示詞補繪，種子 32848619608317"
   },
   {
     "file": "characters/sogo-kazumasa/portrait-normal.png",
@@ -1878,7 +1878,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (-40, -13)，邊緣以同模型和提示詞補繪，種子 184228922323744"
   },
   {
     "file": "characters/atagi-fuyuyasu/portrait-normal.png",
@@ -1897,7 +1897,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 1，位移 (20, 32)，邊緣以同模型和提示詞補繪，種子 207536543129660"
   },
   {
     "file": "characters/iwanari-tomomichi/portrait-normal.png",
@@ -1916,6 +1916,6 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "移除右下角的印章狀雜紋"
+    "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.966，位移 (-23, -10)，邊緣以同模型和提示詞補繪，種子 128793413738728"
   }
 ]
