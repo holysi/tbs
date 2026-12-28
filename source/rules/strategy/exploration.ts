@@ -1,11 +1,12 @@
+import { listPersonalSkills } from './personal-skills.ts';
 import type { DungeonRunSetup, DungeonRunState } from '../../contracts/adventure.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
 import { matchesRoster } from './deployment.ts';
-import { levelUp } from './experience.ts';
+import { gainExperience, levelUp } from './experience.ts';
 import { campaign, faction, officer, troopType } from './forces.ts';
-import { calculateAbilities, changeCount, gainItems, itemEffect } from './inventory.ts';
+import { calculateAbilities, changeCount, gainItems, itemEffect, raiseFamiliarity } from './inventory.ts';
 import { triggerStory } from './story.ts';
 
 export function calculateExplorationChance(entry: OfficerState, content: GameContent) {
@@ -46,7 +47,7 @@ export function explore(step: StrategyStep, entry: OfficerState, provinceId: str
 export function createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup {
   if (!content.adventure || state.phase !== 'dungeon' || !state.pendingDungeon) throw new Error('目前不能開始迷宮。');
   const { dungeonId, officerIds } = state.pendingDungeon;
-  const { settings, personalSkills } = content.adventure;
+  const { settings } = content.adventure;
   const fighters = officerIds.map(fighterId => {
     const entry = officer(state, fighterId);
     const abilities = calculateAbilities(entry, content);
@@ -58,7 +59,7 @@ export function createDungeonSetup(state: StrategyState, content: GameContent): 
         abilities[troopType(entry, content).attackAbility] * settings.duelAttackPerAbility,
       defense: settings.duelBaseDefense + entry.level + abilities.defense,
       wait: settings.duelBaseWait - abilities.speed * settings.duelWaitPerSpeed,
-      skill: structuredClone(personalSkills.find(skill => skill.id === entry.personalSkillId) ?? null),
+      skills: structuredClone(listPersonalSkills(entry, content).filter(value => value.isUnlocked).map(value => value.skill)),
     };
   });
   const healingItems = state.inventory.filter(stack => itemEffect(content, stack.itemId)?.kind === 'heal-in-duel');
@@ -86,6 +87,14 @@ export function finishDungeon(previous: StrategyState, run: DungeonRunState, con
   if (isFirstClear) {
     state.clearedDungeonIds.push(dungeonId);
     for (const id of pending.officerIds) levelUp(step, officer(state, id), campaign(content).settings);
+  }
+  if (result !== 'left' || run.floorIndex !== 0 || run.roomIndex !== null) {
+    const settings = content.adventure.settings;
+    for (const id of pending.officerIds) {
+      const entry = officer(state, id);
+      gainExperience(step, entry, result === 'cleared' ? settings.dungeonClearExperience : settings.dungeonAttemptExperience, content);
+      if (result === 'cleared') raiseFamiliarity(step, entry, settings.dungeonFamiliarity, content);
+    }
   }
   state.randomState = nextRandom(state.randomState).nextState;
   state.pendingDungeon = null;
