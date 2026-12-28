@@ -25,6 +25,16 @@
     "color": "#2f7a5b"
   },
   {
+    "id": "uesugi",
+    "name": "上杉家",
+    "color": "#3a3a78"
+  },
+  {
+    "id": "mori",
+    "name": "毛利家",
+    "color": "#8a5a2b"
+  },
+  {
     "id": "wandering",
     "name": "在野",
     "color": "#6b6b6b"
