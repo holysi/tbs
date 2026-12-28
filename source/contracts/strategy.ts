@@ -53,7 +53,9 @@ export type Scenario = {
 };
 
 export type StrategySettings = {
-  actionPointsPerTurn: number;
+  baseActionPoints: number;
+  powerPerActionPoint: number;
+  maximumActionPoints: number;
   finalTurn: number;
   goldPerPower: number;
   powerPerProvince: number;
@@ -72,6 +74,8 @@ export type StrategySettings = {
   talentBaseChance: number;
   talentChancePerNegotiation: number;
   roamingMoveChance: number;
+  scoutingGold: number;
+  scoutingTurns: number;
   captureChance: number;
   returnDelayTurns: number;
   restTurns: number;
@@ -82,6 +86,8 @@ export type StrategySettings = {
   trainingExperience: number;
   experiencePerLevel: number;
   maximumLevel: number;
+  baseTroopLimit: number;
+  troopLimitPerLeadership: number;
   troopLimitPerLevel: number;
   enemyTroopBonusShare: number;
   enemyAttackStrengthShare: number;
@@ -174,6 +180,11 @@ export type ProvinceState = {
   factionId: string;
 };
 
+export type ScoutedProvince = {
+  provinceId: string;
+  untilTurn: number;
+};
+
 export type PendingBattle = {
   provinceId: string;
   attackerFactionId: string;
@@ -207,6 +218,7 @@ export type StrategyState = {
   randomState: number;
   factions: FactionState[];
   provinces: ProvinceState[];
+  scoutedProvinces: ScoutedProvince[];
   officers: OfficerState[];
   finishedEventIds: string[];
   waitingEnemyFactionIds: string[];
@@ -238,6 +250,7 @@ export type StrategyCommand =
   | { kind: 'set-permit-enabled'; officerId: string; isEnabled: boolean }
   | { kind: 'buy-item'; itemId: string; currency: 'gold' | 'spirit-stone' }
   | { kind: 'record-choice'; eventId: string; choiceId: string }
+  | { kind: 'scout'; provinceId: string }
   | { kind: 'end-turn' };
 
 export type StrategyEvent =
@@ -267,6 +280,7 @@ export type StrategyEvent =
   | { kind: 'officer-returned'; officerId: string; factionId: string }
   | { kind: 'talent-recruited'; provinceId: string; searcherId: string; officerId: string; isRoaming: boolean }
   | { kind: 'talent-not-recruited'; provinceId: string; searcherId: string }
+  | { kind: 'province-scouted'; provinceId: string; untilTurn: number; gold: number }
   | { kind: 'officer-trained'; officerId: string; gold: number }
   | { kind: 'experience-gained'; officerId: string; amount: number }
   | { kind: 'level-gained'; officerId: string; level: number; ability: AbilityName | null }
@@ -333,6 +347,30 @@ export type OfficerSkill = {
 
 export type TalentCount = { settled: number; roaming: number };
 
+export type ScoutedOfficer = {
+  officerId: string;
+  name: string;
+  troopTypeId: string;
+  level: number;
+  troops: number;
+  isReady: boolean;
+};
+
+export type ProvinceIntelligence = {
+  provinceId: string;
+  factionId: string;
+  untilTurn: number;
+  power: number;
+  strength: number;
+  officers: ScoutedOfficer[];
+  talentIds: string[];
+};
+
+export type ActionPointAllowance = {
+  points: number;
+  nextPower: number | null;
+};
+
 export type StrategyEngine = {
   createCampaign(content: GameContent, seed: number): StrategyStep;
   checkCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyCheck;
@@ -358,5 +396,8 @@ export type StrategyEngine = {
   summarizeFaction(state: StrategyState, factionId: string, content: GameContent): FactionSummary;
   calculateOfficerCost(officer: OfficerState, content: GameContent): number;
   calculatePersuasionGold(officer: OfficerState, content: GameContent): number;
+  calculateTroopLimit(leadership: number, level: number, content: GameContent): number;
+  calculateActionPoints(power: number, content: GameContent): ActionPointAllowance;
+  inspectProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceIntelligence | null;
   calculateReplenishGold(troops: number, content: GameContent): number;
 };

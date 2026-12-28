@@ -29,7 +29,7 @@
         "familiarity": 30
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 9,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
   {
@@ -66,7 +66,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 7,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
   {
@@ -103,7 +103,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 6,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
   {
@@ -140,7 +140,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 8,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
   {
@@ -177,7 +177,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 8,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
   {
@@ -214,7 +214,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 8,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
   {
@@ -251,7 +251,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 7,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
   {
@@ -288,13 +288,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 6,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   },
   {
     "id": "niwa-nagahide",
     "name": "丹羽長秀",
-    "factionId": "wandering",
+    "factionId": "oda",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 4,
@@ -325,13 +325,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/niwa-nagahide/portrait-normal.png"
   },
   {
     "id": "sassa-narimasa",
     "name": "佐佐成政",
-    "factionId": "wandering",
+    "factionId": "oda",
     "troopTypeId": "gunner",
     "abilities": {
       "attack": 6,
@@ -362,7 +362,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 6,
     "portrait": "characters/sassa-narimasa/portrait-normal.png"
   },
   {
@@ -399,7 +399,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 900,
+    "leadership": 6,
     "portrait": "characters/ikeda-tsuneoki/portrait-normal.png"
   },
   {
@@ -436,7 +436,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 900,
+    "leadership": 5,
     "portrait": "characters/hachisuka-koroku/portrait-normal.png"
   },
   {
@@ -473,13 +473,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 800,
+    "leadership": 5,
     "portrait": "characters/takenaka-hanbei/portrait-normal.png"
   },
   {
     "id": "inaba-ittetsu",
     "name": "稻葉一鐵",
-    "factionId": "wandering",
+    "factionId": "azai",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 6,
@@ -510,13 +510,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 6,
     "portrait": "characters/inaba-ittetsu/portrait-normal.png"
   },
   {
     "id": "ando-morinari",
     "name": "安藤守就",
-    "factionId": "wandering",
+    "factionId": "azai",
     "troopTypeId": "gunner",
     "abilities": {
       "attack": 4,
@@ -547,13 +547,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 850,
+    "leadership": 5,
     "portrait": "characters/ando-morinari/portrait-normal.png"
   },
   {
     "id": "ujiie-bokuzen",
     "name": "氏家卜全",
-    "factionId": "wandering",
+    "factionId": "azai",
     "troopTypeId": "cavalry",
     "abilities": {
       "attack": 6,
@@ -584,7 +584,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 6,
     "portrait": "characters/ujiie-bokuzen/portrait-normal.png"
   },
   {
@@ -621,13 +621,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 7,
     "portrait": "characters/honda-tadakatsu/portrait-normal.png"
   },
   {
     "id": "sakai-tadatsugu",
     "name": "酒井忠次",
-    "factionId": "wandering",
+    "factionId": "imagawa",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 5,
@@ -658,13 +658,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/sakai-tadatsugu/portrait-normal.png"
   },
   {
     "id": "sakakibara-yasumasa",
     "name": "榊原康政",
-    "factionId": "wandering",
+    "factionId": "imagawa",
     "troopTypeId": "cavalry",
     "abilities": {
       "attack": 7,
@@ -695,13 +695,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/sakakibara-yasumasa/portrait-normal.png"
   },
   {
     "id": "todo-takatora",
     "name": "藤堂高虎",
-    "factionId": "wandering",
+    "factionId": "azai",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 5,
@@ -732,7 +732,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/todo-takatora/portrait-normal.png"
   },
   {
@@ -769,7 +769,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 800,
+    "leadership": 4,
     "portrait": "characters/ishida-mitsunari/portrait-normal.png"
   },
   {
@@ -806,7 +806,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 850,
+    "leadership": 7,
     "portrait": "characters/otani-yoshitsugu/portrait-normal.png"
   },
   {
@@ -843,7 +843,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 8,
     "portrait": "characters/gamo-ujisato/portrait-normal.png"
   },
   {
@@ -880,13 +880,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 900,
+    "leadership": 6,
     "portrait": "characters/ii-naotora/portrait-normal.png"
   },
   {
     "id": "asahina-yasutomo",
     "name": "朝比奈泰朝",
-    "factionId": "wandering",
+    "factionId": "imagawa",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 6,
@@ -917,13 +917,13 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/asahina-yasutomo/portrait-normal.png"
   },
   {
     "id": "okabe-motonobu",
     "name": "岡部元信",
-    "factionId": "wandering",
+    "factionId": "imagawa",
     "troopTypeId": "ashigaru",
     "abilities": {
       "attack": 7,
@@ -954,7 +954,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/okabe-motonobu/portrait-normal.png"
   },
   {
@@ -991,7 +991,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 4,
     "portrait": "characters/maeda-keiji/portrait-normal.png"
   },
   {
@@ -1028,7 +1028,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 6,
     "portrait": "characters/yamanaka-shikanosuke/portrait-normal.png"
   },
   {
@@ -1065,7 +1065,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 850,
+    "leadership": 5,
     "portrait": "characters/hattori-hanzo/portrait-normal.png"
   },
   {
@@ -1102,7 +1102,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 800,
+    "leadership": 4,
     "portrait": "characters/momochi-sandayu/portrait-normal.png"
   },
   {
@@ -1139,7 +1139,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 750,
+    "leadership": 2,
     "portrait": "characters/kashin-koji/portrait-normal.png"
   },
   {
@@ -1176,7 +1176,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 850,
+    "leadership": 3,
     "portrait": "characters/kamiizumi-nobutsuna/portrait-normal.png"
   },
   {
@@ -1213,7 +1213,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 950,
+    "leadership": 7,
     "portrait": "characters/shima-sakon/portrait-normal.png"
   },
   {
@@ -1250,7 +1250,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 900,
+    "leadership": 3,
     "portrait": "characters/kani-saizo/portrait-normal.png"
   },
   {
@@ -1287,7 +1287,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 900,
+    "leadership": 7,
     "portrait": "characters/takigawa-kazumasu/portrait-normal.png"
   },
   {
@@ -1324,7 +1324,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 800,
+    "leadership": 2,
     "portrait": "characters/tsuchimikado-arinaga/portrait-normal.png"
   },
   {
@@ -1361,7 +1361,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 800,
+    "leadership": 3,
     "portrait": "characters/mochizuki-chiyome/portrait-normal.png"
   },
   {
@@ -1398,7 +1398,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 850,
+    "leadership": 6,
     "portrait": "characters/hosokawa-fujitaka/portrait-normal.png"
   }
 ]
