@@ -88,13 +88,13 @@ test('超額十二點時收入不因浮點誤差少一金', () => {
   assert.deepEqual([summary.excessCost, summary.incomeShare, summary.expectedIncome], [12, 0.4, 44]);
 });
 
-test('疲勞武將仍計入防守戰力，休息或零兵力則排除', () => {
+test('疲勞武將仍計入防守戰力，休息中的武將排除，零兵力的武將標示需要補兵', () => {
   const state = start();
   const strength = engine.summarizeFaction(state, 'oda', content).strength;
   for (const entry of state.officers) if (entry.factionId === 'oda') entry.hasActed = true;
   assert.equal(engine.summarizeFaction(state, 'oda', content).strength, strength);
   state.officers[0]!.troops = 0;
   state.officers[1]!.availableFromTurn = 2;
-  assert.equal(engine.listDefenderChoices(state, 'oda').length, 1);
+  assert.deepEqual(engine.listDefenderChoices(state, 'oda').map(entry => entry.needsTroops), [false, true]);
   assert.ok(engine.summarizeFaction(state, 'oda', content).strength < strength);
 });

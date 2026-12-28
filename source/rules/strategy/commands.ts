@@ -13,7 +13,8 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   const { gold } = faction(state, player);
   if (command.kind === 'record-choice') return adventureRejection(state, command, content);
   const defending = command.kind === 'choose-defenders';
-  if (defending ? state.phase !== 'choosing-defenders' : state.phase !== 'player-actions') {
+  const isEmergency = command.kind === 'replenish' && state.phase === 'choosing-defenders';
+  if (defending || isEmergency ? state.phase !== 'choosing-defenders' : state.phase !== 'player-actions') {
     return '目前階段無法執行此指令。';
   }
   if (command.kind === 'end-turn') return;
@@ -29,9 +30,10 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   if (command.kind === 'replenish') {
     const entry = state.officers.find(value => value.officerId === command.officerId);
     if (entry?.status !== 'serving' || entry.factionId !== player) return '只能為我方在役武將補兵。';
+    if (isEmergency && entry.availableFromTurn > state.turn) return '休養中的武將無法緊急補兵。';
     if (!Number.isInteger(command.troops) || command.troops <= 0) return '補兵人數必須是正整數。';
     if (command.troops > entry.troopLimit - entry.troops) return '補兵人數超過缺額。';
-    if (gold < calculateReplenishGold(command.troops, content)) return '金錢不足，無法補兵。';
+    if (gold < calculateReplenishGold(command.troops, content, isEmergency)) return '金錢不足，無法補兵。';
     return;
   }
   if (!defending && command.kind !== 'attack' && command.kind !== 'construct' && command.kind !== 'persuade' &&

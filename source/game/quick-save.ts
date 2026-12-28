@@ -1,0 +1,18 @@
+import type { GameContent } from '../contracts/content.ts';
+import type { SaveStore } from '../contracts/save.ts';
+import type { StrategyState } from '../contracts/strategy.ts';
+
+export type QuickSaveResult = { isSaved: boolean; message: string };
+
+const resumeNotes: Partial<Record<StrategyState['phase'], string>> = {
+  battle: '讀檔後從這場合戰的布陣開始。',
+  dungeon: '讀檔後從迷宮入口開始。',
+  'choosing-defenders': '讀檔後從選擇防守武將開始。',
+};
+
+export function saveQuickly(saveStore: SaveStore, state: StrategyState, content: GameContent): QuickSaveResult {
+  if (state.phase === 'finished') return { isSaved: false, message: '戰役已經結束，無法快速存檔。' };
+  const result = saveStore.save('quick', state, '快速存檔', content);
+  if (!result.isSaved) return { isSaved: false, message: `快速存檔失敗：${result.reason}` };
+  return { isSaved: true, message: `已快速存檔（第 ${state.turn} 回合）。${resumeNotes[state.phase] ?? ''}` };
+}

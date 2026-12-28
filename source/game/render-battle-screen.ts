@@ -9,6 +9,7 @@ import {
   formatInteger,
   formatStrikeChances,
 } from './battle-formatters.ts';
+import { assignHotkeys } from './battle-hotkeys.ts';
 import {
   fastEnemyDelayMilliseconds,
   type BattleSessionSnapshot,
@@ -468,7 +469,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
       ),
     );
     const confirmActions = createElement('div', 'retreat-confirm-actions');
-    confirmActions.append(
+    const confirmButtons = [
       createButton({
         className: 'danger-button',
         text: '確認撤退',
@@ -481,7 +482,9 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
         focusKey: 'cancel-retreat',
         onClick: onCancelRetreat,
       }),
-    );
+    ];
+    assignHotkeys(confirmButtons);
+    confirmActions.append(...confirmButtons);
     confirmBox.append(confirmActions);
     panel.append(confirmBox);
     return panel;
@@ -543,7 +546,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
     createElement('span', 'command-button-note', '消耗 1 次行動並推進冷卻'),
   );
 
-  buttonsGrid.append(attackButton, traitButton, waitButton);
+  const commandButtons = [attackButton, traitButton, waitButton];
 
   if (showRetreat) {
     const retreatButton = createButton({
@@ -556,8 +559,10 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
       createElement('span', 'command-button-title', '撤退'),
       createElement('span', 'command-button-note', '立即撤離戰場（需二次確認）'),
     );
-    buttonsGrid.append(retreatButton);
+    commandButtons.push(retreatButton);
   }
+  assignHotkeys(commandButtons);
+  buttonsGrid.append(...commandButtons);
 
   panel.append(buttonsGrid);
 
@@ -567,8 +572,8 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
       : snapshot.interaction.phase === 'enemy-waiting'
         ? '敵方正在下達指令，目前無法操作我方指令。'
         : showRetreat
-          ? '請選擇指令。可使用 Tab 與 Enter 鍵操作全部按鈕。'
-          : '我方為防守方，不可撤退。請選擇指令。';
+          ? '請選擇指令，可按按鈕上標示的按鍵。'
+          : '我方為防守方，不可撤退。請選擇指令，可按按鈕上標示的按鍵。';
   panel.append(createElement('p', 'command-hint', hintText));
 
   return panel;

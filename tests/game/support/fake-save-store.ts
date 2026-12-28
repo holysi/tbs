@@ -15,6 +15,7 @@ type StoredEntry =
 
 const allSlotIds: SaveSlotId[] = [
   'automatic',
+  'quick',
   'manual-1',
   'manual-2',
   'manual-3',

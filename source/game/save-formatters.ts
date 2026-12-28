@@ -20,6 +20,7 @@ export function formatSavedTime(savedAt: string): string {
 
 export function formatSaveSlotTitle(slotId: SaveSlotId): string {
   if (slotId === 'automatic') return '自動存檔';
+  if (slotId === 'quick') return '快速存檔';
   const numberPart = slotId.replace('manual-', '');
   return `欄位 ${numberPart}`;
 }

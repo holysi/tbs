@@ -6,8 +6,10 @@ import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import type { BattleScheduler } from './battle-session.ts';
+import { pressHotkey } from './battle-hotkeys.ts';
 import { createCampaignFlow, type CampaignFlow } from './campaign-flow.ts';
 import { createPracticeFlow, type PracticeFlow } from './practice-flow.ts';
+import { showQuickNotice } from './quick-notice.ts';
 import { renderLoadErrorScreen, renderLoadingScreen } from './render-problems-panel.ts';
 import { createTitleFlow, type TitleFlow } from './title-flow.ts';
 
@@ -102,6 +104,7 @@ export async function startGame(
       scheduler,
       onSceneChange: changeScene,
       onSounds: services.onSounds,
+      onQuickLoad: loadQuickly,
       onReturnToTitle() {
         showTitleFlow();
       },
@@ -135,8 +138,34 @@ export async function startGame(
     void practiceFlow.start();
   }
 
+  function loadQuickly(): void {
+    if (disposed || loadedContent === null || loadedContent.campaign === null) return;
+    const result = services.saveStore.load('quick', loadedContent);
+    if (!result.isLoaded) {
+      showQuickNotice(`快速讀檔失敗：${result.reason}`, true);
+      return;
+    }
+    enterCampaignFlow(
+      result.state,
+      result.isBackup ? '快速存檔損壞，已自動改用備份存檔復原。' : null,
+    );
+    showQuickNotice(`已讀取快速存檔（第 ${result.state.turn} 回合）。`);
+  }
+
+  function handleQuickKey(event: KeyboardEvent): boolean {
+    if (event.key !== 'F5' && event.key !== 'F6') return false;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+    event.preventDefault();
+    if (event.repeat) return true;
+    if (event.key === 'F6') loadQuickly();
+    else if (activeFlow !== null && 'quickSave' in activeFlow) activeFlow.quickSave();
+    else showQuickNotice('目前沒有進行中的戰役，無法快速存檔。', true);
+    return true;
+  }
+
   function handleKeyDown(event: KeyboardEvent): void {
-    if (disposed || activeFlow === null) return;
+    if (disposed || handleQuickKey(event) || activeFlow === null) return;
+    if (pressHotkey(event, gameArea)) return;
     activeFlow.handleKeyDown(event);
   }
 

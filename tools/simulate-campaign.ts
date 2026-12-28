@@ -22,8 +22,15 @@ const enoughAdvantage = 1.05;
 
 function chooseAction(state: StrategyState): StrategyCommand {
   if (state.phase === 'choosing-defenders') {
-    const choices = engine.listDefenderChoices(state, player);
-    const officerIds = choices.slice(0, content.battleSettings.maximumUnitsPerSide).map(entry => entry.officerId);
+    const gold = engine.summarizeFaction(state, player, content).gold;
+    const affordable = engine.calculateAffordableTroops(gold, content, true);
+    const chosen = engine.listDefenderChoices(state, player).slice(0, content.battleSettings.maximumUnitsPerSide)
+      .map(({ officerId }) => state.officers.find(entry => entry.officerId === officerId)!);
+    const wounded = chosen.find(entry => entry.troops < entry.troopLimit);
+    if (wounded && affordable > 0) {
+      return { kind: 'replenish', officerId: wounded.officerId, troops: Math.min(affordable, wounded.troopLimit - wounded.troops) };
+    }
+    const officerIds = chosen.filter(entry => entry.troops > 0).map(entry => entry.officerId);
     return { kind: 'choose-defenders', officerIds };
   }
   for (const { itemId } of state.inventory) {
@@ -136,6 +143,7 @@ function play(seed: number) {
   let delegations = 0;
   let recruited = 0;
   let defended = 0;
+  let rallies = 0;
   let provincesLost = 0;
   while (!state.outcome) {
     const previousTurn = state.turn;
@@ -157,7 +165,8 @@ function play(seed: number) {
       const step = engine.applyCommand(state, chooseAction(state), content);
       if (step.events.some(event => event.kind === 'province-scouted')) scouting++;
       if (step.events.some(event => event.kind === 'talent-recruited')) recruited++;
-      if (state.phase === 'choosing-defenders') defended++;
+      if (state.phase === 'choosing-defenders' && step.state.phase !== 'choosing-defenders') defended++;
+      if (step.events.some(event => event.kind === 'troops-replenished' && event.factionId === player && event.isEmergency)) rallies++;
       provincesLost += countLost(step.events);
       state = step.state;
     }
@@ -167,7 +176,7 @@ function play(seed: number) {
   const rivals = state.officers.filter(entry => entry.factionId !== player && entry.status === 'serving');
   const rivalLevels = rivals.reduce((sum, entry) => sum + entry.level, 0);
   const levels = serving.reduce((sum, entry) => sum + entry.level, 0);
-  return { scouting, actionPoints, delegations, levels, officers: serving.length, rivalLevels, rivals: rivals.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  return { scouting, actionPoints, delegations, levels, officers: serving.length, rivalLevels, rivals: rivals.length, recruited, defended, rallies, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -184,6 +193,7 @@ let totalRivals = 0;
 let totalDelegations = 0;
 let recruits = 0;
 let defences = 0;
+let rallies = 0;
 let losses = 0;
 let earlyDefeats = 0;
 let turns = 0;
@@ -201,6 +211,7 @@ for (let index = 0; index < games; index++) {
   totalDelegations += result.delegations;
   recruits += result.recruited;
   defences += result.defended;
+  rallies += result.rallies;
   losses += result.provincesLost;
   if (result.turn < 10 && result.reason !== 'unified') earlyDefeats++;
   turns += result.turn;
@@ -224,6 +235,7 @@ console.log('平均委任次數：' + (totalDelegations / games).toFixed(2) + ' 
 console.log('平均解鎖圖片：' + (pictures / games).toFixed(2) + ' 張');
 console.log('平均尋才登用人數：' + (recruits / games).toFixed(2) + ' 人');
 console.log('平均防守次數：' + (defences / games).toFixed(2) + ' 次');
+console.log('平均緊急補兵次數：' + (rallies / games).toFixed(2) + ' 次');
 console.log('平均失去領國：' + (losses / games).toFixed(2) + ' 次');
 console.log('第 10 回合前失敗：' + percentage(earlyDefeats));
 console.log('平均偵查次數：' + (totalScouting / games).toFixed(2) + ' 次');

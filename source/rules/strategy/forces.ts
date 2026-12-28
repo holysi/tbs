@@ -24,8 +24,12 @@ export function available(state: StrategyState, factionId: string) {
 }
 
 export function defenders(state: StrategyState, factionId: string) {
+  return readyOfficers(state, factionId).filter(entry => entry.troops > 0);
+}
+
+export function readyOfficers(state: StrategyState, factionId: string) {
   return state.officers.filter(entry => entry.status === 'serving' && entry.factionId === factionId &&
-    entry.troops > 0 && entry.availableFromTurn <= state.turn);
+    entry.availableFromTurn <= state.turn);
 }
 
 export function troopType(entry: OfficerState, content: GameContent) {
@@ -43,7 +47,7 @@ export function strongestDefenders(state: StrategyState, factionId: string, cont
   return rank(defenders(state, factionId), content, content.battleSettings.maximumUnitsPerSide);
 }
 
-function rank(candidates: OfficerState[], content: GameContent, limit: number) {
+export function rank(candidates: OfficerState[], content: GameContent, limit: number) {
   const { abilityBonusPerPoint } = content.battleSettings;
   return candidates.map(entry => {
     const type = troopType(entry, content);

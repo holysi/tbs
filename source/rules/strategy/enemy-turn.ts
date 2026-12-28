@@ -3,8 +3,9 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { finish } from './conquest.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateActionPoints, calculateConstructionPower, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateConstructionPower, summarizeFaction } from './economy.ts';
 import { available, campaign, faction, fullTroops, strongest, targets } from './forces.ts';
+import { replenishOfficers } from './replenishment.ts';
 import { gainQuietly } from './experience.ts';
 import { invade } from './invasion.ts';
 import { resolve } from './resolution.ts';
@@ -54,27 +55,10 @@ function chooseTarget(state: StrategyState, factionId: string, army: { strength:
   return target;
 }
 
-function replenishArmy({ state, events }: StrategyStep, factionId: string, content: GameContent) {
-  const { replenishGoldPerPurchase, replenishTroopsPerPurchase } = campaign(content).settings;
-  const treasury = faction(state, factionId);
-  const serving = state.officers.filter(entry => entry.factionId === factionId && entry.status === 'serving')
+function replenishArmy(step: StrategyStep, factionId: string, content: GameContent) {
+  const serving = step.state.officers.filter(entry => entry.factionId === factionId && entry.status === 'serving')
     .sort((first, second) => fullTroops(second, content) - fullTroops(first, content));
-  let totalTroops = 0;
-  let totalGold = 0;
-  for (const entry of serving) {
-    const affordable = replenishGoldPerPurchase === 0 ? Infinity :
-      Math.floor(treasury.gold / replenishGoldPerPurchase) * replenishTroopsPerPurchase;
-    const troops = Math.max(0, Math.min(fullTroops(entry, content) - entry.troops, affordable));
-    if (!troops) continue;
-    const gold = calculateReplenishGold(troops, content);
-    entry.troops += troops;
-    treasury.gold -= gold;
-    totalTroops += troops;
-    totalGold += gold;
-  }
-  if (!totalTroops) return false;
-  events.push({ kind: 'troops-replenished', factionId, officerId: null, troops: totalTroops, gold: totalGold });
-  return true;
+  return replenishOfficers(step, factionId, serving, content, false);
 }
 
 function recruit({ state, events }: StrategyStep, factionId: string, idle: OfficerState[], content: GameContent) {
