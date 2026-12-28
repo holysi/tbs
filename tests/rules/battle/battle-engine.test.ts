@@ -105,9 +105,23 @@ test('同時防守先行、布陣順序、待機和同比例結算', () => {
   assert.throws(() => wait(state), /[一-龥]/);
 });
 
-test('前排全滅後立即開放後排，擊潰不反擊', () => {
+test('同一排的前衛倒下後，近戰能攻擊該排後衛，其他排仍受掩護', () => {
+  const state = battle(['cavalry'], ['ashigaru', 'ashigaru', 'gunner', 'gunner']);
+  const defenders = state.units.filter(unit => unit.side === 'defender');
+  defenders[2]!.position = { row: 'back', column: 0 };
+  defenders[3]!.position = { row: 'back', column: 1 };
+  state.activeUnitId = '攻0';
+  const targets = () => commands(state).flatMap(command => command.kind === 'attack' ? [command.targetUnitId] : []);
+  assert.deepEqual(targets(), ['守0', '守1']);
+  defenders[1]!.troops = 0;
+  assert.deepEqual(targets(), ['守0', '守3']);
+  defenders[2]!.position.column = 2;
+  assert.deepEqual(targets(), ['守0', '守2', '守3']);
+});
+
+test('前衛倒下後立即開放同排後衛，擊潰不反擊', () => {
   const state = battle(['cavalry', 'cavalry'], ['ashigaru', 'gunner']);
-  state.units[3]!.position.row = 'back';
+  state.units[3]!.position = { row: 'back', column: 0 };
   state.units[2]!.troops = 1;
   assert.throws(() => act(state, 'attack', '守1'), /[一-龥]/);
   assert.ok(act(state, 'trait', '守1'));
