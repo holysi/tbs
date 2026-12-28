@@ -1120,7 +1120,7 @@ export function renderStrategyScreen(
     bottomActions.append(
       createButton({ className: 'secondary-button', text: '道具', disabled: !canSave, focusKey: 'strategy-items', onClick: () => options.onOpenItemsDialog?.() }),
       createButton({ className: 'secondary-button', text: '商店', disabled: !canSave, focusKey: 'strategy-shop', onClick: () => options.onOpenShopDialog?.() }),
-      createButton({ className: 'secondary-button', text: '鑑賞', focusKey: 'strategy-gallery', onClick: () => options.onOpenGalleryDialog?.() }),
+      createButton({ className: 'secondary-button', text: '圖鑑', focusKey: 'strategy-gallery', onClick: () => options.onOpenGalleryDialog?.() }),
     );
   }
   bottomActions.append(

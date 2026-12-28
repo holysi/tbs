@@ -22,6 +22,8 @@ import { createStoryOverlay } from '../../source/game/render-story-gallery-overl
 import { extractStoryQueueItems } from '../../source/game/story-queue.ts';
 import { formatStrategyEvent } from '../../source/game/strategy-formatters.ts';
 import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { createCollectionStore } from '../../source/save/collection-store.ts';
+import { createMemoryStorage } from './support/memory-storage.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
@@ -590,6 +592,7 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
       dungeonEngine,
       duelEngine,
       saveStore: saveStore.store,
+      collectionStore: createCollectionStore(createMemoryStorage().storage),
       problems: [],
       scheduler: {
         schedule() {

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  buildGalleryEntries,
   buildShopOffers,
   countSpiritStones,
   describeFamiliarityStage,
@@ -201,26 +200,6 @@ test('商店顯示價格與買不起時的金錢或靈石差額', () => {
   assert.match(sword.spiritStoneOffer.shortfallText ?? '', /還差.*1.*靈石/);
 });
 
-test('鑑賞清單對未解鎖圖片只顯示尚未解鎖且不洩漏名稱，已解鎖顯示完整資訊', () => {
-  const content = loadSampleContent();
-  const engine = createStrategyEngine(battleEngine);
-  const baseState = engine.createCampaign(content, 11).state;
-  const state = { ...baseState, unlockedPictureIds: ['nobunaga-market'] };
-
-  const entries = buildGalleryEntries(state, content, '/content/sengoku');
-  assert.equal(entries.length, 3);
-  const unlocked = entries.find((entry) => entry.pictureId === 'nobunaga-market')!;
-  assert.equal(unlocked.isUnlocked, true);
-  assert.equal(unlocked.displayName, '市集的微服私訪');
-  assert.ok(unlocked.imageAddress !== null);
-
-  const locked = entries.find((entry) => entry.pictureId === 'nobunaga-rain')!;
-  assert.equal(locked.isUnlocked, false);
-  assert.equal(locked.displayName, '尚未解鎖');
-  assert.equal(locked.description, '');
-  assert.equal(locked.imageAddress, null);
-});
-
 test('迷宮可派兵力為 0 但未休息未行動的武將參加', () => {
   const content = loadSampleContent();
   const engine = createStrategyEngine(battleEngine);
@@ -251,7 +230,6 @@ test('冒險內容為 null 時隱藏靈石與所有冒險功能，其餘戰略�
   assert.equal(isAdventureAvailable(noAdventureContent), false);
   assert.equal(countSpiritStones(state, noAdventureContent), null);
   assert.deepEqual(buildShopOffers(state, noAdventureContent, engine), []);
-  assert.deepEqual(buildGalleryEntries(state, noAdventureContent, '/content/sengoku'), []);
 
   const topBar = buildTopBarDisplay(state, noAdventureContent, engine);
   assert.equal(topBar.spiritStoneText, null);

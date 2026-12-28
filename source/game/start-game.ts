@@ -1,5 +1,6 @@
 import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
+import type { CollectionStore } from '../contracts/collection.ts';
 import type { ContentLoadResult, ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
@@ -19,6 +20,7 @@ export type GameServices = {
   dungeonEngine: DungeonEngine;
   duelEngine: DuelEngine;
   saveStore: SaveStore;
+  collectionStore: CollectionStore;
   loadContent: () => Promise<ContentLoadResult>;
   createSeed: () => number;
   contentAddress: string;
@@ -68,7 +70,9 @@ export async function startGame(
     const titleFlow = createTitleFlow({
       gameArea,
       content: loadedContent,
+      contentAddress: services.contentAddress,
       saveStore: services.saveStore,
+      collectionStore: services.collectionStore,
       problems,
       onStartNewCampaign() {
         enterCampaignFlow(null, null);
@@ -100,6 +104,7 @@ export async function startGame(
       dungeonEngine: services.dungeonEngine,
       duelEngine: services.duelEngine,
       saveStore: services.saveStore,
+      collectionStore: services.collectionStore,
       problems,
       scheduler,
       onSceneChange: changeScene,

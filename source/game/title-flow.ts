@@ -1,8 +1,11 @@
+import type { CollectionStore } from '../contracts/collection.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { SaveSlotId, SaveStore } from '../contracts/save.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
 import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
+import { countGallery } from './gallery-entries.ts';
+import { createGalleryView, galleryCloseKey, type GalleryView } from './gallery-view.ts';
 import {
   createSaveDialogOverlay,
   type PendingSaveConfirmation,
@@ -14,7 +17,9 @@ import { buildTitleAvailability } from './title-availability.ts';
 export type TitleFlowOptions = {
   gameArea: HTMLElement;
   content: GameContent;
+  contentAddress: string;
   saveStore: SaveStore;
+  collectionStore: CollectionStore;
   problems: ContentProblem[];
   onStartNewCampaign: () => void;
   onEnterLoadedCampaign: (state: StrategyState, noticeMessage: string | null) => void;
@@ -49,7 +54,9 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
   const {
     gameArea,
     content,
+    contentAddress,
     saveStore,
+    collectionStore,
     problems,
     onStartNewCampaign,
     onEnterLoadedCampaign,
@@ -62,6 +69,25 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
   let errorMessage: string | null = null;
   let loadDialog: TitleLoadDialogState | null = null;
   let returnFocusKey: string | null = null;
+  let galleryView: GalleryView | null = null;
+
+  function openGallery(): void {
+    returnFocusKey = captureFocusKey(gameArea);
+    galleryView = createGalleryView({
+      content,
+      contentAddress,
+      reading: collectionStore.read(content),
+      onClose: closeGallery,
+    });
+    renderTitle();
+  }
+
+  function closeGallery(): void {
+    galleryView = null;
+    renderTitle();
+    restoreFocusByKey(gameArea, returnFocusKey);
+    returnFocusKey = null;
+  }
 
   function executeLoad(slotId: SaveSlotId): void {
     try {
@@ -105,6 +131,7 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
     if (loadDialog === null) return;
     try {
       const result = saveStore.importText(slotId, text, content);
+      if (result.isSaved) collectionStore.recordSaves(saveStore, content);
       loadDialog = {
         feedbackMessage: result.isSaved ? '已成功匯入存檔。' : `匯入失敗：${result.reason}`,
         isErrorFeedback: !result.isSaved,
@@ -155,6 +182,7 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
     renderTitleScreen(gameArea, {
       content,
       availability,
+      galleryCounts: countGallery(collectionStore.read(content).collection, content),
       problems,
       problemsExpanded,
       errorMessage,
@@ -180,10 +208,17 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
         };
         renderTitle();
       },
+      onOpenGallery: openGallery,
       onStartPracticeBattle() {
         onEnterPracticeBattle();
       },
     });
+
+    if (galleryView !== null) {
+      gameArea.firstElementChild?.append(galleryView.element);
+      focusFirstInDialog(galleryView.element, galleryCloseKey);
+      return;
+    }
 
     if (loadDialog !== null && content.campaign !== null) {
       const slots = saveStore.listSlots(content);
@@ -283,13 +318,21 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
   return {
     showTitle(): void {
       loadDialog = null;
+      galleryView = null;
       errorMessage = null;
       problemsExpanded = false;
+      collectionStore.recordSaves(saveStore, content);
       renderTitle();
     },
 
     handleKeyDown(event: KeyboardEvent): void {
       if (disposed) return;
+      if (galleryView !== null) {
+        if (trapDialogFocus(galleryView.element, event) || event.key !== 'Escape') return;
+        event.preventDefault();
+        if (!galleryView.closePreview()) closeGallery();
+        return;
+      }
       if (currentSubView === 'title' && loadDialog !== null) {
         const dialogElement = gameArea.querySelector<HTMLElement>('[role="dialog"]');
         if (dialogElement !== null && trapDialogFocus(dialogElement, event)) {
