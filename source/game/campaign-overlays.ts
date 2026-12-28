@@ -1,6 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
+import type { StrategyState } from '../contracts/strategy.ts';
 import type { AdventureFlowController } from './adventure-flow-controller.ts';
-import type { DefenderChoice } from './defender-choice.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
 import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
 import {
@@ -8,9 +8,18 @@ import {
   createEnemySummaryOverlay,
   createTalentRecruitedOverlay,
 } from './render-strategy-overlays.ts';
+import type { RetreatSelection } from './retreat-choice.ts';
 import type { SaveDialogController } from './save-dialog-controller.ts';
 import type { ScreenOverlay } from './screen-overlay.ts';
+import type { SiegePreparation } from './siege-preparation.ts';
+import type { SiegeRound } from './siege-round.ts';
 import type { StrategySession, StrategySessionSnapshot } from './strategy-session.ts';
+
+const siegePhases = new Set<StrategyState['phase']>([
+  'choosing-defenders',
+  'choosing-team',
+  'choosing-retreat',
+]);
 
 export type CampaignOverlaysOptions = {
   gameArea: HTMLElement;
@@ -18,7 +27,9 @@ export type CampaignOverlaysOptions = {
   contentAddress: string;
   session: StrategySession;
   saveDialog: SaveDialogController;
-  defenderChoice: DefenderChoice;
+  siegePreparation: SiegePreparation;
+  siegeRound: SiegeRound;
+  retreatSelection: RetreatSelection;
   adventureController: AdventureFlowController;
   onRequestRender: () => void;
 };
@@ -38,7 +49,9 @@ export function createCampaignOverlays(options: CampaignOverlaysOptions): Campai
     contentAddress,
     session,
     saveDialog,
-    defenderChoice,
+    siegePreparation,
+    siegeRound,
+    retreatSelection,
     adventureController,
     onRequestRender,
   } = options;
@@ -127,7 +140,9 @@ export function createCampaignOverlays(options: CampaignOverlaysOptions): Campai
     createCurrent(snapshot: StrategySessionSnapshot): ScreenOverlay | null {
       return (
         createSaveOverlay(snapshot) ??
-        defenderChoice.createOverlay(snapshot) ??
+        siegePreparation.createOverlay(snapshot) ??
+        siegeRound.createOverlay(snapshot) ??
+        retreatSelection.createOverlay(snapshot) ??
         createSummaryOverlay(snapshot) ??
         createTalentOverlay(snapshot) ??
         adventureController.createSettlementOverlayIfActive() ??
@@ -177,10 +192,11 @@ export function createCampaignOverlays(options: CampaignOverlaysOptions): Campai
         }
         return true;
       }
-      if (snapshot.state.phase === 'choosing-defenders') {
-        if (event.key === 'Escape' && defenderChoice.handleEscapeKey()) event.preventDefault();
+      if (event.key === 'Escape' && siegePreparation.handleEscapeKey(snapshot)) {
+        event.preventDefault();
         return true;
       }
+      if (siegePhases.has(snapshot.state.phase)) return true;
       if (snapshot.enemySummaryLines.length > 0) {
         dismissWithKey(event, () => session.dismissEnemySummary());
         return true;

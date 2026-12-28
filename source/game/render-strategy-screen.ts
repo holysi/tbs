@@ -6,32 +6,32 @@ import {
   resolvePortraitAddress,
 } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
+import { buildMapPanel } from './render-province-map.ts';
+import { buildProvinceDetailPanel, buildRearPanel } from './render-province-panel.ts';
+import type { DestinationKind } from './station-targets.ts';
 import {
+  groupOfficersByProvince,
   isOfficerActionable,
   sortAndFilterPlayerOfficers,
   type OfficerSortMode,
 } from './officer-list.ts';
 import {
   buildOfficerAdventureSection,
-  buildProvinceAdventureSection,
   type AdventurePanelCallbacks,
   type AdventurePanelState,
 } from './render-adventure-panels.ts';
 import { buildCaptiveDetailPanel } from './render-captive-detail.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
-import { buildScoutingSection } from './render-scouting-panel.ts';
-import {
-  buildProvinceTalentSection,
-  type TalentPanelCallbacks,
-  type TalentPanelState,
+import type {
+  TalentPanelCallbacks,
+  TalentPanelState,
 } from './render-talent-panel.ts';
 import {
   buildTopBarDisplay,
   describeTroopLimitSource,
-  findFactionIntelligence,
   findLeadership,
+  findProvinceName,
   formatOfficerStatusText,
-  summarizeAttackAction,
   summarizeConstructionAction,
   summarizeReplenishAction,
   summarizeTrainingAction,
@@ -39,6 +39,7 @@ import {
 import type { StrategyLogEntry } from './strategy-session.ts';
 
 export type StrategySelection =
+  | { kind: 'rear' }
   | { kind: 'province'; provinceId: string }
   | { kind: 'officer'; officerId: string }
   | { kind: 'captive'; officerId: string };
@@ -46,7 +47,6 @@ export type StrategySelection =
 export type StrategyLeftTab = 'officers' | 'captives';
 
 export type PendingStrategyConfirmation =
-  | { kind: 'attack'; provinceId: string; officerIds: string[] }
   | { kind: 'construct'; officerId: string }
   | { kind: 'scout'; provinceId: string }
   | { kind: 'train'; officerId: string }
@@ -66,7 +66,7 @@ export type StrategyScreenOptions = {
   errorMessage: string | null;
   leftTab: StrategyLeftTab;
   selection: StrategySelection;
-  selectedAttackerIds: string[];
+  pickedOfficerIds: string[];
   replenishAmount: number;
   selectedPersuaderId: string | null;
   pendingConfirmation: PendingStrategyConfirmation;
@@ -77,14 +77,18 @@ export type StrategyScreenOptions = {
   onDismissMessages: () => void;
   onSelectLeftTab: (tab: StrategyLeftTab) => void;
   onSelectProvince: (provinceId: string) => void;
+  onSelectRear: () => void;
   onSelectOfficer: (officerId: string) => void;
   onSelectCaptive: (officerId: string) => void;
-  onToggleAttacker: (officerId: string) => void;
+  onPickOfficers: (officerIds: string[]) => void;
+  onSelectDestination: (provinceId: string, destination: DestinationKind) => void;
+  onOpenSiege: (provinceId: string) => void;
+  onAssignWork: (kind: 'construct' | 'train', officerIds: string[]) => void;
+  onReplenishOfficers: (officerIds: string[]) => void;
   onChangeReplenishAmount: (amount: number) => void;
   onSubmitReplenish: (officerId: string, troops: number) => void;
   onSelectPersuader: (officerId: string) => void;
   onSetPendingConfirmation: (confirmation: PendingStrategyConfirmation) => void;
-  onConfirmAttack: (provinceId: string, officerIds: string[]) => void;
   onConfirmConstruct: (officerId: string) => void;
   onConfirmTrain?: (officerId: string) => void;
   onConfirmPersuade: (officerId: string, captiveId: string) => void;
@@ -120,111 +124,34 @@ function resolveOfficerPortrait(
   };
 }
 
-function buildMapPanel(options: StrategyScreenOptions): HTMLElement {
-  const { content, contentAddress, state, strategyEngine, selection, onSelectProvince } = options;
-  const campaign = content.campaign!;
-  const { scenario } = campaign;
-  const attackableIds = new Set(strategyEngine.listAttackableProvinceIds(state, content));
-
-  const panel = createElement('section', 'strategy-map-panel');
-  panel.setAttribute('aria-label', '戰略地圖');
-
-  const canvas = createElement('div', 'strategy-map-canvas');
-  const mapImageAddress = resolvePortraitAddress(contentAddress, scenario.mapImage);
-  if (mapImageAddress !== null) {
-    const mapImage = document.createElement('img');
-    mapImage.className = 'strategy-map-image';
-    mapImage.alt = '';
-    mapImage.hidden = true;
-    mapImage.addEventListener('load', () => {
-      mapImage.hidden = false;
+function createProvinceGroupHeader(provinceId: string, options: StrategyScreenOptions): HTMLElement {
+  const { content, state, strategyEngine, selection, onSelectProvince, onSelectRear } = options;
+  if (provinceId === '') {
+    return createButton({
+      className: `roster-group-header ${selection.kind === 'rear' ? 'is-selected' : ''}`,
+      text: '後方待命',
+      focusKey: 'roster-group-rear',
+      ariaPressed: selection.kind === 'rear',
+      onClick: onSelectRear,
     });
-    mapImage.addEventListener('error', () => {
-      mapImage.remove();
-    });
-    mapImage.src = mapImageAddress;
-    canvas.append(mapImage);
-    if (mapImage.complete && mapImage.naturalWidth > 0) {
-      mapImage.hidden = false;
-    }
   }
-
-  const svgNamespace = 'http://www.w3.org/2000/svg';
-  const linesSvg = document.createElementNS(svgNamespace, 'svg');
-  linesSvg.setAttribute('class', 'strategy-map-lines');
-  linesSvg.setAttribute('viewBox', '0 0 100 100');
-  linesSvg.setAttribute('preserveAspectRatio', 'none');
-  linesSvg.setAttribute('aria-hidden', 'true');
-
-  const provincesById = new Map(scenario.provinces.map((entry) => [entry.id, entry]));
-  const drawnPairs = new Set<string>();
-  for (const province of scenario.provinces) {
-    for (const neighborId of province.neighborIds) {
-      const pairKey = [province.id, neighborId].sort().join(':');
-      if (drawnPairs.has(pairKey)) continue;
-      const neighbor = provincesById.get(neighborId);
-      if (neighbor === undefined) continue;
-      drawnPairs.add(pairKey);
-      const line = document.createElementNS(svgNamespace, 'line');
-      line.setAttribute('x1', String(province.mapPosition.horizontal));
-      line.setAttribute('y1', String(province.mapPosition.vertical));
-      line.setAttribute('x2', String(neighbor.mapPosition.horizontal));
-      line.setAttribute('y2', String(neighbor.mapPosition.vertical));
-      line.setAttribute('class', 'strategy-map-road');
-      linesSvg.append(line);
-    }
-  }
-  canvas.append(linesSvg);
-
-  for (const province of scenario.provinces) {
-    const provinceState = state.provinces.find((entry) => entry.provinceId === province.id);
-    const ownerFactionId = provinceState?.factionId ?? '';
-    const ownerFaction = content.factions.find((entry) => entry.id === ownerFactionId);
-    const isPlayerOwned = ownerFactionId === scenario.playerFactionId;
-    const isAttackable = attackableIds.has(province.id);
-    const isSelected = selection.kind === 'province' && selection.provinceId === province.id;
-    const isScouted = strategyEngine.inspectProvince(state, province.id, content) !== null;
-
-    const button = createButton({
-      className: [
-        'province-node',
-        isPlayerOwned ? 'is-player-province' : 'is-enemy-province',
-        isAttackable ? 'is-attackable' : '',
-        isScouted ? 'is-scouted' : '',
-        isSelected ? 'is-selected' : '',
-      ]
-        .filter((part) => part !== '')
-        .join(' '),
-      focusKey: `province-${province.id}`,
-      ariaPressed: isSelected,
-      ariaLabel: `${province.name}，所屬 ${ownerFaction?.name ?? ownerFactionId}${isAttackable ? '，可進攻' : ''}${isScouted ? '，已偵查' : ''}`,
-      onClick: () => onSelectProvince(province.id),
-    });
-    button.style.left = `${province.mapPosition.horizontal}%`;
-    button.style.top = `${province.mapPosition.vertical}%`;
-    if (ownerFaction !== undefined) {
-      button.style.borderColor = ownerFaction.color;
-    }
-
-    const nameRow = createElement('div', 'province-node-header');
-    const factionDot = createElement('span', 'province-faction-dot');
-    factionDot.style.backgroundColor = ownerFaction?.color ?? '#6b6b6b';
-    nameRow.append(factionDot, createElement('span', 'province-node-name', province.name));
-    button.append(
-      nameRow,
-      createElement('span', 'province-node-faction', ownerFaction?.name ?? ownerFactionId),
-    );
-    if (isAttackable) {
-      button.append(createElement('span', 'province-attackable-badge', '可進攻'));
-    }
-    if (isScouted) {
-      button.append(createElement('span', 'province-scouted-badge', '已偵查'));
-    }
-    canvas.append(button);
-  }
-
-  panel.append(canvas);
-  return panel;
+  const summary = strategyEngine.summarizeProvince(state, provinceId, content);
+  const isSelected = selection.kind === 'province' && selection.provinceId === provinceId;
+  const header = createButton({
+    className: `roster-group-header ${isSelected ? 'is-selected' : ''}`,
+    focusKey: `roster-group-${provinceId}`,
+    ariaPressed: isSelected,
+    onClick: () => onSelectProvince(provinceId),
+  });
+  header.append(
+    createElement('strong', '', `${findProvinceName(content, provinceId)}${summary.isCapital ? '（主城）' : ''}`),
+    createElement(
+      'span',
+      '',
+      `武將 ${summary.officerIds.length}／${summary.officerSeats}｜預備 ${formatInteger(summary.reserves)}`,
+    ),
+  );
+  return header;
 }
 
 function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
@@ -377,10 +304,10 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
     if (displayedOfficers.length === 0) {
       list.append(createElement('p', 'roster-empty-message', '目前沒有可行動的武將。'));
     }
-    for (const officer of displayedOfficers) {
+    const buildOfficerCard = (officer: OfficerState): HTMLElement => {
       const isSelected = selection.kind === 'officer' && selection.officerId === officer.officerId;
       const troopType = content.troopTypes.find((entry) => entry.id === officer.troopTypeId);
-      const statusText = formatOfficerStatusText(officer, state.turn);
+      const statusText = formatOfficerStatusText(officer, state.turn, content);
       const { portraitAddress, factionColor } = resolveOfficerPortrait(content, contentAddress, officer);
       const isReady = statusText === '可行動';
 
@@ -418,7 +345,14 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
         ),
       );
       card.append(info);
-      list.append(card);
+      return card;
+    };
+    const groups = groupOfficersByProvince(displayedOfficers, state, content, strategyEngine);
+    for (const { provinceId, officers } of groups) {
+      list.append(
+        createProvinceGroupHeader(provinceId, options),
+        ...officers.map(buildOfficerCard),
+      );
     }
     panel.append(list);
   } else {
@@ -475,211 +409,6 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
   return panel;
 }
 
-function buildProvinceDetailPanel(
-  provinceId: string,
-  options: StrategyScreenOptions,
-): HTMLElement {
-  const {
-    content,
-    state,
-    strategyEngine,
-    selectedAttackerIds,
-    pendingConfirmation,
-    onToggleAttacker,
-    onSetPendingConfirmation,
-    onConfirmAttack,
-  } = options;
-  const campaign = content.campaign!;
-  const { scenario } = campaign;
-  const province = scenario.provinces.find((entry) => entry.id === provinceId);
-  const provinceState = state.provinces.find((entry) => entry.provinceId === provinceId);
-  const ownerFactionId = provinceState?.factionId ?? '';
-  const ownerFaction = content.factions.find((entry) => entry.id === ownerFactionId);
-  const isPlayerOwned = ownerFactionId === scenario.playerFactionId;
-  const knownFaction = isPlayerOwned
-    ? strategyEngine.summarizeFaction(state, ownerFactionId, content)
-    : findFactionIntelligence(state, ownerFactionId, content, strategyEngine);
-  const isAttackable = strategyEngine.listAttackableProvinceIds(state, content).includes(provinceId);
-
-  const container = createElement('div', 'detail-content');
-  if (province === undefined) {
-    container.append(createElement('p', 'detail-empty', '請在地圖點選領國，或於左側選擇武將。'));
-    return container;
-  }
-
-  const neighborNames = province.neighborIds
-    .map((id) => scenario.provinces.find((entry) => entry.id === id)?.name ?? id)
-    .join('、');
-
-  container.append(
-    createElement('h2', 'detail-heading', province.name),
-    createElement('p', 'detail-subtitle', `所屬勢力：${ownerFaction?.name ?? ownerFactionId}`),
-    createElement('p', 'detail-description', province.description),
-    createElement(
-      'div',
-      'detail-summary-list',
-      knownFaction === null
-        ? `勢力戰力與國力：尚未偵查｜相鄰領國：${neighborNames}`
-        : `勢力戰力：${formatInteger(knownFaction.strength)}｜勢力國力：${formatInteger(knownFaction.power)}｜相鄰領國：${neighborNames}`,
-    ),
-  );
-
-  if (isPlayerOwned) {
-    const talentSection = buildProvinceTalentSection(
-      provinceId,
-      state,
-      content,
-      strategyEngine,
-      options.talentPanelState ?? { selectedSearcherId: null, confirmingSearch: false },
-      options.talentPanelCallbacks ?? {
-        onSelectSearcher() {},
-        onRequestSearch() {},
-        onCancelSearch() {},
-        onConfirmSearch() {},
-      },
-    );
-    const adventureSection =
-      options.adventurePanelState !== undefined && options.adventurePanelCallbacks !== undefined
-        ? buildProvinceAdventureSection(
-            provinceId,
-            state,
-            content,
-            strategyEngine,
-            options.adventurePanelState,
-            options.adventurePanelCallbacks,
-            talentSection,
-          )
-        : null;
-    if (adventureSection !== null) {
-      container.append(adventureSection);
-    } else {
-      container.append(talentSection);
-    }
-    return container;
-  }
-
-  container.append(buildScoutingSection(provinceId, province.name, options));
-
-  if (!isAttackable) {
-    container.append(
-      createElement('p', 'detail-hint', '此領國未與我方領國相鄰，目前無法直接進攻。'),
-    );
-    return container;
-  }
-
-  const actionSection = createElement('div', 'action-card attack-card');
-  actionSection.append(createElement('h3', 'action-card-title', `進攻「${province.name}」`));
-
-  const availableIds = strategyEngine.listAvailableOfficerIds(state, scenario.playerFactionId);
-  const validSelectedIds = selectedAttackerIds.filter((id) => availableIds.includes(id));
-  const preview = summarizeAttackAction(state, provinceId, validSelectedIds, content, strategyEngine);
-  const maximumUnits = content.battleSettings.maximumUnitsPerSide;
-
-  actionSection.append(
-    createElement(
-      'p',
-      'action-cost-line',
-      `花費：${preview.actionPointCost} 點行動、金錢 0｜效果：勝利佔領「${province.name}」，國力 +${preview.powerGain}`,
-    ),
-    createElement(
-      'div',
-      'strength-compare-inline',
-      `我方所選戰力 ${formatInteger(preview.selectedStrength)} vs 敵方勢力戰力 ${preview.enemyStrength === null ? '不明' : formatInteger(preview.enemyStrength)}`,
-    ),
-  );
-
-  if (preview.enemyStrength === null) {
-    actionSection.append(createElement('p', 'detail-hint', '尚未偵查，敵方戰力不明'));
-  }
-
-  if (availableIds.length === 0) {
-    actionSection.append(createElement('p', 'inline-error', '目前沒有可出戰的我方武將。'));
-  } else {
-    const picker = createElement('div', 'compact-officer-picker');
-    for (const officerId of availableIds) {
-      const officer = state.officers.find((entry) => entry.officerId === officerId);
-      if (officer === undefined) continue;
-      const isSelected = validSelectedIds.includes(officerId);
-      const troopType = content.troopTypes.find((entry) => entry.id === officer.troopTypeId);
-      const disabledByLimit = !isSelected && validSelectedIds.length >= maximumUnits;
-      const button = createButton({
-        className: `compact-picker-button ${isSelected ? 'is-selected' : ''}`,
-        disabled: disabledByLimit,
-        focusKey: `attack-officer-${officerId}`,
-        ariaPressed: isSelected,
-        onClick: () => onToggleAttacker(officerId),
-      });
-      button.append(
-        createElement('span', 'compact-picker-name', `${officer.name}（${troopType?.name ?? ''}）`),
-        createElement(
-          'span',
-          'compact-picker-meta',
-          `兵力 ${formatInteger(officer.troops)}｜戰力 ${formatInteger(strategyEngine.calculateOfficerStrength(officer, content))}`,
-        ),
-      );
-      picker.append(button);
-    }
-    actionSection.append(picker);
-  }
-
-  if (!preview.check.isAllowed) {
-    actionSection.append(createElement('p', 'inline-error', preview.check.reason));
-  }
-
-  if (
-    pendingConfirmation?.kind === 'attack' &&
-    pendingConfirmation.provinceId === provinceId &&
-    preview.check.isAllowed
-  ) {
-    const selectedNames = validSelectedIds
-      .map((id) => state.officers.find((entry) => entry.officerId === id)?.name ?? id)
-      .join('、');
-    const confirmBox = createElement('div', 'inline-confirm-box');
-    confirmBox.append(
-      createElement(
-        'p',
-        'inline-confirm-text',
-        `確定派遣 ${selectedNames} 進攻「${province.name}」？（消耗 1 點行動）`,
-      ),
-    );
-    const confirmButtons = createElement('div', 'inline-confirm-actions');
-    confirmButtons.append(
-      createButton({
-        className: 'primary-button compact-button',
-        text: '確認出戰',
-        focusKey: 'confirm-attack',
-        onClick: () => onConfirmAttack(provinceId, validSelectedIds),
-      }),
-      createButton({
-        className: 'secondary-button compact-button',
-        text: '取消',
-        focusKey: 'cancel-attack',
-        onClick: () => onSetPendingConfirmation(null),
-      }),
-    );
-    confirmBox.append(confirmButtons);
-    actionSection.append(confirmBox);
-  } else {
-    actionSection.append(
-      createButton({
-        className: 'primary-button',
-        text: `進攻「${province.name}」（已選 ${validSelectedIds.length} / ${maximumUnits} 名）`,
-        disabled: !preview.check.isAllowed,
-        focusKey: 'request-attack',
-        onClick: () =>
-          onSetPendingConfirmation({
-            kind: 'attack',
-            provinceId,
-            officerIds: validSelectedIds,
-          }),
-      }),
-    );
-  }
-
-  container.append(actionSection);
-  return container;
-}
-
 function buildOfficerDetailPanel(
   officerId: string,
   options: StrategyScreenOptions,
@@ -710,7 +439,7 @@ function buildOfficerDetailPanel(
       ? content.troopTypes.find((entry) => entry.id === troopType.strongAgainst)?.name ?? ''
       : '';
   const cost = strategyEngine.calculateOfficerCost(officer, content);
-  const statusText = formatOfficerStatusText(officer, state.turn);
+  const statusText = formatOfficerStatusText(officer, state.turn, content);
   const { portraitAddress, factionColor } = resolveOfficerPortrait(content, contentAddress, officer);
 
   const profileRow = createElement('div', 'detail-officer-profile');
@@ -805,7 +534,7 @@ function buildOfficerDetailPanel(
       createElement(
         'p',
         'action-cost-line',
-        `花費：金錢 ${formatInteger(preview.goldCost)}｜效果：兵力 ${formatInteger(officer.troops)} → ${formatInteger(preview.resultingTroops)}`,
+        `花費：金錢 ${formatInteger(preview.goldCost)}、預備兵 ${formatInteger(preview.reserveTroops)} 人｜效果：兵力 ${formatInteger(officer.troops)} → ${formatInteger(preview.resultingTroops)}`,
       ),
     );
     if (!preview.check.isAllowed) {
@@ -1082,7 +811,9 @@ export function renderStrategyScreen(
   const rightPanel = createElement('aside', 'strategy-right-panel');
   rightPanel.setAttribute('aria-label', '詳細資料與行動面板');
   rightPanel.dataset['scrollScope'] = JSON.stringify(selection);
-  if (selection.kind === 'province') {
+  if (selection.kind === 'rear') {
+    rightPanel.append(buildRearPanel(options));
+  } else if (selection.kind === 'province') {
     rightPanel.append(buildProvinceDetailPanel(selection.provinceId, options));
   } else if (selection.kind === 'officer') {
     rightPanel.append(buildOfficerDetailPanel(selection.officerId, options));

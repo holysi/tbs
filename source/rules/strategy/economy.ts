@@ -15,17 +15,29 @@ export function calculatePersuasionGold(entry: OfficerState, content: GameConten
   return Math.max(0, persuasionGold - entry.strategy.negotiation * persuasionDiscountPerNegotiation);
 }
 
+export function calculateReserveGold(troops: number, content: GameContent) {
+  const { replenishTroopsPerPurchase, reserveGoldPerPurchase } = campaign(content).settings;
+  return Math.ceil(troops / replenishTroopsPerPurchase) * reserveGoldPerPurchase;
+}
+
 export function calculateReplenishGold(troops: number, content: GameContent, isEmergency = false) {
   const { replenishTroopsPerPurchase, replenishGoldPerPurchase, emergencyReplenishPriceMultiplier } = campaign(content).settings;
   const gold = Math.ceil(troops / replenishTroopsPerPurchase) * replenishGoldPerPurchase;
   return isEmergency ? Math.ceil(Number((gold * emergencyReplenishPriceMultiplier).toFixed(6))) : gold;
 }
 
-export function calculateAffordableTroops(gold: number, content: GameContent, isEmergency = false) {
-  const { replenishTroopsPerPurchase, replenishGoldPerPurchase, emergencyReplenishPriceMultiplier } = campaign(content).settings;
-  const price = replenishGoldPerPurchase * (isEmergency ? emergencyReplenishPriceMultiplier : 1);
+function countAffordable(gold: number, price: number, content: GameContent) {
   if (price === 0) return Number.MAX_SAFE_INTEGER;
-  return Math.floor(Number((gold / price).toFixed(6))) * replenishTroopsPerPurchase;
+  return Math.floor(Number((gold / price).toFixed(6))) * campaign(content).settings.replenishTroopsPerPurchase;
+}
+
+export function calculateAffordableTroops(gold: number, content: GameContent, isEmergency = false) {
+  const { replenishGoldPerPurchase, emergencyReplenishPriceMultiplier } = campaign(content).settings;
+  return countAffordable(gold, replenishGoldPerPurchase * (isEmergency ? emergencyReplenishPriceMultiplier : 1), content);
+}
+
+export function calculateAffordableReserves(gold: number, content: GameContent) {
+  return countAffordable(gold, campaign(content).settings.reserveGoldPerPurchase, content);
 }
 
 export function summarizeFaction(state: StrategyState, factionId: string, content: GameContent) {

@@ -3,10 +3,7 @@ import { test } from 'node:test';
 import type { OfficerState } from '../../source/contracts/strategy.ts';
 import { sortAndFilterPlayerOfficers } from '../../source/game/officer-list.ts';
 import { buildCaptiveDetailPanel } from '../../source/game/render-captive-detail.ts';
-import {
-  createDefenderChoiceOverlay,
-  createTalentRecruitedOverlay,
-} from '../../source/game/render-strategy-overlays.ts';
+import { createTalentRecruitedOverlay } from '../../source/game/render-strategy-overlays.ts';
 import {
   renderStrategyScreen,
   type StrategyScreenOptions,
@@ -15,7 +12,7 @@ import { buildProvinceTalentSection } from '../../source/game/render-talent-pane
 import { createStrategySession } from '../../source/game/strategy-session.ts';
 import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
-import { loadInvasionContent, loadSampleContent } from './support/sample-content.ts';
+import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
 import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
@@ -37,7 +34,7 @@ function buildStrategyScreenOptions(
     errorMessage: null,
     leftTab: 'officers',
     selection: { kind: 'province', provinceId: 'owari' },
-    selectedAttackerIds: [],
+    pickedOfficerIds: [],
     replenishAmount: 100,
     selectedPersuaderId: null,
     pendingConfirmation: null,
@@ -50,12 +47,16 @@ function buildStrategyScreenOptions(
     onSelectProvince() {},
     onSelectOfficer() {},
     onSelectCaptive() {},
-    onToggleAttacker() {},
+    onSelectRear() {},
+    onPickOfficers() {},
+    onSelectDestination() {},
+    onOpenSiege() {},
+    onAssignWork() {},
+    onReplenishOfficers() {},
     onChangeReplenishAmount() {},
     onSubmitReplenish() {},
     onSelectPersuader() {},
     onSetPendingConfirmation() {},
-    onConfirmAttack() {},
     onConfirmConstruct() {},
     onConfirmPersuade() {},
     onConfirmReplenishAll() {},
@@ -67,79 +68,6 @@ function buildStrategyScreenOptions(
     ...overrides,
   };
 }
-
-test('防守選擇視窗標示疲勞標籤與休息說明，且僅剩疲勞武將時仍可出戰防守', () => {
-  const dom = installFakeDom();
-  try {
-    const content = loadInvasionContent();
-    const engine = createStrategyEngine(battleEngine);
-    let state = engine.createCampaign(content, 11).state;
-    state = {
-      ...state,
-      officers: state.officers.map((officer) =>
-        officer.officerId === 'oda-nobunaga' || officer.officerId === 'maeda-toshiie'
-          ? { ...officer, hasActed: true }
-          : officer,
-      ),
-    };
-    const attackedState = engine.applyCommand(state, { kind: 'end-turn' }, content).state;
-    assert.equal(attackedState.phase, 'choosing-defenders');
-
-    const mixedOverlay = createDefenderChoiceOverlay({
-      content,
-      contentAddress: '/content/sengoku',
-      state: attackedState,
-      strategyEngine: engine,
-      selectedDefenderIds: ['kinoshita-hideyoshi'],
-      confirmingAbandon: false,
-      errorMessage: null,
-      onToggleDefender() {},
-      onReplenishDefenders() {},
-      onConfirmDefend() {},
-      onRequestAbandon() {},
-      onCancelAbandon() {},
-      onConfirmAbandon() {},
-    }) as unknown as FakeElement;
-
-    const optionButtons = mixedOverlay.querySelectorAll('button.officer-picker-item');
-    assert.equal(optionButtons.length, 3);
-    assert.equal(optionButtons[0]?.textContent.includes('木下秀吉'), true);
-    assert.equal(optionButtons[0]?.textContent.includes('疲勞'), false);
-    assert.equal(optionButtons[1]?.textContent.includes('織田信長'), true);
-    assert.equal(optionButtons[1]?.textContent.includes('疲勞'), true);
-    assert.equal(mixedOverlay.textContent.includes('參加防守後，下回合必須休息'), true);
-
-    const allTiredState = {
-      ...attackedState,
-      officers: attackedState.officers.map((officer) =>
-        officer.factionId === 'oda' && officer.status === 'serving'
-          ? { ...officer, hasActed: true }
-          : officer,
-      ),
-    };
-    const tiredOnlyOverlay = createDefenderChoiceOverlay({
-      content,
-      contentAddress: '/content/sengoku',
-      state: allTiredState,
-      strategyEngine: engine,
-      selectedDefenderIds: ['oda-nobunaga'],
-      confirmingAbandon: false,
-      errorMessage: null,
-      onToggleDefender() {},
-      onReplenishDefenders() {},
-      onConfirmDefend() {},
-      onRequestAbandon() {},
-      onCancelAbandon() {},
-      onConfirmAbandon() {},
-    }) as unknown as FakeElement;
-
-    const confirmButton = tiredOnlyOverlay.querySelector('button[data-focus-key="defender-confirm"]');
-    assert.ok(confirmButton !== null);
-    assert.equal(confirmButton.disabled, false);
-  } finally {
-    dom.restore();
-  }
-});
 
 test('尋才區塊顯示固定與流動人數但不顯示名字，顯示各武將登用機率，無人才時停用並說明原因', () => {
   const dom = installFakeDom();

@@ -9,22 +9,27 @@ import type { BattleEngine } from '../../contracts/battle.ts';
 import type { StrategyEngine, StrategyStep } from '../../contracts/strategy.ts';
 import { checkCommand } from './commands.ts';
 import { conquer } from './conquest.ts';
+import { describeFighter } from './garrison.ts';
+import { summarizeProvince } from './provinces.ts';
+import { applyRetreat, listRetreatProvinceIds, suggestRetreat } from './retreat.ts';
+import { beginSiege, endSiege, fightAutomatically, finishRound, sendTeams, splitTeams, viewSiege } from './siege.ts';
+import { listStationable, sendToStation, settle } from './stationing.ts';
 import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateActionPoints, calculateConstructionPower, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateConstructionPower, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, summarizeFaction } from './economy.ts';
 import { continueEnemies } from './enemy-turn.ts';
-import { available, calculateOfficerStrength, campaign, faction, officer, readyOfficers, targets } from './forces.ts';
+import { attackersOf, available, calculateOfficerStrength, campaign, faction, officer, readyOfficers, targets } from './forces.ts';
 import { invade } from './invasion.ts';
 import { calculateTalentChance, countTalents, searchTalent } from './talents.ts';
-import { planReplenishment } from './replenishment.ts';
-import { resolve } from './resolution.ts';
+import { planReplenishment, quoteReplenishment, replenish } from './replenishment.ts';
 
 export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
   return {
     calculateActionPoints, calculateTroopLimit, inspectProvince,
     calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
-    calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
+    calculatePersuasionGold, quoteReplenishment, summarizeFaction, summarizeProvince, viewSiege,
+    listRetreatProvinceIds, suggestRetreat, suggestTeams: splitTeams, listStationableProvinceIds: listStationable,
     calculateOfficerStrength, calculateConstructionPower, planReplenishment, listPermitObstacles,
     calculateTalentChance, countTalents, listPersonalSkills,
     listDelegableDungeonIds(state, content) {
@@ -33,11 +38,18 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
         state.knownDungeonIds.includes(id) && state.clearedDungeonIds.includes(id) &&
         state.provinces.some(entry => entry.provinceId === provinceId && entry.factionId === player)).map(entry => entry.id);
     },
-    listDefenderChoices(state, factionId) {
-      return readyOfficers(state, factionId)
-        .map(entry => ({ officerId: entry.officerId, isTired: entry.hasActed, needsTroops: entry.troops === 0 }))
-        .sort((first, second) => Number(first.needsTroops) - Number(second.needsTroops) ||
-          Number(first.isTired) - Number(second.isTired));
+    listBattleOfficers(state, content) {
+      const { attackerIds, defenderIds } = state.pendingBattle ?? { attackerIds: [], defenderIds: [] };
+      return [...attackerIds, ...defenderIds].map(id => describeFighter(state, id, content));
+    },
+    listAttackerIds(state, provinceId, content) {
+      return attackersOf(state, campaign(content).scenario.playerFactionId, provinceId, content).map(entry => entry.officerId);
+    },
+    listDefenderChoices(state, content) {
+      return readyOfficers(state, campaign(content).scenario.playerFactionId)
+        .filter(entry => entry.locationProvinceId === state.pendingBattle?.provinceId)
+        .map(entry => ({ officerId: entry.officerId, needsTroops: entry.troops === 0 }))
+        .sort((first, second) => Number(first.needsTroops) - Number(second.needsTroops));
     },
     listAvailableOfficerIds(state, factionId) {
       return available(state, factionId).map(entry => entry.officerId);
@@ -47,7 +59,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
     },
     finishBattle(previous, battle, content) {
       const step: StrategyStep = { state: structuredClone(previous), events: [] };
-      resolve(step, battle, content);
+      finishRound(step, battle, content);
       if (previous.pendingBattle?.playerSide === 'defender') continueEnemies(step, content, battleEngine);
       return step;
     },
@@ -65,22 +77,31 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
           entry.factionId !== factionId && !entry.isDefeated).map(entry => entry.factionId);
         continueEnemies(step, content, battleEngine);
       } else if (command.kind === 'choose-defenders') {
-        if (command.officerIds.length) {
-          state.pendingBattle!.defenderIds = [...command.officerIds];
-          state.phase = 'battle';
-        } else {
-          conquer(step, content, true);
-          state.pendingBattle = null;
-          if (!state.outcome) state.phase = 'player-actions';
-          continueEnemies(step, content, battleEngine);
+        beginSiege(step, command.teams, content);
+      } else if (command.kind === 'abandon-province') {
+        conquer(step, content, true, state.pendingBattle!.attackerTeams[0]!.officerIds);
+        continueEnemies(step, content, battleEngine);
+      } else if (command.kind === 'send-team') {
+        const { playerSide } = state.pendingBattle!;
+        sendTeams(step, content, command.teamIndex);
+        if (command.isDelegated) {
+          fightAutomatically(step, content, battleEngine);
+          if (playerSide === 'defender') continueEnemies(step, content, battleEngine);
         }
+      } else if (command.kind === 'withdraw') {
+        endSiege(step);
+      } else if (command.kind === 'retreat') {
+        applyRetreat(step, state.pendingRetreat!, command.choices);
+        state.pendingRetreat = null;
+        state.phase = 'player-actions';
+        continueEnemies(step, content, battleEngine);
+      } else if (command.kind === 'station') {
+        sendToStation(step, command.officerIds, command.provinceId);
       } else if (command.kind === 'replenish') {
         const { officerId, troops } = command;
-        const isEmergency = state.phase === 'choosing-defenders';
-        const gold = calculateReplenishGold(troops, content, isEmergency);
-        player.gold -= gold;
-        officer(state, officerId).troops += troops;
-        step.events.push({ kind: 'troops-replenished', factionId, officerId, troops, gold, isEmergency });
+        const quote = quoteReplenishment(state, officerId, troops, content);
+        replenish(state, { officerId, ...quote });
+        step.events.push({ kind: 'troops-replenished', factionId, officerId, ...quote, isEmergency: state.phase === 'choosing-defenders' });
       } else if (command.kind === 'scout') {
         const { provinceId } = command;
         const untilTurn = state.turn + settings.scoutingTurns - 1;
@@ -91,10 +112,10 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
       } else if (command.kind === 'search-talent') {
         searchTalent(step, command.provinceId, command.officerId, content);
       } else if (command.kind === 'attack') {
-        state.actionPoints--;
-        for (const id of command.officerIds) officer(state, id).hasActed = true;
+        state.actionPoints -= command.teams.length;
+        state.siegesThisTurn++;
         const target = state.provinces.find(entry => entry.provinceId === command.provinceId)!;
-        invade(step, content, target, factionId, [...command.officerIds]);
+        invade(step, content, target, factionId, command.teams);
       } else if (command.kind === 'train' || command.kind === 'construct' || command.kind === 'persuade') {
         const { officerId } = command;
         const entry = officer(state, officerId);
@@ -113,6 +134,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
           const captive = officer(state, command.captiveId);
           player.gold -= calculatePersuasionGold(entry, content);
           captive.status = 'serving';
+          settle(state, captive, [], content);
           captive.hasActed = true;
           captive.availableFromTurn = state.turn;
           captive.troops = Math.floor(captive.troopLimit * settings.recruitTroopShare);

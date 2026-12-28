@@ -10,13 +10,15 @@ import type { BattleScheduler } from './action-playback.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
 import { createBattleStage } from './battle-stage.ts';
 import { createCampaignOverlays } from './campaign-overlays.ts';
-import { createDefenderChoice } from './defender-choice.ts';
 import { captureFocusKey, captureScroll, restoreScroll } from './element-helpers.ts';
 import { createStrategyFormationState, extractPlayerPlacements } from './formation-state.ts';
 import { showQuickNotice } from './quick-notice.ts';
 import { saveQuickly } from './quick-save.ts';
+import { createRetreatSelection } from './retreat-choice.ts';
 import { renderEndingScreen } from './render-title-screen.ts';
 import { createSaveDialogController } from './save-dialog-controller.ts';
+import { createSiegePreparation } from './siege-preparation.ts';
+import { createSiegeRound } from './siege-round.ts';
 import { createStrategyMap } from './strategy-map.ts';
 import { createStrategySession, type StrategySessionSnapshot } from './strategy-session.ts';
 import { createViewPreferences } from './view-preferences.ts';
@@ -75,8 +77,8 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     content,
     onChange(snapshot) {
       if (disposed) return;
+      siegePreparation.update(snapshot);
       collectionStore.recordState(snapshot.state, content);
-      defenderChoice.update(snapshot);
       renderCurrentView();
     },
   });
@@ -124,13 +126,14 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onRequestRender: renderCurrentView,
   });
 
-  const defenderChoice = createDefenderChoice({
+  const siegeOptions = {
     content,
     contentAddress,
     strategyEngine,
     session,
     onRequestRender: renderCurrentView,
-  });
+  };
+  const siegePreparation = createSiegePreparation(siegeOptions);
 
   const overlays = createCampaignOverlays({
     gameArea,
@@ -138,7 +141,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     contentAddress,
     session,
     saveDialog,
-    defenderChoice,
+    siegePreparation,
+    siegeRound: createSiegeRound(siegeOptions),
+    retreatSelection: createRetreatSelection(siegeOptions),
     adventureController,
     onRequestRender: renderCurrentView,
   });
@@ -160,6 +165,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onQuickSave: quickSave,
     onQuickLoad,
     onRequestEndTurn: overlays.requestEndTurn,
+    onOpenSiege: siegePreparation.openAttack,
   });
 
   function quickSave(): void {
@@ -173,15 +179,15 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   }
 
   function openBattle({ state, battleSequence }: StrategySessionSnapshot): void {
-    const { provinceId, playerSide } = state.pendingBattle!;
+    const { provinceId, playerSide, round } = state.pendingBattle!;
     const provinceName = scenario.provinces.find((entry) => entry.id === provinceId)?.name ?? provinceId;
-    const battleTitle = `${provinceName}之戰｜${playerSide === 'attacker' ? '我方進攻' : '我方防守'}`;
+    const battleTitle = `${provinceName}之戰｜${playerSide === 'attacker' ? '我方進攻' : '我方防守'}｜第 ${round} 輪`;
     stagedBattleSequence = battleSequence;
     battleStage.open({
       formation: createStrategyFormationState(
         strategyEngine.suggestPlacements(state, 'attacker', content),
         strategyEngine.suggestPlacements(state, 'defender', content),
-        state.officers,
+        strategyEngine.listBattleOfficers(state, content),
       ),
       playerSide,
       formationTitle: `${battleTitle}｜布陣`,
@@ -250,6 +256,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       );
       strategyMap.reset(playerFaction?.provinceIds[0]);
       adventureController.clearDelegatedSettlement();
+      siegePreparation.close();
       session.startNewCampaign(seed);
     },
 
@@ -259,6 +266,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       );
       strategyMap.reset(playerProvince?.provinceId);
       adventureController.clearDelegatedSettlement();
+      siegePreparation.close();
       session.loadCampaignState(state, noticeMessage);
     },
 

@@ -1,0 +1,29 @@
+import type { GameContent } from '../../contracts/content.ts';
+import type { BattleOfficer, StrategyState } from '../../contracts/strategy.ts';
+import { campaign, officer } from './forces.ts';
+import { calculateAbilities } from './inventory.ts';
+import { province } from './provinces.ts';
+
+export const garrisonId = 'garrison';
+
+export function countGarrison(state: StrategyState, provinceId: string, content: GameContent) {
+  return Math.min(province(state, provinceId).reserves, campaign(content).settings.garrisonMaximumTroops);
+}
+
+export function describeGarrison(state: StrategyState, provinceId: string, content: GameContent): BattleOfficer {
+  const { scenario, settings } = campaign(content);
+  const score = settings.garrisonAbility;
+  return {
+    officerId: garrisonId, factionId: province(state, provinceId).factionId, troopTypeId: settings.garrisonTroopTypeId,
+    name: scenario.provinces.find(entry => entry.id === provinceId)!.name + '守備隊',
+    abilities: { attack: score, defense: score, intellect: score, speed: score },
+    troops: countGarrison(state, provinceId, content),
+  };
+}
+
+export function describeFighter(state: StrategyState, officerId: string, content: GameContent): BattleOfficer {
+  if (officerId === garrisonId) return describeGarrison(state, state.pendingBattle!.provinceId, content);
+  const entry = officer(state, officerId);
+  const { name, troopTypeId, factionId, troops } = entry;
+  return { officerId, name, troopTypeId, factionId, troops, abilities: calculateAbilities(entry, content) };
+}

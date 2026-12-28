@@ -261,6 +261,11 @@ function collectTroopTypeReferences(state: EditorState, troopTypeId: string): Re
     }
   }
 
+  const settings = getFileData(state, 'strategy-settings.json');
+  if (isPlainObject(settings) && settings['garrisonTroopTypeId'] === troopTypeId) {
+    references.push({ source: '戰略與經濟數值', detail: '守備隊兵種' });
+  }
+
   const scenario = getFileData(state, 'scenario.json');
   if (isPlainObject(scenario) && Array.isArray(scenario['anonymousOfficers'])) {
     for (const officer of scenario['anonymousOfficers']) {

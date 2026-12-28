@@ -103,7 +103,14 @@ test('合戰返回地圖時 finishBattle 只會被呼叫一次，且防守戰後
 
   const chooseSequence = choosingSnapshot.commandSequence;
   assert.equal(
-    session.submitCommand({ kind: 'choose-defenders', officerIds: ['oda-nobunaga', 'kinoshita-hideyoshi'] }, chooseSequence),
+    session.submitCommand({ kind: 'choose-defenders', teams: [['oda-nobunaga', 'kinoshita-hideyoshi', 'maeda-toshiie']] }, chooseSequence),
+    true,
+  );
+  assert.equal(
+    session.submitCommand(
+      { kind: 'send-team', teamIndex: 0, isDelegated: false },
+      session.getSnapshot().commandSequence,
+    ),
     true,
   );
 

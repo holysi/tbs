@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StrategyState } from '../../../source/contracts/strategy.ts';
-import { battleFor, content, end, engine, start } from './support.ts';
+import { battleFor, content, end, engine, gather, march, start } from './support.ts';
 
 const enemyId = 'imagawa';
 
@@ -51,6 +51,7 @@ test('敵方補兵要付費，錢不夠時只補一部分', () => {
   const state = engine.createCampaign(data, 7).state;
   const [first] = serving(state);
   first!.troops = 0;
+  for (const entry of state.provinces) entry.reserves = 0;
   treasury(state).gold = settings.replenishGoldPerPurchase * 2;
   const step = engine.applyCommand(state, end, data);
   const troops = settings.replenishTroopsPerPurchase * 2;
@@ -76,7 +77,7 @@ test('敵方登用自己領國的在野武將，達到人數上限後停止，�
 });
 
 test('敵將參戰得到經驗值，被俘虜的不得', () => {
-  const state = engine.applyCommand(start(), { kind: 'attack', provinceId: 'mino', officerIds: ['oda-nobunaga'] }, content).state;
+  const state = march(gather(start(), 'azai', 'mino'));
   const data = structuredClone(content);
   const { settings } = data.campaign!;
   Object.assign(settings, { captureChance: 1, sortieExperience: 30, victoryExperience: 40 });
@@ -116,7 +117,7 @@ test('敵方缺補兵金或主力兵力不足時不進攻，條件足夠時進�
   const { data, settings } = peaceful();
   Object.assign(settings, { enemyFirstAttackTurn: 1, enemyAttackStrengthShare: 100, enemyGoldReserveShare: 1, enemyMarchTroopShare: 1 });
   function isAttacking(gold: number, change: (state: StrategyState) => void = () => {}) {
-    const state = engine.createCampaign(data, 7).state;
+    const state = gather(engine.createCampaign(data, 7).state, enemyId, 'mikawa');
     treasury(state).gold = gold;
     for (const entry of state.factions) if (entry.factionId !== enemyId) entry.gold = 0;
     change(state);
@@ -125,5 +126,9 @@ test('敵方缺補兵金或主力兵力不足時不進攻，條件足夠時進�
   }
   assert.equal(isAttacking(100000), true);
   assert.equal(isAttacking(0), false);
-  assert.equal(isAttacking(100000, state => { serving(state)[0]!.availableFromTurn = 5; }), false);
+  assert.equal(isAttacking(100000, state => {
+    for (const entry of serving(state)) entry.troops = 1;
+    for (const entry of state.provinces) entry.reserves = 0;
+    settings.replenishGoldPerPurchase = 1000000;
+  }), false);
 });

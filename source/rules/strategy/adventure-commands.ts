@@ -5,7 +5,7 @@ import { explore } from './exploration.ts';
 import { changeCount, itemEffect, raiseAbility, raiseFamiliarity } from './inventory.ts';
 import { triggerStory } from './story.ts';
 
-type AdventureCommand = Exclude<StrategyCommand, { kind: 'scout' | 'attack' | 'train' | 'search-talent' | 'construct' | 'persuade' |
+type AdventureCommand = Exclude<StrategyCommand, { kind: 'scout' | 'attack' | 'station' | 'send-team' | 'withdraw' | 'abandon-province' | 'retreat' | 'train' | 'search-talent' | 'construct' | 'persuade' |
   'replenish' | 'choose-defenders' | 'end-turn' }>;
 
 export function adventureRejection(state: StrategyState, command: AdventureCommand, content: GameContent) {
@@ -41,7 +41,9 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
     }
     if (command.kind === 'explore') {
       if (!owns(command.provinceId)) return '只能探索我方領國。';
-      if (!available(state, player).some(entry => entry.officerId === command.officerId)) return '武將無法探索。';
+      const explorer = available(state, player).find(entry => entry.officerId === command.officerId);
+      if (!explorer) return '武將無法探索。';
+      if (explorer.locationProvinceId !== command.provinceId) return '武將只能探索駐守的領國。';
       return;
     }
     const entry = serving(command.officerId);

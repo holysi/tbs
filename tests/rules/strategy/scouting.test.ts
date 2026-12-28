@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attack, content, end, engine, officerId, start } from './support.ts';
+import { attack, content, end, engine, gather, officerId, start } from './support.ts';
 
 const scout = { kind: 'scout', provinceId: 'mino' } as const;
 
@@ -39,8 +39,8 @@ test('偵查拒絕錯誤階段、未知或己方領國、重複偵查及資源�
 test('偵查非相鄰領國，情報即時反映守軍、人才及國力，最後一回合仍有效', () => {
   const data = structuredClone(content);
   data.campaign!.settings.enemyFirstAttackTurn = 20;
-  const previous = start();
   const provinceId = 'omi';
+  const previous = gather(start(), 'azai', provinceId);
   assert.equal(engine.inspectProvince(previous, provinceId, data), null);
   const step = engine.applyCommand(previous, { ...scout, provinceId }, data);
   assert.deepEqual(step.events, [{ kind: 'province-scouted', provinceId, untilTurn: 3, gold: 50 }]);
@@ -77,6 +77,8 @@ test('偵查非相鄰領國，情報即時反映守軍、人才及國力，最�
 test('佔領後移除情報', () => {
   const state = engine.applyCommand(start(), scout, content).state;
   for (const entry of state.officers) if (entry.factionId === 'azai') entry.troops = 0;
+  state.factions.find(entry => entry.factionId === 'azai')!.gold = 0;
+  for (const entry of state.provinces) entry.reserves = 0;
   const taken = engine.applyCommand(state, attack, content).state;
   assert.deepEqual(taken.scoutedProvinces, []);
   assert.equal(engine.inspectProvince(taken, 'mino', content), null);

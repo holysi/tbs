@@ -65,6 +65,22 @@ export type StrategySettings = {
   minimumIncomeShare: number;
   replenishTroopsPerPurchase: number;
   replenishGoldPerPurchase: number;
+  reserveGoldPerPurchase: number;
+  baseOfficerSeats: number;
+  officerSeatsPerPath: number;
+  maximumOfficerSeats: number;
+  capitalOfficerSeats: number;
+  baseReserveLimit: number;
+  reserveLimitPerPath: number;
+  startingReserveShare: number;
+  reserveGrowthPerPower: number;
+  excessReserveLossShare: number;
+  fleeingReserveShare: number;
+  garrisonTroopTypeId: string;
+  garrisonAbility: number;
+  garrisonMaximumTroops: number;
+  maximumSiegeTeams: number;
+  siegesPerTurn: number;
   emergencyReplenishPriceMultiplier: number;
   constructionGold: number;
   constructionBasePower: number;
@@ -78,7 +94,6 @@ export type StrategySettings = {
   scoutingGold: number;
   scoutingTurns: number;
   captureChance: number;
-  returnDelayTurns: number;
   restTurns: number;
   sortieExperience: number;
   victoryExperience: number;
@@ -93,10 +108,13 @@ export type StrategySettings = {
   enemyTroopBonusShare: number;
   enemyAttackStrengthShare: number;
   enemyFirstAttackTurn: number;
+  enemyAttackIntervalTurns: number;
   enemyMaximumOfficers: number;
   enemyGoldReserveShare: number;
   enemyMarchTroopShare: number;
   enemyPowerTargetShare: number;
+  enemyWithdrawStrengthShare: number;
+  cityDefenseShare: number;
 };
 
 export type EventCondition =
@@ -154,6 +172,7 @@ export type OfficerState = {
   originalFactionId: string;
   status: OfficerStatus;
   locationProvinceId: string;
+  destinationProvinceId: string;
   isRoaming: boolean;
   troopTypeId: string;
   abilities: AbilityScores;
@@ -177,17 +196,23 @@ export type FactionState = {
   power: number;
   gold: number;
   isDefeated: boolean;
+  capitalProvinceId: string;
 };
 
 export type ProvinceState = {
   provinceId: string;
   factionId: string;
+  reserves: number;
 };
 
 export type ScoutedProvince = {
   provinceId: string;
   untilTurn: number;
 };
+
+export type Remnant = { officerId: string; troops: number };
+
+export type SiegeTeam = { officerIds: string[]; isDefeated: boolean };
 
 export type PendingBattle = {
   provinceId: string;
@@ -196,6 +221,16 @@ export type PendingBattle = {
   attackerIds: string[];
   defenderIds: string[];
   playerSide: BattleSide;
+  attackerTeams: SiegeTeam[];
+  defenderTeams: SiegeTeam[];
+  remnants: Remnant[];
+  round: number;
+};
+
+export type PendingRetreat = {
+  provinceId: string;
+  officerIds: string[];
+  remnants: Remnant[];
 };
 
 export type PendingDungeon = {
@@ -212,7 +247,14 @@ export type CampaignOutcome = {
   reason: 'unified' | 'no-provinces' | 'time-limit';
 };
 
-export type StrategyPhase = 'player-actions' | 'choosing-defenders' | 'battle' | 'dungeon' | 'finished';
+export type StrategyPhase =
+  | 'player-actions'
+  | 'choosing-defenders'
+  | 'choosing-team'
+  | 'battle'
+  | 'choosing-retreat'
+  | 'dungeon'
+  | 'finished';
 
 export type StrategyState = {
   scenarioId: string;
@@ -226,7 +268,9 @@ export type StrategyState = {
   officers: OfficerState[];
   finishedEventIds: string[];
   waitingEnemyFactionIds: string[];
+  siegesThisTurn: number;
   pendingBattle: PendingBattle | null;
+  pendingRetreat: PendingRetreat | null;
   pendingDungeon: PendingDungeon | null;
   inventory: ItemStack[];
   discoveryProgress: DiscoveryProgress[];
@@ -237,13 +281,20 @@ export type StrategyState = {
   outcome: CampaignOutcome | null;
 };
 
+export type RetreatChoice = { officerId: string; provinceId: string };
+
 export type StrategyCommand =
-  | { kind: 'attack'; provinceId: string; officerIds: string[] }
+  | { kind: 'attack'; provinceId: string; teams: string[][] }
+  | { kind: 'station'; provinceId: string; officerIds: string[] }
+  | { kind: 'send-team'; teamIndex: number; isDelegated: boolean }
+  | { kind: 'withdraw' }
+  | { kind: 'abandon-province' }
+  | { kind: 'retreat'; choices: RetreatChoice[] }
   | { kind: 'construct'; officerId: string }
   | { kind: 'train'; officerId: string }
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish'; officerId: string; troops: number }
-  | { kind: 'choose-defenders'; officerIds: string[] }
+  | { kind: 'choose-defenders'; teams: string[][] }
   | { kind: 'explore'; provinceId: string; officerId: string }
   | { kind: 'search-talent'; provinceId: string; officerId: string }
   | { kind: 'enter-dungeon'; dungeonId: string; officerIds: string[] }
@@ -268,7 +319,15 @@ export type StrategyEvent =
       defenderFactionId: string;
       winnerFactionId: string;
       isAutomatic: boolean;
+      round: number;
     }
+  | { kind: 'province-held'; provinceId: string; factionId: string; attackerFactionId: string; isWithdrawal: boolean }
+  | { kind: 'officers-stationed'; officerIds: string[]; provinceId: string }
+  | { kind: 'officer-arrived'; officerId: string; provinceId: string }
+  | { kind: 'officer-retreated'; officerId: string; factionId: string; provinceId: string; troops: number }
+  | { kind: 'reserves-fled'; factionId: string; fromProvinceId: string; provinceId: string; troops: number }
+  | { kind: 'reserves-dismissed'; troops: number }
+  | { kind: 'capital-moved'; factionId: string; provinceId: string }
   | {
       kind: 'province-taken';
       provinceId: string;
@@ -277,7 +336,7 @@ export type StrategyEvent =
       isUndefended: boolean;
     }
   | { kind: 'power-increased'; factionId: string; officerId: string | null; amount: number }
-  | { kind: 'troops-replenished'; factionId: string; officerId: string | null; troops: number; gold: number; isEmergency: boolean }
+  | { kind: 'troops-replenished'; factionId: string; officerId: string | null; troops: number; reserveTroops: number; gold: number; isEmergency: boolean }
   | { kind: 'officer-resting'; officerId: string; availableFromTurn: number }
   | { kind: 'officer-captured'; officerId: string }
   | { kind: 'officer-joined'; officerId: string; factionId: string }
@@ -341,7 +400,47 @@ export type FactionSummary = {
   strength: number;
 };
 
-export type DefenderChoice = { officerId: string; isTired: boolean; needsTroops: boolean };
+export type DefenderChoice = { officerId: string; needsTroops: boolean };
+
+export type ProvinceSummary = {
+  provinceId: string;
+  factionId: string;
+  pathCount: number;
+  isCapital: boolean;
+  officerIds: string[];
+  arrivingOfficerIds: string[];
+  officerSeats: number;
+  freeSeats: number;
+  reserves: number;
+  reserveLimit: number;
+  reserveGrowth: number;
+};
+
+export type SiegeTeamView = {
+  officerIds: string[];
+  isDefeated: boolean;
+  isGarrison: boolean;
+  isNext: boolean;
+  troops: number | null;
+};
+
+export type SiegeView = {
+  provinceId: string;
+  playerSide: BattleSide;
+  enemyFactionId: string;
+  round: number;
+  ownTeams: SiegeTeamView[];
+  enemyTeams: SiegeTeamView[];
+};
+
+export type BattleOfficer = {
+  officerId: string;
+  name: string;
+  troopTypeId: string;
+  abilities: AbilityScores;
+  factionId: string;
+  troops: number;
+};
 
 export type OfficerSkill = {
   skill: PersonalSkill;
@@ -366,15 +465,19 @@ export type ProvinceIntelligence = {
   untilTurn: number;
   power: number;
   strength: number;
+  reserves: number;
   officers: ScoutedOfficer[];
   talentIds: string[];
 };
 
-export type ReplenishmentItem = { officerId: string; troops: number; gold: number };
+export type ReplenishmentQuote = { troops: number; reserveTroops: number; gold: number };
+
+export type ReplenishmentItem = ReplenishmentQuote & { officerId: string };
 
 export type ReplenishmentPlan = {
   items: ReplenishmentItem[];
   totalTroops: number;
+  totalReserveTroops: number;
   totalGold: number;
   missingTotalTroops: number;
   isPartial: boolean;
@@ -391,7 +494,15 @@ export type StrategyEngine = {
   applyCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyStep;
   listAttackableProvinceIds(state: StrategyState, content: GameContent): string[];
   listAvailableOfficerIds(state: StrategyState, factionId: string): string[];
-  listDefenderChoices(state: StrategyState, factionId: string): DefenderChoice[];
+  listAttackerIds(state: StrategyState, provinceId: string, content: GameContent): string[];
+  listStationableProvinceIds(state: StrategyState, officerIds: string[], content: GameContent): string[];
+  listDefenderChoices(state: StrategyState, content: GameContent): DefenderChoice[];
+  listRetreatProvinceIds(state: StrategyState, content: GameContent): string[];
+  suggestRetreat(state: StrategyState, content: GameContent): RetreatChoice[];
+  suggestTeams(state: StrategyState, officerIds: string[], content: GameContent): string[][];
+  summarizeProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceSummary;
+  viewSiege(state: StrategyState, content: GameContent): SiegeView;
+  listBattleOfficers(state: StrategyState, content: GameContent): BattleOfficer[];
   countTalents(state: StrategyState, provinceId: string): TalentCount;
   calculateTalentChance(officer: OfficerState, content: GameContent): number;
   suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[];
@@ -417,5 +528,5 @@ export type StrategyEngine = {
   calculateTroopLimit(leadership: number, level: number, content: GameContent): number;
   calculateActionPoints(power: number, content: GameContent): ActionPointAllowance;
   inspectProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceIntelligence | null;
-  calculateReplenishGold(troops: number, content: GameContent, isEmergency?: boolean): number;
+  quoteReplenishment(state: StrategyState, officerId: string, troops: number, content: GameContent): ReplenishmentQuote;
 };

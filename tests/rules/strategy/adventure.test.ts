@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyCommand, StrategyState } from '../../../source/contracts/strategy.ts';
 import type { DungeonRunState } from '../../../source/contracts/adventure.ts';
-import { attack, battleFor, content, engine, officerId, start, end } from './support.ts';
+import { battleFor, content, engine, officerId, start, end, gather, march } from './support.ts';
 
 const explore = { kind: 'explore', officerId, provinceId: 'owari' } as const;
 const enter = { kind: 'enter-dungeon', dungeonId: 'abandoned-mine', officerIds: [officerId] } satisfies StrategyCommand;
@@ -141,7 +141,7 @@ test('許可證只在符合條件且有可用敵軍時觸發', () => {
     Object.assign(changed.officers[0]!, change);
     assert.equal(trigger(changed), undefined);
   }
-  for (const entry of armed.officers) if (entry.factionId !== 'oda') entry.hasActed = true;
+  for (const entry of armed.officers) if (entry.factionId !== 'oda') entry.troops = 0;
   assert.equal(trigger(armed), undefined);
 });
 
@@ -226,7 +226,7 @@ test('全軍加成各算一次，裝備影響戰力、合戰和迷宮，軍略�
     state = apply(state, { ...equip, officerId: entry.officerId, itemId: 'war-fan' });
   }
   state.officers[0]!.familiarity = 23;
-  const pending = apply(state, attack);
+  const pending = march(state);
   const placements = engine.suggestPlacements(pending, 'attacker', content);
   assert.equal(engine.createBattleSetup(pending, placements, content).attacker[0]?.abilities.attack, 9);
   const battle = battleFor(pending);
@@ -264,8 +264,8 @@ test('選項觸發後續事件、對話背景與道具獎勵，使用道具和�
   assert.deepEqual(result.state.clearedDungeonIds, []);
 });
 
-test('許可證選最強可用敵將，無相鄰敵國不觸發', () => {
-  const state = start();
+test('許可證選相鄰敵城最強的可用敵將，無相鄰敵國不觸發', () => {
+  const state = gather(start(), 'azai', 'mino');
   const leader = state.officers[0]!;
   leader.equipment.specialItemId = 'gunner-permit';
   leader.troops = leader.troopLimit = 1109;
@@ -275,7 +275,7 @@ test('許可證選最強可用敵將，無相鄰敵國不觸發', () => {
   assert.deepEqual(result.events[0], { kind: 'permit-triggered', officerId, targetOfficerId: target.officerId,
     targetTroopsLost: 2000, ownTroopsLost: 110 });
   assert.equal(result.state.officers[0]!.level, 2);
-  target.hasActed = true;
+  target.availableFromTurn = 9;
   assert.ok(engine.applyCommand(state, end, content).events.some(event =>
     event.kind === 'permit-triggered' && event.targetOfficerId !== target.officerId));
   for (const province of state.provinces) province.factionId = 'oda';

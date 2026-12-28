@@ -1,63 +1,73 @@
 import { triggerStory } from './story.ts';
-import type { BattleState } from '../../contracts/battle.ts';
+import type { BattleSide, BattleState } from '../../contracts/battle.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
-import { capture, conquer } from './conquest.ts';
+import { capture } from './conquest.ts';
 import { matchesRoster, roster } from './deployment.ts';
 import { gainQuietly, reward } from './experience.ts';
 import { campaign, officer } from './forces.ts';
+import { countGarrison, garrisonId } from './garrison.ts';
+import { province } from './provinces.ts';
 
 export function resolve(step: StrategyStep, battle: BattleState, content: GameContent) {
   const { state, events } = step;
-  if (!state.pendingBattle || state.phase !== 'battle' || !battle.outcome) throw new Error('沒有可結算的已結束合戰。');
+  const siege = state.pendingBattle;
+  if (!siege || state.phase !== 'battle' || !battle.outcome) throw new Error('沒有可結算的已結束合戰。');
   for (const side of ['attacker', 'defender'] as const) {
     const ids = battle.units.filter(unit => unit.side === side).map(unit => unit.unitId);
     if (!matchesRoster(roster(state, side), ids)) throw new Error('合戰部隊與出戰名單不符。');
   }
   const { scenario, settings } = campaign(content);
   const player = scenario.playerFactionId;
-  const { attackerFactionId, defenderFactionId, provinceId, playerSide } = state.pendingBattle;
+  const { attackerFactionId, defenderFactionId, provinceId, playerSide, round } = siege;
+  const { winner, reason } = battle.outcome;
   const isAutomatic = attackerFactionId !== player && defenderFactionId !== player;
-  const winnerFactionId = battle.outcome.winner === 'attacker' ? attackerFactionId : defenderFactionId;
-  events.push({ kind: 'battle-resolved', attackerFactionId, defenderFactionId, provinceId, winnerFactionId, isAutomatic });
+  const winnerFactionId = winner === 'attacker' ? attackerFactionId : defenderFactionId;
+  events.push({ kind: 'battle-resolved', attackerFactionId, defenderFactionId, provinceId, winnerFactionId, isAutomatic, round });
   state.randomState = nextRandom(state.randomState).nextState;
-  for (const unit of battle.units) {
-    const officerId = unit.unitId;
+
+  function rest(officerId: string, side: BattleSide) {
     const entry = officer(state, officerId);
-    if (unit.characterId !== officerId || !Number.isInteger(unit.troops) || unit.troops < 0 || unit.troops > entry.troops) {
+    if (entry.troops && side === 'defender') siege!.remnants.push({ officerId, troops: entry.troops });
+    if (entry.troops && side === 'attacker') province(state, entry.locationProvinceId).reserves += entry.troops;
+    entry.troops = 0;
+    entry.availableFromTurn = state.turn + 1 + settings.restTurns;
+    events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
+  }
+
+  for (const { unitId, characterId, troops, side } of battle.units) {
+    const isGarrison = unitId === garrisonId;
+    const previous = isGarrison ? countGarrison(state, provinceId, content) : officer(state, unitId).troops;
+    if (characterId !== unitId || !Number.isInteger(troops) || troops < 0 || troops > previous) {
       throw new Error('合戰武將或兵力與出戰資料不符。');
     }
-    entry.troops = unit.troops;
-    if (defenderFactionId === player && unit.side === 'defender' && entry.hasActed) {
-      const delay = entry.troops ? 2 : Math.max(2, 1 + settings.restTurns);
-      entry.availableFromTurn = Math.max(entry.availableFromTurn, state.turn + delay);
-      events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
+    if (isGarrison) {
+      province(state, provinceId).reserves -= previous - troops;
       continue;
     }
-    if (entry.troops) continue;
-    if (winnerFactionId === player && entry.factionId !== player && !entry.isAnonymous && battle.outcome.reason !== 'retreat') {
+    const entry = officer(state, unitId);
+    entry.troops = troops;
+    if (side === winner && troops) continue;
+    if (!troops && winnerFactionId === player && entry.factionId !== player && !entry.isAnonymous && reason !== 'retreat') {
       const random = nextRandom(state.randomState);
       state.randomState = random.nextState;
       if (random.value < settings.captureChance) {
         capture(step, entry, player);
         continue;
       }
-      entry.availableFromTurn = state.turn + settings.returnDelayTurns;
-    } else {
-      entry.availableFromTurn = state.turn + 1 + settings.restTurns;
     }
-    events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
+    rest(unitId, side);
   }
   for (const side of ['attacker', 'defender'] as const) {
     const factionId = side === 'attacker' ? attackerFactionId : defenderFactionId;
-    if (factionId === player) continue;
+    const ids = roster(state, side).filter(id => id !== garrisonId);
     const amount = settings.sortieExperience + (winnerFactionId === factionId ? settings.victoryExperience : 0);
-    gainQuietly(state, roster(state, side), amount, content);
+    if (factionId !== player) gainQuietly(state, ids, amount, content);
+    else if (side === playerSide) reward(step, ids, winnerFactionId === player, content);
+    if (side === winner) continue;
+    const teams = side === 'attacker' ? siege.attackerTeams : siege.defenderTeams;
+    for (const team of teams) if (team.officerIds.some(id => roster(state, side).includes(id))) team.isDefeated = true;
   }
-  if (!isAutomatic) reward(step, roster(state, playerSide), winnerFactionId === player, content);
-  if (winnerFactionId === attackerFactionId) conquer(step, content, false);
-  state.pendingBattle = null;
   triggerStory(step, content);
-  if (!state.outcome) state.phase = 'player-actions';
 }
