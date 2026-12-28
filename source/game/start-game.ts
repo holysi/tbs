@@ -5,7 +5,7 @@ import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
-import type { BattleScheduler } from './battle-session.ts';
+import type { BattleScheduler } from './action-playback.ts';
 import { pressHotkey } from './battle-hotkeys.ts';
 import { createCampaignFlow, type CampaignFlow } from './campaign-flow.ts';
 import { createPracticeFlow, type PracticeFlow } from './practice-flow.ts';

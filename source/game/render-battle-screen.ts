@@ -10,10 +10,8 @@ import {
   formatStrikeChances,
 } from './battle-formatters.ts';
 import { assignHotkeys } from './battle-hotkeys.ts';
-import {
-  fastEnemyDelayMilliseconds,
-  type BattleSessionSnapshot,
-} from './battle-session.ts';
+import { fastEnemyDelayMilliseconds } from './action-playback.ts';
+import { type BattleSessionSnapshot } from './battle-session.ts';
 import type { TargetCommandKind, TargetOption } from './battle-targeting.ts';
 import { playUnitMotion } from './play-unit-motion.ts';
 import type { EffectItem } from './battle-effects.ts';
