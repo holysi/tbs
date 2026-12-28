@@ -38,3 +38,7 @@ Create a 2-minute instrumental loop for exploring a haunted mine and an abandone
 ```text
 Create a 2-minute instrumental loop for quiet character conversations in a fictional Sengoku-era Japan, between a young warlord and a trusted strategist on a rainy night. No vocals, no humming, no choir. Mood: intimate, sincere, warm with a little loneliness, hopeful at the end of each phrase. Tempo 66 BPM, G major leaning to E minor. Solo koto and soft felt piano share a gentle melody, with a warm string quartet pad and a single shakuhachi phrase in the second half. Close, soft recording with very light room reverb. No percussion. Keep dynamics low and even under dialogue, no dramatic climax and no fade-out. End on the opening harmony so it loops seamlessly.
 ```
+
+## 生成紀錄
+
+四首都由使用者以 Lyria 4 生成，日期是 2026-12-28（台灣時間）。使用者已試聽並確認循環接點順暢。
