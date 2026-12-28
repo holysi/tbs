@@ -506,6 +506,13 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
           session.getSnapshot().commandSequence,
         );
       },
+      onConfirmScout(provinceId) {
+        pendingPanelConfirmation = null;
+        session.submitCommand(
+          { kind: 'scout', provinceId },
+          session.getSnapshot().commandSequence,
+        );
+      },
       onConfirmTrain(officerId) {
         pendingPanelConfirmation = null;
         session.submitCommand(

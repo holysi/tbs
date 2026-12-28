@@ -20,7 +20,7 @@
   "talentBaseChance": 0.35,
   "talentChancePerNegotiation": 0.05,
   "roamingMoveChance": 0.5,
-  "scoutingGold": 50,
+  "scoutingGold": 30,
   "scoutingTurns": 3,
   "captureChance": 0.4,
   "returnDelayTurns": 3,

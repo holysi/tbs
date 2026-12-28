@@ -254,5 +254,5 @@ test('冒險內容為 null 時隱藏靈石與所有冒險功能，其餘戰略�
   const topBar = buildTopBarDisplay(state, noAdventureContent, engine);
   assert.equal(topBar.spiritStoneText, null);
   assert.equal(topBar.turnText, '第 1 / 30 回合');
-  assert.equal(topBar.actionPointsText, '行動點 4 / 4');
+  assert.equal(topBar.actionPointsText, '行動點 4');
 });

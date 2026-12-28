@@ -6,6 +6,7 @@ import {
   getFileData,
   isPlainObject,
 } from './editor-state.ts';
+import { troopLimitFromSettings } from '../rules/strategy/economy.ts';
 import { abilityOrder } from './field-catalog.ts';
 import { roundDecimal } from './percentage.ts';
 
@@ -179,6 +180,16 @@ export function describeImagePath(state: EditorState, imagePath: string): ImageD
 
   const keywords = [label, folderLabel, variantLabel, ...matchedNames, imagePath].join(' ').toLowerCase();
   return { path: imagePath, label, keywords };
+}
+
+export function calculateLevelOneTroopLimit(state: EditorState, leadership: number): number {
+  const data = getFileData(state, 'strategy-settings.json');
+  const settings = isPlainObject(data) ? data : {};
+  return troopLimitFromSettings(leadership, 1, {
+    baseTroopLimit: readNumber(settings, 'baseTroopLimit', 0),
+    troopLimitPerLeadership: readNumber(settings, 'troopLimitPerLeadership', 0),
+    troopLimitPerLevel: readNumber(settings, 'troopLimitPerLevel', 0),
+  });
 }
 
 export function describeCharacterTalentPool(state: EditorState, characterId: string): string {

@@ -20,7 +20,7 @@ test('中文搜尋可篩選武將道具與圖片素材', () => {
   const matchedGunners = filterEntriesByQuery(state, 'characters.json', '鐵砲');
   assert.equal(matchedGunners.includes('oda-nobunaga'), true);
   assert.equal(matchedGunners.includes('saika-magoichi'), true);
-  assert.equal(matchedGunners.length, 8);
+  assert.equal(matchedGunners.length, 11);
 
   const matchedItems = filterEntriesByQuery(state, 'items.json', '許可證');
   assert.equal(matchedItems.length, 4);
@@ -56,7 +56,7 @@ test('刪除仍被引用的武將道具或技能時列出所有引用位置', ()
   const storySkillReferences = findReferences(state, 'personal-skills.json', 'demon-king-command');
   assert.equal(storySkillReferences.some((entry) => entry.source === '劇情事件'), true);
 
-  const settledTalentReferences = findReferences(state, 'characters.json', 'niwa-nagahide');
+  const settledTalentReferences = findReferences(state, 'characters.json', 'ikeda-tsuneoki');
   assert.equal(
     settledTalentReferences.some(
       (entry) => entry.source === '勢力配置' && entry.detail.includes('尾張') && entry.detail.includes('固定人才'),
@@ -80,7 +80,7 @@ test('辨識武將所屬人才庫為固定人才、流動人才或不屬於人�
   const pack = createSampleContentPack();
   const state = createEditorState(pack);
 
-  assert.equal(describeCharacterTalentPool(state, 'niwa-nagahide'), '固定人才（尾張）');
+  assert.equal(describeCharacterTalentPool(state, 'ikeda-tsuneoki'), '固定人才（尾張）');
   assert.equal(describeCharacterTalentPool(state, 'maeda-keiji'), '流動人才');
   assert.equal(describeCharacterTalentPool(state, 'oda-nobunaga'), '不屬於人才庫');
 });
@@ -90,10 +90,10 @@ test('計算同兵種平均值與等級一和等級十的個人戰數值', () =>
   const state = createEditorState(pack);
 
   const averages = calculateTroopTypeAverages(state, 'gunner');
-  assert.equal(averages.attack, 5.3);
-  assert.equal(averages.defense, 3.5);
-  assert.equal(averages.intellect, 6);
-  assert.equal(averages.speed, 5.6);
+  assert.equal(averages.attack, 5.4);
+  assert.equal(averages.defense, 4);
+  assert.equal(averages.intellect, 5.8);
+  assert.equal(averages.speed, 5.4);
 
   const nobunagaPreview = calculateDuelPreview(state, 'oda-nobunaga');
   assert.ok(nobunagaPreview !== null);

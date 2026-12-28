@@ -336,13 +336,13 @@ test('戰略設定顯示五個新欄位並移除超額負擔舊欄位，角色�
     assert.equal(odaPoolInput.readOnly, true);
     assert.equal(odaPoolInput.value, '不屬於人才庫');
 
-    const niwaButton = dom.root.querySelector('button[data-entry-id="niwa-nagahide"]');
-    assert.ok(niwaButton !== null);
-    niwaButton.click();
-    const niwaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
-    assert.ok(niwaPoolInput !== null);
-    assert.equal(niwaPoolInput.readOnly, true);
-    assert.equal(niwaPoolInput.value, '固定人才（尾張）');
+    const ikedaButton = dom.root.querySelector('button[data-entry-id="ikeda-tsuneoki"]');
+    assert.ok(ikedaButton !== null);
+    ikedaButton.click();
+    const ikedaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(ikedaPoolInput !== null);
+    assert.equal(ikedaPoolInput.readOnly, true);
+    assert.equal(ikedaPoolInput.value, '固定人才（尾張）');
 
     const keijiButton = dom.root.querySelector('button[data-entry-id="maeda-keiji"]');
     assert.ok(keijiButton !== null);
@@ -461,6 +461,65 @@ test('角色面板可增刪調整個人技能與解鎖熟悉度，達三個時�
     for (const [fieldPath, expectedValue] of newAdventureFields) {
       const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
       assert.ok(input !== null, `應顯示個人戰與探索新欄位：${fieldPath}`);
+      assert.equal(input.value, expectedValue);
+    }
+  } finally {
+    dom.restore();
+  }
+});
+
+test('武將面板以統御取代起始兵力並即時顯示換算等級 1 兵力上限，數值面板更新行動點與偵查與統御設定', async () => {
+  const dom = installFakeDom();
+  try {
+    const controller = createFakeEditorService();
+    await startEditor(dom.root as unknown as HTMLElement, controller.service);
+
+    assert.equal(dom.root.querySelector('[data-field-input="startingTroopLimit"]'), null);
+    const leadershipInput = dom.root.querySelector('input[data-field-input="leadership"]');
+    assert.ok(leadershipInput !== null);
+    const initialLeadership = Number(leadershipInput.value);
+    assert.ok(initialLeadership >= 1 && initialLeadership <= 10);
+
+    const troopLimitPreview = dom.root.querySelector('input[data-field-input="levelOneTroopLimit"]');
+    assert.ok(troopLimitPreview !== null);
+    assert.equal(troopLimitPreview.readOnly, true);
+    assert.equal(
+      troopLimitPreview.value,
+      `${(400 + initialLeadership * 100).toLocaleString('zh-Hant')} 人`,
+    );
+
+    setInputValue(leadershipInput, '10');
+    const updatedPreview = dom.root.querySelector('input[data-field-input="levelOneTroopLimit"]');
+    assert.ok(updatedPreview !== null);
+    assert.equal(updatedPreview.value, '1,400 人');
+
+    findButtonByText(dom.root, '存檔').click();
+    await flushMicrotasks();
+
+    assert.equal(controller.saveCalls.length, 1);
+    const savedCharacters = controller.saveCalls[0]?.find(
+      (entry) => entry.file === 'characters.json',
+    )?.data as Record<string, unknown>[];
+    const savedNobunaga = savedCharacters.find((entry) => entry['id'] === 'oda-nobunaga');
+    assert.equal(savedNobunaga?.['leadership'], 10);
+    assert.equal(savedNobunaga?.['startingTroopLimit'], undefined);
+
+    findButtonByText(dom.root, '數值').click();
+    findButtonByText(dom.root, '戰略與經濟').click();
+
+    assert.equal(dom.root.querySelector('[data-field-input="actionPointsPerTurn"]'), null);
+    const newFields: Array<[string, string]> = [
+      ['baseActionPoints', '3'],
+      ['powerPerActionPoint', '25'],
+      ['maximumActionPoints', '8'],
+      ['scoutingGold', '30'],
+      ['scoutingTurns', '3'],
+      ['baseTroopLimit', '400'],
+      ['troopLimitPerLeadership', '100'],
+    ];
+    for (const [fieldPath, expectedValue] of newFields) {
+      const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
+      assert.ok(input !== null, `應顯示新的戰略設定欄位：${fieldPath}`);
       assert.equal(input.value, expectedValue);
     }
   } finally {

@@ -5,7 +5,9 @@ import {
 } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
-import { formatSharePercentage, summarizePersuasionAction } from './strategy-formatters.ts';
+import {
+  describeTroopLimitSource,
+  findLeadership, formatSharePercentage, summarizePersuasionAction } from './strategy-formatters.ts';
 
 export function buildCaptiveDetailPanel(
   captiveId: string,
@@ -58,18 +60,19 @@ export function buildCaptiveDetailPanel(
     createElement(
       'p',
       'detail-meta',
-      `養兵負擔 ${captiveCost}｜兵力上限 ${formatInteger(captive.troopLimit)}`,
+      `養兵負擔 ${captiveCost}｜兵力上限 ${formatInteger(captive.troopLimit)}${describeTroopLimitSource(captive, content, strategyEngine)}`,
     ),
   );
   profileRow.append(profileInfo);
   container.append(profileRow);
 
   const statsGrid = createElement('dl', 'officer-stats-grid');
-  const abilityItems: Array<[string, number]> = [
+  const abilityItems: Array<[string, number | string]> = [
     ['攻', captive.abilities.attack],
     ['防', captive.abilities.defense],
     ['知', captive.abilities.intellect],
     ['速', captive.abilities.speed],
+    ['統御', findLeadership(content, captive.officerId) ?? '－'],
     ['探索', captive.strategy.exploration],
     ['交涉', captive.strategy.negotiation],
     ['建設', captive.strategy.construction],

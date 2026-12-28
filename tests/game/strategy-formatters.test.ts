@@ -23,7 +23,7 @@ test('頂部資訊與養兵負擔超過國力時的說明與減收比例文字',
 
   const normalDisplay = buildTopBarDisplay(initial, content, engine);
   assert.equal(normalDisplay.turnText, '第 1 / 30 回合');
-  assert.equal(normalDisplay.actionPointsText, '行動點 4 / 4');
+  assert.equal(normalDisplay.actionPointsText, '行動點 4');
   assert.match(normalDisplay.goldText, /500/);
   assert.match(normalDisplay.powerText, /25/);
   assert.equal(normalDisplay.costText, '養兵負擔 23／國力 25');
@@ -267,7 +267,7 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
   assert.equal(attackPreview.actionPointCost, 1);
   assert.equal(attackPreview.goldCost, 0);
   assert.ok(attackPreview.selectedStrength > 0);
-  assert.ok(attackPreview.enemyStrength > 0);
+  assert.equal(attackPreview.enemyStrength, null);
   assert.equal(attackPreview.check.isAllowed, true);
 
   const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga')!;

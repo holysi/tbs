@@ -1,6 +1,7 @@
 import { armyBonus } from './inventory.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState } from '../../contracts/strategy.ts';
+import type { StrategySettings } from '../../contracts/strategy.ts';
 import { campaign, faction, strongestDefenders } from './forces.ts';
 
 export function calculateOfficerCost(entry: OfficerState, content: GameContent) {
@@ -36,8 +37,14 @@ export function summarizeFaction(state: StrategyState, factionId: string, conten
   return { factionId, power, gold, totalCost, expectedIncome, isCostExceeded, excessCost, incomeShare, provinceIds, strength };
 }
 
+type TroopLimitSettings = Pick<StrategySettings, 'baseTroopLimit' | 'troopLimitPerLeadership' | 'troopLimitPerLevel'>;
+
 export function calculateTroopLimit(leadership: number, level: number, content: GameContent) {
-  const { baseTroopLimit, troopLimitPerLeadership, troopLimitPerLevel } = campaign(content).settings;
+  return troopLimitFromSettings(leadership, level, campaign(content).settings);
+}
+
+export function troopLimitFromSettings(leadership: number, level: number, settings: TroopLimitSettings) {
+  const { baseTroopLimit, troopLimitPerLeadership, troopLimitPerLevel } = settings;
   return baseTroopLimit + leadership * troopLimitPerLeadership + (level - 1) * troopLimitPerLevel;
 }
 

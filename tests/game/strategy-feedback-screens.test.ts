@@ -303,7 +303,7 @@ test('畫面全面改用養兵負擔並顯示設定說明，勸誘俘虜顯示�
     assert.equal(screen.textContent.includes('養兵負擔 23／國力 25'), true);
     assert.equal(screen.textContent.includes('COST'), false);
 
-    const tooltip = screen.querySelector('[role="tooltip"]');
+    const tooltip = screen.querySelector('#upkeep-metric-tooltip');
     assert.ok(tooltip !== null);
     assert.equal(
       tooltip.textContent,

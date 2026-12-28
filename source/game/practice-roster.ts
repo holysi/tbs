@@ -1,3 +1,4 @@
+import { calculateTroopLimit } from '../rules/strategy/economy.ts';
 import type { BattlePosition, BattleSide } from '../contracts/battle.ts';
 import type { Character, ContentProblem, GameContent, TroopType } from '../contracts/content.ts';
 import type { FormationState, FormationUnit } from './formation-state.ts';
@@ -27,8 +28,17 @@ function findNextFreeSlot(
   return null;
 }
 
+const troopsWithoutCampaign = 1000;
+
+function calculateStartingTroops(character: Character, content: GameContent): number {
+  return content.campaign === null
+    ? troopsWithoutCampaign
+    : calculateTroopLimit(character.leadership, 1, content);
+}
+
 function assignDefaultPositions(
   characters: Character[],
+  content: GameContent,
   side: BattleSide,
   troopTypesById: Map<string, TroopType>,
   columnsPerRow: number,
@@ -46,7 +56,7 @@ function assignDefaultPositions(
     units.push({
       unitId: `${side}-${index + 1}-${character.id}`,
       characterId: character.id,
-      troops: troops ?? character.startingTroopLimit,
+      troops: troops ?? calculateStartingTroops(character, content),
       position,
     });
   }
@@ -115,8 +125,8 @@ export function createFallbackFormation(
   const columnsPerRow = content.battleSettings.columnsPerRow;
   return {
     formation: {
-      attacker: assignDefaultPositions(selection.attacker, 'attacker', troopTypesById, columnsPerRow),
-      defender: assignDefaultPositions(selection.defender, 'defender', troopTypesById, columnsPerRow),
+      attacker: assignDefaultPositions(selection.attacker, content, 'attacker', troopTypesById, columnsPerRow),
+      defender: assignDefaultPositions(selection.defender, content, 'defender', troopTypesById, columnsPerRow),
       selectedUnitId: null,
     },
     problems: [
@@ -246,8 +256,8 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
     const columnsPerRow = content.battleSettings.columnsPerRow;
     return {
       formation: {
-        attacker: assignDefaultPositions(fallback.attacker, 'attacker', troopTypesById, columnsPerRow),
-        defender: assignDefaultPositions(fallback.defender, 'defender', troopTypesById, columnsPerRow),
+        attacker: assignDefaultPositions(fallback.attacker, content, 'attacker', troopTypesById, columnsPerRow),
+        defender: assignDefaultPositions(fallback.defender, content, 'defender', troopTypesById, columnsPerRow),
         selectedUnitId: null,
       },
       problems,
@@ -257,9 +267,10 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
   const columnsPerRow = content.battleSettings.columnsPerRow;
   return {
     formation: {
-      attacker: assignDefaultPositions(attackerCharacters, 'attacker', troopTypesById, columnsPerRow),
+      attacker: assignDefaultPositions(attackerCharacters, content, 'attacker', troopTypesById, columnsPerRow),
       defender: assignDefaultPositions(
         defenderCharacters,
+        content,
         'defender',
         troopTypesById,
         columnsPerRow,
