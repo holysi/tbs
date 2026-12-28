@@ -94,6 +94,9 @@ export type StrategySettings = {
   enemyAttackStrengthShare: number;
   enemyFirstAttackTurn: number;
   enemyMaximumOfficers: number;
+  enemyGoldReserveShare: number;
+  enemyMarchTroopShare: number;
+  enemyPowerTargetShare: number;
 };
 
 export type EventCondition =

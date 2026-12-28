@@ -3,7 +3,7 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { finish } from './conquest.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateActionPoints, calculateConstructionPower, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateConstructionPower, calculateReplenishGold, summarizeFaction } from './economy.ts';
 import { available, campaign, faction, fullTroops, strongest, targets } from './forces.ts';
 import { replenishOfficers } from './replenishment.ts';
 import { gainQuietly } from './experience.ts';
@@ -75,19 +75,47 @@ function recruit({ state, events }: StrategyStep, factionId: string, idle: Offic
   return searcher;
 }
 
-function improve(state: StrategyState, entry: OfficerState, content: GameContent) {
+function mainArmy(state: StrategyState, factionId: string, content: GameContent) {
+  return state.officers.filter(entry => entry.factionId === factionId && entry.status === 'serving')
+    .sort((first, second) => fullTroops(second, content) - fullTroops(first, content))
+    .slice(0, content.battleSettings.maximumUnitsPerSide);
+}
+
+function calculateReserveGold(state: StrategyState, factionId: string, content: GameContent) {
+  const troops = mainArmy(state, factionId, content).reduce((sum, entry) => sum + fullTroops(entry, content), 0);
+  return Math.ceil(calculateReplenishGold(troops, content, true) * campaign(content).settings.enemyGoldReserveShare);
+}
+
+function canMarch(state: StrategyState, factionId: string, reserve: number, content: GameContent) {
+  const army = mainArmy(state, factionId, content);
+  const troops = army.reduce((sum, entry) => sum + (entry.availableFromTurn <= state.turn ? entry.troops : 0), 0);
+  const capacity = army.reduce((sum, entry) => sum + fullTroops(entry, content), 0);
+  return faction(state, factionId).gold >= reserve && troops >= capacity * campaign(content).settings.enemyMarchTroopShare;
+}
+
+function develop(state: StrategyState, factionId: string, idle: OfficerState[], points: number, reserve: number, content: GameContent) {
   const { settings } = campaign(content);
-  const treasury = faction(state, entry.factionId);
-  const { isCostExceeded } = summarizeFaction(state, entry.factionId, content);
-  const isConstructing = isCostExceeded || entry.level >= settings.maximumLevel;
-  const gold = isConstructing ? settings.constructionGold : settings.trainingGold;
-  if (treasury.gold < gold) return null;
-  treasury.gold -= gold;
-  gainQuietly(state, [entry.officerId], isConstructing ? settings.civilExperience : settings.trainingExperience, content);
-  if (!isConstructing) return 0;
-  const power = calculateConstructionPower(entry, content);
-  treasury.power += power;
-  return power;
+  const treasury = faction(state, factionId);
+  const remaining = [...idle];
+  let amount = 0;
+  for (; points > 0 && remaining.length; points--) {
+    const { power, totalCost } = summarizeFaction(state, factionId, content);
+    const trainee = remaining.find(entry => entry.level < settings.maximumLevel);
+    const isShortOfPower = power < totalCost * settings.enemyPowerTargetShare;
+    const isConstructing = !trainee || isShortOfPower;
+    const gold = isConstructing ? settings.constructionGold : settings.trainingGold;
+    if (treasury.gold < gold + (isShortOfPower ? 0 : reserve)) break;
+    const entry = isConstructing ?
+      [...remaining].sort((first, second) => second.strategy.construction - first.strategy.construction)[0]! : trainee;
+    remaining.splice(remaining.indexOf(entry), 1);
+    treasury.gold -= gold;
+    gainQuietly(state, [entry.officerId], isConstructing ? settings.civilExperience : settings.trainingExperience, content);
+    if (!isConstructing) continue;
+    const gained = calculateConstructionPower(entry, content);
+    treasury.power += gained;
+    amount += gained;
+  }
+  return amount;
 }
 
 function act(step: StrategyStep, factionId: string, content: GameContent) {
@@ -95,22 +123,18 @@ function act(step: StrategyStep, factionId: string, content: GameContent) {
   let { points } = calculateActionPoints(faction(state, factionId).power, content);
   if (replenishArmy(step, factionId, content)) points--;
   const army = strongest(state, factionId, content);
-  const target = points > 0 ? chooseTarget(state, factionId, army, content) : null;
+  const reserve = calculateReserveGold(state, factionId, content);
+  const target = points > 0 && canMarch(state, factionId, reserve, content) ? chooseTarget(state, factionId, army, content) : null;
   const attackerIds = target ? army.map(entry => entry.officerId) : [];
   if (target) points--;
   let idle = available(state, factionId).filter(entry => !attackerIds.includes(entry.officerId))
-    .sort((first, second) => first.level - second.level);
+    .sort((first, second) => fullTroops(second, content) - fullTroops(first, content));
   const searcher = points > 0 ? recruit(step, factionId, idle, content) : null;
   if (searcher) {
     points--;
     idle = idle.filter(entry => entry !== searcher);
   }
-  let amount = 0;
-  for (const entry of idle.slice(0, points)) {
-    const power = improve(state, entry, content);
-    if (power === null) break;
-    amount += power;
-  }
+  const amount = develop(state, factionId, idle, points, reserve, content);
   if (amount) events.push({ kind: 'power-increased', factionId, officerId: null, amount });
   if (target) invade(step, content, target, factionId, attackerIds);
 }
