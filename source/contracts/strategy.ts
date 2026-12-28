@@ -83,6 +83,7 @@ export type StrategySettings = {
   experiencePerLevel: number;
   maximumLevel: number;
   troopLimitPerLevel: number;
+  enemyTroopBonusShare: number;
   enemyAttackStrengthShare: number;
   enemyFirstAttackTurn: number;
   enemyConstructionPower: number;

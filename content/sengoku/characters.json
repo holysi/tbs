@@ -177,7 +177,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1550,
+    "startingTroopLimit": 1000,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
   {
@@ -214,7 +214,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1550,
+    "startingTroopLimit": 1000,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
   {
@@ -251,7 +251,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1550,
+    "startingTroopLimit": 1000,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
   {
@@ -288,7 +288,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1550,
+    "startingTroopLimit": 1000,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   },
   {

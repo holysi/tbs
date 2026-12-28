@@ -220,3 +220,24 @@ test('玩家失去一個領國後，其他勢力本回合不再進攻', () => {
   assert.equal(result.state.turn, state.turn + 1);
   assert.equal(result.state.provinces.filter(entry => entry.factionId === 'oda').length, 1);
 });
+
+test('敵軍兵力加成只在敵方時有效，登用後回到自身上限', () => {
+  const data = structuredClone(content);
+  data.campaign!.settings.enemyTroopBonusShare = 0.5;
+  data.campaign!.settings.enemyFirstAttackTurn = 99;
+  const state = engine.createCampaign(data, 7).state;
+  const id = 'azai-nagamasa';
+  const find = (value: typeof state, officerId: string) => value.officers.find(entry => entry.officerId === officerId)!;
+  const { troopLimit } = find(state, id);
+  assert.equal(find(state, id).troops, troopLimit * 1.5);
+  assert.equal(find(state, 'oda-nobunaga').troops, find(state, 'oda-nobunaga').troopLimit);
+  find(state, id).troops = 1;
+  const replenished = engine.applyCommand(state, end, data).state;
+  assert.equal(find(replenished, id).troops, troopLimit * 1.5);
+  Object.assign(find(state, id), { status: 'captive', factionId: 'oda' });
+  state.factions.find(entry => entry.factionId === 'oda')!.gold = 9999;
+  const recruited = engine.applyCommand(state,
+    { kind: 'persuade', officerId: 'oda-nobunaga', captiveId: id }, data).state;
+  assert.equal(find(recruited, id).troopLimit, troopLimit);
+  assert.equal(find(recruited, id).troops, troopLimit * data.campaign!.settings.recruitTroopShare);
+});

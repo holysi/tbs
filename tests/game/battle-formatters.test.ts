@@ -190,7 +190,7 @@ test('建立部隊顯示內容包含兵力、冷卻、護衛、式神與姓氏�
   assert.equal(display.name, '織田信長');
   assert.equal(display.surnameInitial, '織');
   assert.equal(display.troopTypeName, '鐵砲');
-  assert.equal(display.troopsText, '650 / 1,000');
+  assert.equal(display.troopsText, '650 / 開戰 1,000');
   assert.equal(display.troopPercentage, 65);
   assert.equal(display.actionsText, '剩餘行動 4');
   assert.match(display.cooldownText, /齊射/);

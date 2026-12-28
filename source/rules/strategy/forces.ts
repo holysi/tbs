@@ -60,3 +60,9 @@ export function targets(state: StrategyState, factionId: string, content: GameCo
     !owned.includes(entry.id) && entry.neighborIds.some(neighbor => owned.includes(neighbor)))
     .map(entry => state.provinces.find(value => value.provinceId === entry.id)!);
 }
+
+export function fullTroops(entry: OfficerState, content: GameContent) {
+  const { scenario, settings } = campaign(content);
+  const isEnemy = entry.status === 'serving' && entry.factionId !== scenario.playerFactionId;
+  return isEnemy ? Math.round(entry.troopLimit * (1 + settings.enemyTroopBonusShare)) : entry.troopLimit;
+}

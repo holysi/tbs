@@ -29,6 +29,7 @@
   "experiencePerLevel": 100,
   "maximumLevel": 10,
   "troopLimitPerLevel": 100,
+  "enemyTroopBonusShare": 0,
   "enemyAttackStrengthShare": 0.8,
   "enemyFirstAttackTurn": 3,
   "enemyConstructionPower": 2

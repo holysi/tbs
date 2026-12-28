@@ -303,7 +303,7 @@ export function buildUnitDisplay(
     factionColor: faction?.color ?? '#6b6b6b',
     troops: unit.troops,
     startingTroops: unit.startingTroops,
-    troopsText: `${formatInteger(unit.troops)} / ${formatInteger(unit.startingTroops)}`,
+    troopsText: `${formatInteger(unit.troops)} / 開戰 ${formatInteger(unit.startingTroops)}`,
     troopPercentage,
     actionsLeft: unit.actionsLeft,
     actionsText: `剩餘行動 ${unit.actionsLeft}`,
@@ -356,8 +356,8 @@ function summarizeSideUnits(units: BattleUnit[], content: GameContent): BattleSu
       startingTroops: unit.startingTroops,
       troopsText:
         unit.troops > 0
-          ? `${formatInteger(unit.troops)} / ${formatInteger(unit.startingTroops)}`
-          : `已擊潰（0 / ${formatInteger(unit.startingTroops)}）`,
+          ? `${formatInteger(unit.troops)} / 開戰 ${formatInteger(unit.startingTroops)}`
+          : `已擊潰（0 / 開戰 ${formatInteger(unit.startingTroops)}）`,
       isRouted: unit.troops <= 0,
     };
   });
