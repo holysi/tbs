@@ -27,12 +27,10 @@ import {
 } from './render-talent-panel.ts';
 import {
   buildTopBarDisplay,
-  calculateOfficerStrength,
   describeTroopLimitSource,
   findFactionIntelligence,
   findLeadership,
   formatOfficerStatusText,
-  planReplenishAll,
   summarizeAttackAction,
   summarizeConstructionAction,
   summarizeReplenishAction,
@@ -289,6 +287,7 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
       sortMode,
       onlyAvailable,
       content,
+      strategyEngine,
     });
 
     const controlsBar = createElement('div', 'roster-controls-bar');
@@ -327,7 +326,7 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
     controlsBar.append(sortRow, filterLabel);
     panel.append(controlsBar);
 
-    const replenishPlan = planReplenishAll(state, content, strategyEngine);
+    const replenishPlan = strategyEngine.planReplenishment(state, content);
     const bulkArea = createElement('div', 'bulk-replenish-bar');
     const isPlayerActions = state.phase === 'player-actions';
     const canBulkReplenish = isPlayerActions && replenishPlan.items.length > 0;
@@ -615,7 +614,7 @@ function buildProvinceDetailPanel(
         createElement(
           'span',
           'compact-picker-meta',
-          `兵力 ${formatInteger(officer.troops)}｜戰力 ${formatInteger(calculateOfficerStrength(officer, content))}`,
+          `兵力 ${formatInteger(officer.troops)}｜戰力 ${formatInteger(strategyEngine.calculateOfficerStrength(officer, content))}`,
         ),
       );
       picker.append(button);

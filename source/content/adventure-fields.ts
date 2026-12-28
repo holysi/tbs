@@ -10,6 +10,7 @@ export const adventureSettings = record<AdventureSettings>({
   dungeonStrengthPerExperience: positiveInteger,
   dungeonFamiliarity: nonnegativeInteger, delegationRetreatHealthShare: share,
   interactionFamiliarity: nonnegativeInteger, victoryFamiliarity: nonnegativeInteger, maximumFamiliarity: positiveInteger,
+  acquaintanceFamiliarity: positiveInteger, trustFamiliarity: positiveInteger, bondFamiliarity: positiveInteger,
   permitMinimumTroops: nonnegativeInteger, permitEnemyLossShare: share, permitOwnLossShare: share,
   permitExperience: nonnegativeInteger, duelBaseHealth: positiveInteger, duelHealthPerLevel: nonnegativeInteger,
   duelBaseAttack: positiveInteger, duelAttackPerLevel: nonnegativeInteger, duelAttackPerAbility: nonnegativeInteger,
