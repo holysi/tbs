@@ -45,6 +45,25 @@ function addMissingOfficers(state: StrategyState, content: GameContent) {
     !entry.isAnonymous && !existing.has(entry.officerId) && !defeated.has(entry.factionId)));
 }
 
+function addMissingProvinces(state: StrategyState, content: GameContent) {
+  const { provinces, startingFactions } = content.campaign!.scenario;
+  const existing = new Map(state.provinces.map(entry => [entry.provinceId, entry.factionId]));
+  if (state.outcome || provinces.every(({ id }) => existing.has(id))) return false;
+  const known = new Set(state.factions.map(entry => entry.factionId));
+  state.factions.push(...startingFactions.filter(entry => !known.has(entry.factionId))
+    .map(({ factionId, gold, power }) => ({ factionId, gold, power, isDefeated: false })));
+  const defeated = new Set(state.factions.filter(entry => entry.isDefeated).map(entry => entry.factionId));
+  const missing = provinces.filter(({ id }) => !existing.has(id));
+  for (const { id, neighborIds } of missing) {
+    const original = startingFactions.find(entry => entry.provinceIds.includes(id))!.factionId;
+    const conquered = neighborIds.find(neighbor => existing.has(neighbor));
+    const factionId = defeated.has(original) && conquered ? existing.get(conquered)! : original;
+    if (defeated.has(factionId)) state.factions.find(entry => entry.factionId === factionId)!.isDefeated = false;
+    state.provinces.push({ provinceId: id, factionId });
+  }
+  return true;
+}
+
 export function decode(text: string, content: GameContent) {
   if (!content.campaign) return { reason: '缺少戰略內容，無法使用存檔' };
   let value: unknown;
@@ -84,7 +103,7 @@ export function decode(text: string, content: GameContent) {
   if (!state || reason) return { reason };
   if (data.formatVersion < 6) {
     updateTroopLimits(state, content);
-    addMissingOfficers(state, content);
   }
+  if (addMissingProvinces(state, content) || data.formatVersion < 6) addMissingOfficers(state, content);
   return { state, savedAt, note };
 }
