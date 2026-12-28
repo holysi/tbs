@@ -2,7 +2,7 @@ import type { BattleCommand, BattleState, BattleUnit } from '../../contracts/bat
 import type { GameContent } from '../../contracts/content.ts';
 import { listCommands } from './commands.ts';
 import { damage, offensiveTrait } from './damage.ts';
-import { findUnit, troopType } from './units.ts';
+import { findUnit, isCovered, troopType } from './units.ts';
 
 const routBonus = 1.5;
 const shieldRemovalShare = 0.3;
@@ -31,13 +31,12 @@ function attackScore(
 
 function strongestThreat(state: BattleState, ally: BattleUnit, content: GameContent) {
   let strongest: { enemy: BattleUnit; multiplier: number; amount: number } | null = null;
-  const frontStands = state.units.some(unit =>
-    unit.side === ally.side && unit.troops > 0 && unit.position.row === 'front');
+  const covered = isCovered(state, ally);
   for (const enemy of state.units) {
     if (enemy.side === ally.side || enemy.troops <= 0 || enemy.actionsLeft <= 0) continue;
     const { attackReach, trait } = troopType(enemy, content);
     const traitReady = enemy.cooldownLeft === 0 && offensiveTrait(trait.kind);
-    const reachable = attackReach === 'all' || ally.position.row === 'front' || !frontStands || traitReady;
+    const reachable = attackReach === 'all' || !covered || traitReady;
     if (!reachable) continue;
     const multiplier = traitReady ? trait.damageMultiplier : 1;
     const amount = expectedDamage(enemy, ally, content, multiplier);

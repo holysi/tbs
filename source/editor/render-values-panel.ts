@@ -351,7 +351,7 @@ function renderTroopTypesSection(options: ValuesPanelOptions): HTMLElement {
         { value: 'front', label: attackReachLabels.front },
         { value: 'all', label: attackReachLabels.all },
       ],
-      description: '決定普通攻擊是否只能打前排或可直接攻擊後排。',
+      description: '選「前排」時，後排武將的正前方沒有存活友軍才會被打到；選「全部」可直接攻擊後排。',
       isModified: isFieldModified(state, 'troop-types.json', selectedEntryId, 'attackReach'),
       onChange: (next) =>
         options.onUpdateField('troop-types.json', selectedEntryId, 'attackReach', next),
