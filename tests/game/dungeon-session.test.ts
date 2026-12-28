@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  fastEnemyDelayMilliseconds,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-} from '../../source/game/battle-session.ts';
+import { fastEnemyDelayMilliseconds, normalEnemyDelayMilliseconds, type BattleScheduler } from '../../source/game/action-playback.ts';
 import { createDungeonSession } from '../../source/game/dungeon-session.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';

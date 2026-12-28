@@ -2,12 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BattleEngine, BattleState } from '../../source/contracts/battle.ts';
 import { feedbackDurationMilliseconds } from '../../source/game/battle-feedback.ts';
-import {
-  createBattleSession,
-  fastEnemyDelayMilliseconds,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-} from '../../source/game/battle-session.ts';
+import { fastEnemyDelayMilliseconds, normalEnemyDelayMilliseconds, type BattleScheduler } from '../../source/game/action-playback.ts';
+import { createBattleSession } from '../../source/game/battle-session.ts';
 import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';

@@ -1,13 +1,8 @@
 import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
-import {
-  createBattleSession,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-  type BattleSession,
-  type BattleSessionSnapshot,
-} from './battle-session.ts';
+import { normalEnemyDelayMilliseconds, type BattleScheduler } from './action-playback.ts';
+import { createBattleSession, type BattleSession, type BattleSessionSnapshot } from './battle-session.ts';
 import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
 import {
   buildBattleSetup,

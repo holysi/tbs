@@ -13,19 +13,9 @@ import type {
   DungeonEngine,
 } from '../contracts/duel.ts';
 import type { SoundCue } from '../contracts/sound.ts';
-import {
-  findImpactMilliseconds,
-  findLastImpact,
-  findResultDelayMilliseconds,
-  scheduleHits,
-} from './action-timing.ts';
-import { createEffectItems, createSoundCues, describeDuelHits, type EffectItem } from './battle-effects.ts';
-import { feedbackDurationMilliseconds } from './battle-feedback.ts';
-import {
-  fastEnemyDelayMilliseconds,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-} from './battle-session.ts';
+import { createActionPlayback, type BattleScheduler } from './action-playback.ts';
+import { describeDuelHits, type EffectItem } from './battle-effects.ts';
+import { describeError } from './describe-error.ts';
 import { extractDuelFeedback, type DuelFeedbackItem } from './duel-feedback.ts';
 import {
   buildDuelTargetOptions,
@@ -93,13 +83,6 @@ export type DungeonSession = {
   dispose(): void;
 };
 
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== '') {
-    return error.message;
-  }
-  return '發生未預期的迷宮規則錯誤';
-}
-
 const emptyDuelCommandSummary: DuelCommandSummary = {
   canAttack: false,
   skills: [],
@@ -129,46 +112,27 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   let interaction: DungeonInteractionState = { phase: 'busy' };
   let turnSequence = 0;
   let nextLogId = 1;
-  let nextFeedbackId = 1;
-  let nextEffectId = 1;
   let logEntries: DungeonLogEntry[] = [];
-  let activeFeedback: DuelFeedbackItem[] = [];
-  let activeEffects: EffectItem[] = [];
-  let enemyDelayMilliseconds =
-    options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
-      ? fastEnemyDelayMilliseconds
-      : normalEnemyDelayMilliseconds;
-  let pendingEnemyTimer: number | null = null;
-  const feedbackTimers = new Set<number>();
   let disposed = false;
+  const playback = createActionPlayback<DuelFeedbackItem>({
+    scheduler,
+    soundHits: content.soundHits,
+    initialEnemyDelayMilliseconds: options.initialEnemyDelayMilliseconds,
+    onItemsExpired: () => onChange(buildSnapshot()),
+    onSounds,
+  });
 
   let cachedTurnOrder: string[] = [];
   let cachedDuelCommands: DuelCommand[] = [];
   let cachedCommandSummary: DuelCommandSummary = { ...emptyDuelCommandSummary };
   let cachedTargetOptions = new Map<string, DuelTargetOption>();
 
-  function cancelEnemyTimer(): void {
-    if (pendingEnemyTimer !== null) {
-      scheduler.cancel(pendingEnemyTimer);
-      pendingEnemyTimer = null;
-    }
-  }
-
-  function cancelFeedbackTimers(): void {
-    for (const handle of feedbackTimers) {
-      scheduler.cancel(handle);
-    }
-    feedbackTimers.clear();
-  }
-
   function enterError(error: unknown): void {
-    cancelEnemyTimer();
-    cancelFeedbackTimers();
-    activeFeedback = [];
-    activeEffects = [];
+    playback.cancelNext();
+    playback.clearItems();
     interaction = {
       phase: 'error',
-      message: `迷宮探索發生錯誤：${describeError(error)}`,
+      message: `迷宮探索發生錯誤：${describeError(error, '發生未預期的迷宮規則錯誤')}`,
     };
     cachedTurnOrder = [];
     cachedDuelCommands = [];
@@ -217,6 +181,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   }
 
   function buildSnapshot(): DungeonSessionSnapshot {
+    const { feedbackItems, effectItems } = playback.getItems();
     return {
       state,
       interaction,
@@ -229,9 +194,9 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       },
       duelTargetOptions: new Map(cachedTargetOptions),
       logEntries: [...logEntries],
-      feedbackItems: [...activeFeedback],
-      effectItems: [...activeEffects],
-      enemyDelayMilliseconds,
+      feedbackItems,
+      effectItems,
+      enemyDelayMilliseconds: playback.getEnemyDelayMilliseconds(),
     };
   }
 
@@ -247,10 +212,6 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
 
   function recordEvents(events: DungeonEvent[], previousFighters?: DuelFighter[]): void {
     const fighters = state.duel?.fighters ?? previousFighters;
-    const duelEvents = listDuelEvents(events);
-    const hits = scheduleHits(describeDuelHits(duelEvents, fighters ?? [], content), content.soundHits);
-    const hasFallen = duelEvents.some((event) => event.kind === 'fell');
-    onSounds?.(createSoundCues(hits, hasFallen, content.soundHits));
     for (const event of events) {
       const text = formatDungeonEvent(event, state, content, fighters);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
@@ -258,76 +219,21 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     }
   }
 
-  function scheduleDuelFeedback(events: DungeonEvent[]): void {
+  function playEvents(events: DungeonEvent[]): number {
     const duelEvents = listDuelEvents(events);
-    const hits = scheduleHits(
-      describeDuelHits(duelEvents, state.duel?.fighters ?? [], content),
-      content.soundHits,
-    );
-    const created = extractDuelFeedback(duelEvents, nextFeedbackId).map((item) => ({
-      ...item,
-      delayMilliseconds: findImpactMilliseconds(hits, item.fighterId),
-    }));
-    const createdEffects = createEffectItems(hits, nextEffectId);
-    if (created.length === 0 && createdEffects.length === 0) return;
-    nextEffectId += createdEffects.length;
-    activeEffects = [...activeEffects, ...createdEffects];
-    nextFeedbackId += created.length;
-    activeFeedback = [...activeFeedback, ...created];
-    const createdIds = new Set(created.map((item) => item.id));
-    let completed = false;
-    let handle = 0;
-    handle = scheduler.schedule(() => {
-      completed = true;
-      feedbackTimers.delete(handle);
-      if (disposed) return;
-      activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
-      activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
-      onChange(buildSnapshot());
-    }, feedbackDurationMilliseconds + Math.round(findLastImpact(hits) * 1000));
-    if (!completed) {
-      feedbackTimers.add(handle);
-    }
-  }
-
-  function scheduleEnemyDuelTurn(): void {
-    cancelEnemyTimer();
-    if (disposed) return;
-    const expectedSequence = turnSequence;
-    pendingEnemyTimer = scheduler.schedule(() => {
-      pendingEnemyTimer = null;
-      if (disposed) return;
-      if (interaction.phase !== 'duel-enemy-waiting') return;
-      if (turnSequence !== expectedSequence) return;
-      executeEnemyDuelTurn();
-    }, enemyDelayMilliseconds);
+    return playback.play({
+      hits: describeDuelHits(duelEvents, state.duel?.fighters ?? [], content),
+      hasFallen: duelEvents.some((event) => event.kind === 'fell'),
+      createFeedback: (startingId) => extractDuelFeedback(duelEvents, startingId),
+      findTargetId: (item) => item.fighterId,
+    });
   }
 
   function syncInteractionPhase(): void {
-    if (state.phase === 'finished') {
-      cancelEnemyTimer();
-      cancelFeedbackTimers();
-      activeFeedback = [];
-      activeEffects = [];
-      interaction = { phase: 'finished' };
-      emitChange();
-      return;
-    }
-    if (state.phase === 'choosing-room') {
-      cancelEnemyTimer();
-      cancelFeedbackTimers();
-      activeFeedback = [];
-      activeEffects = [];
-      interaction = { phase: 'choosing-room' };
-      emitChange();
-      return;
-    }
-    if (state.phase === 'floor-cleared') {
-      cancelEnemyTimer();
-      cancelFeedbackTimers();
-      activeFeedback = [];
-      activeEffects = [];
-      interaction = { phase: 'floor-cleared' };
+    if (state.phase !== 'duel') {
+      playback.cancelNext();
+      playback.clearItems();
+      interaction = { phase: state.phase };
       emitChange();
       return;
     }
@@ -346,7 +252,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       interaction = { phase: 'duel-enemy-waiting' };
       emitChange();
       if (!disposed && interaction.phase === 'duel-enemy-waiting') {
-        scheduleEnemyDuelTurn();
+        playback.scheduleEnemyTurn(executeEnemyDuelTurn);
       }
       return;
     }
@@ -357,10 +263,9 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   function showLastHit(nextState: DungeonRunState, events: DungeonEvent[]): boolean {
     const { duel } = state;
     if (duel === null) return false;
-    const duelEvents = listDuelEvents(events);
-    const hits = scheduleHits(describeDuelHits(duelEvents, duel.fighters, content), content.soundHits);
-    const delayMilliseconds = findResultDelayMilliseconds(hits);
+    const delayMilliseconds = playEvents(events);
     if (delayMilliseconds === 0) return false;
+    const duelEvents = listDuelEvents(events);
     const fighters = duel.fighters.map((fighter) => {
       const damage = duelEvents.reduce(
         (total, event) =>
@@ -372,12 +277,9 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       return { ...fighter, health: Math.max(0, fighter.health - damage) };
     });
     state = { ...state, duel: { ...duel, fighters } };
-    scheduleDuelFeedback(events);
-    cancelEnemyTimer();
+    playback.cancelNext();
     emitChange();
-    pendingEnemyTimer = scheduler.schedule(() => {
-      pendingEnemyTimer = null;
-      if (disposed) return;
+    playback.scheduleNext(() => {
       state = nextState;
       syncInteractionPhase();
     }, delayMilliseconds);
@@ -399,13 +301,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       }
       state = step.state;
       recordEvents(step.events, previousFighters);
-      if (state.phase === 'duel' && state.duel !== null) {
-        scheduleDuelFeedback(step.events);
-      } else {
-        cancelFeedbackTimers();
-        activeFeedback = [];
-        activeEffects = [];
-      }
+      playEvents(step.events);
     } catch (error) {
       enterError(error);
       return;
@@ -443,11 +339,9 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   return {
     start(): void {
       if (disposed) return;
-      cancelEnemyTimer();
-      cancelFeedbackTimers();
+      playback.cancelNext();
+      playback.clearItems();
       logEntries = [];
-      activeFeedback = [];
-      activeEffects = [];
       turnSequence = 0;
       try {
         state = dungeonEngine.startRun(setup, content);
@@ -611,17 +505,13 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
 
     toggleEnemySpeed(): void {
       if (disposed) return;
-      enemyDelayMilliseconds =
-        enemyDelayMilliseconds === normalEnemyDelayMilliseconds
-          ? fastEnemyDelayMilliseconds
-          : normalEnemyDelayMilliseconds;
+      playback.toggleEnemySpeed();
       onChange(buildSnapshot());
     },
 
     dispose(): void {
       disposed = true;
-      cancelEnemyTimer();
-      cancelFeedbackTimers();
+      playback.dispose();
     },
   };
 }

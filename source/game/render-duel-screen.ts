@@ -5,7 +5,7 @@ import {
   formatEnemySpeedButtonText,
   resolvePortraitAddress,
 } from './battle-formatters.ts';
-import { fastEnemyDelayMilliseconds } from './battle-session.ts';
+import { fastEnemyDelayMilliseconds } from './action-playback.ts';
 import {
   buildDuelFighterDisplay,
   buildDuelTurnOrderDisplay,
