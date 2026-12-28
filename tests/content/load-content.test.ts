@@ -15,8 +15,12 @@ test('戰國內容包完整載入', async () => {
   const { content, problems } = await loadContent(readText);
   assert.deepEqual(problems, []);
   assert.equal(content?.troopTypes.length, 4);
-  assert.equal(content?.characters.length, 48);
-  assert.equal(content?.campaign?.scenario.provinces.length, 5);
+  assert.equal(content?.characters.length, 74);
+  assert.equal(content?.campaign?.scenario.provinces.length, 15);
+  assert.equal(content?.campaign?.scenario.startingFactions.length, 5);
+  const largest = content?.campaign?.scenario.startingFactions.find(entry => entry.factionId === 'takeda');
+  assert.equal(largest?.provinceIds.length, 5);
+  assert.equal(largest?.characterIds.length, 20);
   assert.equal(content?.campaign?.events.length, 29);
 });
 
@@ -83,7 +87,7 @@ test('立繪限相對路徑', async () => {
   for (const path of ['../a', '/a', 'a:b', 'a\\b', '', 'a/../b']) {
     characters[0].portrait = path;
     const result = await replace('characters.json', JSON.stringify(characters));
-    assert.equal(result.content?.characters.length, 47);
+    assert.equal(result.content?.characters.length, 73);
     assert.equal(result.problems[0]?.field, 'portrait');
   }
 });
@@ -97,7 +101,7 @@ test('停用不合法兵種與其武將，保留失去相剋目標的兵種', as
   const { content, problems } = await replace('troop-types.json', JSON.stringify(troops));
   assert.equal(content?.troopTypes.length, 3);
   assert.equal(content?.troopTypes[0]?.strongAgainst, '');
-  assert.equal(content?.characters.length, 33);
+  assert.equal(content?.characters.length, 51);
   for (const field of ['trait.cooldown', 'baseWait', 'ignoredDefenseShare', 'strongAgainst', 'troopTypeId']) {
     assert.ok(problems.some(problem => problem.field === field));
   }
@@ -107,7 +111,7 @@ test('武將引用不存在的勢力時略過該筆', async () => {
   const characters = JSON.parse(await readText('characters.json'));
   characters[0].factionId = 'missing';
   const result = await replace('characters.json', JSON.stringify(characters));
-  assert.equal(result.content?.characters.length, 47);
+  assert.equal(result.content?.characters.length, 73);
   assert.equal(result.problems[0]?.field, 'factionId');
 });
 
@@ -153,7 +157,7 @@ test('必要戰略檔損壞仍能練習合戰，事件檔損壞只停用事件',
       await replace(file, '{'), await replace(file, 'null'),
       await loadContent(path => path === file ? Promise.reject(new Error('缺檔')) : readText(path)),
     ]) {
-      assert.equal(result.content?.characters.length, 48);
+      assert.equal(result.content?.characters.length, 74);
       assert.equal(result.content?.troopTypes.length, 4);
       if (file === 'story-events.json') assert.deepEqual(result.content?.campaign?.events, []);
       else assert.equal(result.content?.campaign, null);
@@ -271,7 +275,7 @@ test('技能、兵種、戰利品與發現引用逐筆隔離', async () => {
     if (path === 'discoveries.json') data.push(data.at(-1));
     return JSON.stringify(data);
   });
-  assert.equal(loaded.content?.characters.length, 48);
+  assert.equal(loaded.content?.characters.length, 74);
   assert.equal(loaded.content?.adventure?.items.length, 13);
   for (const file of ['characters', 'duel-enemies', 'items', 'dungeons', 'discoveries']) {
     assert.ok(loaded.problems.some(problem => problem.file === file + '.json'));

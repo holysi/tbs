@@ -15,6 +15,16 @@
     "color": "#2f6f9f"
   },
   {
+    "id": "takeda",
+    "name": "武田家",
+    "color": "#a32626"
+  },
+  {
+    "id": "miyoshi",
+    "name": "三好家",
+    "color": "#2f7a5b"
+  },
+  {
     "id": "wandering",
     "name": "在野",
     "color": "#6b6b6b"

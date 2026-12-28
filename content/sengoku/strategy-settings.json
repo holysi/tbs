@@ -2,7 +2,7 @@
   "baseActionPoints": 3,
   "powerPerActionPoint": 25,
   "maximumActionPoints": 8,
-  "finalTurn": 30,
+  "finalTurn": 72,
   "goldPerPower": 10,
   "powerPerProvince": 10,
   "costAbilityDivisor": 4,
@@ -36,7 +36,7 @@
   "baseTroopLimit": 400,
   "troopLimitPerLeadership": 100,
   "troopLimitPerLevel": 100,
-  "enemyTroopBonusShare": 0.05,
+  "enemyTroopBonusShare": 0.02,
   "enemyAttackStrengthShare": 0.9,
   "enemyFirstAttackTurn": 10,
   "enemyMaximumOfficers": 6
