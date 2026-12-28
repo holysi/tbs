@@ -358,3 +358,12 @@ test('統御接受兩端整數並拒絕小數與超出範圍的值', async () =>
     assert.equal(result.problems.some(problem => problem.field === 'leadership'), ![1, 10].includes(leadership));
   }
 });
+
+test('熟悉度階段門檻必須依序遞增且不超過上限', async () => {
+  const file = 'adventure-settings.json';
+  const settings = JSON.parse(await readText(file));
+  for (const change of [{ acquaintanceFamiliarity: 60 }, { trustFamiliarity: 100 }, { bondFamiliarity: 101 }]) {
+    const { problems } = await replace(file, JSON.stringify({ ...settings, ...change }));
+    assert.ok(problems.some(problem => problem.file === file && problem.field === 'bondFamiliarity'));
+  }
+});

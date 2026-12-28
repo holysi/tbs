@@ -1,6 +1,5 @@
 import type { GameContent } from '../contracts/content.ts';
-import type { OfficerState } from '../contracts/strategy.ts';
-import { calculateOfficerStrength } from './strategy-formatters.ts';
+import type { OfficerState, StrategyEngine } from '../contracts/strategy.ts';
 
 export type OfficerSortMode = 'availability' | 'troop-type' | 'strength';
 
@@ -9,6 +8,7 @@ export type OfficerListOptions = {
   sortMode: OfficerSortMode;
   onlyAvailable: boolean;
   content: GameContent;
+  strategyEngine: StrategyEngine;
 };
 
 export function isOfficerActionable(officer: OfficerState, currentTurn: number): boolean {
@@ -31,7 +31,7 @@ export function sortAndFilterPlayerOfficers(
   officers: OfficerState[],
   options: OfficerListOptions,
 ): OfficerState[] {
-  const { currentTurn, sortMode, onlyAvailable, content } = options;
+  const { currentTurn, sortMode, onlyAvailable, content, strategyEngine } = options;
   const filtered = onlyAvailable
     ? officers.filter((officer) => isOfficerActionable(officer, currentTurn))
     : officers;
@@ -45,7 +45,7 @@ export function sortAndFilterPlayerOfficers(
     originalIndex,
     availabilityRank: resolveAvailabilityRank(officer, currentTurn),
     troopOrderIndex: troopOrder.get(officer.troopTypeId) ?? Number.MAX_SAFE_INTEGER,
-    strength: calculateOfficerStrength(officer, content),
+    strength: strategyEngine.calculateOfficerStrength(officer, content),
   }));
 
   decorated.sort((left, right) => {

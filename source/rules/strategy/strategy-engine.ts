@@ -4,18 +4,19 @@ import { gainExperience } from './experience.ts';
 import { applyAdventure } from './adventure-commands.ts';
 import { calculateAbilities } from './inventory.ts';
 import { calculateExplorationChance, createDungeonSetup, finishDungeon } from './exploration.ts';
-import { triggerPermits } from './permits.ts';
+import { listPermitObstacles, triggerPermits } from './permits.ts';
 import type { BattleEngine } from '../../contracts/battle.ts';
 import type { StrategyEngine, StrategyStep } from '../../contracts/strategy.ts';
 import { checkCommand } from './commands.ts';
 import { conquer } from './conquest.ts';
 import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateActionPoints, calculateAffordableTroops, calculateConstructionPower, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateConstructionPower, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
 import { continueEnemies } from './enemy-turn.ts';
-import { available, campaign, faction, officer, readyOfficers, targets } from './forces.ts';
+import { available, calculateOfficerStrength, campaign, faction, officer, readyOfficers, targets } from './forces.ts';
 import { invade } from './invasion.ts';
 import { calculateTalentChance, countTalents, searchTalent } from './talents.ts';
+import { planReplenishment } from './replenishment.ts';
 import { resolve } from './resolution.ts';
 
 export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
@@ -23,7 +24,8 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
     calculateActionPoints, calculateTroopLimit, inspectProvince,
     calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
-    calculatePersuasionGold, calculateReplenishGold, calculateAffordableTroops, summarizeFaction,
+    calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
+    calculateOfficerStrength, calculateConstructionPower, planReplenishment, listPermitObstacles,
     calculateTalentChance, countTalents, listPersonalSkills,
     listDelegableDungeonIds(state, content) {
       const player = campaign(content).scenario.playerFactionId;

@@ -19,26 +19,27 @@ import { createStrategyEngine } from '../../source/rules/strategy/strategy-engin
 import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('熟悉度階段依 25 相識、60 信賴、100 羈絆計算並指出下一個門檻', () => {
-  const initial = describeFamiliarityStage(10, 100);
+  const { settings } = loadSampleContent().adventure!;
+  const initial = describeFamiliarityStage(10, settings);
   assert.equal(initial.stageLabel, '尚未相識');
   assert.equal(initial.nextStageLabel, '相識');
   assert.equal(initial.nextThreshold, 25);
   assert.equal(initial.remainingToNext, 15);
   assert.equal(initial.isMaximum, false);
 
-  const acquaintance = describeFamiliarityStage(25, 100);
+  const acquaintance = describeFamiliarityStage(25, settings);
   assert.equal(acquaintance.stageLabel, '相識');
   assert.equal(acquaintance.nextStageLabel, '信賴');
   assert.equal(acquaintance.nextThreshold, 60);
   assert.equal(acquaintance.remainingToNext, 35);
 
-  const trust = describeFamiliarityStage(60, 100);
+  const trust = describeFamiliarityStage(60, settings);
   assert.equal(trust.stageLabel, '信賴');
   assert.equal(trust.nextStageLabel, '羈絆');
   assert.equal(trust.nextThreshold, 100);
   assert.equal(trust.remainingToNext, 40);
 
-  const bond = describeFamiliarityStage(100, 100);
+  const bond = describeFamiliarityStage(100, settings);
   assert.equal(bond.stageLabel, '羈絆');
   assert.equal(bond.nextStageLabel, null);
   assert.equal(bond.nextThreshold, null);

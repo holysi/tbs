@@ -365,6 +365,7 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
       sortMode: 'availability',
       onlyAvailable: true,
       content,
+      strategyEngine: engine,
     });
     assert.equal(
       onlyAvailable.every(
@@ -379,6 +380,7 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
       sortMode: 'availability',
       onlyAvailable: false,
       content,
+      strategyEngine: engine,
     });
     assert.equal(byAvailability.length, 24);
     assert.equal(byAvailability[0]?.hasActed, false);
@@ -389,6 +391,7 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
       sortMode: 'troop-type',
       onlyAvailable: false,
       content,
+      strategyEngine: engine,
     });
     const troopIndexes = byTroopType.map((officer) => troopTypeIds.indexOf(officer.troopTypeId));
     for (let index = 1; index < troopIndexes.length; index += 1) {
@@ -400,6 +403,7 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
       sortMode: 'strength',
       onlyAvailable: false,
       content,
+      strategyEngine: engine,
     });
     assert.ok(byStrength[0]!.troops >= byStrength[byStrength.length - 1]!.troops);
 

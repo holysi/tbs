@@ -1,23 +1,45 @@
 import type { GameContent } from '../../contracts/content.ts';
-import type { StrategyStep } from '../../contracts/strategy.ts';
+import type { StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { available, campaign, officer, strongest, targets } from './forces.ts';
 import { gainExperience } from './experience.ts';
 import { itemEffect } from './inventory.ts';
+
+const format = (value: number) => value.toLocaleString('zh-TW');
+
+function findPermitTarget(state: StrategyState, content: GameContent) {
+  const enemies = new Set(targets(state, campaign(content).scenario.playerFactionId, content).map(entry => entry.factionId));
+  return [...enemies].flatMap(enemy => strongest(state, enemy, content, 1))
+    .sort((first, second) => second.strength - first.strength)[0];
+}
+
+export function listPermitObstacles(state: StrategyState, officerId: string, content: GameContent) {
+  const entry = officer(state, officerId);
+  const effect = itemEffect(content, entry.equipment.specialItemId);
+  if (!content.adventure || effect?.kind !== 'battle-permit') return ['未裝備作戰許可證'];
+  const { permitMinimumTroops } = content.adventure.settings;
+  const obstacles: string[] = [];
+  if (!entry.equipment.isPermitEnabled) obstacles.push('目前已停用');
+  if (entry.availableFromTurn > state.turn) obstacles.push(`武將休養中（第 ${entry.availableFromTurn} 回合恢復）`);
+  if (entry.hasActed) obstacles.push('本回合已行動');
+  if (entry.troops <= permitMinimumTroops) {
+    obstacles.push(`兵力需超過 ${format(permitMinimumTroops)} 人（目前 ${format(entry.troops)} 人）`);
+  }
+  if (effect.troopTypeId !== entry.troopTypeId) {
+    const required = content.troopTypes.find(type => type.id === effect.troopTypeId)?.name ?? effect.troopTypeId;
+    obstacles.push(`兵種不相符（需${required}）`);
+  }
+  if (!findPermitTarget(state, content)) obstacles.push('沒有相鄰且有可用守軍的敵方勢力');
+  return obstacles;
+}
 
 export function triggerPermits(step: StrategyStep, content: GameContent) {
   if (!content.adventure) return;
   const { state, events } = step;
   const { settings } = content.adventure;
   const player = campaign(content).scenario.playerFactionId;
-  const enemies = new Set(targets(state, player, content).map(entry => entry.factionId));
   for (const entry of available(state, player)) {
-    const effect = itemEffect(content, entry.equipment.specialItemId);
-    if (!entry.equipment.isPermitEnabled || entry.troops <= settings.permitMinimumTroops ||
-        effect?.kind !== 'battle-permit' || effect.troopTypeId !== entry.troopTypeId) continue;
-    const best = [...enemies].flatMap(enemy => strongest(state, enemy, content, 1))
-      .sort((first, second) => second.strength - first.strength)[0];
-    if (!best) continue;
-    const target = officer(state, best.officerId);
+    if (listPermitObstacles(state, entry.officerId, content).length) continue;
+    const target = officer(state, findPermitTarget(state, content)!.officerId);
     const targetTroopsLost = Math.floor(target.troops * settings.permitEnemyLossShare);
     const ownTroopsLost = Math.floor(entry.troops * settings.permitOwnLossShare);
     target.troops -= targetTroopsLost;

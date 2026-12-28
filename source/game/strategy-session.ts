@@ -20,7 +20,7 @@ import {
   skipCurrentStoryDialogue,
   type StoryQueue,
 } from './story-queue.ts';
-import { formatStrategyEvent, planReplenishAll } from './strategy-formatters.ts';
+import { formatStrategyEvent } from './strategy-formatters.ts';
 
 export type StrategyLogEntry = {
   id: number;
@@ -339,7 +339,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
     submitReplenishAll(expectedCommandSequence: number, officerIds?: string[]): boolean {
       if (isSubmitting) return false;
       if (expectedCommandSequence !== commandSequence) return false;
-      const plan = planReplenishAll(state, content, strategyEngine, officerIds);
+      const plan = strategyEngine.planReplenishment(state, content, officerIds);
       if (plan.items.length === 0) {
         errorMessage = '目前沒有可補充兵力的武將或金錢不足';
         emitChange();
