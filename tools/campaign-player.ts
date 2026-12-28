@@ -79,7 +79,7 @@ export function createCampaignPlayer(engine: StrategyEngine, content: GameConten
   }
 
   function assault(state: StrategyState): StrategyCommand | undefined {
-    if (isWaiting(state) || state.siegesThisTurn >= content.campaign!.settings.siegesPerTurn) return undefined;
+    if (isWaiting(state) || state.siegesThisTurn >= engine.calculateSiegeLimit(state, content)) return undefined;
     const prospects = engine.listAttackableProvinceIds(state, content).map(provinceId => {
       const ids = engine.listAttackerIds(state, provinceId, content);
       const guards = style === 'massed' ? new Set<string>() : chooseGuards(state, ids);

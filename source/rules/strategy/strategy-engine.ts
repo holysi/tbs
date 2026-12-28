@@ -12,7 +12,7 @@ import { conquer } from './conquest.ts';
 import { describeFighter } from './garrison.ts';
 import { summarizeProvince } from './provinces.ts';
 import { applyRetreat, listRetreatProvinceIds, suggestRetreat } from './retreat.ts';
-import { beginSiege, endSiege, fightAutomatically, finishRound, sendTeams, splitTeams, viewSiege } from './siege.ts';
+import { beginSiege, calculateSiegeLimit, endSiege, fightAutomatically, finishRound, sendTeams, splitTeams, viewSiege } from './siege.ts';
 import { listStationable, sendToStation, settle } from './stationing.ts';
 import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
@@ -54,6 +54,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
     listAvailableOfficerIds(state, factionId) {
       return available(state, factionId).map(entry => entry.officerId);
     },
+    calculateSiegeLimit,
     listAttackableProvinceIds(state, content) {
       return targets(state, campaign(content).scenario.playerFactionId, content).map(entry => entry.provinceId);
     },

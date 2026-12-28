@@ -16,8 +16,8 @@ test('戰國內容包完整載入', async () => {
   assert.deepEqual(problems, []);
   assert.equal(content?.troopTypes.length, 4);
   assert.equal(content?.characters.length, 100);
-  assert.equal(content?.campaign?.scenario.provinces.length, 15);
-  assert.equal(content?.campaign?.scenario.startingFactions.length, 5);
+  assert.equal(content?.campaign?.scenario.provinces.length, 25);
+  assert.equal(content?.campaign?.scenario.startingFactions.length, 7);
   const largest = content?.campaign?.scenario.startingFactions.find(entry => entry.factionId === 'takeda');
   assert.equal(largest?.provinceIds.length, 5);
   assert.equal(largest?.characterIds.length, 20);
@@ -173,7 +173,7 @@ test('逐欄驗證戰略數值', async () => {
   assert.equal(inconsistent.problems[0]?.field, 'maximumActionPoints');
   const positive = ['baseActionPoints', 'powerPerActionPoint', 'maximumActionPoints', 'scoutingTurns', 'baseTroopLimit', 'finalTurn', 'goldPerPower', 'costAbilityDivisor', 'costTroopDivisor',
     'replenishTroopsPerPurchase', 'constructionAbilityDivisor', 'experiencePerLevel', 'maximumLevel', 'enemyFirstAttackTurn', 'enemyAttackIntervalTurns', 'baseOfficerSeats', 'maximumOfficerSeats',
-    'capitalOfficerSeats', 'maximumSiegeTeams', 'siegesPerTurn', 'enemyMaximumOfficers'];
+    'capitalOfficerSeats', 'maximumSiegeTeams', 'siegesPerTurn', 'provincesPerExtraSiege', 'enemyMaximumOfficers'];
   for (const field of Object.keys(settings)) {
     const invalid = ['captureChance', 'recruitTroopShare', 'incomeLossPerExcessCost', 'minimumIncomeShare',
       'talentBaseChance', 'talentChancePerNegotiation', 'roamingMoveChance', 'enemyMarchTroopShare',

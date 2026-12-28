@@ -38,10 +38,14 @@ function updateTroopLimits(state: StrategyState, content: GameContent) {
   }
 }
 
-function addMissingOfficers(state: StrategyState, content: GameContent) {
+function addMissingOfficers(state: StrategyState, content: GameContent, isExpanded: boolean) {
   const existing = new Set(state.officers.map(entry => entry.officerId));
   const defeated = new Set(state.factions.filter(entry => entry.isDefeated).map(entry => entry.factionId));
   const { officers } = createOfficers(content, state.randomState);
+  const placed = new Map(officers.filter(entry => entry.status !== 'absent' && !defeated.has(entry.factionId))
+    .map(entry => [entry.officerId, entry]));
+  if (isExpanded) state.officers = state.officers.map(entry =>
+    entry.status === 'absent' ? placed.get(entry.officerId) ?? entry : entry);
   state.officers.push(...officers.filter(entry =>
     !entry.isAnonymous && !existing.has(entry.officerId) && !defeated.has(entry.factionId)));
 }
@@ -109,7 +113,7 @@ export function decode(text: string, content: GameContent) {
   const isLegacy = data.formatVersion < 7;
   if (isLegacy) for (const entry of state.provinces) entry.reserves = calculateStartingReserves(entry.provinceId, content);
   const isExpanded = addMissingProvinces(state, content);
-  if (isExpanded || data.formatVersion < 6) addMissingOfficers(state, content);
+  if (isExpanded || data.formatVersion < 6) addMissingOfficers(state, content, isExpanded);
   if (isLegacy || isExpanded) assignStations(state, content, isLegacy);
   return { state, savedAt, note };
 }

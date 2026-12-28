@@ -6,7 +6,7 @@ import { createBattleSetup, suggestPlacements } from './deployment.ts';
 import { gainQuietly, reward } from './experience.ts';
 import { calculateOfficerStrength, campaign, defendersOf, officer, rank } from './forces.ts';
 import { countGarrison, describeFighter, garrisonId } from './garrison.ts';
-import { province } from './provinces.ts';
+import { ownedProvinceIds, province } from './provinces.ts';
 import { resolve } from './resolution.ts';
 import { activeReport } from './scouting.ts';
 
@@ -17,6 +17,12 @@ export function splitTeams(state: StrategyState, officerIds: string[], content: 
   const ordered = rank(officerIds.map(id => officer(state, id)), content, officerIds.length).map(entry => entry.officerId);
   return Array.from({ length: Math.min(campaign(content).settings.maximumSiegeTeams, Math.ceil(ordered.length / size)) },
     (_, index) => ordered.slice(index * size, (index + 1) * size));
+}
+
+export function calculateSiegeLimit(state: StrategyState, content: GameContent) {
+  const { settings, scenario } = campaign(content);
+  return settings.siegesPerTurn +
+    Math.floor(ownedProvinceIds(state, scenario.playerFactionId).length / settings.provincesPerExtraSiege);
 }
 
 export function createTeams(teams: string[][]): SiegeTeam[] {
