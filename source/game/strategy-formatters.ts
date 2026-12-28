@@ -352,11 +352,14 @@ export function formatStrategyEvent(
     }
     case 'troops-replenished': {
       const factionName = findFactionName(content, event.factionId);
+      const label = event.isEmergency ? '緊急補充兵力' : '補充兵力';
       if (event.officerId !== null) {
         const officerName = findOfficerName(state, content, event.officerId);
-        return `${officerName}補充兵力 ${formatInteger(event.troops)} 人（花費 ${formatInteger(event.gold)} 金）。`;
+        return `${officerName}${label} ${formatInteger(event.troops)} 人（花費 ${formatInteger(event.gold)} 金）。`;
       }
-      return `${factionName}全軍補充兵力 ${formatInteger(event.troops)} 人。`;
+      return event.isEmergency
+        ? `${factionName}防守部隊緊急補充兵力 ${formatInteger(event.troops)} 人（花費 ${formatInteger(event.gold)} 金）。`
+        : `${factionName}全軍補充兵力 ${formatInteger(event.troops)} 人。`;
     }
     case 'officer-resting': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -711,70 +714,29 @@ export function planReplenishAll(
   state: StrategyState,
   content: GameContent,
   strategyEngine: StrategyEngine,
+  officerIds?: string[],
 ): ReplenishAllPlan {
-  const campaign = content.campaign;
-  if (campaign === null) {
-    return { items: [], totalTroops: 0, totalGold: 0, missingTotalTroops: 0, isPartial: false };
-  }
-  const { scenario, settings } = campaign;
-  const playerFaction = state.factions.find((entry) => entry.factionId === scenario.playerFactionId);
-  let remainingGold = playerFaction?.gold ?? 0;
-
-  const playerOfficers = state.officers.filter(
-    (officer) => officer.factionId === scenario.playerFactionId && officer.status === 'serving',
-  );
-
+  const playerFactionId = content.campaign?.scenario.playerFactionId;
+  const isEmergency = state.phase === 'choosing-defenders';
+  let remainingGold = state.factions.find((entry) => entry.factionId === playerFactionId)?.gold ?? 0;
   let missingTotalTroops = 0;
   let totalTroops = 0;
   let totalGold = 0;
   const items: ReplenishPlanItem[] = [];
 
-  for (const officer of playerOfficers) {
+  for (const officer of state.officers) {
+    if (officer.factionId !== playerFactionId || officer.status !== 'serving') continue;
+    if (officerIds !== undefined && !officerIds.includes(officer.officerId)) continue;
     const missing = Math.max(0, officer.troopLimit - officer.troops);
-    if (missing <= 0) continue;
     missingTotalTroops += missing;
-
-    const fullCost = strategyEngine.calculateReplenishGold(missing, content);
-    if (remainingGold >= fullCost) {
-      items.push({
-        officerId: officer.officerId,
-        officerName: officer.name,
-        troops: missing,
-        gold: fullCost,
-      });
-      remainingGold -= fullCost;
-      totalTroops += missing;
-      totalGold += fullCost;
-      continue;
-    }
-
-    if (settings.replenishGoldPerPurchase <= 0) {
-      items.push({
-        officerId: officer.officerId,
-        officerName: officer.name,
-        troops: missing,
-        gold: 0,
-      });
-      totalTroops += missing;
-      continue;
-    }
-
-    const affordableBatches = Math.floor(remainingGold / settings.replenishGoldPerPurchase);
-    if (affordableBatches <= 0) continue;
-    const partialTroops = Math.min(missing, affordableBatches * settings.replenishTroopsPerPurchase);
-    if (partialTroops <= 0) continue;
-    const partialCost = strategyEngine.calculateReplenishGold(partialTroops, content);
-    if (partialCost > remainingGold) continue;
-
-    items.push({
-      officerId: officer.officerId,
-      officerName: officer.name,
-      troops: partialTroops,
-      gold: partialCost,
-    });
-    remainingGold -= partialCost;
-    totalTroops += partialTroops;
-    totalGold += partialCost;
+    const affordable = strategyEngine.calculateAffordableTroops(remainingGold, content, isEmergency);
+    const troops = Math.min(missing, affordable);
+    if (troops <= 0) continue;
+    const gold = strategyEngine.calculateReplenishGold(troops, content, isEmergency);
+    items.push({ officerId: officer.officerId, officerName: officer.name, troops, gold });
+    remainingGold -= gold;
+    totalTroops += troops;
+    totalGold += gold;
   }
 
   return {

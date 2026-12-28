@@ -5,6 +5,8 @@ import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { showQuickNotice } from './quick-notice.ts';
+import { saveQuickly } from './quick-save.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
 import {
   createBattleSession,
@@ -59,6 +61,7 @@ export type CampaignFlowOptions = {
   scheduler: BattleScheduler;
   onSceneChange: (scene: MusicScene) => void;
   onSounds?: ((cues: SoundCue[]) => void) | undefined;
+  onQuickLoad: () => void;
   onReturnToTitle: () => void;
 };
 
@@ -66,6 +69,7 @@ export type CampaignFlow = {
   startNewCampaign(seed: number): void;
   startLoadedCampaign(state: StrategyState, noticeMessage: string | null): void;
   handleKeyDown(event: KeyboardEvent): void;
+  quickSave(): void;
   dispose(): void;
 };
 
@@ -83,6 +87,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     scheduler,
     onSceneChange,
     onSounds,
+    onQuickLoad,
     onReturnToTitle,
   } = options;
   const campaign = content.campaign!;
@@ -109,6 +114,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   let confirmingEndTurn = false;
   let returnFocusKeyAfterOverlay: string | null = null;
   let activeOverlayKind: string | null = null;
+  let wasChoosingDefenders = false;
 
   let activeBattleSequence = 0;
   let defaultFormation: FormationState | null = null;
@@ -162,6 +168,11 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     },
     onRequestRender: () => renderCurrentView(),
   });
+
+  function quickSave(): void {
+    const { isSaved, message } = saveQuickly(saveStore, session.getSnapshot().state, content);
+    showQuickNotice(message, !isSaved);
+  }
 
   function disposeBattleSession(): void {
     if (activeBattleSession !== null) {
@@ -554,6 +565,8 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       onOpenLoadDialog() {
         saveDialogController.open('load');
       },
+      onQuickSave: quickSave,
+      onQuickLoad,
       onOpenItemsDialog: () => adventureController.openModal('items'),
       onOpenShopDialog: () => adventureController.openModal('shop'),
       onOpenGalleryDialog: () => adventureController.openModal('gallery'),
@@ -622,6 +635,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
             selectedDefenderIds = [...selectedDefenderIds, officerId];
           }
           renderCurrentView();
+        },
+        onReplenishDefenders() {
+          session.submitReplenishAll(session.getSnapshot().commandSequence, selectedDefenderIds);
         },
         onConfirmDefend() {
           const chosen = [...selectedDefenderIds];
@@ -785,19 +801,22 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   }
 
   function handleSessionChange(snapshot: StrategySessionSnapshot): void {
-    if (snapshot.state.phase === 'choosing-defenders') {
+    const isChoosingDefenders = snapshot.state.phase === 'choosing-defenders';
+    if (isChoosingDefenders && !wasChoosingDefenders) {
       const choices = strategyEngine.listDefenderChoices(
         snapshot.state,
         campaign.scenario.playerFactionId,
       );
-      const freshIds = choices
+      const readyChoices = choices.filter((choice) => !choice.needsTroops);
+      const freshIds = readyChoices
         .filter((choice) => !choice.isTired)
         .map((choice) => choice.officerId);
       const initialIds =
-        freshIds.length > 0 ? freshIds : choices.map((choice) => choice.officerId);
+        freshIds.length > 0 ? freshIds : readyChoices.map((choice) => choice.officerId);
       selectedDefenderIds = initialIds.slice(0, content.battleSettings.maximumUnitsPerSide);
       confirmingAbandon = false;
     }
+    wasChoosingDefenders = isChoosingDefenders;
     renderCurrentView();
   }
 
@@ -837,6 +856,8 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       adventureController.clearDelegatedSettlement();
       session.loadCampaignState(state, noticeMessage);
     },
+
+    quickSave,
 
     handleKeyDown(event: KeyboardEvent): void {
       if (disposed) return;

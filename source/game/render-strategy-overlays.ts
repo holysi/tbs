@@ -12,7 +12,7 @@ import {
   type DungeonResultSummary,
 } from './duel-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
-import { calculateCombinedStrength, calculateOfficerStrength } from './strategy-formatters.ts';
+import { calculateCombinedStrength, calculateOfficerStrength, planReplenishAll } from './strategy-formatters.ts';
 
 export type DialogueOverlayOptions = {
   content: GameContent;
@@ -37,6 +37,7 @@ export type DefenderChoiceOverlayOptions = {
   confirmingAbandon: boolean;
   errorMessage: string | null;
   onToggleDefender: (officerId: string) => void;
+  onReplenishDefenders: () => void;
   onConfirmDefend: () => void;
   onRequestAbandon: () => void;
   onCancelAbandon: () => void;
@@ -168,6 +169,42 @@ export function createEnemySummaryOverlay(options: EnemySummaryOverlayOptions): 
   dialog.append(actions);
   backdrop.append(dialog);
   return backdrop;
+}
+
+function createEmergencyReplenishBox(options: DefenderChoiceOverlayOptions): HTMLElement {
+  const { content, state, strategyEngine, selectedDefenderIds, onReplenishDefenders } = options;
+  const { scenario, settings } = content.campaign!;
+  const plan = planReplenishAll(state, content, strategyEngine, selectedDefenderIds);
+  const gold = state.factions.find((entry) => entry.factionId === scenario.playerFactionId)?.gold ?? 0;
+  const box = createElement('div', 'emergency-replenish-box');
+  let message = `已選武將缺 ${formatInteger(plan.missingTotalTroops)} 人。`;
+  if (selectedDefenderIds.length === 0) message = '請先選擇防守武將。';
+  else if (plan.missingTotalTroops === 0) message = '已選武將兵力已滿，不需要補兵。';
+  else if (plan.items.length === 0) message += '金錢不足，無法補兵。';
+  else if (plan.isPartial) message += `金錢有限，只能補 ${formatInteger(plan.totalTroops)} 人。`;
+  const text = createElement('div', 'emergency-replenish-text');
+  text.append(
+    createElement(
+      'strong',
+      '',
+      `緊急補充兵員（費用是平時的 ${settings.emergencyReplenishPriceMultiplier} 倍，持有 ${formatInteger(gold)} 金）`,
+    ),
+    createElement('span', '', message),
+  );
+  box.append(
+    text,
+    createButton({
+      className: 'secondary-button',
+      text:
+        plan.items.length === 0
+          ? '緊急補兵'
+          : `緊急補兵 +${formatInteger(plan.totalTroops)} 人／${formatInteger(plan.totalGold)} 金`,
+      disabled: plan.items.length === 0,
+      focusKey: 'defender-replenish',
+      onClick: onReplenishDefenders,
+    }),
+  );
+  return box;
 }
 
 export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOptions): HTMLElement {
@@ -331,6 +368,9 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
     if (choice.isTired) {
       nameRow.append(createElement('span', 'tired-badge', '疲勞'));
     }
+    if (choice.needsTroops) {
+      nameRow.append(createElement('span', 'tired-badge', '需補兵才能出戰'));
+    }
     details.append(
       nameRow,
       createElement(
@@ -351,6 +391,7 @@ export function createDefenderChoiceOverlay(options: DefenderChoiceOverlayOption
     pickerList.append(optionButton);
   }
   dialog.append(pickerList);
+  dialog.append(createEmergencyReplenishBox(options));
 
   const check = strategyEngine.checkCommand(
     state,

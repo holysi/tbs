@@ -504,6 +504,16 @@ export const strategySettingFields: readonly SettingFieldDefinition[] = [
     step: 1,
   },
   {
+    path: 'emergencyReplenishPriceMultiplier',
+    label: '緊急補兵費用倍率',
+    unit: '倍',
+    description: '領國被攻打時臨時補兵的費用，是平時補兵費用的幾倍。',
+    rangeText: '1 以上',
+    kind: 'decimal',
+    minimum: 1,
+    step: 0.1,
+  },
+  {
     path: 'constructionGold',
     label: '建設費用',
     unit: '金',

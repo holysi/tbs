@@ -55,7 +55,7 @@ function setup() {
 test('欄位順序、摘要、完整狀態、備註上限、匯出匯入及刪除', () => {
   const { store } = setup();
   assert.deepEqual(store.listSlots(content!).map(entry => entry.slotId),
-    ['automatic', ...Array.from({ length: 10 }, (_, index) => 'manual-' + (index + 1))]);
+    ['automatic', 'quick', ...Array.from({ length: 10 }, (_, index) => 'manual-' + (index + 1))]);
   const loaded = store.load(slot, content!);
   assert.ok(loaded.isLoaded && !loaded.isBackup);
   assert.deepEqual(loaded.state, state);
@@ -68,7 +68,7 @@ test('欄位順序、摘要、完整狀態、備註上限、匯出匯入及刪�
   const saved = store.save(slot, state, '字'.repeat(61), content!);
   assert.ok(saved.isSaved && saved.summary.note.length === 60);
   store.remove(slot);
-  assert.equal(store.listSlots(content!)[1]?.status, 'empty');
+  assert.equal(store.listSlots(content!).find(entry => entry.slotId === slot)?.status, 'empty');
   assert.equal(store.save('manual-11', state, '', content!).isSaved, false);
 });
 
@@ -141,7 +141,7 @@ test('正式檔損壞後再次寫入失敗時仍保留可讀的備份', () => {
   files.set(key + '-backup', 'null');
   const damaged = store.load(slot, content!);
   assert.ok(!damaged.isLoaded && damaged.reason.includes('JSON'));
-  assert.equal(store.listSlots(content!)[1]?.status, 'damaged');
+  assert.equal(store.listSlots(content!).find(entry => entry.slotId === slot)?.status, 'damaged');
 });
 
 test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () => {
@@ -313,6 +313,7 @@ test('第五版保留佔位武將參戰，第六版重讀後可玩到結局', ()
   assert.ok(officers.every(entry => !entry.isAnonymous));
   const enemy = officers.find(entry => entry.factionId === 'azai')!;
   for (const entry of officers) if (entry.factionId === 'azai') entry.troops = 0;
+  data.state.factions.find((entry: { factionId: string }) => entry.factionId === 'azai').gold = 0;
   officers.push({ ...enemy, officerId: 'old-general', isAnonymous: true, troops: 888, troopLimit: 888 });
   const free = officers.find(entry => entry.status === 'free')!;
   const limit = free.troopLimit;
