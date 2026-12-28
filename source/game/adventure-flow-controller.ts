@@ -1,5 +1,5 @@
 import type { SoundCue } from '../contracts/sound.ts';
-import type { ContentProblem, GameContent } from '../contracts/content.ts';
+import type { GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
 import { describeError } from './describe-error.ts';
@@ -31,8 +31,10 @@ import {
   createStoryOverlay,
 } from './render-story-gallery-overlays.ts';
 import { createDungeonSettlementOverlay } from './render-strategy-overlays.ts';
+import type { ScreenOverlay } from './screen-overlay.ts';
 import { getCurrentStoryView } from './story-queue.ts';
 import type { StrategySession, StrategySessionSnapshot } from './strategy-session.ts';
+import type { ViewPreferences } from './view-preferences.ts';
 
 export type AdventureModalKind = 'items' | 'shop' | 'gallery';
 
@@ -44,20 +46,10 @@ export type AdventureFlowControllerOptions = {
   dungeonEngine: DungeonEngine;
   duelEngine: DuelEngine;
   session: StrategySession;
-  problems: ContentProblem[];
   scheduler: BattleScheduler;
-  getProblemsExpanded: () => boolean;
-  onToggleProblems: () => void;
-  getPreferredEnemyDelay: () => number;
-  setPreferredEnemyDelay: (delayMilliseconds: number) => void;
+  preferences: ViewPreferences;
   onRequestRender: () => void;
   onSounds?: ((cues: SoundCue[]) => void) | undefined;
-};
-
-export type AdventureOverlayResult = {
-  overlayKind: string;
-  element: HTMLElement;
-  preferredFocusKey?: string | undefined;
 };
 
 export type AdventureFlowController = {
@@ -67,9 +59,9 @@ export type AdventureFlowController = {
   openModal(kind: AdventureModalKind, preselectedOfficerId?: string): void;
   closeModal(): void;
   hasActiveModal(): boolean;
-  createSettlementOverlayIfActive(): AdventureOverlayResult | null;
-  createModalOverlay(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null;
-  createStoryOverlayIfActive(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null;
+  createSettlementOverlayIfActive(): ScreenOverlay | null;
+  createModalOverlay(snapshot: StrategySessionSnapshot): ScreenOverlay | null;
+  createStoryOverlayIfActive(snapshot: StrategySessionSnapshot): ScreenOverlay | null;
   renderDungeonPhase(snapshot: StrategySessionSnapshot): void;
   resetDungeonState(): void;
   clearDelegatedSettlement(): void;
@@ -88,12 +80,8 @@ export function createAdventureFlowController(
     dungeonEngine,
     duelEngine,
     session,
-    problems,
     scheduler,
-    getProblemsExpanded,
-    onToggleProblems,
-    getPreferredEnemyDelay,
-    setPreferredEnemyDelay,
+    preferences,
     onRequestRender,
     onSounds,
   } = options;
@@ -128,6 +116,10 @@ export function createAdventureFlowController(
   let pendingDelegation = false;
   let delegatedSettlement: { summary: DungeonResultSummary; logLines: string[] } | null = null;
 
+  function toggleProblems(): void {
+    preferences.areProblemsExpanded = !preferences.areProblemsExpanded;
+  }
+
   function disposeDungeonSession(): void {
     if (activeDungeonSession !== null) {
       activeDungeonSession.dispose();
@@ -150,17 +142,17 @@ export function createAdventureFlowController(
     if (disposed) return;
     const strategySnapshot = session.getSnapshot();
     const focusKey = captureFocusKey(gameArea);
-    setPreferredEnemyDelay(dungeonSnapshot.enemyDelayMilliseconds);
+    preferences.enemyDelayMilliseconds = dungeonSnapshot.enemyDelayMilliseconds;
 
     if (dungeonSnapshot.state.phase === 'duel' && dungeonSnapshot.state.duel !== null) {
       renderDuelScreen(gameArea, {
         content,
         contentAddress,
         snapshot: dungeonSnapshot,
-        problems,
-        problemsExpanded: getProblemsExpanded(),
+        problems: preferences.problems,
+        problemsExpanded: preferences.areProblemsExpanded,
         onToggleProblems() {
-          onToggleProblems();
+          toggleProblems();
           if (activeDungeonSession !== null) {
             renderActiveDungeonSnapshot(activeDungeonSession.getSnapshot());
           }
@@ -225,10 +217,10 @@ export function createAdventureFlowController(
       strategyState: strategySnapshot.state,
       finishStep,
       snapshot: dungeonSnapshot,
-      problems,
-      problemsExpanded: getProblemsExpanded(),
+      problems: preferences.problems,
+      problemsExpanded: preferences.areProblemsExpanded,
       onToggleProblems() {
-        onToggleProblems();
+        toggleProblems();
         if (activeDungeonSession !== null) {
           renderActiveDungeonSnapshot(activeDungeonSession.getSnapshot());
         }
@@ -282,7 +274,7 @@ export function createAdventureFlowController(
       content,
       setup,
       scheduler,
-      initialEnemyDelayMilliseconds: getPreferredEnemyDelay(),
+      initialEnemyDelayMilliseconds: preferences.enemyDelayMilliseconds,
       onChange(dungeonSnapshot) {
         renderActiveDungeonSnapshot(dungeonSnapshot);
       },
@@ -323,16 +315,16 @@ export function createAdventureFlowController(
       logEntries: [],
       feedbackItems: [],
       effectItems: [],
-      enemyDelayMilliseconds: getPreferredEnemyDelay(),
+      enemyDelayMilliseconds: preferences.enemyDelayMilliseconds,
     };
     renderDungeonScreen(gameArea, {
       content,
       contentAddress,
       strategyState: snapshot.state,
       snapshot: emptySnapshot,
-      problems,
-      problemsExpanded: getProblemsExpanded(),
-      onToggleProblems,
+      problems: preferences.problems,
+      problemsExpanded: preferences.areProblemsExpanded,
+      onToggleProblems: toggleProblems,
       onToggleEnemySpeed() {},
       onEnterRoom() {},
       onGoDeeper() {},
@@ -551,7 +543,7 @@ export function createAdventureFlowController(
       return activeModal !== null;
     },
 
-    createSettlementOverlayIfActive(): AdventureOverlayResult | null {
+    createSettlementOverlayIfActive(): ScreenOverlay | null {
       if (delegatedSettlement === null) return null;
       const currentSettlement = delegatedSettlement;
       const element = createDungeonSettlementOverlay({
@@ -569,7 +561,7 @@ export function createAdventureFlowController(
       };
     },
 
-    createModalOverlay(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null {
+    createModalOverlay(snapshot: StrategySessionSnapshot): ScreenOverlay | null {
       if (activeModal === null || content.adventure === null) return null;
 
       if (activeModal === 'items') {
@@ -744,7 +736,7 @@ export function createAdventureFlowController(
       };
     },
 
-    createStoryOverlayIfActive(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null {
+    createStoryOverlayIfActive(snapshot: StrategySessionSnapshot): ScreenOverlay | null {
       const storyView = getCurrentStoryView(snapshot.storyQueue);
       if (storyView === null) return null;
       const element = createStoryOverlay({
