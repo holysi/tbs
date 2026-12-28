@@ -105,6 +105,10 @@ export class FakeElement {
     this.classList = new FakeClassList(this);
   }
 
+  get firstElementChild(): FakeElement | null {
+    return this.children[0] ?? null;
+  }
+
   get textContent(): string {
     if (this.children.length === 0) return this.ownText;
     return this.ownText + this.children.map((child) => child.textContent).join('');
