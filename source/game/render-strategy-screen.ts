@@ -566,7 +566,7 @@ function buildProvinceDetailPanel(
     return container;
   }
 
-  const actionSection = createElement('div', 'action-card');
+  const actionSection = createElement('div', 'action-card attack-card');
   actionSection.append(createElement('h3', 'action-card-title', `進攻「${province.name}」`));
 
   const availableIds = strategyEngine.listAvailableOfficerIds(state, scenario.playerFactionId);

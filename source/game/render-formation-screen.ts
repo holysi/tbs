@@ -95,12 +95,19 @@ function buildFormationUnitBody(
   details.append(header);
 
   if (abilities !== undefined) {
-    const troopsRow = createElement(
-      'div',
-      'formation-meta-line',
-      `兵力 ${formatInteger(unit.troops)}｜攻${abilities.attack} 防${abilities.defense} 知${abilities.intellect} 速${abilities.speed}${character === undefined ? '' : ` 統御${character.leadership}`}`,
+    const leadershipText = character === undefined ? '' : `｜統御${character.leadership}`;
+    details.append(
+      createElement(
+        'div',
+        'formation-meta-line',
+        `兵力 ${formatInteger(unit.troops)}${leadershipText}`,
+      ),
+      createElement(
+        'div',
+        'formation-meta-line',
+        `攻${abilities.attack} 防${abilities.defense} 知${abilities.intellect} 速${abilities.speed}`,
+      ),
     );
-    details.append(troopsRow);
   }
 
   const traitParts: string[] = [];
