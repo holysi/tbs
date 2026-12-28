@@ -25,7 +25,9 @@
 
 ### 迷宮經驗值
 
-- 每次迷宮結算，參加的武將都得到經驗值：`cleared` 是 `dungeonClearExperience`，`left` 和 `defeated` 是 `dungeonAttemptExperience`。一個房間都沒有完成就離開時沒有經驗值，也沒有熟悉度。判斷方式：`floorIndex` 是 0 且 `result` 是 `left` 且目前樓層沒有完成的房間。
+- 迷宮經驗值只看打敗的敵人。每名敵人給「體力 × 攻擊 ÷ `dungeonStrengthPerExperience`」，四捨五入，至少 1。參加的武將各得到總和，倒下的也一樣，不平分。
+- 通關、離開和戰敗都用同一套算法。戰敗的那一場中已經倒下的敵人也算。寶物和休息房間沒有經驗值。
+- `DungeonRunState.defeatedEnemyIds` 記錄打敗的敵人，每場個人戰結束時更新，結算時一次發給。
 - `cleared` 時參加的武將各加 `dungeonFamiliarity` 熟悉度。
 - 首次通關直接升 1 級的規則保留，先升級再給經驗值。
 
@@ -51,7 +53,7 @@
 ### 內容檢查
 
 - `personalSkills` 可以是空的，最多三個。技能不存在或重複時略過並回報，第四個以後也略過。`familiarity` 是 0 以上的整數。
-- `civilExperience`、`trainingGold`、`trainingExperience`、`dungeonClearExperience`、`dungeonAttemptExperience`、`dungeonFamiliarity` 是 0 以上的整數，`delegationRetreatHealthShare` 是 0 到 1。
+- `civilExperience`、`trainingGold`、`trainingExperience`、`dungeonFamiliarity` 是 0 以上的整數，`dungeonStrengthPerExperience` 是 1 以上的整數，`delegationRetreatHealthShare` 是 0 到 1。
 - 編輯器的刪除保護要能找到 `personalSkills` 裡的引用。
 
 ### 存檔

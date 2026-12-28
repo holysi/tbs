@@ -1,3 +1,4 @@
+import { calculateDefeatExperience } from '../../source/rules/dungeon/enemies.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyEvent } from '../../source/contracts/strategy.ts';
@@ -575,7 +576,7 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
       inventory: [{ itemId: 'healing-salve', count: 3 }],
       officers: initial.officers.map((entry) =>
         entry.officerId === 'oda-nobunaga'
-          ? { ...entry, level: 4, experience: 60 }
+          ? { ...entry, level: 4, experience: 90 }
           : entry.officerId === 'kinoshita-hideyoshi'
             ? { ...entry, level: 4, experience: 50, familiarity: 28 }
             : entry,
@@ -633,7 +634,12 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
     assert.equal(settlementDialog.textContent.includes('戰利品'), true);
     assert.equal(settlementDialog.textContent.includes('消耗') || settlementDialog.textContent.includes('道具'), true);
     assert.equal(settlementDialog.textContent.includes('織田信長'), true);
-    assert.equal(settlementDialog.textContent.includes('經驗 +60'), true);
+    const enemyIds = content.adventure!.dungeons[0]!.floors.flatMap((floor) =>
+      floor.rooms.flatMap((room) => ('enemyIds' in room ? room.enemyIds : [])),
+    );
+    const expectedExperience = calculateDefeatExperience(enemyIds, content);
+    assert.equal(settlementDialog.textContent.includes(`打敗 ${enemyIds.length} 名敵人`), true);
+    assert.equal(settlementDialog.textContent.includes(`經驗 +${expectedExperience}`), true);
     assert.equal(settlementDialog.textContent.includes('等級 4 → 5'), true);
     assert.equal(settlementDialog.textContent.includes('熟悉度 +5'), true);
 
@@ -667,7 +673,7 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
       finishStep,
       false,
     );
-    assert.equal(summary.officerGrowths[0]?.experienceGained, 60);
+    assert.equal(summary.officerGrowths[0]?.experienceGained, expectedExperience);
     assert.equal(summary.officerGrowths[0]?.nextLevel, 5);
 
     renderDungeonScreen(dom.root as unknown as HTMLElement, {
@@ -702,7 +708,7 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
       onLeaveDungeon() {},
       onReturnToMap() {},
     });
-    assert.equal(dom.root.textContent.includes('經驗 +60'), true);
+    assert.equal(dom.root.textContent.includes(`經驗 +${expectedExperience}`), true);
     assert.equal(dom.root.textContent.includes('等級 4 → 5'), true);
   } finally {
     dom.restore();

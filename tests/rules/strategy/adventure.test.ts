@@ -39,20 +39,27 @@ test('探索、零兵力入迷宮、戰敗耗藥及首次通關', () => {
   assert.deepEqual(setup.healingItems, found.inventory);
   assert.equal(setup.fighters[0]?.health, 120);
   const run: DungeonRunState = { ...setup, randomState: setup.seed, phase: 'finished', result: 'defeated',
-    usedItems: setup.healingItems, floorIndex: 0, roomIndex: null, loot: [], duel: null };
+    usedItems: setup.healingItems, floorIndex: 0, roomIndex: null, loot: [], defeatedEnemyIds: [], duel: null };
   for (const invalid of [{ phase: 'duel' as const }, { result: null }, { dungeonId: 'missing' },
     { fighters: [] }, { usedItems: [...run.usedItems, ...run.usedItems] }]) {
     assert.throws(() => engine.finishDungeon(pending, { ...run, ...invalid }, content));
   }
   assert.deepEqual(engine.finishDungeon(pending, run, content).state.inventory, []);
-  const experience = (result: DungeonRunState['result'], roomIndex: number | null) =>
-    engine.finishDungeon(pending, { ...run, result, roomIndex }, content).state.officers[0]!.experience;
+  const enemies = content.adventure!.duelEnemies;
+  const reward = (ids: string[]) => ids.reduce((sum, id) => {
+    const { health, attack } = enemies.find(entry => entry.id === id)!;
+    return sum + Math.max(1, Math.round(health * attack / content.adventure!.settings.dungeonStrengthPerExperience));
+  }, 0);
+  const experience = (result: DungeonRunState['result'], defeatedEnemyIds: string[]) =>
+    engine.finishDungeon(pending, { ...run, result, defeatedEnemyIds }, content).state.officers[0]!.experience;
   const before = pending.officers[0]!.experience;
-  assert.equal(experience('left', null), before);
-  for (const result of ['left','defeated'] as const) {
-    assert.equal(experience(result, 0), before + content.adventure!.settings.dungeonAttemptExperience);
+  const weak = enemies[0]!.id;
+  for (const result of ['left','defeated','cleared'] as const) {
+    assert.equal(experience(result, []), before);
+    assert.equal(experience(result, [weak]), before + reward([weak]));
+    assert.equal(experience(result, [weak, weak]), before + 2 * reward([weak]));
   }
-  assert.equal(experience('cleared', 0), before + content.adventure!.settings.dungeonClearExperience);
+  assert.throws(() => experience('left', ['missing']));
   run.result = 'cleared';
   run.loot = [{ itemId: 'spirit-stone', count: 3 }];
   const cleared = engine.finishDungeon(pending, run, content).state;
@@ -252,7 +259,7 @@ test('選項觸發後續事件、對話背景與道具獎勵，使用道具和�
   pending.officers[1]!.familiarity = 60;
   const setup = engine.createDungeonSetup(pending, content);
   const result = engine.finishDungeon(pending, { ...setup, randomState: setup.seed, phase: 'finished', result: 'left',
-    usedItems: [], floorIndex: 0, roomIndex: null, loot: [], duel: null }, content);
+    usedItems: [], floorIndex: 0, roomIndex: null, loot: [], defeatedEnemyIds: [], duel: null }, content);
   assert.ok(result.state.finishedEventIds.includes('hideyoshi-trust'));
   assert.deepEqual(result.state.clearedDungeonIds, []);
 });
@@ -344,7 +351,7 @@ test('委任和手動走同一路線的結算、經驗與行動點數相同', ()
   const finished = engine.finishDungeon(pending, automatic.state, data);
   assert.deepEqual(finished, engine.finishDungeon(pending, manual.state, data));
   assert.equal(finished.state.actionPoints, state.actionPoints - 1);
-  assert.equal(finished.state.officers[0]!.experience, data.adventure!.settings.dungeonClearExperience);
+  assert.equal(finished.state.officers[0]!.experience, 0);
   assert.deepEqual(finished.state.inventory, [{ itemId: 'spirit-stone', count: 1 }]);
 });
 

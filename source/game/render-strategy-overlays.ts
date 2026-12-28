@@ -7,6 +7,7 @@ import {
 } from './battle-formatters.ts';
 import type { ActiveDialogueView } from './dialogue-state.ts';
 import {
+  describeDefeatedEnemies,
   formatDungeonGrowthText,
   type DungeonResultSummary,
 } from './duel-formatters.ts';
@@ -585,6 +586,13 @@ export function createDungeonSettlementOverlay(
   const growthBox = createElement('div', 'settlement-card');
   growthBox.append(createElement('h3', 'section-subheading', '武將經驗、升級與熟悉度'));
   const growthList = createElement('ul', 'result-unit-list');
+  growthList.append(
+    createElement(
+      'li',
+      'result-unit-item',
+      describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience),
+    ),
+  );
   for (const growth of summary.officerGrowths) {
     growthList.append(
       createElement(
