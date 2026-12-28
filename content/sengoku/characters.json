@@ -1400,5 +1400,375 @@
     ],
     "leadership": 6,
     "portrait": "characters/hosokawa-fujitaka/portrait-normal.png"
+  },
+  {
+    "id": "shibata-katsuie",
+    "name": "柴田勝家",
+    "factionId": "wandering",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 8,
+      "defense": 7,
+      "intellect": 3,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 3,
+      "negotiation": 3,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 9,
+    "portrait": "characters/shibata-katsuie/portrait-normal.png"
+  },
+  {
+    "id": "murai-sadakatsu",
+    "name": "村井貞勝",
+    "factionId": "wandering",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 1,
+      "defense": 4,
+      "intellect": 8,
+      "speed": 3
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 8,
+      "construction": 8
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "prayer-of-healing",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 4,
+    "portrait": "characters/murai-sadakatsu/portrait-normal.png"
+  },
+  {
+    "id": "mori-yoshinari",
+    "name": "森可成",
+    "factionId": "wandering",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 7,
+      "defense": 6,
+      "intellect": 4,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 4,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/mori-yoshinari/portrait-normal.png"
+  },
+  {
+    "id": "hori-hidemasa",
+    "name": "堀秀政",
+    "factionId": "wandering",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 5,
+      "intellect": 7,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 7,
+      "construction": 7
+    },
+    "growthAbilities": [
+      "intellect",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/hori-hidemasa/portrait-normal.png"
+  },
+  {
+    "id": "sengoku-hidehisa",
+    "name": "仙石秀久",
+    "factionId": "wandering",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 3,
+      "speed": 7
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 4,
+      "construction": 3
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "wild-swing",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 5,
+    "portrait": "characters/sengoku-hidehisa/portrait-normal.png"
+  },
+  {
+    "id": "ishikawa-kazumasa",
+    "name": "石川數正",
+    "factionId": "wandering",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 5,
+      "defense": 5,
+      "intellect": 7,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 8,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/ishikawa-kazumasa/portrait-normal.png"
+  },
+  {
+    "id": "torii-mototada",
+    "name": "鳥居元忠",
+    "factionId": "wandering",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 7,
+      "intellect": 4,
+      "speed": 3
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 4,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "defense",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/torii-mototada/portrait-normal.png"
+  },
+  {
+    "id": "isono-kazumasa",
+    "name": "磯野員昌",
+    "factionId": "wandering",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 8,
+      "defense": 5,
+      "intellect": 3,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 3,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/isono-kazumasa/portrait-normal.png"
+  },
+  {
+    "id": "imagawa-ujizane",
+    "name": "今川氏真",
+    "factionId": "wandering",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 2,
+      "defense": 2,
+      "intellect": 7,
+      "speed": 7
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 7,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 3,
+    "portrait": "characters/imagawa-ujizane/portrait-normal.png"
+  },
+  {
+    "id": "yamada-nagamasa",
+    "name": "山田長政",
+    "factionId": "wandering",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 7,
+      "defense": 4,
+      "intellect": 5,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 9,
+      "negotiation": 6,
+      "construction": 3
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/yamada-nagamasa/portrait-normal.png"
   }
 ]

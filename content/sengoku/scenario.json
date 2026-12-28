@@ -130,19 +130,26 @@
         "provinceId": "owari",
         "characterIds": [
           "ikeda-tsuneoki",
-          "hachisuka-koroku"
+          "hachisuka-koroku",
+          "shibata-katsuie",
+          "murai-sadakatsu"
         ]
       },
       {
         "provinceId": "mino",
         "characterIds": [
-          "takenaka-hanbei"
+          "takenaka-hanbei",
+          "mori-yoshinari",
+          "hori-hidemasa",
+          "sengoku-hidehisa"
         ]
       },
       {
         "provinceId": "mikawa",
         "characterIds": [
-          "honda-tadakatsu"
+          "honda-tadakatsu",
+          "ishikawa-kazumasa",
+          "torii-mototada"
         ]
       },
       {
@@ -150,13 +157,16 @@
         "characterIds": [
           "ishida-mitsunari",
           "otani-yoshitsugu",
-          "gamo-ujisato"
+          "gamo-ujisato",
+          "isono-kazumasa"
         ]
       },
       {
         "provinceId": "suruga",
         "characterIds": [
-          "ii-naotora"
+          "ii-naotora",
+          "imagawa-ujizane",
+          "yamada-nagamasa"
         ]
       }
     ],

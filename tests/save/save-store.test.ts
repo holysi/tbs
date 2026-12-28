@@ -357,8 +357,7 @@ test('舊存檔補上新加入的武將，但不補回已滅亡勢力的武將',
     delete data.checksum;
     data.formatVersion = formatVersion;
     delete data.state.scoutedProvinces;
-    const { settled } = content!.campaign!.scenario.talentPools;
-    const free = settled.flatMap(group => group.characterIds)[0]!;
+    const free: string = content!.campaign!.scenario.talentPools.settled[0]!.characterIds[0]!;
     const defeated = data.state.factions.find((entry: { factionId: string }) => entry.factionId === 'azai');
     defeated.isDefeated = true;
     data.state.officers = data.state.officers.filter((entry: { officerId: string }) =>
