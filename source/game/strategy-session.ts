@@ -9,6 +9,7 @@ import type {
   StrategyState,
   StrategyStep,
 } from '../contracts/strategy.ts';
+import { describeError } from './describe-error.ts';
 import { type DialogueQueue } from './dialogue-state.ts';
 import {
   advanceStoryQueue,
@@ -78,13 +79,6 @@ export type StrategySession = {
   setNotice(message: string | null): void;
   setError(message: string | null): void;
 };
-
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== '') {
-    return error.message;
-  }
-  return '發生未預期的戰略規則錯誤';
-}
 
 function createEmptyState(content: GameContent): StrategyState {
   return {
@@ -179,7 +173,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         noticeMessage = `自動存檔失敗：${result.reason}`;
       }
     } catch (error) {
-      noticeMessage = `自動存檔失敗：${describeError(error)}`;
+      noticeMessage = `自動存檔失敗：${describeError(error, '發生未預期的戰略規則錯誤')}`;
     }
   }
 
@@ -267,7 +261,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         emitChange();
         return true;
       } catch (error) {
-        errorMessage = `無法開始新局：${describeError(error)}`;
+        errorMessage = `無法開始新局：${describeError(error, '發生未預期的戰略規則錯誤')}`;
         emitChange();
         return false;
       } finally {
@@ -328,7 +322,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
           collectingEnemySummary = false;
           pendingEnemyLines = [];
         }
-        errorMessage = describeError(error);
+        errorMessage = describeError(error, '發生未預期的戰略規則錯誤');
         emitChange();
         return false;
       } finally {
@@ -372,7 +366,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         emitChange();
         return true;
       } catch (error) {
-        errorMessage = describeError(error);
+        errorMessage = describeError(error, '發生未預期的戰略規則錯誤');
         emitChange();
         return false;
       } finally {
@@ -399,7 +393,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         return true;
       } catch (error) {
         completedBattleSequence = expectedBattleSequence - 1;
-        errorMessage = `合戰結算失敗：${describeError(error)}`;
+        errorMessage = `合戰結算失敗：${describeError(error, '發生未預期的戰略規則錯誤')}`;
         emitChange();
         return false;
       } finally {
@@ -429,7 +423,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       } catch (error) {
         completedDungeonSequence = expectedDungeonSequence - 1;
         lastDungeonFinishStep = null;
-        errorMessage = `迷宮結算失敗：${describeError(error)}`;
+        errorMessage = `迷宮結算失敗：${describeError(error, '發生未預期的戰略規則錯誤')}`;
         emitChange();
         return false;
       } finally {
@@ -469,7 +463,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         emitChange();
         return true;
       } catch (error) {
-        errorMessage = `記錄劇情選項失敗：${describeError(error)}`;
+        errorMessage = `記錄劇情選項失敗：${describeError(error, '發生未預期的戰略規則錯誤')}`;
         emitChange();
         return false;
       } finally {

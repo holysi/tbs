@@ -9,17 +9,12 @@ import type {
 import type { GameContent } from '../contracts/content.ts';
 import type { SoundCue } from '../contracts/sound.ts';
 import {
-  findImpactMilliseconds,
-  findLastImpact,
-  findResultDelayMilliseconds,
-  scheduleHits,
-} from './action-timing.ts';
-import { createEffectItems, createSoundCues, describeBattleHits, type EffectItem } from './battle-effects.ts';
-import {
-  extractBattleFeedback,
-  feedbackDurationMilliseconds,
-  type UnitFeedbackItem,
-} from './battle-feedback.ts';
+  createActionPlayback,
+  fastEnemyDelayMilliseconds,
+  type BattleScheduler,
+} from './action-playback.ts';
+import { describeBattleHits, type EffectItem } from './battle-effects.ts';
+import { extractBattleFeedback, type UnitFeedbackItem } from './battle-feedback.ts';
 import { formatBattleEvent } from './battle-formatters.ts';
 import {
   buildTargetOptions,
@@ -28,6 +23,7 @@ import {
   type TargetCommandKind,
   type TargetOption,
 } from './battle-targeting.ts';
+import { describeError } from './describe-error.ts';
 import {
   describeTacticShow,
   fastTacticShowMilliseconds,
@@ -35,14 +31,6 @@ import {
   type TacticShow,
 } from './tactic-show.ts';
 import { describeUnitMotions, type UnitMotionItem } from './unit-motions.ts';
-
-export const normalEnemyDelayMilliseconds = 700;
-export const fastEnemyDelayMilliseconds = 200;
-
-export type BattleScheduler = {
-  schedule(callback: () => void, delayMilliseconds: number): number;
-  cancel(handle: number): void;
-};
 
 export type BattleLogEntry = {
   id: number;
@@ -103,13 +91,6 @@ export type BattleSession = {
 
 let nextBattleSessionId = 1;
 
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.message.trim() !== '') {
-    return error.message;
-  }
-  return '發生未預期的規則錯誤';
-}
-
 export function createBattleSession(options: BattleSessionOptions): BattleSession {
   const { battleEngine, content, setup, scheduler, onChange, onSounds } = options;
   const playerSide: BattleSide = options.playerSide ?? 'attacker';
@@ -124,23 +105,18 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   let interaction: BattleInteractionState = { phase: 'busy' };
   let turnSequence = 0;
   let nextLogId = 1;
-  let nextFeedbackId = 1;
-  let nextEffectId = 1;
   let logEntries: BattleLogEntry[] = [];
-  let activeFeedback: UnitFeedbackItem[] = [];
-  let activeEffects: EffectItem[] = [];
-  let nextMotionId = 1;
-  let activeMotions: UnitMotionItem[] = [];
   let nextTacticShowId = 1;
   let tacticShow: TacticShow | null = null;
   let finishTacticShow: (() => void) | null = null;
-  let enemyDelayMilliseconds =
-    options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
-      ? fastEnemyDelayMilliseconds
-      : normalEnemyDelayMilliseconds;
-  let pendingTimerHandle: number | null = null;
-  const feedbackTimerHandles = new Set<number>();
   let disposed = false;
+  const playback = createActionPlayback<UnitFeedbackItem, UnitMotionItem>({
+    scheduler,
+    soundHits: content.soundHits,
+    initialEnemyDelayMilliseconds: options.initialEnemyDelayMilliseconds,
+    onItemsExpired: () => onChange(buildSnapshot()),
+    onSounds,
+  });
 
   let cachedTurnOrder: string[] = [];
   let cachedCommands: BattleCommand[] = [];
@@ -155,39 +131,18 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   };
   let cachedTargets = new Map<string, TargetOption>();
 
-  function cancelPendingTimer(): void {
-    if (pendingTimerHandle !== null) {
-      scheduler.cancel(pendingTimerHandle);
-      pendingTimerHandle = null;
-    }
-  }
-
-  function cancelFeedbackTimers(): void {
-    for (const handle of feedbackTimerHandles) {
-      scheduler.cancel(handle);
-    }
-    feedbackTimerHandles.clear();
-  }
-
-  function clearFeedback(): void {
-    cancelFeedbackTimers();
-    activeFeedback = [];
-    activeEffects = [];
-    activeMotions = [];
-  }
-
   function clearTacticShow(): void {
     tacticShow = null;
     finishTacticShow = null;
   }
 
   function enterError(error: unknown): void {
-    cancelPendingTimer();
-    clearFeedback();
+    playback.cancelNext();
+    playback.clearItems();
     clearTacticShow();
     interaction = {
       phase: 'error',
-      message: `合戰執行發生錯誤：${describeError(error)}`,
+      message: `合戰執行發生錯誤：${describeError(error, '發生未預期的規則錯誤')}`,
     };
     cachedCommands = [];
     cachedTargets = new Map();
@@ -236,11 +191,9 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       availableCommands: { ...cachedSummary },
       targetOptions: new Map(cachedTargets),
       logEntries: [...logEntries],
-      feedbackItems: [...activeFeedback],
-      effectItems: [...activeEffects],
-      motionItems: [...activeMotions],
+      ...playback.getItems(),
       tacticShow,
-      enemyDelayMilliseconds,
+      enemyDelayMilliseconds: playback.getEnemyDelayMilliseconds(),
     };
   }
 
@@ -251,9 +204,6 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   }
 
   function recordEvents(events: BattleEvent[]): void {
-    const hits = scheduleHits(describeBattleHits(events, state.units, content), content.soundHits);
-    const hasFallen = events.some((event) => event.kind === 'routed');
-    onSounds?.(createSoundCues(hits, hasFallen, content.soundHits));
     for (const event of events) {
       const entry: BattleLogEntry = {
         id: nextLogId,
@@ -264,54 +214,19 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     }
   }
 
-  function scheduleFeedback(events: BattleEvent[]): void {
-    const hits = scheduleHits(describeBattleHits(events, state.units, content), content.soundHits);
-    const created = extractBattleFeedback(events, nextFeedbackId).map((item) => ({
-      ...item,
-      delayMilliseconds: findImpactMilliseconds(hits, item.unitId),
-    }));
-    const createdEffects = createEffectItems(hits, nextEffectId);
-    const createdMotions = describeUnitMotions(events, hits, nextMotionId);
-    if (created.length + createdEffects.length + createdMotions.length === 0) return;
-    nextMotionId += createdMotions.length;
-    activeMotions = [...activeMotions, ...createdMotions];
-    nextEffectId += createdEffects.length;
-    activeEffects = [...activeEffects, ...createdEffects];
-    nextFeedbackId += created.length;
-    activeFeedback = [...activeFeedback, ...created];
-    const createdIds = new Set(created.map((item) => item.id));
-    let completed = false;
-    let timerHandle = 0;
-    timerHandle = scheduler.schedule(() => {
-      completed = true;
-      feedbackTimerHandles.delete(timerHandle);
-      if (disposed) return;
-      activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
-      activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
-      activeMotions = activeMotions.filter((item) => !createdMotions.includes(item));
-      onChange(buildSnapshot());
-    }, feedbackDurationMilliseconds + Math.round(findLastImpact(hits) * 1000));
-    if (!completed) {
-      feedbackTimerHandles.add(timerHandle);
-    }
-  }
-
-  function scheduleEnemyTurn(): void {
-    cancelPendingTimer();
-    if (disposed) return;
-    const scheduledTurnSequence = turnSequence;
-    pendingTimerHandle = scheduler.schedule(() => {
-      pendingTimerHandle = null;
-      if (disposed) return;
-      if (interaction.phase !== 'enemy-waiting') return;
-      if (turnSequence !== scheduledTurnSequence) return;
-      executeEnemyTurn();
-    }, enemyDelayMilliseconds);
+  function playEvents(events: BattleEvent[]): number {
+    return playback.play({
+      hits: describeBattleHits(events, state.units, content),
+      hasFallen: events.some((event) => event.kind === 'routed'),
+      createFeedback: (startingId) => extractBattleFeedback(events, startingId),
+      findTargetId: (item) => item.unitId,
+      createMotions: (hits, startingId) => describeUnitMotions(events, hits, startingId),
+    });
   }
 
   function advanceTurnState(): void {
     if (state.outcome !== null) {
-      cancelPendingTimer();
+      playback.cancelNext();
       interaction = { phase: 'ended' };
       emitChange();
       return;
@@ -325,7 +240,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       interaction = { phase: 'enemy-waiting' };
       emitChange();
       if (!disposed && interaction.phase === 'enemy-waiting') {
-        scheduleEnemyTurn();
+        playback.scheduleEnemyTurn(executeEnemyTurn);
       }
       return;
     }
@@ -341,41 +256,36 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       resolveCommand(command);
       return;
     }
-    cancelPendingTimer();
+    playback.cancelNext();
     tacticShow = {
       ...description,
       id: nextTacticShowId,
       durationMilliseconds:
-        enemyDelayMilliseconds === fastEnemyDelayMilliseconds
+        playback.getEnemyDelayMilliseconds() === fastEnemyDelayMilliseconds
           ? fastTacticShowMilliseconds
           : normalTacticShowMilliseconds,
     };
     nextTacticShowId += 1;
     finishTacticShow = () => {
-      cancelPendingTimer();
+      playback.cancelNext();
       clearTacticShow();
       resolveCommand(command);
     };
-    pendingTimerHandle = scheduler.schedule(
-      () => finishTacticShow?.(),
-      tacticShow.durationMilliseconds,
-    );
+    playback.scheduleNext(() => finishTacticShow?.(), tacticShow.durationMilliseconds);
     onSounds?.([{ sound: 'tactic', delaySeconds: 0 }]);
     emitChange();
   }
 
   function showResultAfter(delayMilliseconds: number): void {
-    cancelPendingTimer();
+    playback.cancelNext();
     if (delayMilliseconds === 0) {
-      clearFeedback();
+      playback.clearItems();
       advanceTurnState();
       return;
     }
     emitChange();
-    pendingTimerHandle = scheduler.schedule(() => {
-      pendingTimerHandle = null;
-      if (disposed) return;
-      clearFeedback();
+    playback.scheduleNext(() => {
+      playback.clearItems();
       advanceTurnState();
     }, delayMilliseconds);
   }
@@ -385,13 +295,9 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       const step = battleEngine.applyCommand(state, command, content);
       state = step.state;
       recordEvents(step.events);
-      scheduleFeedback(step.events);
+      const resultDelayMilliseconds = playEvents(step.events);
       if (state.outcome !== null) {
-        const hits = scheduleHits(
-          describeBattleHits(step.events, state.units, content),
-          content.soundHits,
-        );
-        showResultAfter(findResultDelayMilliseconds(hits));
+        showResultAfter(resultDelayMilliseconds);
         return;
       }
     } catch (error) {
@@ -432,8 +338,8 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   return {
     start(): void {
       if (disposed) return;
-      cancelPendingTimer();
-      clearFeedback();
+      playback.cancelNext();
+      playback.clearItems();
       clearTacticShow();
       battleId = nextBattleSessionId;
       nextBattleSessionId += 1;
@@ -520,10 +426,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
 
     toggleEnemySpeed(): void {
       if (disposed) return;
-      enemyDelayMilliseconds =
-        enemyDelayMilliseconds === normalEnemyDelayMilliseconds
-          ? fastEnemyDelayMilliseconds
-          : normalEnemyDelayMilliseconds;
+      playback.toggleEnemySpeed();
       onChange(buildSnapshot());
     },
 
@@ -535,8 +438,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     dispose(): void {
       disposed = true;
       clearTacticShow();
-      cancelPendingTimer();
-      cancelFeedbackTimers();
+      playback.dispose();
     },
   };
 }

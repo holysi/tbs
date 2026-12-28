@@ -8,13 +8,8 @@ import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import { showQuickNotice } from './quick-notice.ts';
 import { saveQuickly } from './quick-save.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
-import {
-  createBattleSession,
-  normalEnemyDelayMilliseconds,
-  type BattleScheduler,
-  type BattleSession,
-  type BattleSessionSnapshot,
-} from './battle-session.ts';
+import { normalEnemyDelayMilliseconds, type BattleScheduler } from './action-playback.ts';
+import { createBattleSession, type BattleSession, type BattleSessionSnapshot } from './battle-session.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
 import { captureFocusKey, captureScroll, restoreFocusByKey, restoreScroll } from './element-helpers.ts';
 import {
