@@ -10,12 +10,13 @@ import {
   resolveStoryChoice,
   skipCurrentStoryDialogue,
 } from '../../source/game/story-queue.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('劇情佇列依對話、選項、圖片、獎勵順序呈現，且區分旁白與僅名字說話者', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const state = engine.createCampaign(content, 11).state;
 
   const events: StrategyEvent[] = [
@@ -106,7 +107,7 @@ test('劇情佇列依對話、選項、圖片、獎勵順序呈現，且區分�
 
 test('略過對話只跳過當前對話段，不會略過後面的選項', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const state = engine.createCampaign(content, 11).state;
 
   const events: StrategyEvent[] = [

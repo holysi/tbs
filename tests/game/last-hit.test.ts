@@ -7,9 +7,9 @@ import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { createBattleSession } from '../../source/game/battle-session.ts';
 import { createDungeonSession } from '../../source/game/dungeon-session.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 function createTimers() {
   let nextHandle = 1;
@@ -37,11 +37,10 @@ function createTimers() {
 test('分出勝負的一擊播完後才顯示合戰結果，等待時不接受操作', () => {
   const content = loadSampleContent();
   const formation = resolvePracticeRoster(readSamplePracticeRosterText(), content).formation;
-  const baseEngine = createPracticeBattleEngine();
   const engine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(setup, battleContent) {
-      const state = baseEngine.createBattle(setup, battleContent);
+      const state = battleEngine.createBattle(setup, battleContent);
       return { ...state, activeUnitId: state.units.find((unit) => unit.side === 'attacker')!.unitId };
     },
     listCommands(state): BattleCommand[] {
@@ -82,7 +81,7 @@ test('分出勝負的一擊播完後才顯示合戰結果，等待時不接受�
 
 test('個人戰最後一擊播完後才離開戰鬥畫面，倒下的敵人體力歸零', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const baseState = strategyEngine.createCampaign(content, 11).state;
   const entered = strategyEngine.applyCommand(
     { ...baseState, knownDungeonIds: ['abandoned-mine'] },

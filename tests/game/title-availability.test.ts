@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildTitleAvailability } from '../../source/game/title-availability.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('戰略內容檔案損壞（campaign 為 null）時僅練習合戰可用並說明原因', () => {
   const baseContent = loadSampleContent();
@@ -29,7 +30,7 @@ test('戰略內容檔案損壞（campaign 為 null）時僅練習合戰可用並
 
 test('有正常自動存檔時才可按繼續遊戲，損壞時停用並說明原因', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const saveController = createFakeSaveStore();
 
   const emptyAvailability = buildTitleAvailability(content, saveController.store, []);
