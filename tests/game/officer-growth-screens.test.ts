@@ -22,12 +22,12 @@ import { createStoryOverlay } from '../../source/game/render-story-gallery-overl
 import { extractStoryQueueItems } from '../../source/game/story-queue.ts';
 import { formatStrategyEvent } from '../../source/game/strategy-formatters.ts';
 import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
-import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
-import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
+import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 
 function createNoopAdventureCallbacks(): AdventurePanelCallbacks {
   return {
@@ -51,7 +51,7 @@ function buildStrategyOptions(
   overrides: Partial<StrategyScreenOptions> = {},
 ): StrategyScreenOptions {
   const content = overrides.content ?? loadSampleContent();
-  const strategyEngine = overrides.strategyEngine ?? createFakeStrategyEngine();
+  const strategyEngine = overrides.strategyEngine ?? createStrategyEngine(battleEngine);
   const state = overrides.state ?? strategyEngine.createCampaign(content, 11).state;
   return {
     content,
@@ -101,7 +101,7 @@ test('鍛鍊顯示花費、經驗與升級需求，滿級、金錢不足或行�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const baseState = engine.createCampaign(content, 11).state;
 
     const normalState = {
@@ -206,7 +206,7 @@ test('建設、探索、尋才與勸誘的說明皆從設定讀取並顯示執�
         },
       },
     };
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
     const state = {
       ...initial,
@@ -274,7 +274,7 @@ test('鍛鍊、升級與解鎖技能事件皆輸出繁體中文且不含內部�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const state = engine.createCampaign(content, 11).state;
 
     const events: StrategyEvent[] = [
@@ -316,7 +316,7 @@ test('武將詳細資料列出全部個人技能，未解鎖技能顯示熟悉�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
     const hideyoshi = {
       ...initial.officers.find((entry) => entry.officerId === 'kinoshita-hideyoshi')!,
@@ -351,7 +351,7 @@ test('迷宮隊伍選擇顯示可用技能數量，並依是否已通關決定�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
     const baseState = {
       ...initial,
@@ -427,9 +427,8 @@ test('個人戰顯示三個技能按鈕與各自冷卻停用狀態，並支援�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const strategyEngine = createFakeStrategyEngine();
-    const duelEngine = createFakeDuelEngine();
-    const dungeonEngine = createFakeDungeonEngine(duelEngine);
+    const strategyEngine = createStrategyEngine(battleEngine);
+    const dungeonEngine = createDungeonEngine(duelEngine);
 
     const initial = strategyEngine.createCampaign(content, 11).state;
     const readyState = {
@@ -563,10 +562,8 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const strategyEngine = createFakeStrategyEngine();
-    const duelEngine = createFakeDuelEngine();
-    const dungeonEngine = createFakeDungeonEngine(duelEngine);
-    const battleEngine = createPracticeBattleEngine();
+    const strategyEngine = createStrategyEngine(battleEngine);
+    const dungeonEngine = createDungeonEngine(duelEngine);
     const saveStore = createFakeSaveStore();
 
     const initial = strategyEngine.createCampaign(content, 11).state;

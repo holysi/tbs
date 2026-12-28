@@ -13,12 +13,12 @@ import {
 } from '../../source/game/battle-formatters.ts';
 import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 function createInitialState(): { state: BattleState; content: ReturnType<typeof loadSampleContent> } {
   const content = loadSampleContent();
-  const engine = createPracticeBattleEngine();
+  const engine = battleEngine;
   const roster = resolvePracticeRoster(readSamplePracticeRosterText(), content);
   const setup = buildBattleSetup(roster.formation, content, 123);
   return {
@@ -208,7 +208,7 @@ test('建立部隊顯示內容包含兵力、冷卻、護衛、式神與姓氏�
 
 test('建立行動順序顯示並標記目前行動部隊', () => {
   const { state, content } = createInitialState();
-  const engine = createPracticeBattleEngine();
+  const engine = battleEngine;
   const orderIds = engine.previewTurnOrder(state, content, 8);
   const items = buildTurnOrderDisplay(orderIds, state.units, state.activeUnitId, content);
 

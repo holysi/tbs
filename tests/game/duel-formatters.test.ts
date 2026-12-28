@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DuelEvent } from '../../source/contracts/duel.ts';
-import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
-import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import { extractDuelFeedback } from '../../source/game/duel-feedback.ts';
 import {
   buildDuelTargetOptions,
@@ -12,8 +10,11 @@ import {
   formatRoomKindLabel,
   summarizeDuelCommands,
 } from '../../source/game/duel-formatters.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
+import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 
 test('房間種類標示清楚區分戰鬥、寶箱、休息與頭目', () => {
   assert.equal(formatRoomKindLabel('duel'), '戰鬥');
@@ -24,7 +25,7 @@ test('房間種類標示清楚區分戰鬥、寶箱、休息與頭目', () => {
 
 test('格式化全部個人戰事件文字與受擊回饋', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const baseState = strategyEngine.createCampaign(content, 11).state;
   const dungeonState = strategyEngine.applyCommand(
     { ...baseState, knownDungeonIds: ['abandoned-mine'], inventory: [{ itemId: 'healing-salve', count: 1 }] },
@@ -33,8 +34,7 @@ test('格式化全部個人戰事件文字與受擊回饋', () => {
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(dungeonState, content);
-  const duelEngine = createFakeDuelEngine();
-  const dungeonEngine = createFakeDungeonEngine(duelEngine);
+  const dungeonEngine = createDungeonEngine(duelEngine);
   const run = dungeonEngine.startRun(setup, content);
   const inDuel = dungeonEngine.applyCommand(run, { kind: 'enter-room', roomIndex: 0 }, content).state;
   const duel = inDuel.duel!;
@@ -87,7 +87,7 @@ test('格式化全部個人戰事件文字與受擊回饋', () => {
 
 test('個人戰行動順序顯示 6 次，且目標顯示預估傷害或恢復量', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const baseState = strategyEngine.createCampaign(content, 11).state;
   const dungeonState = strategyEngine.applyCommand(
     { ...baseState, knownDungeonIds: ['abandoned-mine'], inventory: [{ itemId: 'healing-salve', count: 2 }] },
@@ -96,8 +96,7 @@ test('個人戰行動順序顯示 6 次，且目標顯示預估傷害或恢復�
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(dungeonState, content);
-  const duelEngine = createFakeDuelEngine();
-  const dungeonEngine = createFakeDungeonEngine(duelEngine);
+  const dungeonEngine = createDungeonEngine(duelEngine);
   const run = dungeonEngine.startRun(setup, content);
   const entered = dungeonEngine.applyCommand(run, { kind: 'enter-room', roomIndex: 0 }, content);
   const duel = entered.state.duel!;
