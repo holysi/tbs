@@ -350,6 +350,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       () => finishTacticShow?.(),
       tacticShow.durationMilliseconds,
     );
+    onSounds?.([{ sound: 'tactic', delaySeconds: 0 }]);
     emitChange();
   }
 

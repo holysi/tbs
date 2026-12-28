@@ -101,4 +101,11 @@ export const soundRecipes: Record<SoundName, SoundLayer[]> = {
     { kind: 'tone', wave: 'triangle', startSeconds: 0.02, durationSeconds: 0.5, fromFrequency: 196, toFrequency: 98, volume: 0.15 },
     { kind: 'noise', filter: 'lowpass', startSeconds: 0.05, durationSeconds: 0.4, fromFrequency: 700, toFrequency: 90, volume: 0.35 },
   ],
+  tactic: [
+    { kind: 'tone', wave: 'sine', startSeconds: 0, durationSeconds: 0.4, fromFrequency: 90, toFrequency: 260, volume: 0.5 },
+    { kind: 'noise', filter: 'lowpass', startSeconds: 0.05, durationSeconds: 0.3, fromFrequency: 1600, toFrequency: 300, volume: 0.4 },
+  ],
+  click: [
+    { kind: 'tone', wave: 'triangle', startSeconds: 0, durationSeconds: 0.04, fromFrequency: 1800, toFrequency: 900, volume: 0.25 },
+  ],
 };

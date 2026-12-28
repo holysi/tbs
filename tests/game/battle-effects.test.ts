@@ -68,7 +68,7 @@ test('個人戰依技能選擇特效，全體攻擊只播放一次音效，結�
 });
 
 test('每種特效都有音效配方，頻率、長度和音量可以播放', () => {
-  for (const sound of [...effectKinds, 'critical', 'missed', 'fallen'] as const) {
+  for (const sound of [...effectKinds, 'critical', 'missed', 'fallen', 'tactic', 'click'] as const) {
     assert.ok(soundRecipes[sound].length > 0, sound);
     for (const layer of soundRecipes[sound]) {
       assert.ok(layer.fromFrequency > 0 && layer.toFrequency > 0);
