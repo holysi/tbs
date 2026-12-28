@@ -16,5 +16,311 @@
     "name": "天守的黎明",
     "description": "在天守頂端，兩人一起等待新的一天。",
     "image": "pictures/nobunaga-dawn.png"
+  },
+  {
+    "id": "hideyoshi-sandals",
+    "name": "懷裡的草鞋",
+    "description": "下雪的早晨，秀吉把草鞋藏在懷裡，等著人出門。",
+    "image": "pictures/hideyoshi-sandals.png"
+  },
+  {
+    "id": "hideyoshi-wall",
+    "name": "天亮前的城牆",
+    "description": "修了一整夜的城牆前，秀吉和工人們一起迎接早晨。",
+    "image": "pictures/hideyoshi-wall.png"
+  },
+  {
+    "id": "hideyoshi-castle",
+    "name": "畫在地上的城",
+    "description": "秀吉用樹枝在地上畫出自己夢想的城。",
+    "image": "pictures/hideyoshi-castle.png"
+  },
+  {
+    "id": "toshiie-river",
+    "name": "河邊的傷藥",
+    "description": "打完架的利家坐在河邊，乖乖讓人上藥。",
+    "image": "pictures/toshiie-river.png"
+  },
+  {
+    "id": "toshiie-abacus",
+    "name": "夜裡的算盤",
+    "description": "不擅長算帳的利家，對著算盤皺眉。",
+    "image": "pictures/toshiie-abacus.png"
+  },
+  {
+    "id": "toshiie-sunset",
+    "name": "夕陽下的長槍",
+    "description": "戰鬥結束後，利家扛著槍，走在回家的路上。",
+    "image": "pictures/toshiie-sunset.png"
+  },
+  {
+    "id": "mitsuhide-go",
+    "name": "未下完的棋",
+    "description": "桔梗花旁，光秀對著一盤下到一半的棋沉思。",
+    "image": "pictures/mitsuhide-go.png"
+  },
+  {
+    "id": "mitsuhide-letter",
+    "name": "燒掉的信",
+    "description": "燭光下，光秀看著一封信慢慢燒盡。",
+    "image": "pictures/mitsuhide-letter.png"
+  },
+  {
+    "id": "mitsuhide-bellflower",
+    "name": "月下的桔梗",
+    "description": "月光下，光秀摘下一朵桔梗，說出從未說過的話。",
+    "image": "pictures/mitsuhide-bellflower.png"
+  },
+  {
+    "id": "motoyasu-rice",
+    "name": "一碗熱飯",
+    "description": "元康捧著熱飯，遲遲沒有動筷子。",
+    "image": "pictures/motoyasu-rice.png"
+  },
+  {
+    "id": "motoyasu-falcon",
+    "name": "放飛的鷹",
+    "description": "元康鬆開手，讓鷹飛向天空。",
+    "image": "pictures/motoyasu-falcon.png"
+  },
+  {
+    "id": "motoyasu-harvest",
+    "name": "太平的田",
+    "description": "金色的稻田裡，元康笑著遞來一把稻穗。",
+    "image": "pictures/motoyasu-harvest.png"
+  },
+  {
+    "id": "sessai-leaves",
+    "name": "掃不完的落葉",
+    "description": "秋天的寺院裡，雪齋掃著怎麼也掃不完的落葉。",
+    "image": "pictures/sessai-leaves.png"
+  },
+  {
+    "id": "sessai-tea",
+    "name": "雨中的茶",
+    "description": "雨聲裡，雪齋慢慢地替客人倒茶。",
+    "image": "pictures/sessai-tea.png"
+  },
+  {
+    "id": "sessai-lantern",
+    "name": "山路的燈籠",
+    "description": "夜晚的山路上，雪齋提著燈籠，讓年輕人走在前面。",
+    "image": "pictures/sessai-lantern.png"
+  },
+  {
+    "id": "naotora-gate",
+    "name": "城門前的直虎",
+    "description": "直虎站在城門前，獨自面對質疑的目光。",
+    "image": "pictures/naotora-gate.png"
+  },
+  {
+    "id": "naotora-well",
+    "name": "井裡的星星",
+    "description": "直虎坐在古井邊，說起小時候的約定。",
+    "image": "pictures/naotora-well.png"
+  },
+  {
+    "id": "naotora-ride",
+    "name": "並肩的馬",
+    "description": "直虎騎著馬，在晨光裡回頭等人。",
+    "image": "pictures/naotora-ride.png"
+  },
+  {
+    "id": "nagamasa-lake",
+    "name": "湖畔的約定",
+    "description": "長政站在湖邊，看著平安歸來的漁船。",
+    "image": "pictures/nagamasa-lake.png"
+  },
+  {
+    "id": "nagamasa-banner",
+    "name": "兩封信之間",
+    "description": "長政坐在兩封信中間，一整夜沒有闔眼。",
+    "image": "pictures/nagamasa-banner.png"
+  },
+  {
+    "id": "nagamasa-snow",
+    "name": "雪中的傘",
+    "description": "大雪裡，長政撐著傘，站在門外等候。",
+    "image": "pictures/nagamasa-snow.png"
+  },
+  {
+    "id": "magoichi-coins",
+    "name": "數錢的傭兵",
+    "description": "孫市在屋頂上數著賺來的錢，身邊停著烏鴉。",
+    "image": "pictures/magoichi-coins.png"
+  },
+  {
+    "id": "magoichi-tree",
+    "name": "樹上的午睡",
+    "description": "孫市在大樹上睡午覺，槍就掛在旁邊。",
+    "image": "pictures/magoichi-tree.png"
+  },
+  {
+    "id": "magoichi-shot",
+    "name": "雨夜的守望",
+    "description": "雨中的城樓上，孫市替同伴守著整個夜晚。",
+    "image": "pictures/magoichi-shot.png"
+  },
+  {
+    "id": "takatora-mochi",
+    "name": "一整盤麻糬",
+    "description": "高虎面前堆滿了空盤子，錢包卻是空的。",
+    "image": "pictures/takatora-mochi.png"
+  },
+  {
+    "id": "takatora-plan",
+    "name": "城的骨架",
+    "description": "高虎趴在大張的圖紙上，畫著石牆的角度。",
+    "image": "pictures/takatora-plan.png"
+  },
+  {
+    "id": "takatora-stone",
+    "name": "第一塊石頭",
+    "description": "高虎親手放下新城的第一塊基石。",
+    "image": "pictures/takatora-stone.png"
+  },
+  {
+    "id": "nagayoshi-poem",
+    "name": "夜裡的歌會",
+    "description": "長慶對著空白的詩箋，等著下一句。",
+    "image": "pictures/nagayoshi-poem.png"
+  },
+  {
+    "id": "nagayoshi-cups",
+    "name": "三只空杯",
+    "description": "長慶在三只沒有人用的酒杯前，獨自斟酒。",
+    "image": "pictures/nagayoshi-cups.png"
+  },
+  {
+    "id": "nagayoshi-river",
+    "name": "放水燈",
+    "description": "河邊，長慶把寫好的歌放在水燈上。",
+    "image": "pictures/nagayoshi-river.png"
+  },
+  {
+    "id": "hisahide-tea",
+    "name": "也許有毒的茶",
+    "description": "久秀遞出一碗茶，笑得意味深長。",
+    "image": "pictures/hisahide-tea.png"
+  },
+  {
+    "id": "hisahide-kettle",
+    "name": "最珍貴的茶釜",
+    "description": "久秀小心地擦著他最珍愛的茶釜。",
+    "image": "pictures/hisahide-kettle.png"
+  },
+  {
+    "id": "hisahide-fireworks",
+    "name": "高樓上的火光",
+    "description": "久秀在高樓上看著夜空的煙火，說了一句真話。",
+    "image": "pictures/hisahide-fireworks.png"
+  },
+  {
+    "id": "shingen-mountain",
+    "name": "山一樣的背影",
+    "description": "信玄坐在營帳前，望著遠方的山。",
+    "image": "pictures/shingen-mountain.png"
+  },
+  {
+    "id": "shingen-bath",
+    "name": "山裡的溫泉小屋",
+    "description": "溫泉小屋的爐火邊，信玄和士兵一起吃飯。",
+    "image": "pictures/shingen-bath.png"
+  },
+  {
+    "id": "shingen-river",
+    "name": "霧中的河",
+    "description": "霧氣瀰漫的河邊，信玄說起一生的對手。",
+    "image": "pictures/shingen-river.png"
+  },
+  {
+    "id": "kansuke-map",
+    "name": "沙盤前的獨眼軍師",
+    "description": "勘助用一根小木棍，在沙盤上排出山谷。",
+    "image": "pictures/kansuke-map.png"
+  },
+  {
+    "id": "kansuke-road",
+    "name": "雨中的旅人",
+    "description": "年輕時的勘助，一個人走在雨中的路上。",
+    "image": "pictures/kansuke-road.png"
+  },
+  {
+    "id": "kansuke-dawn",
+    "name": "黎明的賭注",
+    "description": "黎明的山頂上，勘助把畢生的圖交給年輕人。",
+    "image": "pictures/kansuke-dawn.png"
+  },
+  {
+    "id": "masayuki-dice",
+    "name": "被騙的一局",
+    "description": "昌幸笑著攤開手，掌心裡是六枚銅錢。",
+    "image": "pictures/masayuki-dice.png"
+  },
+  {
+    "id": "masayuki-trap",
+    "name": "滿是機關的模型",
+    "description": "昌幸在自己做的小城模型上，裝滿了機關。",
+    "image": "pictures/masayuki-trap.png"
+  },
+  {
+    "id": "masayuki-coins",
+    "name": "交到手裡的六文錢",
+    "description": "出陣的早晨，昌幸把六枚銅錢交到人手裡。",
+    "image": "pictures/masayuki-coins.png"
+  },
+  {
+    "id": "keiji-roof",
+    "name": "屋頂上的歌",
+    "description": "慶次在屋頂上唱歌，整條街都抬頭看他。",
+    "image": "pictures/keiji-roof.png"
+  },
+  {
+    "id": "keiji-horse",
+    "name": "烈馬松風",
+    "description": "慶次把額頭靠在一匹大黑馬的額頭上。",
+    "image": "pictures/keiji-horse.png"
+  },
+  {
+    "id": "keiji-spring",
+    "name": "櫻花下的酒",
+    "description": "滿開的櫻花下，慶次替朋友留了一個位子。",
+    "image": "pictures/keiji-spring.png"
+  },
+  {
+    "id": "hanbei-books",
+    "name": "書堆裡的天才",
+    "description": "半兵衛坐在書堆中間，輕輕咳了一聲。",
+    "image": "pictures/hanbei-books.png"
+  },
+  {
+    "id": "hanbei-medicine",
+    "name": "藥香的午後",
+    "description": "半兵衛喝著苦藥，一邊在紙上畫陣形。",
+    "image": "pictures/hanbei-medicine.png"
+  },
+  {
+    "id": "hanbei-firefly",
+    "name": "溪邊的螢火蟲",
+    "description": "溪邊，半兵衛讓一隻螢火蟲停在扇子上。",
+    "image": "pictures/hanbei-firefly.png"
+  },
+  {
+    "id": "chiyome-shrine",
+    "name": "鳥居下的巫女",
+    "description": "千代女站在鳥居下，笑著說出你昨天的晚飯。",
+    "image": "pictures/chiyome-shrine.png"
+  },
+  {
+    "id": "chiyome-children",
+    "name": "學寫字的夜晚",
+    "description": "千代女教收留的女孩們寫字。",
+    "image": "pictures/chiyome-children.png"
+  },
+  {
+    "id": "chiyome-dance",
+    "name": "雪夜的神樂",
+    "description": "沒有觀眾的雪夜，千代女跳了一支舞。",
+    "image": "pictures/chiyome-dance.png"
   }
 ]
