@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { StrategyState } from '../../../source/contracts/strategy.ts';
-import { attack, battleFor, content, end, engine, officerId, start } from './support.ts';
+import { attack, battleFor, content, end, engine, gather, march, officerId, own, send, start } from './support.ts';
 
 function finished(state: StrategyState, reason: string) {
   assert.equal(state.phase, 'finished');
   assert.equal(state.outcome?.reason, reason);
   assert.equal(state.pendingBattle, null);
-  for (const command of [attack, end, { kind: 'choose-defenders' as const, officerIds: [] },
+  for (const command of [attack, end, { kind: 'choose-defenders' as const, teams: [] }, { kind: 'abandon-province' as const },
     { kind: 'construct' as const, officerId }, { kind: 'persuade' as const, officerId, captiveId: '' },
     { kind: 'replenish' as const, officerId, troops: 1 }]) {
     assert.throws(() => engine.applyCommand(state, command, content));
@@ -17,6 +17,8 @@ function finished(state: StrategyState, reason: string) {
 function threatened() {
   const state = start();
   state.turn = 3;
+  gather(state, 'imagawa', 'mikawa');
+  gather(state, 'azai', 'mino');
   for (const officer of state.officers) if (officer.factionId === 'oda') officer.troops = 1;
   return state;
 }
@@ -29,20 +31,20 @@ test('防守後第二個勢力仍進攻，無人可守立即失敗，放棄亦�
   assert.deepEqual(waiting.waitingEnemyFactionIds, ['azai']);
   assert.deepEqual(waiting.pendingBattle!.defenderIds, []);
   assert.throws(() => engine.applyCommand(waiting, end, content));
-  finished(engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [] }, content).state, 'no-provinces');
-  const defending = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds }, content).state;
+  finished(engine.applyCommand(waiting, { kind: 'abandon-province' }, content).state, 'no-provinces');
+  const defend = (state: StrategyState) => engine.applyCommand(
+    engine.applyCommand(state, { kind: 'choose-defenders', teams: [officerIds] }, content).state, send, content).state;
+  const defending = defend(waiting);
   const battle = battleFor(defending);
   battle.outcome = { winner: 'defender', reason: 'remaining-troops' };
   const result = engine.finishBattle(defending, battle, content);
   assert.ok(result.events.some(event => event.kind === 'attack-declared' && event.attackerFactionId === 'azai'));
   assert.equal(result.state.phase, 'choosing-defenders');
-  assert.ok(engine.listDefenderChoices(result.state, 'oda').every(entry => entry.isTired));
-  for (const officer of state.officers) if (officer.factionId === 'oda') officer.hasActed = true;
-  const tired = engine.applyCommand(state, end, content).state;
-  const second = engine.applyCommand(tired, { kind: 'choose-defenders', officerIds }, content).state;
-  finished(engine.finishBattle(second, battle, content).state, 'no-provinces');
+  battle.outcome = { winner: 'attacker', reason: 'remaining-troops' };
+  finished(engine.finishBattle(defending, battle, content).state, 'no-provinces');
   for (const officer of state.officers) if (officer.factionId === 'oda') officer.troops = 0;
   state.factions.find(entry => entry.factionId === 'oda')!.gold = 0;
+  state.provinces[0]!.reserves = 0;
   finished(engine.applyCommand(state, end, content).state, 'no-provinces');
 });
 
@@ -63,7 +65,9 @@ test('敵方先補兵再建設，最後回合結束即敗', () => {
 test('敵方互攻自動結算，滅亡後收編具名武將並移除無名武將', () => {
   const state = start();
   state.turn = 3;
-  state.provinces.find(entry => entry.provinceId === 'omi')!.factionId = 'oda';
+  own(state, 'omi');
+  gather(state, 'azai', 'mino');
+  gather(state, 'imagawa', 'mikawa');
   for (const officer of state.officers) if (officer.factionId === 'azai') officer.troops = 1;
   const result = engine.applyCommand(state, end, content);
   assert.ok(result.events.some(event => event.kind === 'battle-resolved' && event.isAutomatic));
@@ -83,6 +87,7 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
   ], results: [{ kind: 'character-joins', characterId: officerId }, { kind: 'gain-gold', amount: 7 }] });
   for (const officer of state.officers) if (officer.factionId !== 'oda') officer.troops = 0;
   for (const entry of state.factions) if (entry.factionId !== 'oda') entry.gold = 0;
+  for (const entry of state.provinces) entry.reserves = 0;
   const result = engine.applyCommand(state, attack, data).state;
   assert.equal(result.officers[0]!.experience, 50);
   assert.equal(result.factions[0]!.gold, 507);
@@ -93,6 +98,8 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
   for (const province of next.provinces) if (province.provinceId !== 'omi') province.factionId = 'oda';
   for (const officer of next.officers) if (officer.factionId === 'azai') officer.troops = 0;
   next.factions.find(entry => entry.factionId === 'azai')!.gold = 0;
+  next.provinces.find(entry => entry.provinceId === 'omi')!.reserves = 0;
+  gather(next, 'oda', 'mino');
   const final = engine.applyCommand(next, { ...attack, provinceId: 'omi' }, data).state;
   finished(final, 'unified');
   assert.equal(final.officers.filter(entry => entry.status === 'captive').length, 2);
@@ -100,8 +107,8 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
   assert.deepEqual(final.finishedEventIds, next.finishedEventIds);
 });
 
-test('布陣與合戰名單、俘虜、延遲返回及滿級', () => {
-  const state = engine.applyCommand(start(), attack, content).state;
+test('布陣與合戰名單、俘虜、休息後返回及滿級', () => {
+  const state = march(gather(start(), 'azai', 'mino'));
   assert.throws(() => engine.createBattleSetup(state, [], content));
   const battle = battleFor(state);
   assert.deepEqual(battle, battleFor(JSON.parse(JSON.stringify(state))));
@@ -126,25 +133,28 @@ test('布陣與合戰名單、俘虜、延遲返回及滿級', () => {
   settings.captureChance = 0;
   settings.enemyFirstAttackTurn = 10;
   let step = engine.finishBattle(state, battle, data);
-  assert.equal(step.state.officers.find(entry => entry.officerId === 'azai-nagamasa')!.availableFromTurn, 4);
-  for (let turn = 2; turn <= 4; turn++) step = engine.applyCommand(step.state, end, data);
-  assert.equal(step.events.filter(event => event.kind === 'officer-returned').length, 2);
+  assert.equal(step.state.officers.find(entry => entry.officerId === 'azai-nagamasa')!.availableFromTurn, 3);
+  for (let turn = 2; turn <= 3; turn++) step = engine.applyCommand(step.state, end, data);
+  assert.equal(step.events.filter(event => event.kind === 'officer-returned').length, 4);
 });
 
-test('撤退保留剩餘兵力，潰敗者休息結束仍需補兵', () => {
+test('敗退的隊伍休息，殘兵編入駐地的預備兵，休息結束仍需補兵', () => {
   const initial = start();
   const officerIds = engine.listAvailableOfficerIds(initial, 'oda');
-  const pending = engine.applyCommand(initial, { ...attack, officerIds }, content).state;
+  const pending = march(initial, content, { ...attack, teams: [officerIds] });
   const battle = battleFor(pending);
   battle.units[0]!.troops = 0;
   battle.units[1]!.troops = 350;
+  battle.units[2]!.troops = 0;
   battle.outcome = { winner: 'defender', reason: 'retreat' };
   const result = engine.finishBattle(pending, battle, content).state;
   assert.equal(result.officers[0]!.availableFromTurn, 3);
-  assert.equal(result.officers[1]!.troops, 350);
+  assert.equal(result.officers[1]!.troops, 0);
+  assert.equal(result.officers[1]!.availableFromTurn, 3);
+  assert.equal(result.provinces[0]!.reserves, initial.provinces[0]!.reserves + 350);
   assert.equal(result.officers[0]!.experience, 50);
   assert.notEqual(result.randomState, pending.randomState);
-  assert.deepEqual(result.provinces, initial.provinces);
+  assert.equal(result.provinces[1]!.factionId, 'azai');
   const rested = engine.applyCommand(engine.applyCommand(result, end, content).state, end, content).state;
   assert.equal(rested.officers[0]!.troops, 0);
   assert.ok(!engine.listAvailableOfficerIds(rested, 'oda').includes(officerId));
@@ -158,9 +168,10 @@ test('前排滿時改放後排，拒絕重複布陣及交換陣營', () => {
   const extra = initial.officers.find(entry => entry.status === 'absent')!;
   extra.status = 'serving';
   extra.factionId = 'oda';
+  extra.locationProvinceId = 'owari';
   officerIds.push(extra.officerId);
   for (const entry of initial.officers) entry.troopTypeId = 'ashigaru';
-  const state = engine.applyCommand(initial, { ...attack, officerIds }, content).state;
+  const state = march(initial, content, { ...attack, teams: [officerIds] });
   const placements = engine.suggestPlacements(state, 'attacker', content);
   assert.deepEqual(placements.map(entry => entry.position.row), ['front', 'front', 'front', 'back']);
   assert.throws(() => engine.createBattleSetup(state, placements.map(() => placements[0]!), content));
@@ -174,7 +185,7 @@ test('雙數等級的能力已滿時保留餘額並回報無成長', () => {
   const initial = start();
   initial.officers[0]!.experience = 65;
   initial.officers[0]!.abilities = { attack: 9, defense: 9, intellect: 9, speed: 9 };
-  const state = engine.applyCommand(initial, attack, content).state;
+  const state = march(initial);
   const battle = battleFor(state);
   battle.outcome = { winner: 'defender', reason: 'remaining-troops' };
   const step = engine.finishBattle(state, battle, content);
@@ -182,31 +193,13 @@ test('雙數等級的能力已滿時保留餘額並回報無成長', () => {
   assert.ok(step.events.some(event => event.kind === 'level-gained' && event.ability === null));
 });
 
-for (const winner of ['attacker', 'defender'] as const) {
-  test('疲勞防守後休息且不能再次上陣，勝方為' + winner, () => {
-    const state = threatened();
-    state.officers[0]!.hasActed = true;
-    assert.deepEqual(engine.listDefenderChoices(state, 'oda').map(entry => entry.isTired), [false, false, true]);
-    const waiting = engine.applyCommand(state, end, content).state;
-    const defending = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [officerId] }, content).state;
-    const battle = battleFor(defending);
-    battle.outcome = { winner, reason: 'remaining-troops' };
-    const result = engine.finishBattle(defending, battle, content).state;
-    assert.equal(result.officers[0]!.availableFromTurn, 5);
-    assert.ok(!engine.listDefenderChoices(result, 'oda').some(entry => entry.officerId === officerId));
-    if (winner === 'defender') {
-      assert.equal(result.phase, 'choosing-defenders');
-      assert.throws(() => engine.applyCommand(result, { kind: 'choose-defenders', officerIds: [officerId] }, content));
-    }
-  });
-}
-
 test('失去開局領國後仍有收入並能探索及反攻', () => {
   const state = threatened();
-  state.provinces.find(entry => entry.provinceId === 'mino')!.factionId = 'oda';
+  own(state, 'mino');
+  gather(state, 'azai', 'omi');
   const waiting = engine.applyCommand(state, end, content).state;
   waiting.waitingEnemyFactionIds = [];
-  const result = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [] }, content);
+  const result = engine.applyCommand(waiting, { kind: 'abandon-province' }, content);
   assert.equal(result.state.outcome, null);
   assert.ok(result.state.factions[0]!.gold > state.factions[0]!.gold);
   engine.applyCommand(result.state, { kind: 'explore', officerId, provinceId: 'mino' }, content);
@@ -215,10 +208,11 @@ test('失去開局領國後仍有收入並能探索及反攻', () => {
 
 test('玩家失去一個領國後，其他勢力本回合不再進攻', () => {
   const state = threatened();
-  state.provinces.find(entry => entry.provinceId === 'mino')!.factionId = 'oda';
+  own(state, 'mino');
+  gather(state, 'azai', 'omi');
   const waiting = engine.applyCommand(state, end, content).state;
   assert.deepEqual(waiting.waitingEnemyFactionIds, ['azai']);
-  const result = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [] }, content);
+  const result = engine.applyCommand(waiting, { kind: 'abandon-province' }, content);
   assert.equal(result.events.filter(event => event.kind === 'attack-declared').length, 0);
   assert.equal(result.state.phase, 'player-actions');
   assert.equal(result.state.turn, state.turn + 1);

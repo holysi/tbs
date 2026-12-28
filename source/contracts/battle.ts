@@ -14,6 +14,7 @@ export type BattleUnitSetup = {
   troopTypeId: string;
   abilities: AbilityScores;
   troops: number;
+  damageReduction?: number;
   position: BattlePosition;
 };
 

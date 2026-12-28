@@ -2,6 +2,7 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
 import { campaign, officer } from './forces.ts';
+import { settle } from './stationing.ts';
 import { triggerStory } from './story.ts';
 
 function draw(state: { randomState: number }) {
@@ -47,8 +48,8 @@ export function recruitTalent(state: StrategyState, provinceId: string, searcher
     const recruit = pick(state, candidates);
     recruit.status = 'serving';
     recruit.factionId = searcher.factionId;
-    recruit.locationProvinceId = '';
     recruit.isRoaming = false;
+    settle(state, recruit, [provinceId], content);
     recruit.troops = Math.floor(recruit.troopLimit * campaign(content).settings.recruitTroopShare);
     return { officerId: recruit.officerId, isRoaming };
   }

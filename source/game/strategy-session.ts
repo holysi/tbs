@@ -44,6 +44,7 @@ export type StrategySessionSnapshot = {
   dialogueQueue: DialogueQueue;
   storyQueue: StoryQueue;
   enemySummaryLines: string[];
+  siegeLines: string[];
   recruitedTalent: RecruitedTalentNotice | null;
   noticeMessage: string | null;
   errorMessage: string | null;
@@ -61,6 +62,7 @@ export type StrategySession = {
   loadCampaignState(loadedState: StrategyState, noticeMessage: string | null): void;
   getSnapshot(): StrategySessionSnapshot;
   submitCommand(command: StrategyCommand, expectedCommandSequence: number): boolean;
+  submitCommands(commands: StrategyCommand[], expectedCommandSequence: number): boolean;
   submitReplenishAll(expectedCommandSequence: number, officerIds?: string[]): boolean;
   completeBattle(battleState: BattleState, expectedBattleSequence: number): boolean;
   completeDungeon(runState: DungeonRunState, expectedDungeonSequence: number): boolean;
@@ -93,7 +95,9 @@ function createEmptyState(content: GameContent): StrategyState {
     officers: [],
     finishedEventIds: [],
     waitingEnemyFactionIds: [],
+    siegesThisTurn: 0,
     pendingBattle: null,
+    pendingRetreat: null,
     pendingDungeon: null,
     inventory: [],
     discoveryProgress: [],
@@ -104,6 +108,15 @@ function createEmptyState(content: GameContent): StrategyState {
     outcome: null,
   };
 }
+
+const siegeResultKinds = new Set<StrategyEvent['kind']>(['province-taken', 'province-held']);
+const siegeEventKinds = new Set<StrategyEvent['kind']>(['battle-resolved', 'officer-captured']);
+const distantEventKinds = new Set<StrategyEvent['kind']>([
+  'officer-retreated',
+  'officer-resting',
+  'officer-returned',
+  'reserves-fled',
+]);
 
 function projectDialogueQueue(storyQueue: StoryQueue): DialogueQueue {
   const segments = storyQueue.items
@@ -140,6 +153,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
   let collectingEnemySummary = false;
   let pendingEnemyLines: string[] = [];
   let enemySummaryLines: string[] = [];
+  let siegeLines: string[] = [];
   let recruitedTalent: RecruitedTalentNotice | null = null;
   let noticeMessage: string | null = null;
   let errorMessage: string | null = null;
@@ -155,6 +169,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       dialogueQueue: projectDialogueQueue(storyQueue),
       storyQueue,
       enemySummaryLines: [...enemySummaryLines],
+      siegeLines: [...siegeLines],
       recruitedTalent: recruitedTalent === null ? null : { ...recruitedTalent },
       noticeMessage,
       errorMessage,
@@ -177,11 +192,23 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
     }
   }
 
+  function isDistant(event: StrategyEvent): boolean {
+    if (!distantEventKinds.has(event.kind)) return false;
+    const factionId =
+      'factionId' in event
+        ? event.factionId
+        : 'officerId' in event
+          ? state.officers.find((entry) => entry.officerId === event.officerId)?.factionId
+          : undefined;
+    return factionId !== content.campaign!.scenario.playerFactionId;
+  }
+
   function collectEvents(events: StrategyEvent[], includeInEnemySummary: boolean): void {
     const storyItems = extractStoryQueueItems(events, state, content);
     storyQueue = appendStoryItems(storyQueue, storyItems);
 
     for (const event of events) {
+      if (isDistant(event)) continue;
       if (event.kind === 'talent-recruited') {
         recruitedTalent = {
           provinceId: event.provinceId,
@@ -193,6 +220,9 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       const text = formatStrategyEvent(event, state, content);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
       nextLogId += 1;
+      if (event.kind === 'attack-declared') siegeLines = [];
+      if (siegeEventKinds.has(event.kind)) siegeLines = [...siegeLines, text];
+      if (!includeInEnemySummary && siegeResultKinds.has(event.kind)) noticeMessage = text;
 
       if (
         includeInEnemySummary &&
@@ -256,6 +286,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         collectingEnemySummary = false;
         pendingEnemyLines = [];
         enemySummaryLines = [];
+        siegeLines = [];
         recruitedTalent = null;
         applyStep(step, true);
         emitChange();
@@ -288,6 +319,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       collectingEnemySummary = false;
       pendingEnemyLines = [];
       enemySummaryLines = [];
+      siegeLines = [];
       recruitedTalent = null;
       errorMessage = null;
       noticeMessage = loadNotice;
@@ -327,6 +359,25 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         return false;
       } finally {
         isSubmitting = false;
+      }
+    },
+
+    submitCommands(commands: StrategyCommand[], expectedCommandSequence: number): boolean {
+      if (isSubmitting || commands.length === 0) return false;
+      if (expectedCommandSequence !== commandSequence) return false;
+      isSubmitting = true;
+      errorMessage = null;
+      noticeMessage = null;
+      commandSequence += 1;
+      try {
+        for (const command of commands) applyStep(strategyEngine.applyCommand(state, command, content), false);
+        return true;
+      } catch (error) {
+        errorMessage = describeError(error, '發生未預期的戰略規則錯誤');
+        return false;
+      } finally {
+        isSubmitting = false;
+        emitChange();
       }
     },
 

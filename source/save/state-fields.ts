@@ -1,3 +1,4 @@
+import { garrisonId } from '../rules/strategy/garrison.ts';
 import { reference } from '../content/adventure-fields.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
@@ -18,6 +19,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     typeof value === 'string' && factionIds.has(value) && starting.has(value), '勢力不存在');
   const provinceId = rule((value): value is string =>
     typeof value === 'string' && provinces.has(value), '領國不存在');
+  const optionalProvince: Rule<string> = (value, report, field) => value === '' ? '' : provinceId(value, report, field);
   const optionalFaction: Rule<string> = (value, report, field) => value === '' ? '' : factionId(value, report, field);
 
   const adventure = content.adventure;
@@ -27,6 +29,8 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
   const skillId = reference(adventure?.personalSkills ?? [], '個人技能');
   const single = reference(items.filter(item => item.category === 'equipment'), '單體裝備');
   const special = reference(items.filter(item => item.category === 'army-equipment' || item.category === 'permit'), '特殊裝備');
+  const remnants = arrayOf(record({ officerId: identifier, troops: positiveInteger }));
+  const teams = arrayOf(record({ officerIds: arrayOf(identifier), isDefeated: boolean }));
   const parse = record<StrategyState>({
     inventory: arrayOf(record({ itemId: reference(items, '道具'), count: positiveInteger })),
     discoveryProgress: arrayOf(record({ provinceId, foundCount: nonnegativeInteger })),
@@ -36,21 +40,22 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     storyChoices: arrayOf(record({ eventId: identifier, choiceId: identifier })),
     scenarioId: choice(scenario.id),
     turn: positiveInteger,
-    phase: choice('player-actions', 'choosing-defenders', 'battle', 'dungeon', 'finished'),
+    phase: choice('player-actions', 'choosing-defenders', 'choosing-team', 'battle', 'choosing-retreat', 'dungeon', 'finished'),
     actionPoints: nonnegativeInteger,
     randomState: rule((value): value is number => Number.isSafeInteger(value), '亂數狀態必須是整數'),
     factions: arrayOf(record({
       factionId, power: nonnegativeInteger, gold: nonnegativeInteger, isDefeated: boolean,
+      capitalProvinceId: optionalProvince,
     })),
     scoutedProvinces: arrayOf(record({ provinceId, untilTurn: positiveInteger })),
-    provinces: arrayOf(record({ provinceId, factionId })),
+    provinces: arrayOf(record({ provinceId, factionId, reserves: nonnegativeInteger })),
     officers: arrayOf(record({
       familiarity: nonnegativeInteger, lastInteractionTurn: nonnegativeInteger, abilityItemUses: nonnegativeInteger,
       learnedSkillIds: arrayOf(skillId),
       equipment: record({ singleItemId: nullable(single), specialItemId: nullable(special), isPermitEnabled: boolean }),
       officerId: identifier, name: text, isAnonymous: boolean, factionId: optionalFaction,
       originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent', 'free'),
-      locationProvinceId: (value, report, field) => value === '' ? '' : provinceId(value, report, field),
+      locationProvinceId: optionalProvince, destinationProvinceId: optionalProvince,
       isRoaming: boolean,
       troopTypeId: rule((value): value is string => typeof value === 'string' && troops.has(value), '兵種不存在'),
       abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
@@ -64,7 +69,10 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     pendingBattle: nullable(record({
       provinceId, attackerFactionId: factionId, defenderFactionId: factionId,
       attackerIds: arrayOf(identifier), defenderIds: arrayOf(identifier), playerSide: choice('attacker', 'defender'),
+      attackerTeams: teams, defenderTeams: teams, remnants, round: positiveInteger,
     })),
+    siegesThisTurn: nonnegativeInteger,
+    pendingRetreat: nullable(record({ provinceId, officerIds: arrayOf(identifier), remnants })),
     outcome: nullable(record({
       result: choice('victory','defeat'), reason: choice('unified','no-provinces','time-limit'),
     })),
@@ -72,7 +80,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
   return (value, report, field) => {
     const state = parse(value, report, field);
     if (!state) return undefined;
-    const problem = invalidAdventureField(state, content);
+    const problem = invalidAdventureField(state, content) ?? invalidSiegeField(state, content);
     if (!problem) return state;
     report(field + '.' + problem, '數值、引用或重複項目不合法');
     return undefined;
@@ -86,7 +94,8 @@ function invalidAdventureField(state: StrategyState, content: GameContent) {
   for (const entry of state.officers) {
     if (entry.status === 'free') {
       if (!entry.locationProvinceId || entry.factionId || entry.originalFactionId) return 'officers.locationProvinceId';
-    } else if (entry.locationProvinceId || entry.isRoaming) return 'officers.locationProvinceId';
+    } else if (entry.isRoaming || entry.status !== 'serving' && entry.locationProvinceId) return 'officers.locationProvinceId';
+    if (entry.destinationProvinceId && entry.status !== 'serving') return 'officers.destinationProvinceId';
     if (entry.familiarity > (adventure?.settings.maximumFamiliarity ?? 0)) return 'officers.familiarity';
     if (entry.lastInteractionTurn > state.turn) return 'officers.lastInteractionTurn';
     if (entry.abilityItemUses > maximumUses) return 'officers.abilityItemUses';
@@ -123,4 +132,24 @@ function invalidAdventureField(state: StrategyState, content: GameContent) {
         pending.officerIds.some(id => !state.officers.some(entry => entry.officerId === id &&
           entry.factionId === player && entry.status === 'serving'))) return 'pendingDungeon';
   }
+}
+
+function invalidSiegeField(state: StrategyState, content: GameContent) {
+  const { pendingBattle, pendingRetreat, phase, officers } = state;
+  const isFighting = phase === 'choosing-defenders' || phase === 'choosing-team' || phase === 'battle';
+  if (isFighting !== Boolean(pendingBattle)) return 'pendingBattle';
+  if ((phase === 'choosing-retreat') !== Boolean(pendingRetreat)) return 'pendingRetreat';
+  const isKnown = (id: string) => officers.some(entry => entry.officerId === id);
+  if (pendingRetreat && ![...pendingRetreat.officerIds, ...pendingRetreat.remnants.map(entry => entry.officerId)].every(isKnown)) return 'pendingRetreat';
+  if (!pendingBattle) return undefined;
+  const { attackerTeams, defenderTeams, attackerIds, defenderIds, remnants } = pendingBattle;
+  const isTeamInvalid = ({ officerIds }: { officerIds: string[] }) =>
+    !officerIds.length || officerIds.length > content.battleSettings.maximumUnitsPerSide;
+  const members = [...attackerTeams, ...defenderTeams].flatMap(team => team.officerIds);
+  if ([...attackerTeams, ...defenderTeams].some(isTeamInvalid) || new Set(members).size !== members.length) return 'pendingBattle';
+  if (!attackerTeams.length || phase !== 'choosing-defenders' && !defenderTeams.length) return 'pendingBattle';
+  if (phase === 'battle' && (!attackerIds.length || !defenderIds.length)) return 'pendingBattle';
+  if ([...attackerIds, ...defenderIds].some(id => !members.includes(id))) return 'pendingBattle';
+  if (![...members, ...remnants.map(entry => entry.officerId)].every(id => id === garrisonId || isKnown(id))) return 'pendingBattle';
+  return undefined;
 }

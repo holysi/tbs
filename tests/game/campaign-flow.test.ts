@@ -84,7 +84,7 @@ test('存檔視窗優先於結束回合確認，關閉後才輪到確認視窗',
   assert.ok(find('end-turn-confirm') !== null);
 });
 
-test('被攻打時預選未疲勞的武將，放棄需要確認，出戰後可布陣並開戰', (context) => {
+test('被攻打時自動編好隊伍，放棄需要確認，已行動的武將也能守城，每輪可親自布陣開戰', (context) => {
   const { flow, strategyEngine, content, find, click, getScene, pressEscape } = createHarness(
     context,
     loadInvasionContent(),
@@ -103,19 +103,64 @@ test('被攻打時預選未疲勞的武將，放棄需要確認，出戰後可�
   assert.equal(attacked.phase, 'choosing-defenders');
   flow.startLoadedCampaign(attacked, null);
 
-  const isSelected = (officerId: string) =>
-    find(`defender-option-${officerId}`)?.getAttribute('aria-pressed') === 'true';
-  assert.equal(isSelected('kinoshita-hideyoshi'), true);
-  assert.equal(isSelected('oda-nobunaga'), false);
+  assert.ok(find('siege-member-kinoshita-hideyoshi') !== null);
+  assert.ok(find('siege-member-oda-nobunaga') !== null);
+  click('siege-member-oda-nobunaga');
+  assert.ok(find('siege-candidate-oda-nobunaga') !== null);
+  assert.equal(find('siege-confirm')?.disabled, true);
+  click('siege-automatic');
+  assert.ok(find('siege-member-oda-nobunaga') !== null);
 
   click('defender-abandon');
   assert.ok(find('abandon-confirm') !== null);
   pressEscape();
   assert.equal(find('abandon-confirm'), null);
 
-  click('defender-confirm');
+  click('siege-confirm');
+  click('siege-fight');
   assert.equal(getScene(), 'battle');
   click('start-battle');
   assert.equal(find('start-battle'), null);
   assert.ok(find('speed-toggle') !== null);
+});
+
+test('進攻時編隊出兵，委任電腦打完每一輪後回到地圖', (context) => {
+  const { flow, strategyEngine, content, find, click, pressEscape } = createHarness(
+    context,
+    loadSampleContent(),
+  );
+  flow.startLoadedCampaign(strategyEngine.createCampaign(content, 11).state, null);
+
+  click('province-mikawa');
+  click('request-attack');
+  assert.ok(find('siege-confirm') !== null);
+  pressEscape();
+  assert.equal(find('siege-confirm'), null);
+
+  click('request-attack');
+  click('siege-confirm');
+  for (let round = 0; round < 12 && find('siege-delegate') !== null; round += 1) click('siege-delegate');
+  assert.equal(find('siege-delegate'), null);
+  assert.equal(find('siege-confirm'), null);
+});
+
+test('在城池面板勾選武將後，點地圖上的己方城就派駐過去', (context) => {
+  const { flow, strategyEngine, content, find, click } = createHarness(context, loadSampleContent());
+  const campaign = strategyEngine.createCampaign(content, 11).state;
+  const state = {
+    ...campaign,
+    provinces: campaign.provinces.map((province) =>
+      province.provinceId === 'mikawa' ? { ...province, factionId: 'oda' } : province,
+    ),
+    officers: campaign.officers.filter((officer) => officer.locationProvinceId !== 'mikawa'),
+  };
+  flow.startLoadedCampaign(state, null);
+
+  click('province-owari');
+  click('station-officer-maeda-toshiie');
+  assert.equal(find('station-officer-maeda-toshiie')?.getAttribute('aria-pressed'), 'true');
+  click('province-mikawa');
+  click('province-owari');
+  assert.equal(find('station-officer-maeda-toshiie')?.disabled, true);
+  assert.equal(find('station-officer-maeda-toshiie')?.textContent.includes('前往三河'), true);
 });

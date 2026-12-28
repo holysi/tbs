@@ -45,7 +45,7 @@ test('固定優先，失敗才判定流動，尋才消耗行動且不花錢', ()
       assert.equal(event.isRoaming, chance !== 1);
       const entry = result.state.officers.find(value => value.officerId === event.officerId)!;
       assert.deepEqual([entry.status, entry.factionId, entry.isRoaming, entry.locationProvinceId, entry.hasActed],
-        ['serving', 'oda', false, '', true]);
+        ['serving', 'oda', false, 'owari', true]);
       assert.equal(entry.troops, Math.floor(entry.troopLimit * settings.recruitTroopShare));
       assert.ok(!result.events.some(value => value.kind === 'officer-joined'));
     }
@@ -78,7 +78,7 @@ test('超額仍能尋才，成功後劇情可讓另一名流動人才加入', ()
   const result = engine.applyCommand(state, search, data);
   assert.deepEqual(result.events.map(event => event.kind), ['talent-recruited', 'story-started', 'officer-joined', 'experience-gained']);
   const visitor = result.state.officers.find(entry => entry.officerId === 'roaming-talent')!;
-  assert.deepEqual([visitor.status, visitor.locationProvinceId, visitor.isRoaming], ['serving', '', false]);
+  assert.deepEqual([visitor.status, visitor.locationProvinceId, visitor.isRoaming], ['serving', 'owari', false]);
 });
 
 test('超額十二點時收入不因浮點誤差少一金', () => {
@@ -88,13 +88,12 @@ test('超額十二點時收入不因浮點誤差少一金', () => {
   assert.deepEqual([summary.excessCost, summary.incomeShare, summary.expectedIncome], [12, 0.4, 44]);
 });
 
-test('疲勞武將仍計入防守戰力，休息中的武將排除，零兵力的武將標示需要補兵', () => {
+test('已行動武將仍計入防守戰力，休息中的武將排除', () => {
   const state = start();
   const strength = engine.summarizeFaction(state, 'oda', content).strength;
   for (const entry of state.officers) if (entry.factionId === 'oda') entry.hasActed = true;
   assert.equal(engine.summarizeFaction(state, 'oda', content).strength, strength);
   state.officers[0]!.troops = 0;
   state.officers[1]!.availableFromTurn = 2;
-  assert.deepEqual(engine.listDefenderChoices(state, 'oda').map(entry => entry.needsTroops), [false, true]);
   assert.ok(engine.summarizeFaction(state, 'oda', content).strength < strength);
 });

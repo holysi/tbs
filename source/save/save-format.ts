@@ -4,6 +4,7 @@ import { adventureDefaults, officerDefaults } from '../rules/strategy/adventure-
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { isRecord } from '../content/validation.ts';
+import { addStationFields, assignStations, calculateStartingReserves } from './station-upgrade.ts';
 import { stateFields } from './state-fields.ts';
 
 function checksum(data: object) {
@@ -16,7 +17,7 @@ function checksum(data: object) {
 
 export function encode(state: StrategyState, note: string, savedAt: string, content: GameContent) {
   const data = {
-    formatVersion: 6, contentId: content.id, contentVersion: content.formatVersion,
+    formatVersion: 7, contentId: content.id, contentVersion: content.formatVersion,
     savedAt, note: Array.from(note.trim()).slice(0, 60).join('').trimEnd(), state,
   };
   return JSON.stringify({ ...data, checksum: checksum(data) });
@@ -51,7 +52,7 @@ function addMissingProvinces(state: StrategyState, content: GameContent) {
   if (state.outcome || provinces.every(({ id }) => existing.has(id))) return false;
   const known = new Set(state.factions.map(entry => entry.factionId));
   state.factions.push(...startingFactions.filter(entry => !known.has(entry.factionId))
-    .map(({ factionId, gold, power }) => ({ factionId, gold, power, isDefeated: false })));
+    .map(({ factionId, gold, power }) => ({ factionId, gold, power, isDefeated: false, capitalProvinceId: '' })));
   const defeated = new Set(state.factions.filter(entry => entry.isDefeated).map(entry => entry.factionId));
   const missing = provinces.filter(({ id }) => !existing.has(id));
   for (const { id, neighborIds } of missing) {
@@ -59,7 +60,7 @@ function addMissingProvinces(state: StrategyState, content: GameContent) {
     const conquered = neighborIds.find(neighbor => existing.has(neighbor));
     const factionId = defeated.has(original) && conquered ? existing.get(conquered)! : original;
     if (defeated.has(factionId)) state.factions.find(entry => entry.factionId === factionId)!.isDefeated = false;
-    state.provinces.push({ provinceId: id, factionId });
+    state.provinces.push({ provinceId: id, factionId, reserves: calculateStartingReserves(id, content) });
   }
   return true;
 }
@@ -75,7 +76,7 @@ export function decode(text: string, content: GameContent) {
   if (!isRecord(value)) return { reason: '存檔格式錯誤' };
   const { checksum: stored, ...data } = value;
   if (checksum(data) !== stored) return { reason: '存檔檢查碼不符，資料已損壞' };
-  if (typeof data.formatVersion !== 'number' || ![1, 2, 3, 4, 5, 6].includes(data.formatVersion)) return { reason: '不支援此存檔格式版本' };
+  if (typeof data.formatVersion !== 'number' || ![1, 2, 3, 4, 5, 6, 7].includes(data.formatVersion)) return { reason: '不支援此存檔格式版本' };
   if (data.contentId !== content.id) return { reason: '內容包代號不符' };
   if (data.contentVersion !== content.formatVersion) return { reason: '內容包版本不符' };
   const { savedAt, note } = data;
@@ -96,6 +97,7 @@ export function decode(text: string, content: GameContent) {
   if (data.formatVersion < 6 && isRecord(data.state)) {
     data.state = { ...data.state, scoutedProvinces: [] };
   }
+  if (data.formatVersion < 7 && isRecord(data.state)) data.state = addStationFields(data.state);
   let reason = '';
   const state = stateFields(content)(data.state, (field, message) => {
     reason ||= `存檔欄位 ${field} 錯誤，${message}`;
@@ -104,6 +106,10 @@ export function decode(text: string, content: GameContent) {
   if (data.formatVersion < 6) {
     updateTroopLimits(state, content);
   }
-  if (addMissingProvinces(state, content) || data.formatVersion < 6) addMissingOfficers(state, content);
+  const isLegacy = data.formatVersion < 7;
+  if (isLegacy) for (const entry of state.provinces) entry.reserves = calculateStartingReserves(entry.provinceId, content);
+  const isExpanded = addMissingProvinces(state, content);
+  if (isExpanded || data.formatVersion < 6) addMissingOfficers(state, content);
+  if (isLegacy || isExpanded) assignStations(state, content, isLegacy);
   return { state, savedAt, note };
 }

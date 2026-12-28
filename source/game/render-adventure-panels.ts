@@ -54,7 +54,9 @@ export function buildProvinceAdventureSection(
 
   const wrapper = createElement('div', 'adventure-detail-stack');
   const playerFactionId = campaign.scenario.playerFactionId;
-  const availableIds = strategyEngine.listAvailableOfficerIds(state, playerFactionId);
+  const availableIds = strategyEngine
+    .listAvailableOfficerIds(state, playerFactionId)
+    .filter((id) => state.officers.some((entry) => entry.officerId === id && entry.locationProvinceId === provinceId));
   const discoverySummary = summarizeProvinceDiscoveries(state, provinceId, content);
 
   const civilExperience = campaign.settings.civilExperience;
@@ -70,7 +72,7 @@ export function buildProvinceAdventureSection(
   );
 
   if (availableIds.length === 0) {
-    exploreCard.append(createElement('p', 'inline-error', '目前沒有可派遣探索的武將。'));
+    exploreCard.append(createElement('p', 'inline-error', '這座城沒有可派遣探索的武將。'));
   } else {
     const selectedExplorerId =
       panelState.selectedExplorerId !== null && availableIds.includes(panelState.selectedExplorerId)

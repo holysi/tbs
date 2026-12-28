@@ -1,15 +1,17 @@
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyState, StrategyStep } from '../../contracts/strategy.ts';
-import { available, campaign, officer, strongest, targets } from './forces.ts';
+import { available, campaign, defendersOf, officer, rank } from './forces.ts';
 import { gainExperience } from './experience.ts';
 import { itemEffect } from './inventory.ts';
+import { neighbors, owns } from './provinces.ts';
 
 const format = (value: number) => value.toLocaleString('zh-TW');
 
-function findPermitTarget(state: StrategyState, content: GameContent) {
-  const enemies = new Set(targets(state, campaign(content).scenario.playerFactionId, content).map(entry => entry.factionId));
-  return [...enemies].flatMap(enemy => strongest(state, enemy, content, 1))
-    .sort((first, second) => second.strength - first.strength)[0];
+function findPermitTarget(state: StrategyState, officerId: string, content: GameContent) {
+  const { factionId, locationProvinceId } = officer(state, officerId);
+  const enemies = neighbors(locationProvinceId, content).filter(id => !owns(state, factionId, id))
+    .flatMap(id => defendersOf(state, id));
+  return rank(enemies, content, 1)[0];
 }
 
 export function listPermitObstacles(state: StrategyState, officerId: string, content: GameContent) {
@@ -28,7 +30,7 @@ export function listPermitObstacles(state: StrategyState, officerId: string, con
     const required = content.troopTypes.find(type => type.id === effect.troopTypeId)?.name ?? effect.troopTypeId;
     obstacles.push(`兵種不相符（需${required}）`);
   }
-  if (!findPermitTarget(state, content)) obstacles.push('沒有相鄰且有可用守軍的敵方勢力');
+  if (!findPermitTarget(state, officerId, content)) obstacles.push('駐地相鄰的敵方領國沒有可用的守軍');
   return obstacles;
 }
 
@@ -39,7 +41,7 @@ export function triggerPermits(step: StrategyStep, content: GameContent) {
   const player = campaign(content).scenario.playerFactionId;
   for (const entry of available(state, player)) {
     if (listPermitObstacles(state, entry.officerId, content).length) continue;
-    const target = officer(state, findPermitTarget(state, content)!.officerId);
+    const target = officer(state, findPermitTarget(state, entry.officerId, content)!.officerId);
     const targetTroopsLost = Math.floor(target.troops * settings.permitEnemyLossShare);
     const ownTroopsLost = Math.floor(entry.troops * settings.permitOwnLossShare);
     target.troops -= targetTroopsLost;

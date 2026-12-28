@@ -27,6 +27,7 @@ export type StrategyMapOptions = {
   onQuickSave: () => void;
   onQuickLoad: () => void;
   onRequestEndTurn: () => void;
+  onOpenSiege: (provinceId: string, officerIds: string[]) => void;
 };
 
 export type StrategyMap = {
@@ -51,12 +52,13 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
     onQuickSave,
     onQuickLoad,
     onRequestEndTurn,
+    onOpenSiege,
   } = options;
   const { scenario } = content.campaign!;
 
   let leftTab: StrategyLeftTab = 'officers';
   let selection: StrategySelection = selectProvince(undefined);
-  let selectedAttackerIds: string[] = [];
+  let pickedOfficerIds: string[] = [];
   let replenishAmount = 100;
   let selectedPersuaderId: string | null = null;
   let pendingConfirmation: PendingStrategyConfirmation = null;
@@ -72,8 +74,18 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
     session.submitCommand(command, session.getSnapshot().commandSequence);
   }
 
+  function isAtSelection(provinceId: string): boolean {
+    if (selection.kind === 'rear') return provinceId === '';
+    return selection.kind === 'province' && selection.provinceId === provinceId;
+  }
+
   function ensureSelectionValid(state: StrategyState): void {
-    if (selection.kind === 'province') return;
+    pickedOfficerIds = pickedOfficerIds.filter((id) =>
+      state.officers.some(
+        (entry) => entry.officerId === id && !entry.hasActed && isAtSelection(entry.locationProvinceId),
+      ),
+    );
+    if (selection.kind === 'province' || selection.kind === 'rear') return;
     const { officerId } = selection;
     const expectedStatus = selection.kind === 'officer' ? 'serving' : 'captive';
     const isValid = state.officers.some(
@@ -104,7 +116,7 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       errorMessage: snapshot.errorMessage,
       leftTab,
       selection,
-      selectedAttackerIds,
+      pickedOfficerIds,
       replenishAmount,
       selectedPersuaderId,
       pendingConfirmation,
@@ -123,8 +135,15 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
         pendingConfirmation = null;
         onRequestRender();
       },
+      onSelectRear() {
+        selection = { kind: 'rear' };
+        pickedOfficerIds = [];
+        pendingConfirmation = null;
+        onRequestRender();
+      },
       onSelectProvince(provinceId) {
         selection = { kind: 'province', provinceId };
+        pickedOfficerIds = [];
         pendingConfirmation = null;
         talentPanelState = { ...talentPanelState, confirmingSearch: false };
         adventureController.resetPanelState();
@@ -149,14 +168,28 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
         pendingConfirmation = null;
         onRequestRender();
       },
-      onToggleAttacker(officerId) {
-        pendingConfirmation = null;
-        if (selectedAttackerIds.includes(officerId)) {
-          selectedAttackerIds = selectedAttackerIds.filter((id) => id !== officerId);
-        } else if (selectedAttackerIds.length < content.battleSettings.maximumUnitsPerSide) {
-          selectedAttackerIds = [...selectedAttackerIds, officerId];
-        }
+      onPickOfficers(officerIds) {
+        pickedOfficerIds = officerIds;
         onRequestRender();
+      },
+      onSelectDestination(provinceId, destination) {
+        if (destination === 'attack') onOpenSiege(provinceId, pickedOfficerIds);
+        else if (destination === 'station') {
+          submit({ kind: 'station', provinceId, officerIds: pickedOfficerIds });
+        } else {
+          const { freeSeats } = strategyEngine.summarizeProvince(state, provinceId, content);
+          session.setNotice(`這座城只剩 ${freeSeats} 個空位，已選 ${pickedOfficerIds.length} 人。`);
+        }
+      },
+      onOpenSiege: (provinceId) => onOpenSiege(provinceId, []),
+      onAssignWork(kind, officerIds) {
+        session.submitCommands(
+          officerIds.map((officerId) => ({ kind, officerId })),
+          session.getSnapshot().commandSequence,
+        );
+      },
+      onReplenishOfficers(officerIds) {
+        session.submitReplenishAll(session.getSnapshot().commandSequence, officerIds);
       },
       onChangeReplenishAmount(amount) {
         replenishAmount = amount;
@@ -174,11 +207,6 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       onSetPendingConfirmation(confirmation) {
         pendingConfirmation = confirmation;
         onRequestRender();
-      },
-      onConfirmAttack(provinceId, officerIds) {
-        pendingConfirmation = null;
-        selectedAttackerIds = [];
-        submit({ kind: 'attack', provinceId, officerIds });
       },
       onConfirmConstruct(officerId) {
         pendingConfirmation = null;
@@ -250,7 +278,7 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       officerSortMode = 'availability';
       showOnlyAvailableOfficers = false;
       talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
-      selectedAttackerIds = [];
+      pickedOfficerIds = [];
       pendingConfirmation = null;
     },
 
@@ -259,6 +287,8 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
         talentPanelState = { ...talentPanelState, confirmingSearch: false };
       } else if (pendingConfirmation !== null) {
         pendingConfirmation = null;
+      } else if (pickedOfficerIds.length > 0) {
+        pickedOfficerIds = [];
       } else {
         return false;
       }

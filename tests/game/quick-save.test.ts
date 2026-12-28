@@ -27,7 +27,8 @@ test('快速存檔和自動存檔使用不同欄位，互不覆蓋', () => {
 
 test('合戰中快速存檔後可以從布陣重新開始', () => {
   const store = createStore();
-  const { state } = engine.applyCommand(start(), attack, content);
+  const siege = engine.applyCommand(start(), attack, content).state;
+  const { state } = engine.applyCommand(siege, { kind: 'send-team', teamIndex: 0, isDelegated: false }, content);
   assert.equal(state.phase, 'battle');
   const result = saveQuickly(store, state, content);
   assert.match(result.message, /布陣/);

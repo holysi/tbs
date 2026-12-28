@@ -57,7 +57,8 @@ export function loadInvasionContent(): GameContent {
   campaign.settings.enemyAttackStrengthShare = 100;
   for (const province of campaign.scenario.provinces) {
     if (province.id === 'owari') province.neighborIds = ['mikawa'];
-    if (province.id === 'mino') province.neighborIds = ['mikawa', 'omi'];
+    if (province.id === 'mino') province.neighborIds = ['omi'];
+    if (province.id === 'mikawa') province.neighborIds = ['owari', 'suruga'];
   }
   return content;
 }

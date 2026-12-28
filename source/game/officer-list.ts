@@ -1,5 +1,5 @@
 import type { GameContent } from '../contracts/content.ts';
-import type { OfficerState, StrategyEngine } from '../contracts/strategy.ts';
+import type { OfficerState, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 
 export type OfficerSortMode = 'availability' | 'troop-type' | 'strength';
 
@@ -82,4 +82,24 @@ export function sortAndFilterPlayerOfficers(
   });
 
   return decorated.map((entry) => entry.officer);
+}
+
+export type OfficerGroup = { provinceId: string; officers: OfficerState[] };
+
+export function groupOfficersByProvince(
+  officers: OfficerState[],
+  state: StrategyState,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): OfficerGroup[] {
+  const playerFactionId = content.campaign!.scenario.playerFactionId;
+  const owned = state.provinces
+    .filter((entry) => entry.factionId === playerFactionId)
+    .map(({ provinceId }) => strategyEngine.summarizeProvince(state, provinceId, content))
+    .sort((left, right) => Number(right.isCapital) - Number(left.isCapital));
+  const groups = [...owned.map((entry) => entry.provinceId), ''].map((provinceId) => ({
+    provinceId,
+    officers: officers.filter((officer) => officer.locationProvinceId === provinceId),
+  }));
+  return groups.filter((group) => group.provinceId !== '' || group.officers.length > 0);
 }
