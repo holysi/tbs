@@ -2,6 +2,9 @@ import type { Scenario, StrategySettings } from '../contracts/strategy.ts';
 import { identifier, text, positiveInteger, nonnegativeInteger, score, share, imagePath } from './content-fields.ts';
 import { arrayOf, record, rule } from './validation.ts';
 
+const nonnegativeNumber = rule((value): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0, '必須是大於或等於 0 的數字');
+
 export const strategySettings = record<StrategySettings>({
   baseActionPoints: positiveInteger,
   powerPerActionPoint: positiveInteger,
@@ -39,12 +42,14 @@ export const strategySettings = record<StrategySettings>({
   experiencePerLevel: positiveInteger,
   maximumLevel: positiveInteger,
   troopLimitPerLevel: nonnegativeInteger,
-  enemyTroopBonusShare: rule((value): value is number =>
-    typeof value === 'number' && Number.isFinite(value) && value >= 0, '必須是大於或等於 0 的數字'),
+  enemyTroopBonusShare: nonnegativeNumber,
   enemyAttackStrengthShare: rule((value): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0, '必須是大於零的數字'),
   enemyFirstAttackTurn: positiveInteger,
   enemyMaximumOfficers: positiveInteger,
+  enemyGoldReserveShare: nonnegativeNumber,
+  enemyMarchTroopShare: share,
+  enemyPowerTargetShare: nonnegativeNumber,
 });
 
 const coordinate = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 100,

@@ -39,5 +39,8 @@
   "enemyTroopBonusShare": 0,
   "enemyAttackStrengthShare": 0.8,
   "enemyFirstAttackTurn": 3,
-  "enemyMaximumOfficers": 8
+  "enemyMaximumOfficers": 8,
+  "enemyGoldReserveShare": 0,
+  "enemyMarchTroopShare": 0,
+  "enemyPowerTargetShare": 1
 }
