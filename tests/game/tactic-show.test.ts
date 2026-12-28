@@ -10,8 +10,8 @@ import {
 } from '../../source/game/tactic-show.ts';
 import { scheduleHits } from '../../source/game/action-timing.ts';
 import { describeUnitMotions } from '../../source/game/unit-motions.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 type Task = { handle: number; delay: number; callback: () => void };
 
@@ -25,15 +25,14 @@ function startTacticBattle(): {
 } {
   const content = loadSampleContent();
   const formation = resolvePracticeRoster(readSamplePracticeRosterText(), content).formation;
-  const baseEngine = createPracticeBattleEngine();
   let applied = 0;
   let nextHandle = 1;
   const tasks: Task[] = [];
   const sounds: string[] = [];
   const engine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(setup, battleContent) {
-      const state = baseEngine.createBattle(setup, battleContent);
+      const state = battleEngine.createBattle(setup, battleContent);
       const active = state.units.find((unit) => unit.side === 'attacker')!;
       return { ...state, activeUnitId: active.unitId };
     },
@@ -43,7 +42,7 @@ function startTacticBattle(): {
     },
     applyCommand(state, _command, battleContent) {
       applied += 1;
-      return baseEngine.applyCommand(state, { kind: 'wait' }, battleContent);
+      return battleEngine.applyCommand(state, { kind: 'wait' }, battleContent);
     },
   };
   const session = createBattleSession({

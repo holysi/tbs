@@ -50,6 +50,18 @@ export function loadSampleContent(): GameContent {
   };
 }
 
+export function loadInvasionContent(): GameContent {
+  const content = loadSampleContent();
+  const campaign = content.campaign!;
+  campaign.settings.enemyFirstAttackTurn = 1;
+  campaign.settings.enemyAttackStrengthShare = 100;
+  for (const province of campaign.scenario.provinces) {
+    if (province.id === 'owari') province.neighborIds = ['mikawa'];
+    if (province.id === 'mino') province.neighborIds = ['mikawa', 'omi'];
+  }
+  return content;
+}
+
 export function readSamplePracticeRosterText(): string {
   return readFileSync(join(contentFolder, 'practice-battle.json'), 'utf8');
 }

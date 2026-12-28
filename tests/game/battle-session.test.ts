@@ -10,8 +10,8 @@ import {
 } from '../../source/game/battle-session.ts';
 import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 type ScheduledTask = {
   id: number;
@@ -104,19 +104,18 @@ function createStartingBattle(): {
 
 test('敵方行動時拒絕玩家指令，且離開合戰時取消尚未執行的敵方行動', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   let applyCount = 0;
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const enemyUnit = state.units.find((unit) => unit.side === 'defender');
       assert.ok(enemyUnit);
       return { ...state, activeUnitId: enemyUnit.unitId };
     },
     applyCommand(state, command, battleContent) {
       applyCount += 1;
-      return baseEngine.applyCommand(state, command, battleContent);
+      return battleEngine.applyCommand(state, command, battleContent);
     },
   };
 
@@ -148,12 +147,11 @@ test('敵方行動時拒絕玩家指令，且離開合戰時取消尚未執行�
 
 test('連續點擊同一回合指令只會送出一次', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   let applyCount = 0;
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const attackerUnits = state.units.filter((unit) => unit.side === 'attacker');
       const firstAttacker = attackerUnits[0];
       assert.ok(firstAttacker);
@@ -165,7 +163,7 @@ test('連續點擊同一回合指令只會送出一次', () => {
     },
     applyCommand(state, command, battleContent) {
       applyCount += 1;
-      return baseEngine.applyCommand(state, command, battleContent);
+      return battleEngine.applyCommand(state, command, battleContent);
     },
   };
 
@@ -203,11 +201,10 @@ test('連續點擊同一回合指令只會送出一次', () => {
 
 test('撤退需先確認，取消可返回指令，確認後結束合戰並將最新紀錄排在最前', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const firstAttacker = state.units.find((unit) => unit.side === 'attacker');
       assert.ok(firstAttacker);
       const adjustedUnits = state.units.map((unit) => ({
@@ -248,12 +245,11 @@ test('撤退需先確認，取消可返回指令，確認後結束合戰並將�
 
 test('敵方行動間隔可由 700 毫秒切換成 200 毫秒，規則錯誤時進入錯誤狀態', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   let shouldThrow = false;
   const engine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const firstDefender = state.units.find((unit) => unit.side === 'defender');
       assert.ok(firstDefender);
       const adjustedUnits = state.units.map((unit) => ({
@@ -264,7 +260,7 @@ test('敵方行動間隔可由 700 毫秒切換成 200 毫秒，規則錯誤時�
     },
     chooseCommand(state, battleContent) {
       if (shouldThrow) throw new Error('規則計算異常');
-      return baseEngine.chooseCommand(state, battleContent);
+      return battleEngine.chooseCommand(state, battleContent);
     },
   };
 
@@ -298,9 +294,8 @@ test('敵方行動間隔可由 700 毫秒切換成 200 毫秒，規則錯誤時�
 
 test('建立合戰失敗時進入錯誤狀態而不中斷程式', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   const failingEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle() {
       throw new Error('布陣配置不合法');
     },
@@ -325,11 +320,10 @@ test('建立合戰失敗時進入錯誤狀態而不中斷程式', () => {
 
 test('取消選擇目標後清空可選目標清單並回到待命狀態', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const firstAttacker = state.units.find((unit) => unit.side === 'attacker');
       assert.ok(firstAttacker);
       return { ...state, activeUnitId: firstAttacker.unitId };
@@ -357,11 +351,10 @@ test('取消選擇目標後清空可選目標清單並回到待命狀態', () =>
 
 test('受擊回饋在最後一擊命中 900 毫秒後自動消失，且不阻擋下一次玩家操作', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const attackerFront = state.units.find(
         (unit) => unit.side === 'attacker' && unit.characterId === 'kinoshita-hideyoshi',
       );
@@ -422,11 +415,10 @@ test('受擊回饋在最後一擊命中 900 毫秒後自動消失，且不阻擋
 
 test('離開合戰時會取消尚未到期的受擊回饋計時器', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const firstAttacker = state.units.find((unit) => unit.side === 'attacker');
       assert.ok(firstAttacker);
       const adjustedUnits = state.units.map((unit) => ({
@@ -462,12 +454,11 @@ test('離開合戰時會取消尚未到期的受擊回饋計時器', () => {
 
 test('玩家為防守方時操作防守部隊、不可撤退，並由敵方進攻部隊自動行動', () => {
   const { content, setup } = createStartingBattle();
-  const baseEngine = createPracticeBattleEngine();
   let enemyChooseCount = 0;
   const trackedEngine: BattleEngine = {
-    ...baseEngine,
+    ...battleEngine,
     createBattle(battleSetup, battleContent): BattleState {
-      const state = baseEngine.createBattle(battleSetup, battleContent);
+      const state = battleEngine.createBattle(battleSetup, battleContent);
       const firstDefender = state.units.find((unit) => unit.side === 'defender');
       assert.ok(firstDefender);
       const adjustedUnits = state.units.map((unit) => ({
@@ -478,7 +469,7 @@ test('玩家為防守方時操作防守部隊、不可撤退，並由敵方進�
     },
     chooseCommand(state, battleContent) {
       enemyChooseCount += 1;
-      return baseEngine.chooseCommand(state, battleContent);
+      return battleEngine.chooseCommand(state, battleContent);
     },
   };
 

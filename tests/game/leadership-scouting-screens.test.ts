@@ -18,8 +18,9 @@ import {
   summarizeAttackAction,
 } from '../../source/game/strategy-formatters.ts';
 import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 function createGrowingActionPointContent(): GameContent {
   const content = loadSampleContent();
@@ -60,7 +61,7 @@ function buildStrategyOptions(
   overrides: Partial<StrategyScreenOptions> = {},
 ): StrategyScreenOptions {
   const content = overrides.content ?? createGrowingActionPointContent();
-  const strategyEngine = overrides.strategyEngine ?? createFakeStrategyEngine();
+  const strategyEngine = overrides.strategyEngine ?? createStrategyEngine(battleEngine);
   const state = overrides.state ?? strategyEngine.createCampaign(content, 11).state;
   return {
     content,
@@ -110,7 +111,7 @@ test('沒有情報時畫面、領國資料與進攻戰力比較不出現敵方�
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const state = engine.createCampaign(content, 11).state;
     const enemySummary = engine.summarizeFaction(state, 'imagawa', content);
     const enemyStrengthText = formatInteger(enemySummary.strength);
@@ -163,7 +164,7 @@ test('有情報時顯示到期回合、國力、戰力、敵將與在野武將�
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
     const preparedState: StrategyState = {
       ...initial,
@@ -264,7 +265,7 @@ test('偵查在情報有效、行動點不足或金錢不足時停用並說明�
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const baseState = engine.createCampaign(content, 11).state;
 
     let confirmedProvinceId: string | null = null;
@@ -350,7 +351,7 @@ test('行動點說明顯示下一門檻與已達上限兩種情況，且新局�
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
 
     const growingDisplay = buildTopBarDisplay(initial, content, engine);
@@ -421,7 +422,7 @@ test('我方武將、俘虜、尋才登用與布陣畫面列出統御並說明�
   const dom = installFakeDom();
   try {
     const content = createGrowingActionPointContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
 
     const officerScreen = renderStrategyScreen(

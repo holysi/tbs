@@ -7,8 +7,9 @@ import {
   extractPlayerPlacements,
 } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
-import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { loadInvasionContent, loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('布陣可選取武將、移動到空格、交換兩名武將位置並取消選取', () => {
   const content = loadSampleContent();
@@ -54,8 +55,8 @@ test('由布陣資料建立合戰初始設定', () => {
 });
 
 test('戰略防守布陣可調整防守方位置並正確轉回 OfficerPlacement，支援無名武將', () => {
-  const content = loadSampleContent();
-  const engine = createFakeStrategyEngine({ enemyAttackOnEndTurn: true });
+  const content = loadInvasionContent();
+  const engine = createStrategyEngine(battleEngine);
   const initial = engine.createCampaign(content, 21).state;
   const choosing = engine.applyCommand(initial, { kind: 'end-turn' }, content).state;
   const battleReady = engine.applyCommand(
