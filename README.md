@@ -46,4 +46,5 @@ npm run play
 | `story-events.json`、`pictures.json` | 劇情事件和獎勵圖片 |
 | `image-records.json` | 每張圖片的生成紀錄 |
 | `music.json` | 各場景的音樂、循環接點和音量 |
+| `sounds.json`、`sound-candidates.json` | 使用中的音效和候選版本，含打擊時間點、來源和授權 |
 | `practice-battle.json` | 試玩合戰的雙方名單和敵方兵力 |

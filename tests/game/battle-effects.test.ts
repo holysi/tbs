@@ -83,6 +83,7 @@ test('瀏覽器無法建立音訊時只提示一次，不影響遊戲', () => {
   const player = createSoundPlayer({
     settings: { volume: 50, isMuted: false },
     createContext() { throw new Error('不支援'); },
+    loadRecording: () => Promise.reject(new Error('沒有檔案')),
     onProblem: (message) => problems.push(message),
   });
   player.play([{ sound: 'slash', delaySeconds: 0 }]);
