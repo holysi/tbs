@@ -324,3 +324,67 @@ test('道具不販售切換、效果種類聯動還原與立繪選擇器和新�
     dom.restore();
   }
 });
+
+test('戰略設定顯示五個新欄位並移除超額負擔舊欄位，角色面板唯讀顯示所屬人才庫', async () => {
+  const dom = installFakeDom();
+  try {
+    const controller = createFakeEditorService();
+    await startEditor(dom.root as unknown as HTMLElement, controller.service);
+
+    const odaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(odaPoolInput !== null);
+    assert.equal(odaPoolInput.readOnly, true);
+    assert.equal(odaPoolInput.value, '不屬於人才庫');
+
+    const niwaButton = dom.root.querySelector('button[data-entry-id="niwa-nagahide"]');
+    assert.ok(niwaButton !== null);
+    niwaButton.click();
+    const niwaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(niwaPoolInput !== null);
+    assert.equal(niwaPoolInput.readOnly, true);
+    assert.equal(niwaPoolInput.value, '固定人才（尾張）');
+
+    const keijiButton = dom.root.querySelector('button[data-entry-id="maeda-keiji"]');
+    assert.ok(keijiButton !== null);
+    keijiButton.click();
+    const keijiPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(keijiPoolInput !== null);
+    assert.equal(keijiPoolInput.readOnly, true);
+    assert.equal(keijiPoolInput.value, '流動人才');
+
+    findButtonByText(dom.root, '數值').click();
+    findButtonByText(dom.root, '戰略與經濟').click();
+
+    assert.equal(dom.root.querySelector('[data-field-input="exceededCostIncomeShare"]'), null);
+    assert.equal(dom.root.textContent.includes('COST'), false);
+
+    const expectedFields: Array<[string, string]> = [
+      ['incomeLossPerExcessCost', '5'],
+      ['minimumIncomeShare', '30'],
+      ['talentBaseChance', '35'],
+      ['talentChancePerNegotiation', '5'],
+      ['roamingMoveChance', '50'],
+    ];
+    for (const [fieldPath, expectedValue] of expectedFields) {
+      const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
+      assert.ok(input !== null, `應顯示戰略設定欄位：${fieldPath}`);
+      assert.equal(input.value, expectedValue);
+    }
+
+    const lossInput = dom.root.querySelector('input[data-field-input="incomeLossPerExcessCost"]');
+    assert.ok(lossInput !== null);
+    setInputValue(lossInput, '7');
+
+    findButtonByText(dom.root, '存檔').click();
+    await flushMicrotasks();
+
+    assert.equal(controller.saveCalls.length, 1);
+    const savedStrategy = controller.saveCalls[0]?.find(
+      (entry) => entry.file === 'strategy-settings.json',
+    );
+    assert.ok(savedStrategy !== undefined);
+    assert.equal((savedStrategy.data as Record<string, unknown>)['incomeLossPerExcessCost'], 0.07);
+  } finally {
+    dom.restore();
+  }
+});

@@ -3,6 +3,7 @@ import type { EditableFile } from '../contracts/editor.ts';
 import {
   calculateDuelPreview,
   calculateTroopTypeAverages,
+  describeCharacterTalentPool,
   describeImagePath,
 } from './character-metrics.ts';
 import {
@@ -364,6 +365,12 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
       value: characterId,
       description: '建立後不可修改代號，因為存檔與其他內容會以此代號引用。',
     }),
+    renderReadOnlyField({
+      fieldPath: 'talentPool',
+      label: '所屬人才庫',
+      value: describeCharacterTalentPool(state, characterId),
+      description: '顯示此武將在勢力配置中歸屬的人才庫，這一版僅供檢視。',
+    }),
     renderTextField({
       fieldPath: 'name',
       label: '姓名',
@@ -461,7 +468,7 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
   const strategyGrid = createElement('div', 'field-grid');
   const strategyDescriptions: Record<'exploration' | 'negotiation' | 'construction', string> = {
     exploration: '提升在領國執行探索行動時的成功率。',
-    negotiation: '降低勸誘俘虜加入勢力所需的金錢花費。',
+    negotiation: '降低勸誘俘虜加入勢力所需的金錢花費，並提高尋才登用機率。',
     construction: '提高執行建設行動時額外增加的國力。',
   };
   for (const key of ['exploration', 'negotiation', 'construction'] as const) {

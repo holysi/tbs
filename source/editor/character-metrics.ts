@@ -180,3 +180,38 @@ export function describeImagePath(state: EditorState, imagePath: string): ImageD
   const keywords = [label, folderLabel, variantLabel, ...matchedNames, imagePath].join(' ').toLowerCase();
   return { path: imagePath, label, keywords };
 }
+
+export function describeCharacterTalentPool(state: EditorState, characterId: string): string {
+  const scenario = getFileData(state, 'scenario.json');
+  if (!isPlainObject(scenario) || !isPlainObject(scenario['talentPools'])) {
+    return '不屬於人才庫';
+  }
+  const talentPools = scenario['talentPools'];
+  const provinces = Array.isArray(scenario['provinces']) ? scenario['provinces'] : [];
+  const resolveProvinceName = (provinceId: string): string => {
+    const found = provinces.find((entry) => isPlainObject(entry) && entry['id'] === provinceId);
+    if (isPlainObject(found) && typeof found['name'] === 'string' && found['name'].trim().length > 0) {
+      return found['name'];
+    }
+    return provinceId;
+  };
+
+  const memberships: string[] = [];
+  if (Array.isArray(talentPools['settled'])) {
+    for (const pool of talentPools['settled']) {
+      if (!isPlainObject(pool) || !Array.isArray(pool['characterIds'])) continue;
+      if (pool['characterIds'].includes(characterId)) {
+        const provinceId = typeof pool['provinceId'] === 'string' ? pool['provinceId'] : '';
+        memberships.push(`固定人才（${resolveProvinceName(provinceId)}）`);
+      }
+    }
+  }
+  if (
+    Array.isArray(talentPools['roamingCharacterIds']) &&
+    talentPools['roamingCharacterIds'].includes(characterId)
+  ) {
+    memberships.push('流動人才');
+  }
+
+  return memberships.length > 0 ? memberships.join('、') : '不屬於人才庫';
+}

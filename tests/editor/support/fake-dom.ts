@@ -88,6 +88,9 @@ export class FakeElement {
   placeholder = '';
   readOnly = false;
   tabIndex = 0;
+  title = '';
+  selected = false;
+  scrollTop = 0;
   src = '';
   alt = '';
   htmlFor = '';
@@ -335,6 +338,10 @@ export class FakeDocument {
   }
 
   createElement(tagName: string): FakeElement {
+    return new FakeElement(tagName, this);
+  }
+
+  createElementNS(_namespace: string, tagName: string): FakeElement {
     return new FakeElement(tagName, this);
   }
 
