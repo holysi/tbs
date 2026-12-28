@@ -32,7 +32,7 @@ const browserStorage: SaveStorage = {
 const gameArea = document.querySelector<HTMLElement>('#game');
 
 if (gameArea !== null) {
-  const sound = startSound(gameArea);
+  const sound = startSound({ gameArea, contentAddress, readText });
   const changeMusic = startMusic({ gameArea, contentAddress, readText });
   void startGame(gameArea, {
     battleEngine,
