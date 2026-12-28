@@ -13,6 +13,7 @@ import type {
   DungeonEngine,
 } from '../contracts/duel.ts';
 import type { SoundCue } from '../contracts/sound.ts';
+import { findImpactMilliseconds, findLastImpact, scheduleHits } from './action-timing.ts';
 import { createEffectItems, createSoundCues, describeDuelHits, type EffectItem } from './battle-effects.ts';
 import { feedbackDurationMilliseconds } from './battle-feedback.ts';
 import {
@@ -242,8 +243,9 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   function recordEvents(events: DungeonEvent[], previousFighters?: DuelFighter[]): void {
     const fighters = state.duel?.fighters ?? previousFighters;
     const duelEvents = listDuelEvents(events);
-    const hits = describeDuelHits(duelEvents, fighters ?? [], content);
-    onSounds?.(createSoundCues(hits, duelEvents.some((event) => event.kind === 'fell')));
+    const hits = scheduleHits(describeDuelHits(duelEvents, fighters ?? [], content), content.soundHits);
+    const hasFallen = duelEvents.some((event) => event.kind === 'fell');
+    onSounds?.(createSoundCues(hits, hasFallen, content.soundHits));
     for (const event of events) {
       const text = formatDungeonEvent(event, state, content, fighters);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
@@ -253,8 +255,14 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
 
   function scheduleDuelFeedback(events: DungeonEvent[]): void {
     const duelEvents = listDuelEvents(events);
-    const hits = describeDuelHits(duelEvents, state.duel?.fighters ?? [], content);
-    const created = extractDuelFeedback(duelEvents, nextFeedbackId);
+    const hits = scheduleHits(
+      describeDuelHits(duelEvents, state.duel?.fighters ?? [], content),
+      content.soundHits,
+    );
+    const created = extractDuelFeedback(duelEvents, nextFeedbackId).map((item) => ({
+      ...item,
+      delayMilliseconds: findImpactMilliseconds(hits, item.fighterId),
+    }));
     const createdEffects = createEffectItems(hits, nextEffectId);
     if (created.length === 0 && createdEffects.length === 0) return;
     nextEffectId += createdEffects.length;
@@ -271,7 +279,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
       activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
       onChange(buildSnapshot());
-    }, feedbackDurationMilliseconds);
+    }, feedbackDurationMilliseconds + Math.round(findLastImpact(hits) * 1000));
     if (!completed) {
       feedbackTimers.add(handle);
     }

@@ -2,6 +2,8 @@ import type { EffectKind } from './content.ts';
 
 export type SoundName = EffectKind | 'critical' | 'missed' | 'fallen' | 'tactic' | 'click';
 
+export type SoundHits = Partial<Record<SoundName, number[]>>;
+
 export type SoundCue = { sound: SoundName; delaySeconds: number };
 
 type SoundLayerTiming = {

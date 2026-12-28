@@ -15,7 +15,8 @@ import {
 } from './battle-session.ts';
 import type { TargetCommandKind, TargetOption } from './battle-targeting.ts';
 import { playUnitMotion } from './play-unit-motion.ts';
-import { createEffectElement } from './render-effect.ts';
+import type { EffectItem } from './battle-effects.ts';
+import { playEffect } from './effect-stage.ts';
 import { createTacticShowElement } from './render-tactic-show.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
@@ -63,7 +64,7 @@ type UnitCardView = {
   advantagePill: HTMLSpanElement;
   feedbackLayer: HTMLDivElement;
   feedbackBadges: Map<number, HTMLSpanElement>;
-  effectElements: Map<number, HTMLElement>;
+  playedEffects: WeakSet<EffectItem>;
 };
 
 type ActiveBattleView = {
@@ -197,7 +198,7 @@ function createUnitCardView(
     advantagePill,
     feedbackLayer,
     feedbackBadges: new Map(),
-    effectElements: new Map(),
+    playedEffects: new WeakSet(),
   };
 }
 
@@ -283,21 +284,15 @@ function updateUnitCardView(
       `unit-feedback-badge unit-feedback-${item.kind}`,
       item.text,
     );
+    badgeElement.style.setProperty('--elapsed', `${item.delayMilliseconds ?? 0}ms`);
     cardView.feedbackLayer.append(badgeElement);
     cardView.feedbackBadges.set(item.id, badgeElement);
   }
 
-  const unitEffects = snapshot.effectItems.filter((item) => item.targetId === unit.unitId);
-  for (const [effectId, element] of cardView.effectElements) {
-    if (unitEffects.some((item) => item.id === effectId)) continue;
-    element.remove();
-    cardView.effectElements.delete(effectId);
-  }
-  for (const item of unitEffects) {
-    if (cardView.effectElements.has(item.id)) continue;
-    const element = createEffectElement(item);
-    cardView.feedbackLayer.append(element);
-    cardView.effectElements.set(item.id, element);
+  for (const item of snapshot.effectItems) {
+    if (item.targetId !== unit.unitId || cardView.playedEffects.has(item)) continue;
+    cardView.playedEffects.add(item);
+    playEffect(item, cardView.card);
   }
 }
 
