@@ -1,8 +1,8 @@
 import { adventureRejection } from './adventure-commands.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyCheck, StrategyCommand, StrategyState } from '../../contracts/strategy.ts';
-import { available, campaign, faction, targets } from './forces.ts';
-import { calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { available, defenders, campaign, faction, targets } from './forces.ts';
+import { calculatePersuasionGold, calculateReplenishGold } from './economy.ts';
 
 function rejection(state: StrategyState, command: StrategyCommand, content: GameContent) {
   if (state.outcome || state.phase === 'finished') return '遊戲已結束。';
@@ -24,11 +24,12 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
     if (gold < calculateReplenishGold(command.troops, content)) return '金錢不足，無法補兵。';
     return;
   }
-  if (!defending && command.kind !== 'attack' && command.kind !== 'construct' && command.kind !== 'persuade') {
+  if (!defending && command.kind !== 'attack' && command.kind !== 'construct' && command.kind !== 'persuade' &&
+      command.kind !== 'train' && command.kind !== 'search-talent') {
     return adventureRejection(state, command, content);
   }
   if (!defending && state.actionPoints <= 0) return '行動點數不足。';
-  const choices = available(state, player);
+  const choices = defending ? defenders(state, player) : available(state, player);
   if (defending || command.kind === 'attack') {
     const { officerIds } = command;
     const maximum = content.battleSettings.maximumUnitsPerSide;
@@ -42,15 +43,26 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   }
   const entry = choices.find(value => value.officerId === command.officerId);
   if (!entry) return '請指派可行動的我方武將。';
+  if (command.kind === 'train') {
+    if (entry.level >= settings.maximumLevel) return '武將已達等級上限。';
+    if (gold < settings.trainingGold) return '金錢不足，無法鍛鍊。';
+    return;
+  }
   if (command.kind === 'construct') {
     if (gold < settings.constructionGold) return '金錢不足，無法建設。';
     return;
   }
+  if (command.kind === 'search-talent') {
+    if (!state.provinces.some(entry => entry.provinceId === command.provinceId && entry.factionId === player)) {
+      return '只能在我方領國尋才。';
+    }
+    if (!state.officers.some(entry => entry.status === 'free' && entry.locationProvinceId === command.provinceId)) {
+      return '這裡目前沒有在野人才。';
+    }
+    return;
+  }
   const captive = state.officers.find(value => value.officerId === command.captiveId);
   if (captive?.status !== 'captive' || captive.factionId !== player) return '請選擇我方俘虜。';
-  const summary = summarizeFaction(state, player, content);
-  if (summary.isCostExceeded) return '目前總負擔已超過國力。';
-  if (summary.totalCost + calculateOfficerCost(captive, content) > summary.power) return '加入後總負擔會超過國力。';
   if (gold < calculatePersuasionGold(entry, content)) return '金錢不足，無法勸誘。';
 }
 

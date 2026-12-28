@@ -9,7 +9,11 @@ export const strategySettings = record<StrategySettings>({
   powerPerProvince: nonnegativeInteger,
   costAbilityDivisor: positiveInteger,
   costTroopDivisor: positiveInteger,
-  exceededCostIncomeShare: share,
+  incomeLossPerExcessCost: share,
+  minimumIncomeShare: share,
+  talentBaseChance: share,
+  talentChancePerNegotiation: share,
+  roamingMoveChance: share,
   replenishTroopsPerPurchase: positiveInteger,
   replenishGoldPerPurchase: nonnegativeInteger,
   constructionGold: nonnegativeInteger,
@@ -22,10 +26,13 @@ export const strategySettings = record<StrategySettings>({
   returnDelayTurns: nonnegativeInteger,
   restTurns: nonnegativeInteger,
   sortieExperience: nonnegativeInteger,
+  civilExperience: nonnegativeInteger, trainingGold: nonnegativeInteger, trainingExperience: nonnegativeInteger,
   victoryExperience: nonnegativeInteger,
   experiencePerLevel: positiveInteger,
   maximumLevel: positiveInteger,
   troopLimitPerLevel: nonnegativeInteger,
+  enemyTroopBonusShare: rule((value): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0, '必須是大於或等於 0 的數字'),
   enemyAttackStrengthShare: rule((value): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0, '必須是大於零的數字'),
   enemyFirstAttackTurn: positiveInteger,
@@ -50,6 +57,10 @@ export const scenarioFields = record<Scenario>({
     factionId: identifier, provinceIds: arrayOf(identifier), characterIds: arrayOf(identifier, true),
     power: nonnegativeInteger, gold: nonnegativeInteger,
   })),
+  talentPools: record({
+    settled: arrayOf(record({ provinceId: identifier, characterIds: arrayOf(identifier, true) }), true),
+    roamingCharacterIds: arrayOf(identifier, true),
+  }),
   anonymousOfficers: arrayOf(record({
     id: identifier, name: text, factionId: identifier, troopTypeId: identifier,
     abilities: record({ attack: score, defense: score, intellect: score, speed: score }),

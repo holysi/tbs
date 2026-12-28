@@ -17,7 +17,7 @@ export function createEnemies(enemyIds: string[], adventure: AdventureContent): 
       fighterId: 'enemy-' + index + '-' + enemy.id, name: enemy.name + suffix, portrait: enemy.portrait,
       health: enemy.health, maximumHealth: enemy.health, attack: enemy.attack, defense: enemy.defense,
       wait: settings.duelBaseWait - enemy.speed * settings.duelWaitPerSpeed,
-      skill: personalSkills.find(entry => entry.id === enemy.personalSkillId) ?? null,
+      skills: personalSkills.filter(entry => entry.id === enemy.personalSkillId),
     };
   });
 }

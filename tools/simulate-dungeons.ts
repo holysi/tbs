@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { AdventureContent, Dungeon, DungeonCommand } from '../source/contracts/adventure.ts';
+import type { AdventureContent, Dungeon } from '../source/contracts/adventure.ts';
 import type { GameContent } from '../source/contracts/content.ts';
 import type { Scenario } from '../source/contracts/strategy.ts';
 import { duelEngine } from '../source/rules/duel/duel-engine.ts';
@@ -29,11 +29,10 @@ const characters = party.characterIds.map(id => {
   if (!character) throw new Error('找不到開局武將：' + id);
   return character;
 });
-const engine = createDungeonEngine(duelEngine);
 const repetitions = 500;
 const initialSeed = 20261228;
 
-function createParty(level: number) {
+function createParty(level: number, familiarity: number) {
   const { settings } = adventure;
   return characters.map(character => {
     const type = content.troopTypes.find(entry => entry.id === character.troopTypeId);
@@ -45,44 +44,40 @@ function createParty(level: number) {
       fighterId: character.id, name: character.name, portrait: character.portrait,
       health, maximumHealth: health, attack, defense: settings.duelBaseDefense + level + character.abilities.defense,
       wait: settings.duelBaseWait - character.abilities.speed * settings.duelWaitPerSpeed,
-      skill: adventure.personalSkills.find(entry => entry.id === character.personalSkillId) ?? null,
+      skills: character.personalSkills.filter(entry => entry.familiarity <= familiarity)
+        .flatMap(entry => adventure.personalSkills.filter(skill => skill.id === entry.personalSkillId)),
     };
   });
 }
 
-function simulate(dungeon: Dungeon, level: number) {
-  const fighters = createParty(level);
+function simulate(dungeon: Dungeon, level: number, familiarity: number) {
+  const fighters = createParty(level, familiarity);
   const maximum = fighters.reduce((sum, fighter) => sum + fighter.maximumHealth, 0);
   let victories = 0;
   let health = 0;
   let actions = 0;
+  const engine = createDungeonEngine({
+    ...duelEngine,
+    chooseCommand(state, content) {
+      actions++;
+      return duelEngine.chooseCommand(state, content);
+    },
+  });
   for (let index = 0; index < repetitions; index++) {
     const setup = { dungeonId: dungeon.id, fighters, healingItems, seed: initialSeed + index };
-    let state = engine.startRun(setup, content);
-    while (!state.result) {
-      let command: DungeonCommand;
-      if (state.duel) {
-        command = { kind: 'duel', command: duelEngine.chooseCommand(state.duel, content) };
-        actions++;
-      } else if (state.phase === 'floor-cleared') {
-        command = { kind: 'go-deeper' };
-      } else {
-        const rooms = dungeon.floors[state.floorIndex]!.rooms;
-        const battle = rooms.findIndex(room => room.kind === 'duel' || room.kind === 'boss');
-        command = { kind: 'enter-room', roomIndex: Math.max(0, battle) };
-      }
-      state = engine.applyCommand(state, command, content).state;
-    }
+    const { state } = engine.runAutomatically(engine.startRun(setup, content), content);
     if (state.result === 'cleared') victories++;
     health += state.fighters.reduce((sum, fighter) => sum + fighter.health, 0) / maximum;
   }
   const percent = (amount: number) => (100 * amount / repetitions).toFixed(1) + '%';
-  console.log([dungeon.name, level, percent(victories), percent(health), (actions / repetitions).toFixed(2)].join('\t'));
+  console.log([dungeon.name, level, familiarity, percent(victories), percent(health), (actions / repetitions).toFixed(2)].join('\t'));
 }
 
-console.log(characters.map(entry => entry.name).join('、') + '，攜帶' + medicine.name + ' 1 個，優先戰鬥');
+console.log(characters.map(entry => entry.name).join('、') + '，攜帶' + medicine.name + ' 1 個，自動攻略');
 console.log(`每組 ${repetitions} 次，起始種子 ${initialSeed}，平均值含戰敗，行動計入敵我雙方`);
-console.log('迷宮\t等級\t通關率\t平均剩餘體力比例\t平均行動次數');
+console.log('迷宮\t等級\t熟悉度\t通關率\t平均剩餘體力比例\t平均行動次數');
 for (const dungeon of adventure.dungeons) {
-  for (const level of [1, 2, 4, 6]) simulate(dungeon, level);
+  for (const level of [1, 2, 4, 6]) {
+    for (const familiarity of [0, 30, 60]) simulate(dungeon, level, familiarity);
+  }
 }

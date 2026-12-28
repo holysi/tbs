@@ -12,3 +12,9 @@ export function findUnit(state: BattleState, unitId: string | null): BattleUnit 
   if (!unit) throw new Error('找不到指定部隊');
   return unit;
 }
+
+export function isCovered(state: BattleState, target: BattleUnit) {
+  return target.position.row === 'back' && state.units.some(unit =>
+    unit.side === target.side && unit.troops > 0 &&
+    unit.position.row === 'front' && unit.position.column === target.position.column);
+}

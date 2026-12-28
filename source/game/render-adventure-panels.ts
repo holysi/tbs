@@ -18,6 +18,7 @@ export type AdventurePanelState = {
   selectedDungeonOfficerIds: string[];
   confirmingExplore: boolean;
   confirmingDungeon: boolean;
+  confirmingDungeonMode?: 'manual' | 'delegate' | null;
 };
 
 export type AdventurePanelCallbacks = {
@@ -28,8 +29,10 @@ export type AdventurePanelCallbacks = {
   onSelectDungeon: (dungeonId: string) => void;
   onToggleDungeonOfficer: (officerId: string) => void;
   onRequestEnterDungeon: () => void;
+  onRequestDelegateDungeon?: () => void;
   onCancelEnterDungeon: () => void;
   onConfirmEnterDungeon: (dungeonId: string, officerIds: string[]) => void;
+  onConfirmDelegateDungeon?: (dungeonId: string, officerIds: string[]) => void;
   onInteractOfficer: (officerId: string) => void;
   onUnequipOfficer: (officerId: string, slot: EquipmentSlot) => void;
   onTogglePermitEnabled: (officerId: string, isEnabled: boolean) => void;
@@ -43,6 +46,7 @@ export function buildProvinceAdventureSection(
   strategyEngine: StrategyEngine,
   panelState: AdventurePanelState,
   callbacks: AdventurePanelCallbacks,
+  talentSection?: HTMLElement | null,
 ): HTMLElement | null {
   const adventure = content.adventure;
   const campaign = content.campaign;
@@ -53,10 +57,15 @@ export function buildProvinceAdventureSection(
   const availableIds = strategyEngine.listAvailableOfficerIds(state, playerFactionId);
   const discoverySummary = summarizeProvinceDiscoveries(state, provinceId, content);
 
+  const civilExperience = campaign.settings.civilExperience;
   const exploreCard = createElement('div', 'action-card');
   exploreCard.append(
     createElement('h3', 'action-card-title', '探索領國'),
-    createElement('p', 'action-cost-line', '花費：1 點行動、金錢 0｜尋找迷宮、道具或金錢'),
+    createElement(
+      'p',
+      'action-cost-line',
+      `花費：1 點行動、金錢 0｜尋找迷宮、道具或金錢，執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+    ),
     createElement('p', 'detail-hint', discoverySummary.summaryText),
   );
 
@@ -142,6 +151,9 @@ export function buildProvinceAdventureSection(
     }
   }
   wrapper.append(exploreCard);
+  if (talentSection !== undefined && talentSection !== null) {
+    wrapper.append(talentSection);
+  }
 
   const provinceDungeons = adventure.dungeons.filter(
     (dungeon) => dungeon.provinceId === provinceId && state.knownDungeonIds.includes(dungeon.id),
@@ -172,6 +184,8 @@ export function buildProvinceAdventureSection(
     }
 
     const isCleared = state.clearedDungeonIds.includes(activeDungeon.id);
+    const delegableIds = strategyEngine.listDelegableDungeonIds(state, content);
+    const canDelegate = delegableIds.includes(activeDungeon.id);
     const dungeonHeader = createElement('div', 'dungeon-info-header');
     dungeonHeader.append(
       createElement('strong', 'dungeon-info-name', activeDungeon.name),
@@ -204,6 +218,9 @@ export function buildProvinceAdventureSection(
       for (const officer of eligibleOfficers) {
         const isSelected = validSelectedIds.includes(officer.officerId);
         const disabledByLimit = !isSelected && validSelectedIds.length >= 3;
+        const unlockedSkillCount = strategyEngine
+          .listPersonalSkills(officer, content)
+          .filter((entry) => entry.isUnlocked).length;
         const button = createButton({
           className: `compact-picker-button ${isSelected ? 'is-selected' : ''}`,
           disabled: disabledByLimit,
@@ -213,8 +230,8 @@ export function buildProvinceAdventureSection(
         });
         const troopNote =
           officer.troops <= 0
-            ? '兵力 0（個人戰可出戰）'
-            : `等級 ${officer.level}｜兵力 ${formatInteger(officer.troops)}`;
+            ? `等級 ${officer.level}｜可用技能 ${unlockedSkillCount} 個｜兵力 0（個人戰可出戰）`
+            : `等級 ${officer.level}｜可用技能 ${unlockedSkillCount} 個｜兵力 ${formatInteger(officer.troops)}`;
         button.append(
           createElement('span', 'compact-picker-name', officer.name),
           createElement('span', 'compact-picker-meta', troopNote),
@@ -232,7 +249,10 @@ export function buildProvinceAdventureSection(
         dungeonCard.append(createElement('p', 'inline-error', check.reason));
       }
 
-      if (panelState.confirmingDungeon && check.isAllowed) {
+      const confirmMode =
+        panelState.confirmingDungeonMode ?? (panelState.confirmingDungeon ? 'manual' : null);
+
+      if (confirmMode === 'delegate' && canDelegate && check.isAllowed) {
         const names = validSelectedIds
           .map((id) => state.officers.find((entry) => entry.officerId === id)?.name ?? id)
           .join('、');
@@ -241,14 +261,44 @@ export function buildProvinceAdventureSection(
           createElement(
             'p',
             'inline-confirm-text',
-            `確定派遣 ${names} 進入「${activeDungeon.name}」？（消耗 1 點行動）`,
+            `確定委任電腦帶領 ${names} 攻略「${activeDungeon.name}」？（消耗 1 點行動；委任會自動使用傷藥，體力太低時會自動撤退。）`,
           ),
         );
         const buttons = createElement('div', 'inline-confirm-actions');
         buttons.append(
           createButton({
             className: 'primary-button compact-button',
-            text: '確認進入迷宮',
+            text: '確認委任電腦',
+            focusKey: 'confirm-delegate-dungeon',
+            onClick: () =>
+              callbacks.onConfirmDelegateDungeon?.(activeDungeon.id, validSelectedIds),
+          }),
+          createButton({
+            className: 'secondary-button compact-button',
+            text: '取消',
+            focusKey: 'cancel-enter-dungeon',
+            onClick: callbacks.onCancelEnterDungeon,
+          }),
+        );
+        confirmBox.append(buttons);
+        dungeonCard.append(confirmBox);
+      } else if (confirmMode === 'manual' && check.isAllowed) {
+        const names = validSelectedIds
+          .map((id) => state.officers.find((entry) => entry.officerId === id)?.name ?? id)
+          .join('、');
+        const confirmBox = createElement('div', 'inline-confirm-box');
+        confirmBox.append(
+          createElement(
+            'p',
+            'inline-confirm-text',
+            `確定派遣 ${names} 親自攻略「${activeDungeon.name}」？（消耗 1 點行動）`,
+          ),
+        );
+        const buttons = createElement('div', 'inline-confirm-actions');
+        buttons.append(
+          createButton({
+            className: 'primary-button compact-button',
+            text: '確認親自攻略',
             focusKey: 'confirm-enter-dungeon',
             onClick: () => callbacks.onConfirmEnterDungeon(activeDungeon.id, validSelectedIds),
           }),
@@ -262,14 +312,36 @@ export function buildProvinceAdventureSection(
         confirmBox.append(buttons);
         dungeonCard.append(confirmBox);
       } else {
-        dungeonCard.append(
+        const actionRow = createElement('div', 'dungeon-entry-actions');
+        actionRow.append(
           createButton({
             className: 'primary-button compact-button',
-            text: `進入迷宮（已選 ${validSelectedIds.length} / 3 名）`,
+            text: `親自攻略（已選 ${validSelectedIds.length} / 3 名）`,
             disabled: !check.isAllowed,
             focusKey: 'request-enter-dungeon',
             onClick: callbacks.onRequestEnterDungeon,
           }),
+        );
+        if (canDelegate) {
+          actionRow.append(
+            createButton({
+              className: 'secondary-button compact-button',
+              text: `委任電腦（已選 ${validSelectedIds.length} / 3 名）`,
+              disabled: !check.isAllowed,
+              focusKey: 'request-delegate-dungeon',
+              onClick: () => callbacks.onRequestDelegateDungeon?.(),
+            }),
+          );
+        }
+        dungeonCard.append(
+          actionRow,
+          createElement(
+            'p',
+            'detail-hint dungeon-delegation-note',
+            canDelegate
+              ? '委任會自動使用傷藥，體力太低時會自動撤退。'
+              : '通關一次後可以委任',
+          ),
         );
       }
     }
@@ -344,17 +416,32 @@ export function buildOfficerAdventureSection(
 
   const skillCard = createElement('div', 'action-card');
   skillCard.append(createElement('h3', 'action-card-title', '個人技能'));
-  const skill =
-    officer.personalSkillId === ''
-      ? undefined
-      : adventure.personalSkills.find((entry) => entry.id === officer.personalSkillId);
-  if (skill === undefined) {
+  const officerSkills = strategyEngine.listPersonalSkills(officer, content);
+  if (officerSkills.length === 0) {
     skillCard.append(createElement('p', 'detail-hint', '無個人技能。'));
   } else {
-    skillCard.append(
-      createElement('p', 'officer-skill-name', `${skill.name}（冷卻 ${skill.cooldown} 次行動）`),
-      createElement('p', 'detail-hint', skill.description),
-    );
+    const skillList = createElement('div', 'officer-skill-list');
+    for (const entry of officerSkills) {
+      const skillItem = createElement(
+        'div',
+        `officer-skill-item ${entry.isUnlocked ? 'is-unlocked-skill' : 'is-locked-skill'}`,
+      );
+      const header = createElement('div', 'officer-skill-header');
+      header.append(
+        createElement('span', 'officer-skill-name', entry.skill.name),
+        createElement('span', 'skill-cooldown-tag', `冷卻 ${entry.skill.cooldown} 次行動`),
+        createElement(
+          'span',
+          `skill-status-badge ${entry.isUnlocked ? 'is-unlocked' : 'is-locked'}`,
+          entry.isUnlocked
+            ? '已解鎖'
+            : `熟悉度 ${formatInteger(entry.requiredFamiliarity)} 解鎖（目前 ${formatInteger(officer.familiarity)}）`,
+        ),
+      );
+      skillItem.append(header, createElement('p', 'detail-hint', entry.skill.description));
+      skillList.append(skillItem);
+    }
+    skillCard.append(skillList);
   }
   wrapper.append(skillCard);
 

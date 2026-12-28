@@ -20,8 +20,12 @@ export function officer(state: StrategyState, officerId: string) {
 }
 
 export function available(state: StrategyState, factionId: string) {
+  return defenders(state, factionId).filter(entry => !entry.hasActed);
+}
+
+export function defenders(state: StrategyState, factionId: string) {
   return state.officers.filter(entry => entry.status === 'serving' && entry.factionId === factionId &&
-    entry.troops > 0 && !entry.hasActed && entry.availableFromTurn <= state.turn);
+    entry.troops > 0 && entry.availableFromTurn <= state.turn);
 }
 
 export function troopType(entry: OfficerState, content: GameContent) {
@@ -32,8 +36,16 @@ export function troopType(entry: OfficerState, content: GameContent) {
 
 export function strongest(state: StrategyState, factionId: string, content: GameContent,
   limit = content.battleSettings.maximumUnitsPerSide) {
+  return rank(available(state, factionId), content, limit);
+}
+
+export function strongestDefenders(state: StrategyState, factionId: string, content: GameContent) {
+  return rank(defenders(state, factionId), content, content.battleSettings.maximumUnitsPerSide);
+}
+
+function rank(candidates: OfficerState[], content: GameContent, limit: number) {
   const { abilityBonusPerPoint } = content.battleSettings;
-  return available(state, factionId).map(entry => {
+  return candidates.map(entry => {
     const type = troopType(entry, content);
     const abilities = calculateAbilities(entry, content);
     const attack = type.attack * (1 + abilities[type.attackAbility] * abilityBonusPerPoint);
@@ -47,4 +59,10 @@ export function targets(state: StrategyState, factionId: string, content: GameCo
   return campaign(content).scenario.provinces.filter(entry =>
     !owned.includes(entry.id) && entry.neighborIds.some(neighbor => owned.includes(neighbor)))
     .map(entry => state.provinces.find(value => value.provinceId === entry.id)!);
+}
+
+export function fullTroops(entry: OfficerState, content: GameContent) {
+  const { scenario, settings } = campaign(content);
+  const isEnemy = entry.status === 'serving' && entry.factionId !== scenario.playerFactionId;
+  return isEnemy ? Math.round(entry.troopLimit * (1 + settings.enemyTroopBonusShare)) : entry.troopLimit;
 }

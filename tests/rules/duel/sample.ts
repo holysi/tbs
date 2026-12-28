@@ -24,8 +24,8 @@ export function fighter(fighterId: string, kind?: PersonalSkill['kind']): DuelFi
   return {
     fighterId, name: fighterId, portrait: '', maximumHealth: 100, health: 100,
     wait: 10, attack: 20, defense: 0,
-    skill: kind ? { kind, id: kind, name: kind, description: '', cooldown: 2,
-      power: kind.startsWith('strike') ? 2 : 0.4 } : null,
+    skills: kind ? [{ kind, id: kind, name: kind, description: '', cooldown: 2,
+      power: kind.startsWith('strike') ? 2 : 0.4 }] : [],
   };
 }
 

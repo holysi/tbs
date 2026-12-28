@@ -5,7 +5,7 @@ import {
 } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
-import { summarizePersuasionAction } from './strategy-formatters.ts';
+import { formatSharePercentage, summarizePersuasionAction } from './strategy-formatters.ts';
 
 export function buildCaptiveDetailPanel(
   captiveId: string,
@@ -58,7 +58,7 @@ export function buildCaptiveDetailPanel(
     createElement(
       'p',
       'detail-meta',
-      `COST ${captiveCost}｜兵力上限 ${formatInteger(captive.troopLimit)}`,
+      `養兵負擔 ${captiveCost}｜兵力上限 ${formatInteger(captive.troopLimit)}`,
     ),
   );
   profileRow.append(profileInfo);
@@ -124,11 +124,27 @@ export function buildCaptiveDetailPanel(
   persuadeCard.append(persuaderSelectLabel, select);
 
   const preview = summarizePersuasionAction(state, persuader, captive, content, strategyEngine);
+  const reductionShare = Math.max(
+    0,
+    Math.round((1 - preview.resultingIncomeShare) * 10000) / 10000,
+  );
+  const incomeChangeText =
+    preview.resultingExpectedIncome !== preview.currentExpectedIncome
+      ? `預計收入：+${formatInteger(preview.currentExpectedIncome)} → +${formatInteger(preview.resultingExpectedIncome)}（收入減少 ${formatSharePercentage(reductionShare)}）`
+      : preview.resultingExcessCost > 0
+        ? `預計收入：+${formatInteger(preview.resultingExpectedIncome)}（收入減少 ${formatSharePercentage(reductionShare)}）`
+        : `預計收入維持 +${formatInteger(preview.resultingExpectedIncome)}`;
+  const civilExperience = campaign.settings.civilExperience;
   persuadeCard.append(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}｜效果：加入我方（起始兵力 ${formatInteger(preview.initialTroops)}），總 COST 將為 ${preview.resultingTotalCost} / ${preview.factionPower}`,
+      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}｜效果：加入我方（起始兵力 ${formatInteger(preview.initialTroops)}），執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+    ),
+    createElement(
+      'p',
+      'action-cost-line',
+      `加入後養兵負擔：${formatInteger(preview.currentTotalCost)} → ${formatInteger(preview.resultingTotalCost)}／國力 ${formatInteger(preview.factionPower)}｜${incomeChangeText}`,
     ),
   );
   if (!preview.check.isAllowed) {

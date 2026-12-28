@@ -467,7 +467,8 @@ function firstEntryId(state: EditorState, file: EditableFile): string {
 function createDefaultEntry(state: EditorState, file: EditableFile, newId: string): Record<string, unknown> {
   const defaultImage = state.pack.imagePaths[0] ?? 'characters/placeholder.png';
   switch (file) {
-    case 'characters.json':
+    case 'characters.json': {
+      const defaultSkillId = firstEntryId(state, 'personal-skills.json');
       return {
         id: newId,
         name: '新武將',
@@ -476,10 +477,12 @@ function createDefaultEntry(state: EditorState, file: EditableFile, newId: strin
         abilities: { attack: 5, defense: 5, intellect: 5, speed: 5 },
         strategy: { exploration: 5, negotiation: 5, construction: 5 },
         growthAbilities: ['attack', 'defense'],
-        personalSkillId: firstEntryId(state, 'personal-skills.json'),
+        personalSkills:
+          defaultSkillId !== '' ? [{ personalSkillId: defaultSkillId, familiarity: 0 }] : [],
         startingTroopLimit: 1000,
         portrait: defaultImage,
       };
+    }
     case 'factions.json':
       return {
         id: newId,

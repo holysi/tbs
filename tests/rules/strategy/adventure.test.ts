@@ -1,3 +1,5 @@
+import { createDungeonEngine } from '../../../source/rules/dungeon/dungeon-engine.ts';
+import { duelEngine } from '../../../source/rules/duel/duel-engine.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyCommand, StrategyState } from '../../../source/contracts/strategy.ts';
@@ -22,6 +24,7 @@ function reject(state: StrategyState, ...commands: StrategyCommand[]) {
 
 test('探索、零兵力入迷宮、戰敗耗藥及首次通關', () => {
   const state = start();
+  state.randomState = 7;
   reject(state, enter, { ...explore, provinceId: 'mino' });
   const found = apply(state, explore);
   assert.deepEqual(found.knownDungeonIds, [enter.dungeonId]);
@@ -42,10 +45,22 @@ test('探索、零兵力入迷宮、戰敗耗藥及首次通關', () => {
     assert.throws(() => engine.finishDungeon(pending, { ...run, ...invalid }, content));
   }
   assert.deepEqual(engine.finishDungeon(pending, run, content).state.inventory, []);
+  const experience = (result: DungeonRunState['result'], roomIndex: number | null) =>
+    engine.finishDungeon(pending, { ...run, result, roomIndex }, content).state.officers[0]!.experience;
+  const before = pending.officers[0]!.experience;
+  assert.equal(experience('left', null), before);
+  for (const result of ['left','defeated'] as const) {
+    assert.equal(experience(result, 0), before + content.adventure!.settings.dungeonAttemptExperience);
+  }
+  assert.equal(experience('cleared', 0), before + content.adventure!.settings.dungeonClearExperience);
   run.result = 'cleared';
   run.loot = [{ itemId: 'spirit-stone', count: 3 }];
   const cleared = engine.finishDungeon(pending, run, content).state;
   assert.deepEqual(cleared.inventory, run.loot);
+  assert.equal(cleared.officers[0]!.familiarity, content.adventure!.settings.dungeonFamiliarity);
+  assert.deepEqual(engine.listDelegableDungeonIds(found, content), []);
+  assert.deepEqual(engine.listDelegableDungeonIds(cleared, content), [enter.dungeonId]);
+  assert.deepEqual(engine.listDelegableDungeonIds({ ...cleared, provinces: [] }, content), []);
   assert.equal(cleared.officers[0]?.level, 2);
   assert.notEqual(cleared.randomState, pending.randomState);
   pending.clearedDungeonIds = cleared.clearedDungeonIds;
@@ -95,7 +110,7 @@ test('休息與已行動可互動，選項只能記錄一次，熟悉度達上�
   chosen.officers[0]!.familiarity = 95;
   const full = apply(chosen, interact);
   assert.equal(full.unlockedPictureIds.length, 3);
-  assert.equal(full.officers[0]?.personalSkillId, 'demon-king-command');
+  assert.deepEqual(full.officers[0]?.learnedSkillIds, ['demon-king-command']);
   assert.equal(full.officers[0]?.troopLimit, 1300);
   assert.equal(full.officers[0]?.familiarity, 100);
   full.turn++;
@@ -132,6 +147,7 @@ test('探索依序取得發現，失敗和找完後分別取得補償', () => {
   assert.equal(engine.calculateExplorationChance(state.officers[0]!, data), 0);
   const failure = engine.applyCommand(state, explore, data);
   assert.equal(failure.events[0]?.kind, 'exploration-failed');
+  assert.equal(failure.state.officers[0]!.experience, data.campaign!.settings.civilExperience);
   assert.equal(failure.state.factions[0]?.gold, 550);
   assert.deepEqual(failure.state.discoveryProgress, []);
   settings.explorationChancePerAbility = 1;
@@ -257,4 +273,91 @@ test('許可證選最強可用敵將，無相鄰敵國不觸發', () => {
     event.kind === 'permit-triggered' && event.targetOfficerId !== target.officerId));
   for (const province of state.provinces) province.factionId = 'oda';
   assert.ok(!engine.applyCommand(state, end, content).events.some(event => event.kind === 'permit-triggered'));
+});
+
+test('四項內政由執行者得到經驗', () => {
+  const state = start();
+  const captive = state.officers[1]!;
+  captive.status = 'captive';
+  for (const command of [explore, { ...explore, kind: 'search-talent' }, { kind: 'construct', officerId },
+    { kind: 'persuade', officerId, captiveId: captive.officerId }] as const) {
+    assert.equal(apply(state, command).officers[0]!.experience, content.campaign!.settings.civilExperience);
+  }
+});
+
+test('鍛鍊扣款並達到滿級，拒絕資源不足、已行動與滿級', () => {
+  const state = start();
+  const settings = content.campaign!.settings;
+  const command = { kind: 'train', officerId } as const;
+  const entry = state.officers[0]!;
+  entry.level = settings.maximumLevel - 1;
+  entry.experience = settings.experiencePerLevel - settings.trainingExperience;
+  const step = engine.applyCommand(state, command, content);
+  assert.deepEqual(step.events.map(event => event.kind), ['officer-trained','experience-gained','level-gained']);
+  assert.equal(step.state.actionPoints, state.actionPoints - 1);
+  assert.equal(step.state.factions[0]!.gold, state.factions[0]!.gold - settings.trainingGold);
+  assert.ok(step.state.officers[0]!.hasActed);
+  step.state.officers[0]!.hasActed = false;
+  assert.throws(() => apply(step.state, command), /武將已達等級上限/);
+  reject({ ...state, actionPoints: 0 }, command);
+  entry.hasActed = true;
+  reject(state, command);
+  entry.hasActed = false;
+  state.factions[0]!.gold = 0;
+  reject(state, command);
+});
+
+test('跨過一或兩個門檻，劇情不重複學習', () => {
+  const data = structuredClone(content);
+  const skills = data.adventure!.personalSkills.slice(2, 4);
+  data.characters[0]!.personalSkills = skills.map((skill, index) =>
+    ({ personalSkillId: skill.id, familiarity: index + 1 })).reverse();
+  const event = data.campaign!.events[0]!;
+  event.id = 'learn-twice';
+  event.conditions = [];
+  event.results = Array(2).fill({ kind: 'learn-skill', characterId: officerId, personalSkillId: 'demon-king-command' });
+  for (const count of [1, 2]) {
+    data.adventure!.settings.interactionFamiliarity = count;
+    const step = engine.applyCommand(start(), interact, data);
+    assert.equal(step.events.filter(entry => entry.kind === 'skill-unlocked').length, count);
+    assert.equal(step.events.filter(entry => entry.kind === 'skill-learned').length, 1);
+    assert.deepEqual(engine.listPersonalSkills(step.state.officers[0]!, data).map(entry => entry.requiredFamiliarity), [1,2,0]);
+  }
+});
+
+test('委任和手動走同一路線的結算、經驗與行動點數相同', () => {
+  const data = structuredClone(content);
+  const dungeon = data.adventure!.dungeons.find(entry => entry.id === enter.dungeonId)!;
+  dungeon.floors = [{ rooms: [{ kind: 'treasure', name: '寶箱', loot: [
+    { itemId: 'spirit-stone', count: 1, chance: 1 },
+  ] }] }];
+  const state = start();
+  state.clearedDungeonIds = [enter.dungeonId];
+  assert.deepEqual(engine.listDelegableDungeonIds(state, data), []);
+  state.knownDungeonIds = [enter.dungeonId];
+  const pending = engine.applyCommand(state, enter, data).state;
+  const dungeonEngine = createDungeonEngine(duelEngine);
+  const run = dungeonEngine.startRun(engine.createDungeonSetup(pending, data), data);
+  const manual = dungeonEngine.applyCommand(run, { kind: 'enter-room', roomIndex: 0 }, data);
+  const automatic = dungeonEngine.runAutomatically(run, data);
+  assert.deepEqual(automatic, manual);
+  const finished = engine.finishDungeon(pending, automatic.state, data);
+  assert.deepEqual(finished, engine.finishDungeon(pending, manual.state, data));
+  assert.equal(finished.state.actionPoints, state.actionPoints - 1);
+  assert.equal(finished.state.officers[0]!.experience, data.adventure!.settings.dungeonClearExperience);
+  assert.deepEqual(finished.state.inventory, [{ itemId: 'spirit-stone', count: 1 }]);
+});
+
+test('迷宮只帶已解鎖技能，忽略重複和不存在的技能，無名武將沒有技能', () => {
+  const data = structuredClone(content);
+  const state = start();
+  state.knownDungeonIds = [enter.dungeonId];
+  const pending = apply(state, enter);
+  const entry = pending.officers[0]!;
+  const skills = data.characters[0]!.personalSkills;
+  skills.push({ personalSkillId: data.adventure!.personalSkills[2]!.id, familiarity: 30 });
+  entry.learnedSkillIds = ['missing', 'demon-king-command', 'demon-king-command'];
+  const setup = engine.createDungeonSetup(pending, data);
+  assert.deepEqual(setup.fighters[0]!.skills.map(skill => skill.id), ['triple-volley', 'demon-king-command']);
+  assert.deepEqual(engine.listPersonalSkills({ ...entry, isAnonymous: true }, data), []);
 });

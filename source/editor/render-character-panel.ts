@@ -1,8 +1,9 @@
-import type { AbilityName } from '../contracts/content.ts';
+import type { AbilityName, CharacterSkill } from '../contracts/content.ts';
 import type { EditableFile } from '../contracts/editor.ts';
 import {
   calculateDuelPreview,
   calculateTroopTypeAverages,
+  describeCharacterTalentPool,
   describeImagePath,
 } from './character-metrics.ts';
 import {
@@ -249,6 +250,176 @@ function renderGrowthAbilitiesEditor(options: {
   );
 }
 
+function readPersonalSkills(record: Record<string, unknown>): CharacterSkill[] {
+  const raw = record['personalSkills'];
+  if (!Array.isArray(raw)) return [];
+  const items: CharacterSkill[] = [];
+  for (const entry of raw) {
+    if (!isPlainObject(entry)) continue;
+    const personalSkillId = typeof entry['personalSkillId'] === 'string' ? entry['personalSkillId'] : '';
+    const familiarityRaw = entry['familiarity'];
+    const familiarity =
+      typeof familiarityRaw === 'number' && Number.isFinite(familiarityRaw)
+        ? Math.max(0, Math.floor(familiarityRaw))
+        : 0;
+    items.push({ personalSkillId, familiarity });
+  }
+  return items;
+}
+
+function renderPersonalSkillsEditor(options: {
+  items: CharacterSkill[];
+  skillChoices: SelectOptionItem[];
+  isModified: boolean;
+  canRevert: boolean;
+  onChange: (nextItems: CharacterSkill[]) => void;
+  onRevert: () => void;
+}): HTMLElement {
+  const container = createElement('div', 'personal-skill-list-editor');
+  const maximumSkills = 3;
+
+  if (options.items.length === 0) {
+    container.append(createElement('p', 'empty-hint', '目前未設定個人技能，最多可新增 3 個。'));
+  }
+
+  options.items.forEach((entry, index) => {
+    const row = createElement('div', 'personal-skill-item-row');
+    row.append(createElement('span', 'growth-order-badge', `技能 ${index + 1}`));
+
+    const select = document.createElement('select');
+    select.className = 'editor-select personal-skill-select';
+    if (index === 0) {
+      select.setAttribute('data-field-input', 'personalSkills');
+    }
+    select.setAttribute('data-skill-select-index', String(index));
+    select.setAttribute('aria-label', `第 ${index + 1} 個個人技能`);
+
+    const hasCurrentChoice = options.skillChoices.some((choice) => choice.value === entry.personalSkillId);
+    if (!hasCurrentChoice && entry.personalSkillId !== '') {
+      const missingOption = document.createElement('option');
+      missingOption.value = entry.personalSkillId;
+      missingOption.textContent = '（找不到對應技能，請重新選擇）';
+      select.append(missingOption);
+    }
+    for (const choice of options.skillChoices) {
+      const optionElement = document.createElement('option');
+      optionElement.value = choice.value;
+      optionElement.textContent = choice.label;
+      select.append(optionElement);
+    }
+    select.value = entry.personalSkillId;
+    select.addEventListener('change', () => {
+      const updated = options.items.map((item, position) =>
+        position === index ? { ...item, personalSkillId: select.value } : { ...item },
+      );
+      options.onChange(updated);
+    });
+
+    const familiarityLabel = createElement('label', 'personal-skill-familiarity-label');
+    familiarityLabel.append(createElement('span', 'control-unit-suffix', '熟悉度'));
+    const familiarityInput = document.createElement('input');
+    familiarityInput.type = 'number';
+    familiarityInput.className = 'editor-input personal-skill-familiarity-input';
+    familiarityInput.min = '0';
+    familiarityInput.step = '5';
+    familiarityInput.value = String(entry.familiarity);
+    familiarityInput.setAttribute('data-skill-familiarity-index', String(index));
+    familiarityInput.setAttribute('aria-label', `第 ${index + 1} 個個人技能解鎖熟悉度`);
+    familiarityInput.addEventListener('change', () => {
+      const parsed = Number(familiarityInput.value);
+      const nextFamiliarity = Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : 0;
+      const updated = options.items.map((item, position) =>
+        position === index ? { ...item, familiarity: nextFamiliarity } : { ...item },
+      );
+      options.onChange(updated);
+    });
+    familiarityLabel.append(familiarityInput, createElement('span', 'control-unit-suffix', '解鎖'));
+
+    const moveUp = createButton({
+      className: 'secondary-button compact-button',
+      text: '上移',
+      disabled: index === 0,
+      onClick: () => {
+        const updated = options.items.map((item) => ({ ...item }));
+        const previous = updated[index - 1]!;
+        updated[index - 1] = updated[index]!;
+        updated[index] = previous;
+        options.onChange(updated);
+      },
+    });
+    const moveDown = createButton({
+      className: 'secondary-button compact-button',
+      text: '下移',
+      disabled: index === options.items.length - 1,
+      onClick: () => {
+        const updated = options.items.map((item) => ({ ...item }));
+        const next = updated[index + 1]!;
+        updated[index + 1] = updated[index]!;
+        updated[index] = next;
+        options.onChange(updated);
+      },
+    });
+    const removeButton = createButton({
+      className: 'secondary-button compact-button',
+      text: '移除',
+      onClick: () => {
+        const updated = options.items.filter((_, position) => position !== index);
+        options.onChange(updated);
+      },
+    });
+    removeButton.setAttribute('data-skill-remove-index', String(index));
+
+    row.append(select, familiarityLabel, moveUp, moveDown, removeButton);
+    container.append(row);
+  });
+
+  const footer = createElement('div', 'personal-skill-footer');
+  const atMaximum = options.items.length >= maximumSkills;
+  const addButton = createButton({
+    className: 'secondary-button compact-button',
+    text: '新增個人技能',
+    disabled: atMaximum || options.skillChoices.length === 0,
+    onClick: () => {
+      if (options.items.length >= maximumSkills || options.skillChoices.length === 0) return;
+      const usedIds = new Set(options.items.map((item) => item.personalSkillId));
+      const nextChoice =
+        options.skillChoices.find((choice) => !usedIds.has(choice.value)) ??
+        options.skillChoices[0]!;
+      const defaultFamiliarity =
+        options.items.length === 0 ? 0 : options.items.length === 1 ? 30 : 60;
+      options.onChange([
+        ...options.items.map((item) => ({ ...item })),
+        { personalSkillId: nextChoice.value, familiarity: defaultFamiliarity },
+      ]);
+    },
+  });
+  addButton.setAttribute('data-action', 'add-personal-skill');
+  if (options.items.length === 0) {
+    addButton.setAttribute('data-field-input', 'personalSkills');
+  }
+  footer.append(
+    addButton,
+    createElement(
+      'span',
+      'field-description',
+      atMaximum ? '已達個人技能上限（最多 3 個）。' : `已設定 ${options.items.length} / ${maximumSkills} 個。`,
+    ),
+  );
+  container.append(footer);
+
+  return createFieldShell(
+    {
+      fieldPath: 'personalSkills',
+      label: '個人技能（最多 3 個）',
+      rangeText: '0 至 3 個，解鎖熟悉度為 0 以上整數',
+      description: '武將熟悉度達到指定門檻後解鎖對應技能；技能從技能清單選擇，不可手動輸入代號。',
+      isModified: options.isModified,
+      ...(options.canRevert ? { onRevert: options.onRevert } : {}),
+    },
+    container,
+  );
+}
+
 export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElement {
   const { state, characterId } = options;
   const character = findEntryById(getCollectionEntries(state, 'characters.json'), characterId);
@@ -269,7 +440,7 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
   const name = readString(character, 'name');
   const factionId = readString(character, 'factionId');
   const troopTypeId = readString(character, 'troopTypeId');
-  const personalSkillId = readString(character, 'personalSkillId');
+  const personalSkills = readPersonalSkills(character);
   const portrait = readString(character, 'portrait');
   const startingTroopLimit = readNumber(character, 'startingTroopLimit', 1000);
 
@@ -364,6 +535,12 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
       value: characterId,
       description: '建立後不可修改代號，因為存檔與其他內容會以此代號引用。',
     }),
+    renderReadOnlyField({
+      fieldPath: 'talentPool',
+      label: '所屬人才庫',
+      value: describeCharacterTalentPool(state, characterId),
+      description: '顯示此武將在勢力配置中歸屬的人才庫，這一版僅供檢視。',
+    }),
     renderTextField({
       fieldPath: 'name',
       label: '姓名',
@@ -393,16 +570,6 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
       onChange: (next) => options.onUpdateField('characters.json', characterId, 'troopTypeId', next),
       ...revertHandler('troopTypeId'),
     }),
-    renderSelectField({
-      fieldPath: 'personalSkillId',
-      label: '個人技能',
-      value: personalSkillId,
-      choices: buildSelectChoices(state, 'personal-skills.json'),
-      description: '武將在迷宮與劇情個人戰中可施放的專屬技能。',
-      isModified: isFieldModified(state, 'characters.json', characterId, 'personalSkillId'),
-      onChange: (next) => options.onUpdateField('characters.json', characterId, 'personalSkillId', next),
-      ...revertHandler('personalSkillId'),
-    }),
     renderNumberField({
       fieldPath: 'startingTroopLimit',
       label: '起始兵力上限',
@@ -420,6 +587,17 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
     }),
   );
   basicCard.append(basicGrid);
+  basicCard.append(
+    renderPersonalSkillsEditor({
+      items: personalSkills,
+      skillChoices: buildSelectChoices(state, 'personal-skills.json'),
+      isModified: isFieldModified(state, 'characters.json', characterId, 'personalSkills'),
+      canRevert: canRevert('personalSkills'),
+      onChange: (next) =>
+        options.onUpdateField('characters.json', characterId, 'personalSkills', next),
+      onRevert: () => options.onRevertField('characters.json', characterId, 'personalSkills'),
+    }),
+  );
   panel.append(basicCard);
 
   const abilityCard = createElement('section', 'editor-card');
@@ -461,7 +639,7 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
   const strategyGrid = createElement('div', 'field-grid');
   const strategyDescriptions: Record<'exploration' | 'negotiation' | 'construction', string> = {
     exploration: '提升在領國執行探索行動時的成功率。',
-    negotiation: '降低勸誘俘虜加入勢力所需的金錢花費。',
+    negotiation: '降低勸誘俘虜加入勢力所需的金錢花費，並提高尋才登用機率。',
     construction: '提高執行建設行動時額外增加的國力。',
   };
   for (const key of ['exploration', 'negotiation', 'construction'] as const) {

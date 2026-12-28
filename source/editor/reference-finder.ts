@@ -44,6 +44,30 @@ function collectCharacterReferences(state: EditorState, characterId: string): Re
       }
     }
   }
+  if (isPlainObject(scenario) && isPlainObject(scenario['talentPools'])) {
+    const talentPools = scenario['talentPools'];
+    if (Array.isArray(talentPools['settled'])) {
+      for (const pool of talentPools['settled']) {
+        if (!isPlainObject(pool) || !Array.isArray(pool['characterIds'])) continue;
+        if (pool['characterIds'].includes(characterId)) {
+          const provinceId = typeof pool['provinceId'] === 'string' ? pool['provinceId'] : '';
+          references.push({
+            source: '勢力配置',
+            detail: `${findProvinceName(state, provinceId)}的固定人才庫`,
+          });
+        }
+      }
+    }
+    if (
+      Array.isArray(talentPools['roamingCharacterIds']) &&
+      talentPools['roamingCharacterIds'].includes(characterId)
+    ) {
+      references.push({
+        source: '勢力配置',
+        detail: '流動人才庫',
+      });
+    }
+  }
 
   const storyEvents = getFileData(state, 'story-events.json');
   if (Array.isArray(storyEvents)) {
@@ -165,7 +189,11 @@ function collectPersonalSkillReferences(state: EditorState, skillId: string): Re
   const references: ReferenceLocation[] = [];
 
   for (const character of getCollectionEntries(state, 'characters.json')) {
-    if (character['personalSkillId'] === skillId) {
+    const personalSkills = character['personalSkills'];
+    const hasSkillInList =
+      Array.isArray(personalSkills) &&
+      personalSkills.some((entry) => isPlainObject(entry) && entry['personalSkillId'] === skillId);
+    if (hasSkillInList || character['personalSkillId'] === skillId) {
       references.push({
         source: '武將',
         detail: `${labelForEntry(character, '未命名武將')}的個人技能`,

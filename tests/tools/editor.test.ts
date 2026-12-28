@@ -205,7 +205,7 @@ test('已有錯誤導致略過冒險資料時仍能偵測技能刪除', async co
   const skills = await change('personal-skills.json');
   skills.data.shift();
   const result = await service.saveChanges([skills]);
-  assert.ok(!result.isSaved && result.problems.some(problem => problem.field === 'personalSkillId'));
+  assert.ok(!result.isSaved && result.problems.some(problem => problem.field.endsWith('.personalSkillId')));
 });
 
 test('本機服務提供編輯器與建置檔案，存檔時只更新指定內容包', async context => {
@@ -246,4 +246,15 @@ test('劇本損壞時仍拒絕無效道具並可儲存合法修改', async conte
   assert.ok(!result.isSaved && result.problems.some(problem => problem.field === 'goldPrice'));
   items.data[0].goldPrice = 10;
   assert.ok((await service.saveChanges([items])).isSaved);
+});
+
+test('固定及流動人才均不可刪除', async context => {
+  const { service, change, read } = fixture(context);
+  const { talentPools } = JSON.parse(read('scenario.json'));
+  for (const characterId of [talentPools.settled[0].characterIds[0], talentPools.roamingCharacterIds[0]]) {
+    const deletion = await change('characters.json');
+    deletion.data = deletion.data.filter((entry: { id: string }) => entry.id !== characterId);
+    const result = await service.saveChanges([deletion]);
+    assert.ok(!result.isSaved && result.problems.some(problem => problem.field.startsWith('talentPools.')));
+  }
 });

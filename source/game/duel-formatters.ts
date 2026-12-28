@@ -3,8 +3,9 @@ import type {
   DungeonRoom,
   DungeonRunState,
   ItemStack,
+  PersonalSkill,
 } from '../contracts/adventure.ts';
-import type { GameContent } from '../contracts/content.ts';
+import type { AbilityName, GameContent } from '../contracts/content.ts';
 import type {
   DuelCommand,
   DuelEngine,
@@ -12,12 +13,20 @@ import type {
   DuelFighter,
   DuelState,
 } from '../contracts/duel.ts';
-import type { StrategyState } from '../contracts/strategy.ts';
+import type { StrategyState, StrategyStep } from '../contracts/strategy.ts';
 import {
   formatInteger,
   getSurnameInitial,
   resolvePortraitAddress,
 } from './battle-formatters.ts';
+import { formatAbilityLabel } from './strategy-formatters.ts';
+
+export type DuelFighterSkillDisplay = {
+  skillId: string;
+  name: string;
+  cooldownTurnsLeft: number;
+  statusText: string;
+};
 
 export type DuelFighterDisplay = {
   fighterId: string;
@@ -33,9 +42,7 @@ export type DuelFighterDisplay = {
   isFallen: boolean;
   isDefending: boolean;
   isProtected: boolean;
-  skillName: string | null;
-  skillCooldownText: string;
-  cooldownLeft: number;
+  skills: DuelFighterSkillDisplay[];
 };
 
 export type DuelTurnOrderItem = {
@@ -53,14 +60,22 @@ export type DuelHealingItemOption = {
   share: number;
 };
 
+export type DuelSkillCommandOption = {
+  skillId: string;
+  name: string;
+  description: string;
+  kind: PersonalSkill['kind'];
+  shortcutNumber: number;
+  cooldownTurnsLeft: number;
+  canUse: boolean;
+  needsTarget: boolean;
+  statusText: string;
+  estimateText: string | null;
+};
+
 export type DuelCommandSummary = {
   canAttack: boolean;
-  canSkill: boolean;
-  skillNeedsTarget: boolean;
-  skillLabel: string;
-  skillDescription: string;
-  skillStatusText: string;
-  skillEstimateText: string | null;
+  skills: DuelSkillCommandOption[];
   canDefend: boolean;
   canUseItem: boolean;
   usableHealingItems: DuelHealingItemOption[];
@@ -69,7 +84,7 @@ export type DuelCommandSummary = {
 
 export type DuelTargetSelection =
   | { mode: 'attack' }
-  | { mode: 'skill' }
+  | { mode: 'skill'; skillId: string }
   | { mode: 'use-item'; itemId: string };
 
 export type DuelTargetOption = {
@@ -78,22 +93,31 @@ export type DuelTargetOption = {
   previewText: string;
 };
 
-export type DungeonLevelUpPreview = {
+export type DungeonOfficerGrowthSummary = {
   officerId: string;
   officerName: string;
+  health: number;
+  maximumHealth: number;
+  experienceGained: number;
   previousLevel: number;
   nextLevel: number;
+  levelsGained: number;
+  raisedAbilities: AbilityName[];
+  familiarityGained: number;
+  unlockedSkillNames: string[];
   isMaximumLevel: boolean;
 };
 
 export type DungeonResultSummary = {
+  dungeonName: string;
   result: 'cleared' | 'left' | 'defeated';
+  isDelegated: boolean;
   headline: string;
   subtitle: string;
   loot: Array<{ itemId: string; name: string; count: number }>;
   usedItems: Array<{ itemId: string; name: string; count: number }>;
   isFirstClear: boolean;
-  levelUps: DungeonLevelUpPreview[];
+  officerGrowths: DungeonOfficerGrowthSummary[];
 };
 
 const roomKindLabels: Record<DungeonRoom['kind'], string> = {
@@ -107,7 +131,9 @@ export function formatRoomKindLabel(kind: DungeonRoom['kind']): string {
   return roomKindLabels[kind];
 }
 
-function findFighterName(fighters: DuelFighter[], fighterId: string): string {
+type NamedFighter = Pick<DuelFighter, 'fighterId' | 'name'>;
+
+function findFighterName(fighters: NamedFighter[], fighterId: string): string {
   return fighters.find((entry) => entry.fighterId === fighterId)?.name ?? fighterId;
 }
 
@@ -122,7 +148,7 @@ export function formatItemStackList(items: ItemStack[], content: GameContent): s
     .join('、');
 }
 
-export function formatDuelEvent(event: DuelEvent, fighters: DuelFighter[]): string {
+export function formatDuelEvent(event: DuelEvent, fighters: NamedFighter[]): string {
   switch (event.kind) {
     case 'damage': {
       const sourceName = findFighterName(fighters, event.sourceId);
@@ -172,7 +198,7 @@ export function formatDungeonEvent(
   event: DungeonEvent,
   runState: DungeonRunState,
   content: GameContent,
-  duelFighters?: DuelFighter[],
+  duelFighters?: NamedFighter[],
 ): string {
   const dungeon = content.adventure?.dungeons.find((entry) => entry.id === runState.dungeonId);
   switch (event.kind) {
@@ -180,6 +206,10 @@ export function formatDungeonEvent(
       const room = dungeon?.floors[event.floorIndex]?.rooms[event.roomIndex];
       const roomLabel = room === undefined ? '未知房間' : `${room.name}（${formatRoomKindLabel(room.kind)}）`;
       return `第 ${event.floorIndex + 1} 層：進入「${roomLabel}」。`;
+    }
+    case 'duel-started': {
+      const enemies = event.fighters.filter((entry) => entry.side === 'enemy');
+      return `遭遇${enemies.map((entry) => entry.name).join('、')}。`;
     }
     case 'duel': {
       const fighters = duelFighters ?? runState.duel?.fighters ?? [];
@@ -201,6 +231,18 @@ export function formatDungeonEvent(
   }
 }
 
+export function formatDungeonLog(
+  events: DungeonEvent[],
+  runState: DungeonRunState,
+  content: GameContent,
+): string[] {
+  let fighters: NamedFighter[] = [];
+  return events.map((event) => {
+    if (event.kind === 'duel-started') fighters = event.fighters;
+    return formatDungeonEvent(event, runState, content, fighters);
+  });
+}
+
 export function buildDuelFighterDisplay(
   fighter: DuelFighter,
   activeFighterId: string | null,
@@ -210,12 +252,19 @@ export function buildDuelFighterDisplay(
     fighter.maximumHealth > 0
       ? Math.max(0, Math.min(100, Math.round((fighter.health / fighter.maximumHealth) * 100)))
       : 0;
-  const skillCooldownText =
-    fighter.skill === null
-      ? '無個人技能'
-      : fighter.cooldownLeft > 0
-        ? `${fighter.skill.name}：冷卻 ${fighter.cooldownLeft} 次`
-        : `${fighter.skill.name}：可使用`;
+  const skills: DuelFighterSkillDisplay[] = fighter.skills.map((skill) => {
+    const cooldownTurnsLeft =
+      fighter.cooldowns.find((entry) => entry.skillId === skill.id)?.turnsLeft ?? 0;
+    return {
+      skillId: skill.id,
+      name: skill.name,
+      cooldownTurnsLeft,
+      statusText:
+        cooldownTurnsLeft > 0
+          ? `${skill.name}：冷卻 ${cooldownTurnsLeft} 回合`
+          : `${skill.name}：可用`,
+    };
+  });
 
   return {
     fighterId: fighter.fighterId,
@@ -231,9 +280,7 @@ export function buildDuelFighterDisplay(
     isFallen: fighter.health <= 0,
     isDefending: fighter.isDefending,
     isProtected: fighter.isProtected,
-    skillName: fighter.skill?.name ?? null,
-    skillCooldownText,
-    cooldownLeft: fighter.cooldownLeft,
+    skills,
   };
 }
 
@@ -267,34 +314,52 @@ export function summarizeDuelCommands(
 ): DuelCommandSummary {
   const activeFighter = state.fighters.find((entry) => entry.fighterId === state.activeFighterId);
   const canAttack = commands.some((command) => command.kind === 'attack');
-  const skillCommands = commands.filter((command) => command.kind === 'skill');
-  const canSkill = skillCommands.length > 0;
   const canDefend = commands.some((command) => command.kind === 'defend');
 
-  const skill = activeFighter?.skill ?? null;
-  const skillNeedsTarget =
-    skill !== null && (skill.kind === 'strike-one' || skill.kind === 'heal-one');
-  const skillLabel = skill === null ? '個人技能' : `技能：${skill.name}`;
-  const skillDescription = skill?.description ?? '此武將尚未習得個人技能';
+  const skills: DuelSkillCommandOption[] = (activeFighter?.skills ?? []).map((skill, index) => {
+    const cooldownTurnsLeft =
+      activeFighter?.cooldowns.find((entry) => entry.skillId === skill.id)?.turnsLeft ?? 0;
+    const matchingCommands = commands.filter(
+      (command): command is Extract<DuelCommand, { kind: 'skill' }> =>
+        command.kind === 'skill' && command.skillId === skill.id,
+    );
+    const canUse = matchingCommands.length > 0;
+    const needsTarget = skill.kind === 'strike-one' || skill.kind === 'heal-one';
 
-  let skillStatusText = '';
-  if (skill === null) {
-    skillStatusText = '無個人技能';
-  } else if (activeFighter !== undefined && activeFighter.cooldownLeft > 0) {
-    skillStatusText = `冷卻中（尚需 ${activeFighter.cooldownLeft} 次行動）`;
-  } else if (!canSkill && skill.kind === 'heal-one') {
-    skillStatusText = '全隊體力已滿，無需治療';
-  } else if (!canSkill) {
-    skillStatusText = '目前無法使用';
-  }
-
-  let skillEstimateText: string | null = null;
-  if (canSkill && skill !== null && skill.kind === 'strike-all') {
-    const estimate = duelEngine.estimateDamage(state, { kind: 'skill', targetId: null }, content);
-    if (estimate !== null) {
-      skillEstimateText = `預估全體各 ${formatInteger(estimate.minimum)}–${formatInteger(estimate.maximum)} 傷害`;
+    let statusText = '';
+    if (cooldownTurnsLeft > 0) {
+      statusText = `冷卻中（剩餘 ${cooldownTurnsLeft} 回合）`;
+    } else if (!canUse && skill.kind === 'heal-one') {
+      statusText = '全隊體力已滿，無需治療';
+    } else if (!canUse) {
+      statusText = '目前無法使用';
     }
-  }
+
+    let estimateText: string | null = null;
+    if (canUse && skill.kind === 'strike-all') {
+      const estimate = duelEngine.estimateDamage(
+        state,
+        { kind: 'skill', skillId: skill.id, targetId: null },
+        content,
+      );
+      if (estimate !== null) {
+        estimateText = `預估全體各 ${formatInteger(estimate.minimum)}–${formatInteger(estimate.maximum)} 傷害`;
+      }
+    }
+
+    return {
+      skillId: skill.id,
+      name: skill.name,
+      description: skill.description,
+      kind: skill.kind,
+      shortcutNumber: index + 1,
+      cooldownTurnsLeft,
+      canUse,
+      needsTarget,
+      statusText,
+      estimateText,
+    };
+  });
 
   const itemCommandIds = new Set(
     commands
@@ -324,12 +389,7 @@ export function summarizeDuelCommands(
 
   return {
     canAttack,
-    canSkill,
-    skillNeedsTarget,
-    skillLabel,
-    skillDescription,
-    skillStatusText,
-    skillEstimateText,
+    skills,
     canDefend,
     canUseItem,
     usableHealingItems,
@@ -359,8 +419,13 @@ export function buildDuelTargetOptions(
         command,
         previewText,
       });
-    } else if (selection.mode === 'skill' && command.kind === 'skill' && command.targetId !== null) {
-      const skill = activeFighter?.skill;
+    } else if (
+      selection.mode === 'skill' &&
+      command.kind === 'skill' &&
+      command.skillId === selection.skillId &&
+      command.targetId !== null
+    ) {
+      const skill = activeFighter?.skills.find((entry) => entry.id === selection.skillId);
       if (skill?.kind === 'heal-one') {
         const target = state.fighters.find((entry) => entry.fighterId === command.targetId);
         const healAmount =
@@ -407,15 +472,53 @@ export function buildDuelTargetOptions(
   return options;
 }
 
+export function formatDungeonGrowthText(growth: DungeonOfficerGrowthSummary): string {
+  const parts: string[] = [
+    `體力 ${formatInteger(growth.health)} / ${formatInteger(growth.maximumHealth)}`,
+  ];
+  parts.push(
+    growth.experienceGained > 0
+      ? `經驗 +${formatInteger(growth.experienceGained)}`
+      : '未獲得經驗',
+  );
+  if (growth.levelsGained > 0) {
+    const abilityNotes = growth.raisedAbilities.map(
+      (ability) => `${formatAbilityLabel(ability)} +1`,
+    );
+    const abilitySuffix = abilityNotes.length > 0 ? `（${abilityNotes.join('、')}）` : '';
+    parts.push(`等級 ${growth.previousLevel} → ${growth.nextLevel}${abilitySuffix}`);
+  } else if (growth.isMaximumLevel) {
+    parts.push(`等級 ${growth.nextLevel}（已達上限）`);
+  }
+  if (growth.familiarityGained > 0) {
+    parts.push(`熟悉度 +${formatInteger(growth.familiarityGained)}`);
+  }
+  if (growth.unlockedSkillNames.length > 0) {
+    parts.push(`解鎖技能：${growth.unlockedSkillNames.join('、')}`);
+  }
+  return `${growth.officerName}：${parts.join('｜')}`;
+}
+
 export function buildDungeonResultSummary(
   runState: DungeonRunState,
-  strategyState: StrategyState,
+  beforeStrategyState: StrategyState,
   content: GameContent,
+  finishStep?: StrategyStep | null,
+  isDelegated: boolean = false,
 ): DungeonResultSummary {
   const result = runState.result ?? 'left';
   const maximumLevel = content.campaign?.settings.maximumLevel ?? 10;
+  const dungeonName =
+    content.adventure?.dungeons.find((entry) => entry.id === runState.dungeonId)?.name ??
+    '迷宮';
+  const finishEvents = finishStep?.events ?? [];
+  const afterState = finishStep?.state ?? beforeStrategyState;
+
+  const finishedEvent = finishEvents.find((event) => event.kind === 'dungeon-finished');
   const isFirstClear =
-    result === 'cleared' && !strategyState.clearedDungeonIds.includes(runState.dungeonId);
+    finishedEvent?.kind === 'dungeon-finished'
+      ? finishedEvent.isFirstClear
+      : result === 'cleared' && !beforeStrategyState.clearedDungeonIds.includes(runState.dungeonId);
 
   const headline =
     result === 'cleared'
@@ -426,8 +529,8 @@ export function buildDungeonResultSummary(
   const subtitle =
     result === 'cleared'
       ? isFirstClear
-        ? '首次擊敗頭目！參戰武將全部提升 1 級，並帶回所有戰利品。'
-        : '再次擊敗頭目，帶回本次取得的全部戰利品。'
+        ? '首次擊敗頭目！參戰武將提升 1 級並獲得經驗值、熟悉度與戰利品。'
+        : '再次擊敗頭目，帶回本次取得的全部戰利品並獲得經驗值與熟悉度。'
       : result === 'left'
         ? '已安全帶著目前取得的戰利品返回戰略地圖。'
         : '全隊體力歸零，失去本次取得的戰利品（已使用的傷藥仍會扣除）。';
@@ -443,29 +546,72 @@ export function buildDungeonResultSummary(
     count: entry.count,
   }));
 
-  const levelUps: DungeonLevelUpPreview[] = [];
-  if (isFirstClear && strategyState.pendingDungeon !== null) {
-    for (const officerId of strategyState.pendingDungeon.officerIds) {
-      const officer = strategyState.officers.find((entry) => entry.officerId === officerId);
-      if (officer === undefined) continue;
-      const isMaximumLevel = officer.level >= maximumLevel;
-      levelUps.push({
-        officerId: officer.officerId,
-        officerName: officer.name,
-        previousLevel: officer.level,
-        nextLevel: isMaximumLevel ? officer.level : officer.level + 1,
-        isMaximumLevel,
-      });
-    }
-  }
+  const officerGrowths: DungeonOfficerGrowthSummary[] = runState.fighters.map((fighter) => {
+    const beforeOfficer = beforeStrategyState.officers.find(
+      (entry) => entry.officerId === fighter.fighterId,
+    );
+    const afterOfficer = afterState.officers.find(
+      (entry) => entry.officerId === fighter.fighterId,
+    );
+    const experienceGained = finishEvents
+      .filter(
+        (event): event is Extract<typeof event, { kind: 'experience-gained' }> =>
+          event.kind === 'experience-gained' && event.officerId === fighter.fighterId,
+      )
+      .reduce((sum, event) => sum + event.amount, 0);
+    const levelEvents = finishEvents.filter(
+      (event): event is Extract<typeof event, { kind: 'level-gained' }> =>
+        event.kind === 'level-gained' && event.officerId === fighter.fighterId,
+    );
+    const familiarityGained = finishEvents
+      .filter(
+        (event): event is Extract<typeof event, { kind: 'familiarity-raised' }> =>
+          event.kind === 'familiarity-raised' && event.officerId === fighter.fighterId,
+      )
+      .reduce((sum, event) => sum + event.amount, 0);
+    const unlockedSkillNames = finishEvents
+      .filter(
+        (event): event is Extract<typeof event, { kind: 'skill-unlocked' }> =>
+          event.kind === 'skill-unlocked' && event.officerId === fighter.fighterId,
+      )
+      .map(
+        (event) =>
+          content.adventure?.personalSkills.find((entry) => entry.id === event.personalSkillId)
+            ?.name ?? '未知技能',
+      );
+    const previousLevel = beforeOfficer?.level ?? 1;
+    const nextLevel =
+      afterOfficer?.level ??
+      (levelEvents.length > 0 ? levelEvents[levelEvents.length - 1]!.level : previousLevel);
+    const raisedAbilities = levelEvents
+      .map((event) => event.ability)
+      .filter((ability): ability is AbilityName => ability !== null);
+
+    return {
+      officerId: fighter.fighterId,
+      officerName: fighter.name,
+      health: fighter.health,
+      maximumHealth: fighter.maximumHealth,
+      experienceGained,
+      previousLevel,
+      nextLevel,
+      levelsGained: Math.max(0, nextLevel - previousLevel),
+      raisedAbilities,
+      familiarityGained,
+      unlockedSkillNames,
+      isMaximumLevel: nextLevel >= maximumLevel,
+    };
+  });
 
   return {
+    dungeonName,
     result,
+    isDelegated,
     headline,
     subtitle,
     loot,
     usedItems,
     isFirstClear,
-    levelUps,
+    officerGrowths,
   };
 }

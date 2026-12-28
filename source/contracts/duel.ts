@@ -4,6 +4,8 @@ import type { DungeonCommand, DungeonRunSetup, DungeonRunState, DungeonStep } fr
 
 export type DuelSide = 'player' | 'enemy';
 
+export type SkillCooldown = { skillId: string; turnsLeft: number };
+
 export type DuelFighterSetup = {
   fighterId: string;
   name: string;
@@ -13,13 +15,13 @@ export type DuelFighterSetup = {
   attack: number;
   defense: number;
   wait: number;
-  skill: PersonalSkill | null;
+  skills: PersonalSkill[];
 };
 
 export type DuelFighter = DuelFighterSetup & {
   side: DuelSide;
   nextActionAt: number;
-  cooldownLeft: number;
+  cooldowns: SkillCooldown[];
   isDefending: boolean;
   isProtected: boolean;
 };
@@ -42,7 +44,7 @@ export type DuelState = {
 
 export type DuelCommand =
   | { kind: 'attack'; targetId: string }
-  | { kind: 'skill'; targetId: string | null }
+  | { kind: 'skill'; skillId: string; targetId: string | null }
   | { kind: 'defend' }
   | { kind: 'use-item'; itemId: string; targetId: string };
 
@@ -80,4 +82,5 @@ export type DungeonEngine = {
   startRun(setup: DungeonRunSetup, content: GameContent): DungeonRunState;
   listCommands(state: DungeonRunState, content: GameContent): DungeonCommand[];
   applyCommand(state: DungeonRunState, command: DungeonCommand, content: GameContent): DungeonStep;
+  runAutomatically(state: DungeonRunState, content: GameContent): DungeonStep;
 };

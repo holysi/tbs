@@ -1,5 +1,5 @@
 import type { BattleSettings, Character, Faction, GameContent, TroopType } from '../contracts/content.ts';
-import { record, rule } from './validation.ts';
+import { arrayOf, record, rule } from './validation.ts';
 
 const identifier = rule((value): value is string => typeof value === 'string' && /^[a-z0-9-]+$/.test(value),
   '代號只能使用小寫英文、數字和連字號');
@@ -87,7 +87,14 @@ export const character = record<Character>({
     const abilities = value.map((entry, index) => growthAbility(entry, report, `${field}.${index + 1}`));
     return abilities.every(entry => entry !== undefined) ? abilities : undefined;
   },
-  personalSkillId: (value, report, field) => identifier(value, report, field) ?? '',
+  personalSkills(value, report, field) {
+    const parse = record({ personalSkillId: identifier, familiarity: nonnegativeInteger });
+    if (Array.isArray(value) && value.length > 3) {
+      report(field, '最多三個個人技能，已略過多餘技能');
+      value = value.slice(0, 3);
+    }
+    return arrayOf(parse, true)(value, report, field) ?? [];
+  },
   startingTroopLimit: positiveInteger,
   portrait: imagePath,
 });

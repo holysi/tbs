@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { loadContent } from '../../source/content/load-content.ts';
 import type { StrategyState } from '../../source/contracts/strategy.ts';
+import { createCampaign } from '../../source/rules/strategy/create-campaign.ts';
 import { createSaveStore } from '../../source/save/save-store.ts';
 
 const { content } = await loadContent(path => readFile('content/sengoku/' + path, 'utf8'));
@@ -16,10 +17,11 @@ const state: StrategyState = {
   officers: content.characters.map(character => {
     const factionId = scenario.startingFactions.find(entry => entry.characterIds.includes(character.id))?.factionId ?? '';
     return {
+      locationProvinceId: '', isRoaming: false,
       officerId: character.id, name: character.name, factionId, originalFactionId: factionId,
       status: factionId ? 'serving' : 'absent', troopTypeId: character.troopTypeId, abilities: character.abilities, strategy: character.strategy,
       growthAbilities: character.growthAbilities, level: 1, experience: 0, troops: 500, troopLimit: 1000,
-      personalSkillId: character.personalSkillId, familiarity: 0, lastInteractionTurn: 0, abilityItemUses: 0,
+      learnedSkillIds: [], familiarity: 0, lastInteractionTurn: 0, abilityItemUses: 0,
       equipment: { singleItemId: null, specialItemId: null, isPermitEnabled: true },
       hasActed: false, isAnonymous: false, availableFromTurn: 1,
     };
@@ -143,7 +145,7 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
   const { store } = setup();
   const original = store.exportText(slot, content!)!;
   for (const change of [
-    { formatVersion: 3 },
+    { formatVersion: 6 },
     { state: { ...state, pendingBattle: { playerSide: 'unknown' } } },
     { state: { ...state, outcome: { result: 'victory', reason: 0 } } },
     { state: { ...state, waitingEnemyFactionIds: ['missing'] } },
@@ -162,13 +164,13 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
 test('第一版存檔升級後取得新局預設值', () => {
   const { store } = setup();
   const data = JSON.parse(store.exportText(slot, content!)!);
-  assert.equal(data.formatVersion, 2);
+  assert.equal(data.formatVersion, 5);
   delete data.checksum;
   data.formatVersion = 1;
   for (const field of ['pendingDungeon','inventory','knownDungeonIds','clearedDungeonIds','discoveryProgress',
     'storyChoices','unlockedPictureIds']) delete data.state[field];
   for (const entry of data.state.officers) {
-    for (const field of ['personalSkillId','equipment','abilityItemUses','lastInteractionTurn','familiarity']) delete entry[field];
+    for (const field of ['learnedSkillIds','equipment','abilityItemUses','lastInteractionTurn','familiarity']) delete entry[field];
   }
   let hash = 2166136261;
   for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
@@ -185,7 +187,7 @@ test('俘虜與轉換勢力保留裝備、熟悉度和選項，錯誤引用無�
   entry.equipment.singleItemId = 'ogre-mask';
   entry.equipment.specialItemId = 'gunner-permit';
   entry.familiarity = 65;
-  entry.personalSkillId = 'demon-king-command';
+  entry.learnedSkillIds = ['demon-king-command'];
   const eventId = 'nobunaga-acquaintance';
   saved.finishedEventIds = [eventId];
   saved.storyChoices = [{ eventId, choiceId: 'open-roads' }];
@@ -205,7 +207,8 @@ test('俘虜與轉換勢力保留裝備、熟悉度和選項，錯誤引用無�
     { knownDungeonIds: ['missing'] }, { clearedDungeonIds: ['fox-shrine'] },
     { inventory: [{ itemId: 'unknown', count: 1 }] }, { discoveryProgress: [{ provinceId: 'owari', foundCount: 8 }] },
     { pendingDungeon: { dungeonId: 'abandoned-mine', officerIds: ['missing'] }, phase: 'dungeon' as const },
-    { officers: [{ ...entry, familiarity: 101 }] }, { officers: [{ ...entry, personalSkillId: 'missing' }] },
+    { officers: [{ ...entry, familiarity: 101 }] }, { officers: [{ ...entry, learnedSkillIds: ['missing'] }] },
+    { officers: [{ ...entry, learnedSkillIds: ['triple-volley', 'triple-volley'] }] },
     { officers: [{ ...entry, equipment: { ...entry.equipment, singleItemId: 'banquet' } }] },
   ]) assert.equal(store.save(slot, { ...saved, ...invalid }, '', content!).isSaved, false);
 });
@@ -222,4 +225,73 @@ test('迷宮待處理名單與背包能完整讀回', () => {
   const loaded = store.load(slot, content!);
   assert.ok(loaded.isLoaded);
   assert.deepEqual(loaded.state, pending);
+});
+
+test('第二版補齊在野人才，目前版本拒絕錯誤所在地和所屬', () => {
+  const { store } = setup();
+  const data = JSON.parse(store.exportText(slot, content!)!);
+  delete data.checksum;
+  data.formatVersion = 2;
+  data.state.officers = data.state.officers.slice(0, 8);
+  for (const entry of data.state.officers) {
+    delete entry.learnedSkillIds;
+    entry.personalSkillId = '';
+    delete entry.locationProvinceId;
+    delete entry.isRoaming;
+  }
+  let hash = 2166136261;
+  for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+  assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded);
+  const free = result.state.officers.filter(entry => entry.status === 'free');
+  assert.equal(free.length, 30);
+  const initial = createCampaign(content!, state.randomState).state;
+  assert.deepEqual(free, initial.officers.filter(entry => entry.status === 'free'));
+  assert.deepEqual(result.state.officers.slice(0, 8), state.officers.slice(0, 8));
+  for (const change of [{ locationProvinceId: '' }, { locationProvinceId: 'missing' }, { factionId: 'oda' },
+    { status: 'serving' as const }]) {
+    const officers = [{ ...free[0]!, ...change }];
+    assert.equal(store.save(slot, { ...state, officers }, '', content!).isSaved, false);
+  }
+});
+
+test('第三版只保留內容以外的已學技能', () => {
+  for (const personalSkillId of ['', 'triple-volley', 'demon-king-command']) {
+    const { store } = setup();
+    const data = JSON.parse(store.exportText(slot, content!)!);
+    delete data.checksum;
+    data.formatVersion = 3;
+    for (const entry of data.state.officers) {
+      delete entry.learnedSkillIds;
+      entry.personalSkillId = '';
+    }
+    data.state.officers[0].personalSkillId = personalSkillId;
+    let hash = 2166136261;
+    for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+    assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+    const result = store.load(slot, content!);
+    assert.ok(result.isLoaded);
+    assert.deepEqual(result.state.officers[0]!.learnedSkillIds, personalSkillId === 'demon-king-command' ? [personalSkillId] : []);
+  }
+});
+
+test('第四版的敵將兵力上限改用新設定，已登用的武將不變', () => {
+  const { store } = setup();
+  const data = JSON.parse(store.exportText(slot, content!)!);
+  delete data.checksum;
+  data.formatVersion = 4;
+  const find = (officers: StrategyState['officers'], id: string) => officers.find(entry => entry.officerId === id)!;
+  Object.assign(find(data.state.officers, 'azai-nagamasa'), { troopLimit: 1650, level: 2 });
+  Object.assign(find(data.state.officers, 'matsudaira-motoyasu'), { troopLimit: 1550, factionId: 'oda' });
+  Object.assign(find(data.state.officers, 'taigen-sessai'), { troopLimit: 1550, factionId: 'oda', status: 'captive' });
+  Object.assign(find(data.state.officers, 'oda-nobunaga'), { troopLimit: 1200 });
+  let hash = 2166136261;
+  for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+  assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded);
+  const limits = ['azai-nagamasa', 'matsudaira-motoyasu', 'taigen-sessai', 'oda-nobunaga']
+    .map(id => find(result.state.officers, id).troopLimit);
+  assert.deepEqual(limits, [1100, 1550, 1000, 1200]);
 });

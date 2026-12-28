@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   calculateDuelPreview,
   calculateTroopTypeAverages,
+  describeCharacterTalentPool,
 } from '../../source/editor/character-metrics.ts';
 import { addEntry, createEditorState } from '../../source/editor/editor-state.ts';
 import { findReferences } from '../../source/editor/reference-finder.ts';
@@ -17,7 +18,9 @@ test('中文搜尋可篩選武將道具與圖片素材', () => {
   assert.deepEqual(matchedCharacters, ['oda-nobunaga']);
 
   const matchedGunners = filterEntriesByQuery(state, 'characters.json', '鐵砲');
-  assert.deepEqual(matchedGunners, ['oda-nobunaga', 'saika-magoichi']);
+  assert.equal(matchedGunners.includes('oda-nobunaga'), true);
+  assert.equal(matchedGunners.includes('saika-magoichi'), true);
+  assert.equal(matchedGunners.length, 8);
 
   const matchedItems = filterEntriesByQuery(state, 'items.json', '許可證');
   assert.equal(matchedItems.length, 4);
@@ -41,14 +44,45 @@ test('刪除仍被引用的武將道具或技能時列出所有引用位置', ()
   const skillReferences = findReferences(state, 'personal-skills.json', 'triple-volley');
   assert.equal(skillReferences.some((entry) => entry.source === '武將'), true);
 
+  const secondSlotSkillReferences = findReferences(state, 'personal-skills.json', 'aimed-shot');
+  assert.equal(
+    secondSlotSkillReferences.some((entry) => entry.source === '武將' && entry.detail.includes('織田信長')),
+    true,
+  );
+
   const enemySkillReferences = findReferences(state, 'personal-skills.json', 'wild-swing');
   assert.equal(enemySkillReferences.some((entry) => entry.source === '迷宮敵人'), true);
 
   const storySkillReferences = findReferences(state, 'personal-skills.json', 'demon-king-command');
   assert.equal(storySkillReferences.some((entry) => entry.source === '劇情事件'), true);
 
+  const settledTalentReferences = findReferences(state, 'characters.json', 'niwa-nagahide');
+  assert.equal(
+    settledTalentReferences.some(
+      (entry) => entry.source === '勢力配置' && entry.detail.includes('尾張') && entry.detail.includes('固定人才'),
+    ),
+    true,
+  );
+
+  const roamingTalentReferences = findReferences(state, 'characters.json', 'maeda-keiji');
+  assert.equal(
+    roamingTalentReferences.some(
+      (entry) => entry.source === '勢力配置' && entry.detail.includes('流動人才'),
+    ),
+    true,
+  );
+
   state = addEntry(state, 'characters.json', 'unreferenced-general');
   assert.deepEqual(findReferences(state, 'characters.json', 'unreferenced-general'), []);
+});
+
+test('辨識武將所屬人才庫為固定人才、流動人才或不屬於人才庫', () => {
+  const pack = createSampleContentPack();
+  const state = createEditorState(pack);
+
+  assert.equal(describeCharacterTalentPool(state, 'niwa-nagahide'), '固定人才（尾張）');
+  assert.equal(describeCharacterTalentPool(state, 'maeda-keiji'), '流動人才');
+  assert.equal(describeCharacterTalentPool(state, 'oda-nobunaga'), '不屬於人才庫');
 });
 
 test('計算同兵種平均值與等級一和等級十的個人戰數值', () => {
@@ -56,10 +90,10 @@ test('計算同兵種平均值與等級一和等級十的個人戰數值', () =>
   const state = createEditorState(pack);
 
   const averages = calculateTroopTypeAverages(state, 'gunner');
-  assert.equal(averages.attack, 7.5);
-  assert.equal(averages.defense, 2.5);
-  assert.equal(averages.intellect, 5);
-  assert.equal(averages.speed, 6.5);
+  assert.equal(averages.attack, 5.3);
+  assert.equal(averages.defense, 3.5);
+  assert.equal(averages.intellect, 6);
+  assert.equal(averages.speed, 5.6);
 
   const nobunagaPreview = calculateDuelPreview(state, 'oda-nobunaga');
   assert.ok(nobunagaPreview !== null);

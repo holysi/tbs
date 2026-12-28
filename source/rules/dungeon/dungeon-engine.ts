@@ -26,8 +26,34 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
     }
   }
 
-  return {
+  function chooseCommand(state: DungeonRunState, content: GameContent): DungeonCommand {
+    if (state.duel) return { kind: 'duel', command: duelEngine.chooseCommand(state.duel, content) };
+    const cleared = state.phase === 'floor-cleared';
+    const party = state.fighters.filter(entry => !cleared || entry.health > 0);
+    const health = party.reduce((sum, entry) => sum + entry.health / entry.maximumHealth, 0) / party.length;
+    if (cleared) {
+      return health < adventureContent(content).settings.delegationRetreatHealthShare
+        ? { kind: 'leave' } : { kind: 'go-deeper' };
+    }
+    const rooms = findDungeon(content, state.dungeonId).floors[state.floorIndex]!.rooms;
+    const rest = rooms.findIndex(room => room.kind === 'rest');
+    const battle = rooms.findIndex(room => room.kind === 'duel' || room.kind === 'boss');
+    const treasure = rooms.findIndex(room => room.kind === 'treasure');
+    const roomIndex = health < 0.6 && rest >= 0 ? rest : battle >= 0 ? battle : Math.max(0, treasure);
+    return { kind: 'enter-room', roomIndex };
+  }
+
+  const engine: DungeonEngine = {
     listCommands,
+    runAutomatically(state, content) {
+      const events: DungeonEvent[] = [];
+      while (state.phase !== 'finished') {
+        const step = engine.applyCommand(state, chooseCommand(state, content), content);
+        events.push(...step.events);
+        state = step.state;
+      }
+      return { state, events };
+    },
     startRun(setup, content) {
       findDungeon(content, setup.dungeonId);
       const { fighters, healingItems } = structuredClone(setup);
@@ -111,9 +137,12 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
             seed: state.randomState, players: state.fighters.filter(entry => entry.health > 0),
             enemies: createEnemies(room.enemyIds, adventureContent(content)), healingItems: state.healingItems,
           }, content);
+          events.push({ kind: 'duel-started',
+            fighters: state.duel.fighters.map(({ fighterId, name, side }) => ({ fighterId, name, side })) });
         } else clearFloor();
       } else throw new Error('目前不能使用此迷宮指令。');
       return { state, events };
     },
   };
+  return engine;
 }

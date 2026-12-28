@@ -324,3 +324,146 @@ test('道具不販售切換、效果種類聯動還原與立繪選擇器和新�
     dom.restore();
   }
 });
+
+test('戰略設定顯示五個新欄位並移除超額負擔舊欄位，角色面板唯讀顯示所屬人才庫', async () => {
+  const dom = installFakeDom();
+  try {
+    const controller = createFakeEditorService();
+    await startEditor(dom.root as unknown as HTMLElement, controller.service);
+
+    const odaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(odaPoolInput !== null);
+    assert.equal(odaPoolInput.readOnly, true);
+    assert.equal(odaPoolInput.value, '不屬於人才庫');
+
+    const niwaButton = dom.root.querySelector('button[data-entry-id="niwa-nagahide"]');
+    assert.ok(niwaButton !== null);
+    niwaButton.click();
+    const niwaPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(niwaPoolInput !== null);
+    assert.equal(niwaPoolInput.readOnly, true);
+    assert.equal(niwaPoolInput.value, '固定人才（尾張）');
+
+    const keijiButton = dom.root.querySelector('button[data-entry-id="maeda-keiji"]');
+    assert.ok(keijiButton !== null);
+    keijiButton.click();
+    const keijiPoolInput = dom.root.querySelector('input[data-field-input="talentPool"]');
+    assert.ok(keijiPoolInput !== null);
+    assert.equal(keijiPoolInput.readOnly, true);
+    assert.equal(keijiPoolInput.value, '流動人才');
+
+    findButtonByText(dom.root, '數值').click();
+    findButtonByText(dom.root, '戰略與經濟').click();
+
+    assert.equal(dom.root.querySelector('[data-field-input="exceededCostIncomeShare"]'), null);
+    assert.equal(dom.root.textContent.includes('COST'), false);
+
+    const expectedFields: Array<[string, string]> = [
+      ['incomeLossPerExcessCost', '5'],
+      ['minimumIncomeShare', '30'],
+      ['talentBaseChance', '35'],
+      ['talentChancePerNegotiation', '5'],
+      ['roamingMoveChance', '50'],
+    ];
+    for (const [fieldPath, expectedValue] of expectedFields) {
+      const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
+      assert.ok(input !== null, `應顯示戰略設定欄位：${fieldPath}`);
+      assert.equal(input.value, expectedValue);
+    }
+
+    const lossInput = dom.root.querySelector('input[data-field-input="incomeLossPerExcessCost"]');
+    assert.ok(lossInput !== null);
+    setInputValue(lossInput, '7');
+
+    findButtonByText(dom.root, '存檔').click();
+    await flushMicrotasks();
+
+    assert.equal(controller.saveCalls.length, 1);
+    const savedStrategy = controller.saveCalls[0]?.find(
+      (entry) => entry.file === 'strategy-settings.json',
+    );
+    assert.ok(savedStrategy !== undefined);
+    assert.equal((savedStrategy.data as Record<string, unknown>)['incomeLossPerExcessCost'], 0.07);
+  } finally {
+    dom.restore();
+  }
+});
+
+test('角色面板可增刪調整個人技能與解鎖熟悉度，達三個時新增按鈕停用，數值面板顯示成長與委任新欄位', async () => {
+  const dom = installFakeDom();
+  try {
+    const controller = createFakeEditorService();
+    await startEditor(dom.root as unknown as HTMLElement, controller.service);
+
+    const addSkillButton = dom.root.querySelector('button[data-action="add-personal-skill"]');
+    assert.ok(addSkillButton !== null);
+    assert.equal(addSkillButton.disabled, false);
+
+    const initialSelects = dom.root.querySelectorAll('select[data-skill-select-index]');
+    assert.equal(initialSelects.length, 2);
+    assert.equal(dom.root.querySelector('input[data-field-input="personalSkillId"]'), null);
+
+    addSkillButton.click();
+    assert.equal(dom.root.querySelectorAll('select[data-skill-select-index]').length, 3);
+    const addAfterThird = dom.root.querySelector('button[data-action="add-personal-skill"]');
+    assert.ok(addAfterThird !== null);
+    assert.equal(addAfterThird.disabled, true);
+
+    const thirdFamiliarity = dom.root.querySelector('input[data-skill-familiarity-index="2"]');
+    assert.ok(thirdFamiliarity !== null);
+    setInputValue(thirdFamiliarity, '60');
+
+    const removeSecond = dom.root.querySelector('button[data-skill-remove-index="1"]');
+    assert.ok(removeSecond !== null);
+    removeSecond.click();
+    assert.equal(dom.root.querySelectorAll('select[data-skill-select-index]').length, 2);
+    const addAfterRemove = dom.root.querySelector('button[data-action="add-personal-skill"]');
+    assert.ok(addAfterRemove !== null);
+    assert.equal(addAfterRemove.disabled, false);
+
+    findButtonByText(dom.root, '存檔').click();
+    await flushMicrotasks();
+
+    assert.equal(controller.saveCalls.length, 1);
+    const savedCharacters = controller.saveCalls[0]?.find(
+      (entry) => entry.file === 'characters.json',
+    )?.data as Record<string, unknown>[];
+    const savedNobunaga = savedCharacters.find((entry) => entry['id'] === 'oda-nobunaga');
+    const savedSkills = savedNobunaga?.['personalSkills'] as Array<{
+      personalSkillId: string;
+      familiarity: number;
+    }>;
+    assert.equal(savedSkills.length, 2);
+    assert.equal(savedSkills[1]?.familiarity, 60);
+
+    findButtonByText(dom.root, '數值').click();
+    findButtonByText(dom.root, '戰略與經濟').click();
+
+    const newStrategyFields: Array<[string, string]> = [
+      ['civilExperience', '30'],
+      ['trainingGold', '150'],
+      ['trainingExperience', '80'],
+    ];
+    for (const [fieldPath, expectedValue] of newStrategyFields) {
+      const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
+      assert.ok(input !== null, `應顯示戰略設定新欄位：${fieldPath}`);
+      assert.equal(input.value, expectedValue);
+    }
+
+    findButtonByText(dom.root, '個人戰與探索').click();
+
+    const newAdventureFields: Array<[string, string]> = [
+      ['dungeonClearExperience', '60'],
+      ['dungeonAttemptExperience', '20'],
+      ['dungeonFamiliarity', '5'],
+      ['delegationRetreatHealthShare', '35'],
+    ];
+    for (const [fieldPath, expectedValue] of newAdventureFields) {
+      const input = dom.root.querySelector(`input[data-field-input="${fieldPath}"]`);
+      assert.ok(input !== null, `應顯示個人戰與探索新欄位：${fieldPath}`);
+      assert.equal(input.value, expectedValue);
+    }
+  } finally {
+    dom.restore();
+  }
+});

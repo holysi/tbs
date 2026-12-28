@@ -1607,13 +1607,57 @@ button:focus-visible {
 }
 
 .metric-pill {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 2px 7px;
   background: var(--washi-base);
   border: 1px solid var(--line-soft);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.upkeep-metric-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.upkeep-metric-trigger {
+  cursor: help;
+}
+
+.upkeep-metric-trigger:focus-visible {
+  outline: 3px solid var(--gold-dark);
+  outline-offset: 2px;
+}
+
+.metric-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 310px;
+  max-width: 72vw;
+  padding: 8px 10px;
+  background: var(--ink-strong);
+  color: var(--washi-card);
+  border: 1.5px solid var(--gold-main);
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgba(30, 27, 24, 0.28);
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.upkeep-metric-wrapper:hover .metric-tooltip,
+.upkeep-metric-wrapper:focus-within .metric-tooltip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .metric-turn {
@@ -1692,6 +1736,61 @@ button:focus-visible {
 
 .bulk-replenish-bar {
   flex-shrink: 0;
+}
+
+.roster-controls-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--washi-base);
+  border: 1px solid var(--line-soft);
+}
+
+.roster-sort-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.roster-sort-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.roster-sort-button {
+  flex: 1;
+  padding: 2px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line-soft);
+  background: var(--washi-card);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.roster-sort-button.is-active {
+  background: var(--ink-strong);
+  color: var(--washi-card);
+  border-color: var(--gold-main);
+}
+
+.roster-filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-medium);
+  cursor: pointer;
+}
+
+.roster-filter-toggle input {
+  margin: 0;
+  accent-color: var(--gold-dark);
 }
 
 .bulk-replenish-button {
@@ -2056,9 +2155,12 @@ button:focus-visible {
 
 .compact-officer-picker {
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 4px;
-  max-height: 156px;
+  max-height: 144px;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .compact-picker-button {
@@ -2345,12 +2447,85 @@ button:focus-visible {
   color: var(--ink-medium);
 }
 
+.tired-notice-banner {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--ink-strong);
+}
+
 .officer-picker-list {
+  flex: 1;
   overflow-y: auto;
   min-height: 0;
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   gap: 6px;
-  max-height: 280px;
+  max-height: 260px;
+  padding-right: 2px;
+}
+
+.officer-picker-item.is-tired {
+  border-color: var(--warning-border);
+  background: #fcf6e6;
+}
+
+.officer-picker-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tired-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--ink-strong);
+}
+
+.officer-picker-tired-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning-border);
+}
+
+.talent-recruited-dialog {
+  width: min(560px, 92vw);
+}
+
+.talent-recruited-profile .portrait-frame {
+  width: 92px;
+  min-height: 110px;
+}
+
+.talent-recruited-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.talent-pool-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-dark);
+  color: var(--ink-strong);
+}
+
+.talent-count-line {
+  font-weight: 700;
+  color: var(--ink-strong);
 }
 
 .officer-picker-item {
@@ -3164,6 +3339,13 @@ button:focus-visible {
 
 .duel-shell {
   position: relative;
+  grid-template-rows: 42px 36px minmax(0, 1fr) 188px;
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  .duel-shell {
+    grid-template-rows: 52px 46px minmax(0, 1fr) 224px;
+  }
 }
 
 .dungeon-main-grid {
@@ -3325,11 +3507,11 @@ button:focus-visible {
 }
 
 .duel-fighter-list .unit-card {
-  min-height: 128px;
+  min-height: 108px;
 }
 
 .duel-fighter-list .portrait-frame {
-  width: 124px;
+  width: 96px;
 }
 
 .duel-fighter-list .portrait-frame img {
@@ -3337,7 +3519,238 @@ button:focus-visible {
 }
 
 .duel-fighter-list .unit-name {
-  font-size: 17px;
+  font-size: 16px;
+}
+
+.duel-skill-chips-row {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.duel-commands-stack {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.duel-skill-commands-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.duel-command-button {
+  padding: 5px 8px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.duel-command-button .command-button-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.duel-command-button .command-button-note {
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.duel-no-skill-hint {
+  margin: 4px 0;
+}
+
+.officer-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.officer-skill-item {
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--washi-card);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.officer-skill-item.is-locked-skill {
+  border-style: dashed;
+  background: var(--washi-muted);
+}
+
+.officer-skill-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.officer-skill-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.skill-cooldown-tag,
+.skill-status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+
+.skill-cooldown-tag {
+  background: var(--washi-base);
+  color: var(--ink-medium);
+}
+
+.skill-status-badge.is-unlocked {
+  border-color: #367847;
+  background: #e8f5eb;
+  color: #1f4b2a;
+}
+
+.skill-status-badge.is-locked {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--ink-strong);
+}
+
+.dungeon-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dungeon-delegation-note {
+  margin-top: 2px;
+}
+
+.skill-unlocked-dialog {
+  border-color: var(--gold-dark);
+}
+
+.skill-unlocked-badge,
+.settlement-mode-badge,
+.settlement-result-badge {
+  align-self: flex-start;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--gold-dark);
+  background: var(--gold-soft);
+  color: var(--ink-strong);
+}
+
+.skill-unlocked-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.skill-unlocked-item {
+  padding: 8px 10px;
+  border: 1.5px solid var(--gold-dark);
+  background: var(--washi-base);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skill-unlocked-item-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.skill-unlocked-name {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.skill-unlocked-description {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-medium);
+}
+
+.dungeon-settlement-dialog {
+  width: min(820px, 94vw);
+}
+
+.settlement-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.settlement-result-badge.is-victory {
+  border-color: #367847;
+  background: #e8f5eb;
+  color: #1f4b2a;
+}
+
+.settlement-result-badge.is-defeat {
+  border-color: var(--defender-accent);
+  background: var(--defender-soft);
+  color: var(--defender-accent);
+}
+
+.settlement-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 0;
+}
+
+.settlement-card {
+  padding: 8px 10px;
+  background: var(--washi-base);
+  border: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 220px;
+}
+
+.settlement-log-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.settlement-log-list {
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  background: var(--washi-base);
+  border: 1px solid var(--line-soft);
+  max-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .duel-feedback-damage {

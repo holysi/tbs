@@ -1,3 +1,4 @@
+import { listPersonalSkills } from './personal-skills.ts';
 import { gainItems, raiseAbility } from './inventory.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { EventCondition, StrategyStep } from '../../contracts/strategy.ts';
@@ -56,11 +57,15 @@ export function triggerStory({ state, events }: StrategyStep, content: GameConte
         }
         if (result.kind === 'learn-skill') {
           if (!content.adventure) continue;
-          entry.personalSkillId = result.personalSkillId;
+          if (listPersonalSkills(entry, content).some(value =>
+            value.isUnlocked && value.skill.id === result.personalSkillId)) continue;
+          entry.learnedSkillIds.push(result.personalSkillId);
           events.push({ kind: 'skill-learned', officerId, personalSkillId: result.personalSkillId });
           continue;
         }
-        if (entry.status !== 'absent') continue;
+        if (entry.status !== 'absent' && entry.status !== 'free') continue;
+        entry.locationProvinceId = '';
+        entry.isRoaming = false;
         entry.status = 'serving';
         entry.factionId = factionId;
         entry.troops = entry.troopLimit;

@@ -38,6 +38,8 @@ export type TroopType = {
   trait: TroopTrait;
 };
 
+export type CharacterSkill = { personalSkillId: string; familiarity: number };
+
 export type Character = {
   id: string;
   name: string;
@@ -46,8 +48,8 @@ export type Character = {
   abilities: AbilityScores;
   strategy: StrategyScores;
   growthAbilities: AbilityName[];
-  personalSkillId: string;
-  startingTroopLimit: number;
+  personalSkills: CharacterSkill[];
+  leadership: number;
   portrait: string;
 };
 

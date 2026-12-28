@@ -4,9 +4,10 @@ import type { StrategyStep } from '../../contracts/strategy.ts';
 import { finish } from './conquest.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
 import { summarizeFaction } from './economy.ts';
-import { campaign, faction, strongest, targets } from './forces.ts';
+import { campaign, faction, fullTroops, strongest, targets } from './forces.ts';
 import { invade } from './invasion.ts';
 import { resolve } from './resolution.ts';
+import { moveTalents } from './talents.ts';
 import { triggerStory } from './story.ts';
 
 function nextTurn(step: StrategyStep, content: GameContent) {
@@ -15,6 +16,7 @@ function nextTurn(step: StrategyStep, content: GameContent) {
   const player = scenario.playerFactionId;
   if (state.turn >= settings.finalTurn) return finish(step, 'time-limit');
   state.turn++;
+  moveTalents(state, content);
   state.phase = 'player-actions';
   state.actionPoints = settings.actionPointsPerTurn;
   events.push({ kind: 'turn-started', turn: state.turn });
@@ -49,8 +51,9 @@ function act(step: StrategyStep, factionId: string, content: GameContent) {
   let troops = 0;
   for (const entry of state.officers) {
     if (entry.factionId !== factionId || entry.status !== 'serving') continue;
-    troops += entry.troopLimit - entry.troops;
-    entry.troops = entry.troopLimit;
+    const missing = Math.max(0, fullTroops(entry, content) - entry.troops);
+    troops += missing;
+    entry.troops += missing;
   }
   if (troops) events.push({ kind: 'troops-replenished', factionId, officerId: null, troops, gold: 0 });
   else {

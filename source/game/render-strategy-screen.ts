@@ -7,6 +7,11 @@ import {
 } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import {
+  isOfficerActionable,
+  sortAndFilterPlayerOfficers,
+  type OfficerSortMode,
+} from './officer-list.ts';
+import {
   buildOfficerAdventureSection,
   buildProvinceAdventureSection,
   type AdventurePanelCallbacks,
@@ -15,6 +20,11 @@ import {
 import { buildCaptiveDetailPanel } from './render-captive-detail.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 import {
+  buildProvinceTalentSection,
+  type TalentPanelCallbacks,
+  type TalentPanelState,
+} from './render-talent-panel.ts';
+import {
   buildTopBarDisplay,
   calculateOfficerStrength,
   formatOfficerStatusText,
@@ -22,6 +32,7 @@ import {
   summarizeAttackAction,
   summarizeConstructionAction,
   summarizeReplenishAction,
+  summarizeTrainingAction,
 } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
 
@@ -35,6 +46,7 @@ export type StrategyLeftTab = 'officers' | 'captives';
 export type PendingStrategyConfirmation =
   | { kind: 'attack'; provinceId: string; officerIds: string[] }
   | { kind: 'construct'; officerId: string }
+  | { kind: 'train'; officerId: string }
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish-all' }
   | null;
@@ -55,6 +67,8 @@ export type StrategyScreenOptions = {
   replenishAmount: number;
   selectedPersuaderId: string | null;
   pendingConfirmation: PendingStrategyConfirmation;
+  officerSortMode?: OfficerSortMode;
+  showOnlyAvailableOfficers?: boolean;
   onToggleProblems: () => void;
   onReturnToTitle: () => void;
   onDismissMessages: () => void;
@@ -69,13 +83,18 @@ export type StrategyScreenOptions = {
   onSetPendingConfirmation: (confirmation: PendingStrategyConfirmation) => void;
   onConfirmAttack: (provinceId: string, officerIds: string[]) => void;
   onConfirmConstruct: (officerId: string) => void;
+  onConfirmTrain?: (officerId: string) => void;
   onConfirmPersuade: (officerId: string, captiveId: string) => void;
   onConfirmReplenishAll: () => void;
+  onChangeOfficerSortMode?: (mode: OfficerSortMode) => void;
+  onToggleOnlyAvailableOfficers?: (onlyAvailable: boolean) => void;
   onOpenSaveDialog: () => void;
   onOpenLoadDialog: () => void;
   onRequestEndTurn: () => void;
   adventurePanelState?: AdventurePanelState;
   adventurePanelCallbacks?: AdventurePanelCallbacks;
+  talentPanelState?: TalentPanelState;
+  talentPanelCallbacks?: TalentPanelCallbacks;
   onOpenItemsDialog?: () => void;
   onOpenShopDialog?: () => void;
   onOpenGalleryDialog?: () => void;
@@ -247,6 +266,54 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
   panel.append(tabBar);
 
   if (leftTab === 'officers') {
+    const sortMode = options.officerSortMode ?? 'availability';
+    const onlyAvailable = options.showOnlyAvailableOfficers ?? false;
+    const actionableCount = playerOfficers.filter((officer) =>
+      isOfficerActionable(officer, state.turn),
+    ).length;
+    const displayedOfficers = sortAndFilterPlayerOfficers(playerOfficers, {
+      currentTurn: state.turn,
+      sortMode,
+      onlyAvailable,
+      content,
+    });
+
+    const controlsBar = createElement('div', 'roster-controls-bar');
+    const sortRow = createElement('div', 'roster-sort-row');
+    sortRow.append(createElement('span', 'roster-sort-label', '排序'));
+    const sortChoices: Array<{ mode: OfficerSortMode; label: string }> = [
+      { mode: 'availability', label: '可行動' },
+      { mode: 'troop-type', label: '兵種' },
+      { mode: 'strength', label: '戰力' },
+    ];
+    for (const choice of sortChoices) {
+      const isActive = sortMode === choice.mode;
+      sortRow.append(
+        createButton({
+          className: `roster-sort-button ${isActive ? 'is-active' : ''}`,
+          text: choice.label,
+          focusKey: `officer-sort-${choice.mode}`,
+          ariaPressed: isActive,
+          onClick: () => options.onChangeOfficerSortMode?.(choice.mode),
+        }),
+      );
+    }
+
+    const filterLabel = createElement('label', 'roster-filter-toggle');
+    const filterCheckbox = document.createElement('input');
+    filterCheckbox.type = 'checkbox';
+    filterCheckbox.checked = onlyAvailable;
+    filterCheckbox.dataset['focusKey'] = 'officer-filter-available';
+    filterCheckbox.addEventListener('change', () => {
+      options.onToggleOnlyAvailableOfficers?.(filterCheckbox.checked);
+    });
+    filterLabel.append(
+      filterCheckbox,
+      createElement('span', 'roster-filter-text', `只看可行動（${actionableCount}）`),
+    );
+    controlsBar.append(sortRow, filterLabel);
+    panel.append(controlsBar);
+
     const replenishPlan = planReplenishAll(state, content, strategyEngine);
     const bulkArea = createElement('div', 'bulk-replenish-bar');
     const isPlayerActions = state.phase === 'player-actions';
@@ -295,7 +362,10 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
     panel.append(bulkArea);
 
     const list = createElement('div', 'roster-scroll-list');
-    for (const officer of playerOfficers) {
+    if (displayedOfficers.length === 0) {
+      list.append(createElement('p', 'roster-empty-message', '目前沒有可行動的武將。'));
+    }
+    for (const officer of displayedOfficers) {
       const isSelected = selection.kind === 'officer' && selection.officerId === officer.officerId;
       const troopType = content.troopTypes.find((entry) => entry.id === officer.troopTypeId);
       const statusText = formatOfficerStatusText(officer, state.turn);
@@ -380,7 +450,7 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
           createElement(
             'div',
             'roster-card-meta',
-            `COST ${cost}｜兵力上限 ${formatInteger(captive.troopLimit)}`,
+            `養兵負擔 ${cost}｜兵力上限 ${formatInteger(captive.troopLimit)}`,
           ),
         );
         card.append(info);
@@ -442,6 +512,19 @@ function buildProvinceDetailPanel(
   );
 
   if (isPlayerOwned) {
+    const talentSection = buildProvinceTalentSection(
+      provinceId,
+      state,
+      content,
+      strategyEngine,
+      options.talentPanelState ?? { selectedSearcherId: null, confirmingSearch: false },
+      options.talentPanelCallbacks ?? {
+        onSelectSearcher() {},
+        onRequestSearch() {},
+        onCancelSearch() {},
+        onConfirmSearch() {},
+      },
+    );
     const adventureSection =
       options.adventurePanelState !== undefined && options.adventurePanelCallbacks !== undefined
         ? buildProvinceAdventureSection(
@@ -451,18 +534,13 @@ function buildProvinceDetailPanel(
             strategyEngine,
             options.adventurePanelState,
             options.adventurePanelCallbacks,
+            talentSection,
           )
         : null;
     if (adventureSection !== null) {
       container.append(adventureSection);
     } else {
-      container.append(
-        createElement(
-          'p',
-          'detail-hint',
-          '此領國屬我方管轄。請點選左側我方武將進行補兵或建設，或點選相鄰敵方領國發動進攻。',
-        ),
-      );
+      container.append(talentSection);
     }
     return container;
   }
@@ -626,7 +704,7 @@ function buildOfficerDetailPanel(
     createElement(
       'p',
       'detail-subtitle',
-      `${troopType?.name ?? officer.troopTypeId}${strongAgainst !== '' ? `（剋制：${strongAgainst}）` : ''}｜COST ${cost}｜${statusText}`,
+      `${troopType?.name ?? officer.troopTypeId}${strongAgainst !== '' ? `（剋制：${strongAgainst}）` : ''}｜養兵負擔 ${cost}｜${statusText}`,
     ),
     createElement(
       'p',
@@ -725,6 +803,70 @@ function buildOfficerDetailPanel(
   }
   container.append(replenishCard);
 
+  const trainCard = createElement('div', 'action-card');
+  trainCard.append(createElement('h3', 'action-card-title', '鍛鍊'));
+  const trainingPreview = summarizeTrainingAction(state, officer, content, strategyEngine);
+  trainCard.append(
+    createElement(
+      'p',
+      'action-cost-line',
+      `花費：${trainingPreview.actionPointCost} 點行動、金錢 ${formatInteger(trainingPreview.goldCost)}｜效果：獲得 ${formatInteger(trainingPreview.experienceGain)} 經驗值`,
+    ),
+    createElement(
+      'p',
+      'detail-hint',
+      trainingPreview.isMaximumLevel
+        ? `目前等級 ${trainingPreview.currentLevel}（已達等級上限 ${trainingPreview.maximumLevel}）`
+        : `目前經驗 ${formatInteger(trainingPreview.currentExperience)} / ${formatInteger(trainingPreview.experiencePerLevel)}｜距離升級還差 ${formatInteger(trainingPreview.remainingToNextLevel)} 經驗值`,
+    ),
+  );
+  if (!trainingPreview.check.isAllowed) {
+    trainCard.append(createElement('p', 'inline-error', trainingPreview.check.reason));
+  }
+  if (
+    pendingConfirmation?.kind === 'train' &&
+    pendingConfirmation.officerId === officer.officerId &&
+    trainingPreview.check.isAllowed
+  ) {
+    const confirmBox = createElement('div', 'inline-confirm-box');
+    confirmBox.append(
+      createElement(
+        'p',
+        'inline-confirm-text',
+        `確定讓 ${officer.name} 進行鍛鍊？（花費 1 點行動、${formatInteger(trainingPreview.goldCost)} 金，獲得 ${formatInteger(trainingPreview.experienceGain)} 經驗值）`,
+      ),
+    );
+    const buttons = createElement('div', 'inline-confirm-actions');
+    buttons.append(
+      createButton({
+        className: 'primary-button compact-button',
+        text: '確認鍛鍊',
+        focusKey: 'confirm-train',
+        onClick: () => options.onConfirmTrain?.(officer.officerId),
+      }),
+      createButton({
+        className: 'secondary-button compact-button',
+        text: '取消',
+        focusKey: 'cancel-train',
+        onClick: () => onSetPendingConfirmation(null),
+      }),
+    );
+    confirmBox.append(buttons);
+    trainCard.append(confirmBox);
+  } else {
+    trainCard.append(
+      createButton({
+        className: 'primary-button compact-button',
+        text: '執行鍛鍊',
+        disabled: !trainingPreview.check.isAllowed,
+        focusKey: 'request-train',
+        onClick: () =>
+          onSetPendingConfirmation({ kind: 'train', officerId: officer.officerId }),
+      }),
+    );
+  }
+  container.append(trainCard);
+
   const constructCard = createElement('div', 'action-card');
   constructCard.append(createElement('h3', 'action-card-title', '內政建設'));
   const constructionPreview = summarizeConstructionAction(state, officer, content, strategyEngine);
@@ -732,7 +874,7 @@ function buildOfficerDetailPanel(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${constructionPreview.actionPointCost} 點行動、金錢 ${formatInteger(constructionPreview.goldCost)}｜效果：國力 +${constructionPreview.powerGain}`,
+      `花費：${constructionPreview.actionPointCost} 點行動、金錢 ${formatInteger(constructionPreview.goldCost)}｜效果：國力 +${constructionPreview.powerGain}，執行武將得到 ${formatInteger(constructionPreview.civilExperience)} 經驗值`,
     ),
   );
   if (!constructionPreview.check.isAllowed) {
@@ -838,13 +980,22 @@ export function renderStrategyScreen(
   if (topDisplay.spiritStoneText !== null) {
     metricsBar.append(createElement('span', 'metric-pill metric-spirit-stone', topDisplay.spiritStoneText));
   }
+  const upkeepWrapper = createElement('span', 'upkeep-metric-wrapper');
+  const upkeepTrigger = createElement(
+    'span',
+    `metric-pill upkeep-metric-trigger ${topDisplay.isCostExceeded ? 'metric-warning' : ''}`,
+    topDisplay.costText,
+  );
+  upkeepTrigger.tabIndex = 0;
+  upkeepTrigger.title = topDisplay.costTooltipText;
+  upkeepTrigger.setAttribute('aria-describedby', 'upkeep-metric-tooltip');
+  const upkeepTooltip = createElement('span', 'metric-tooltip', topDisplay.costTooltipText);
+  upkeepTooltip.id = 'upkeep-metric-tooltip';
+  upkeepTooltip.setAttribute('role', 'tooltip');
+  upkeepWrapper.append(upkeepTrigger, upkeepTooltip);
+
   metricsBar.append(
-    createElement('span', 'metric-pill', topDisplay.powerText),
-    createElement(
-      'span',
-      `metric-pill ${topDisplay.isCostExceeded ? 'metric-warning' : ''}`,
-      topDisplay.costText,
-    ),
+    upkeepWrapper,
     createElement('span', 'metric-pill', topDisplay.incomeText),
   );
   if (topDisplay.costWarningText !== null) {

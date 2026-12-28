@@ -7,9 +7,11 @@ import type { BattlePosition, BattleSetup, BattleSide, BattleState } from '../..
 import type { AbilityScores, GameContent, TroopType } from '../../../source/contracts/content.ts';
 import type { DuelFighterSetup } from '../../../source/contracts/duel.ts';
 import type {
+  DefenderChoice,
   FactionState,
   FactionSummary,
   OfficerPlacement,
+  OfficerSkill,
   OfficerState,
   ProvinceState,
   StrategyCheck,
@@ -18,6 +20,7 @@ import type {
   StrategyEvent,
   StrategyState,
   StrategyStep,
+  TalentCount,
 } from '../../../source/contracts/strategy.ts';
 
 function requireCampaign(content: GameContent) {
@@ -164,6 +167,7 @@ export type FakeStrategyHooks = {
   secondEnemyAttackAfterDefense?: boolean;
   failCommandMessage?: string;
   explorationSucceeds?: boolean;
+  talentSearchResult?: 'settled' | 'roaming' | 'fail';
 };
 
 export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): StrategyEngine {
@@ -193,15 +197,47 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         }
       }
 
+      const settledProvinceByCharacterId = new Map<string, string>();
+      for (const pool of scenario.talentPools.settled) {
+        for (const characterId of pool.characterIds) {
+          settledProvinceByCharacterId.set(characterId, pool.provinceId);
+        }
+      }
+
+      const roamingCharacterIds = new Set(scenario.talentPools.roamingCharacterIds);
+      const scenarioProvinceIds = scenario.provinces.map((entry) => entry.id);
+      let roamingCursor = Math.abs(seed);
+
       const officers: OfficerState[] = content.characters.map((character) => {
         const ownerFactionId = assignedCharacterIds.get(character.id) ?? '';
+        const settledProvinceId = settledProvinceByCharacterId.get(character.id);
+        const isRoamingTalent = ownerFactionId === '' && settledProvinceId === undefined && roamingCharacterIds.has(character.id);
+        let status: OfficerState['status'] = 'absent';
+        let locationProvinceId = '';
+        let isRoaming = false;
+        if (ownerFactionId !== '') {
+          status = 'serving';
+        } else if (settledProvinceId !== undefined) {
+          status = 'free';
+          locationProvinceId = settledProvinceId;
+        } else if (isRoamingTalent) {
+          status = 'free';
+          locationProvinceId =
+            scenarioProvinceIds.length > 0
+              ? scenarioProvinceIds[roamingCursor % scenarioProvinceIds.length]!
+              : '';
+          roamingCursor += 1;
+          isRoaming = true;
+        }
         return {
           officerId: character.id,
           name: character.name,
           isAnonymous: false,
           factionId: ownerFactionId,
           originalFactionId: ownerFactionId,
-          status: ownerFactionId === '' ? 'absent' : 'serving',
+          status,
+          locationProvinceId,
+          isRoaming,
           troopTypeId: character.troopTypeId,
           abilities: { ...character.abilities },
           strategy: { ...character.strategy },
@@ -212,7 +248,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           troopLimit: character.startingTroopLimit,
           hasActed: false,
           availableFromTurn: 1,
-          personalSkillId: character.personalSkillId,
+          learnedSkillIds: [],
           familiarity: 0,
           lastInteractionTurn: 0,
           abilityItemUses: 0,
@@ -232,6 +268,8 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           factionId: anonymous.factionId,
           originalFactionId: anonymous.factionId,
           status: 'serving',
+          locationProvinceId: '',
+          isRoaming: false,
           troopTypeId: anonymous.troopTypeId,
           abilities: { ...anonymous.abilities },
           strategy: { exploration: 0, negotiation: 0, construction: 0 },
@@ -242,7 +280,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           troopLimit: anonymous.troopLimit,
           hasActed: false,
           availableFromTurn: 1,
-          personalSkillId: '',
+          learnedSkillIds: [],
           familiarity: 0,
           lastInteractionTurn: 0,
           abilityItemUses: 0,
@@ -337,9 +375,11 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         if (command.officerIds.length > content.battleSettings.maximumUnitsPerSide) {
           return { isAllowed: false, reason: '防守武將超出人數上限' };
         }
-        const available = new Set(engine.listAvailableOfficerIds(state, scenario.playerFactionId));
+        const defenderIds = new Set(
+          engine.listDefenderChoices(state, scenario.playerFactionId).map((choice) => choice.officerId),
+        );
         for (const officerId of command.officerIds) {
-          if (!available.has(officerId)) {
+          if (!defenderIds.has(officerId)) {
             return { isAllowed: false, reason: '選取了不可出戰的武將' };
           }
         }
@@ -537,6 +577,22 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         return { isAllowed: true };
       }
 
+      if (command.kind === 'search-talent') {
+        const province = state.provinces.find((entry) => entry.provinceId === command.provinceId);
+        if (province === undefined || province.factionId !== scenario.playerFactionId) {
+          return { isAllowed: false, reason: '只能在我方領國尋才' };
+        }
+        const available = engine.listAvailableOfficerIds(state, scenario.playerFactionId);
+        if (!available.includes(command.officerId)) {
+          return { isAllowed: false, reason: '此武將目前無法尋才' };
+        }
+        const talents = engine.countTalents(state, command.provinceId);
+        if (talents.settled + talents.roaming <= 0) {
+          return { isAllowed: false, reason: '這裡目前沒有在野人才。' };
+        }
+        return { isAllowed: true };
+      }
+
       if (command.kind === 'enter-dungeon') {
         if (content.adventure === null) {
           return { isAllowed: false, reason: '冒險內容未載入，無法進入迷宮' };
@@ -617,6 +673,21 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         return { isAllowed: true };
       }
 
+      if (command.kind === 'train') {
+        const officer = state.officers.find((entry) => entry.officerId === command.officerId);
+        const available = engine.listAvailableOfficerIds(state, scenario.playerFactionId);
+        if (officer === undefined || !available.includes(command.officerId)) {
+          return { isAllowed: false, reason: '此武將本回合無法執行鍛鍊。' };
+        }
+        if (officer.level >= settings.maximumLevel) {
+          return { isAllowed: false, reason: '武將已達等級上限。' };
+        }
+        if (playerFaction.gold < settings.trainingGold) {
+          return { isAllowed: false, reason: '金錢不足，無法進行鍛鍊。' };
+        }
+        return { isAllowed: true };
+      }
+
       if (command.kind === 'persuade') {
         const available = engine.listAvailableOfficerIds(state, scenario.playerFactionId);
         const persuader = state.officers.find((entry) => entry.officerId === command.officerId);
@@ -626,11 +697,6 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         }
         if (captive === undefined || captive.status !== 'captive' || captive.factionId !== scenario.playerFactionId) {
           return { isAllowed: false, reason: '目標不是我方俘虜' };
-        }
-        const summary = engine.summarizeFaction(state, scenario.playerFactionId, content);
-        const captiveCost = engine.calculateOfficerCost(captive, content);
-        if (summary.isCostExceeded || summary.totalCost + captiveCost > summary.power) {
-          return { isAllowed: false, reason: '國力不足，勸誘後總 COST 會超過國力' };
         }
         const goldNeeded = engine.calculatePersuasionGold(persuader, content);
         if (playerFaction.gold < goldNeeded) {
@@ -673,6 +739,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
             officerId: officer.officerId,
             gold: adventure.settings.explorationFailureGold,
           });
+          grantExperience(next, officer, settings.civilExperience, content, events);
           return { state: next, events };
         }
         const provinceList = adventure.discoveries.find(
@@ -687,6 +754,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         if (discovery === undefined) {
           playerFaction.gold += adventure.settings.explorationExhaustedGold;
           events.push({ kind: 'gold-gained', amount: adventure.settings.explorationExhaustedGold });
+          grantExperience(next, officer, settings.civilExperience, content, events);
           return { state: next, events };
         }
         progress.foundCount += 1;
@@ -709,6 +777,64 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           playerFaction.gold += discovery.amount;
           events.push({ kind: 'gold-gained', amount: discovery.amount });
         }
+        grantExperience(next, officer, settings.civilExperience, content, events);
+        return { state: next, events };
+      }
+
+      if (command.kind === 'search-talent') {
+        const searcher = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        next.actionPoints -= 1;
+        searcher.hasActed = true;
+        if (hooks.talentSearchResult === 'fail') {
+          events.push({
+            kind: 'talent-not-recruited',
+            provinceId: command.provinceId,
+            searcherId: searcher.officerId,
+          });
+          grantExperience(next, searcher, settings.civilExperience, content, events);
+          return { state: next, events };
+        }
+        const settledCandidates = next.officers.filter(
+          (entry) =>
+            entry.status === 'free' &&
+            entry.locationProvinceId === command.provinceId &&
+            !entry.isRoaming,
+        );
+        const roamingCandidates = next.officers.filter(
+          (entry) =>
+            entry.status === 'free' &&
+            entry.locationProvinceId === command.provinceId &&
+            entry.isRoaming,
+        );
+        const target =
+          hooks.talentSearchResult === 'roaming'
+            ? roamingCandidates[0] ?? settledCandidates[0]
+            : settledCandidates[0] ?? roamingCandidates[0];
+        if (target === undefined) {
+          events.push({
+            kind: 'talent-not-recruited',
+            provinceId: command.provinceId,
+            searcherId: searcher.officerId,
+          });
+          grantExperience(next, searcher, settings.civilExperience, content, events);
+          return { state: next, events };
+        }
+        const wasRoaming = target.isRoaming;
+        target.status = 'serving';
+        target.factionId = scenario.playerFactionId;
+        target.originalFactionId = scenario.playerFactionId;
+        target.locationProvinceId = '';
+        target.isRoaming = false;
+        target.troops = Math.floor(target.troopLimit * settings.recruitTroopShare);
+        target.hasActed = true;
+        events.push({
+          kind: 'talent-recruited',
+          provinceId: command.provinceId,
+          searcherId: searcher.officerId,
+          officerId: target.officerId,
+          isRoaming: wasRoaming,
+        });
+        grantExperience(next, searcher, settings.civilExperience, content, events);
         return { state: next, events };
       }
 
@@ -731,15 +857,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
         next.actionPoints -= 1;
         officer.lastInteractionTurn = next.turn;
-        const previous = officer.familiarity;
-        officer.familiarity = Math.min(
-          adventure.settings.maximumFamiliarity,
-          officer.familiarity + adventure.settings.interactionFamiliarity,
-        );
-        const gained = officer.familiarity - previous;
-        if (gained > 0) {
-          events.push({ kind: 'familiarity-raised', officerId: officer.officerId, amount: gained });
-        }
+        raiseFamiliarity(officer, adventure.settings.interactionFamiliarity, content, events);
         return { state: next, events };
       }
 
@@ -792,15 +910,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         } else if (item.effect.kind === 'raise-all-familiarity') {
           for (const officer of next.officers) {
             if (officer.factionId !== scenario.playerFactionId || officer.status !== 'serving') continue;
-            const before = officer.familiarity;
-            officer.familiarity = Math.min(
-              adventure.settings.maximumFamiliarity,
-              officer.familiarity + item.effect.amount,
-            );
-            const delta = officer.familiarity - before;
-            if (delta > 0) {
-              events.push({ kind: 'familiarity-raised', officerId: officer.officerId, amount: delta });
-            }
+            raiseFamiliarity(officer, item.effect.amount, content, events);
           }
         }
         return { state: next, events };
@@ -878,6 +988,21 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           officerId: officer.officerId,
           amount: gain,
         });
+        grantExperience(next, officer, settings.civilExperience, content, events);
+        return { state: next, events };
+      }
+
+      if (command.kind === 'train') {
+        const officer = next.officers.find((entry) => entry.officerId === command.officerId)!;
+        next.actionPoints -= 1;
+        playerFaction.gold -= settings.trainingGold;
+        officer.hasActed = true;
+        events.push({
+          kind: 'officer-trained',
+          officerId: officer.officerId,
+          gold: settings.trainingGold,
+        });
+        grantExperience(next, officer, settings.trainingExperience, content, events);
         return { state: next, events };
       }
 
@@ -896,6 +1021,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           officerId: captive.officerId,
           factionId: scenario.playerFactionId,
         });
+        grantExperience(next, persuader, settings.civilExperience, content, events);
         return { state: next, events };
       }
 
@@ -1048,6 +1174,45 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       return listAvailableForFaction(state, factionId).map((officer) => officer.officerId);
     },
 
+    listDefenderChoices(state: StrategyState, factionId: string): DefenderChoice[] {
+      const eligible = state.officers.filter(
+        (officer) =>
+          officer.factionId === factionId &&
+          officer.status === 'serving' &&
+          officer.troops > 0 &&
+          officer.availableFromTurn <= state.turn,
+      );
+      const fresh: DefenderChoice[] = [];
+      const tired: DefenderChoice[] = [];
+      for (const officer of eligible) {
+        if (officer.hasActed) {
+          tired.push({ officerId: officer.officerId, isTired: true });
+        } else {
+          fresh.push({ officerId: officer.officerId, isTired: false });
+        }
+      }
+      return [...fresh, ...tired];
+    },
+
+    countTalents(state: StrategyState, provinceId: string): TalentCount {
+      let settled = 0;
+      let roaming = 0;
+      for (const officer of state.officers) {
+        if (officer.status !== 'free' || officer.locationProvinceId !== provinceId) continue;
+        if (officer.isRoaming) roaming += 1;
+        else settled += 1;
+      }
+      return { settled, roaming };
+    },
+
+    calculateTalentChance(officer: OfficerState, content: GameContent): number {
+      const settings = requireCampaign(content).settings;
+      return Math.min(
+        1,
+        settings.talentBaseChance + officer.strategy.negotiation * settings.talentChancePerNegotiation,
+      );
+    },
+
     suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[] {
       if (state.pendingBattle === null) return [];
       const ids =
@@ -1091,6 +1256,62 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       };
     },
 
+    listPersonalSkills(officer: OfficerState, content: GameContent): OfficerSkill[] {
+      if (officer.isAnonymous || content.adventure === null) return [];
+      const skillsById = new Map(
+        content.adventure.personalSkills.map((entry) => [entry.id, entry]),
+      );
+      const result: OfficerSkill[] = [];
+      const seen = new Set<string>();
+      const character = content.characters.find((entry) => entry.id === officer.officerId);
+      if (character !== undefined) {
+        const sorted = [...character.personalSkills].sort(
+          (left, right) => left.familiarity - right.familiarity,
+        );
+        for (const entry of sorted) {
+          if (seen.has(entry.personalSkillId)) continue;
+          const skill = skillsById.get(entry.personalSkillId);
+          if (skill === undefined) continue;
+          seen.add(entry.personalSkillId);
+          result.push({
+            skill: structuredClone(skill),
+            requiredFamiliarity: entry.familiarity,
+            isUnlocked: officer.familiarity >= entry.familiarity,
+          });
+        }
+      }
+      for (const skillId of officer.learnedSkillIds) {
+        if (seen.has(skillId)) continue;
+        const skill = skillsById.get(skillId);
+        if (skill === undefined) continue;
+        seen.add(skillId);
+        result.push({
+          skill: structuredClone(skill),
+          requiredFamiliarity: 0,
+          isUnlocked: true,
+        });
+      }
+      return result;
+    },
+
+    listDelegableDungeonIds(state: StrategyState, content: GameContent): string[] {
+      if (content.adventure === null || content.campaign === null) return [];
+      const playerFactionId = content.campaign.scenario.playerFactionId;
+      const ownedProvinceIds = new Set(
+        state.provinces
+          .filter((entry) => entry.factionId === playerFactionId)
+          .map((entry) => entry.provinceId),
+      );
+      return content.adventure.dungeons
+        .filter(
+          (dungeon) =>
+            state.knownDungeonIds.includes(dungeon.id) &&
+            state.clearedDungeonIds.includes(dungeon.id) &&
+            ownedProvinceIds.has(dungeon.provinceId),
+        )
+        .map((dungeon) => dungeon.id);
+    },
+
     createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup {
       if (content.adventure === null || state.phase !== 'dungeon' || state.pendingDungeon === null) {
         throw new Error('目前沒有待進行的迷宮探索');
@@ -1107,8 +1328,10 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         const attackAbility =
           troopType?.attackAbility === 'intellect' ? abilities.intellect : abilities.attack;
         const character = content.characters.find((entry) => entry.id === officer.officerId);
-        const skill =
-          adventure.personalSkills.find((entry) => entry.id === officer.personalSkillId) ?? null;
+        const unlockedSkills = engine
+          .listPersonalSkills(officer, content)
+          .filter((entry) => entry.isUnlocked)
+          .map((entry) => entry.skill);
         const maximumHealth = settings.duelBaseHealth + officer.level * settings.duelHealthPerLevel;
         return {
           fighterId: officer.officerId,
@@ -1122,7 +1345,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
             attackAbility * settings.duelAttackPerAbility,
           defense: settings.duelBaseDefense + officer.level + abilities.defense,
           wait: Math.max(1, settings.duelBaseWait - abilities.speed * settings.duelWaitPerSpeed),
-          skill,
+          skills: unlockedSkills,
         };
       });
 
@@ -1153,6 +1376,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         throw new Error('目前無法結算此迷宮探索');
       }
       const campaign = requireCampaign(content);
+      const adventure = content.adventure;
       const next = cloneState(state);
       const events: StrategyEvent[] = [];
 
@@ -1175,23 +1399,24 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         for (const officerId of next.pendingDungeon!.officerIds) {
           const officer = next.officers.find((entry) => entry.officerId === officerId);
           if (officer === undefined || officer.level >= campaign.settings.maximumLevel) continue;
-          officer.level += 1;
-          officer.troopLimit += campaign.settings.troopLimitPerLevel;
-          let raisedAbility = null;
-          if (officer.level % 2 === 0 && officer.growthAbilities.length > 0) {
-            const ability =
-              officer.growthAbilities[Math.floor(officer.level / 2 - 1) % officer.growthAbilities.length]!;
-            if (officer.abilities[ability] < 9) {
-              officer.abilities[ability] += 1;
-              raisedAbility = ability;
-            }
+          applySingleLevelUp(officer, campaign.settings.troopLimitPerLevel, events);
+        }
+      }
+
+      const leftWithoutCompletingRoom =
+        run.floorIndex === 0 && run.result === 'left' && run.roomIndex === null;
+      if (!leftWithoutCompletingRoom) {
+        const experienceReward =
+          run.result === 'cleared'
+            ? adventure.settings.dungeonClearExperience
+            : adventure.settings.dungeonAttemptExperience;
+        for (const officerId of next.pendingDungeon!.officerIds) {
+          const officer = next.officers.find((entry) => entry.officerId === officerId);
+          if (officer === undefined) continue;
+          grantExperience(next, officer, experienceReward, content, events);
+          if (run.result === 'cleared') {
+            raiseFamiliarity(officer, adventure.settings.dungeonFamiliarity, content, events);
           }
-          events.push({
-            kind: 'level-gained',
-            officerId: officer.officerId,
-            level: officer.level,
-            ability: raisedAbility,
-          });
         }
       }
 
@@ -1235,9 +1460,16 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       for (const unit of battle.units) {
         const officer = next.officers.find((entry) => entry.officerId === unit.unitId);
         if (officer !== undefined) {
+          const wasTiredDefender =
+            pending.playerSide === 'defender' &&
+            officer.factionId === scenario.playerFactionId &&
+            officer.hasActed;
           officer.troops = unit.troops;
           if (officer.factionId === scenario.playerFactionId) {
             officer.hasActed = true;
+            if (wasTiredDefender) {
+              officer.availableFromTurn = Math.max(officer.availableFromTurn, next.turn + 2);
+            }
           }
         }
       }
@@ -1353,11 +1585,19 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         (sum, officer) => sum + engine.calculateOfficerCost(officer, content),
         0,
       );
-      const isCostExceeded = factionId === campaign.scenario.playerFactionId && totalCost > power;
+      const excessCost =
+        factionId === campaign.scenario.playerFactionId ? Math.max(0, totalCost - power) : 0;
+      const isCostExceeded = excessCost > 0;
+      const rawIncomeShare = 1 - excessCost * settings.incomeLossPerExcessCost;
+      const roundedShare = Math.round(rawIncomeShare * 10000) / 10000;
+      const incomeShare = isCostExceeded
+        ? Math.max(settings.minimumIncomeShare, roundedShare)
+        : 1;
       const rawIncome = power * settings.goldPerPower;
-      const expectedIncome = isCostExceeded
-        ? Math.floor(rawIncome * settings.exceededCostIncomeShare)
-        : rawIncome;
+      const expectedIncome =
+        factionId === campaign.scenario.playerFactionId
+          ? Math.floor(rawIncome * incomeShare)
+          : rawIncome;
       const provinceIds = state.provinces
         .filter((entry) => entry.factionId === factionId)
         .map((entry) => entry.provinceId);
@@ -1374,6 +1614,8 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         totalCost,
         expectedIncome,
         isCostExceeded,
+        excessCost,
+        incomeShare,
         provinceIds,
         strength,
       };
@@ -1406,6 +1648,113 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       return Math.ceil(troops / settings.replenishTroopsPerPurchase) * settings.replenishGoldPerPurchase;
     },
   };
+
+  function applySingleLevelUp(
+    officer: OfficerState,
+    troopLimitPerLevel: number,
+    events: StrategyEvent[],
+  ): void {
+    officer.level += 1;
+    officer.troopLimit += troopLimitPerLevel;
+    let raisedAbility = null;
+    if (officer.level % 2 === 0 && officer.growthAbilities.length > 0) {
+      const ability =
+        officer.growthAbilities[Math.floor(officer.level / 2 - 1) % officer.growthAbilities.length]!;
+      if (officer.abilities[ability] < 9) {
+        officer.abilities[ability] += 1;
+        raisedAbility = ability;
+      }
+    }
+    events.push({
+      kind: 'level-gained',
+      officerId: officer.officerId,
+      level: officer.level,
+      ability: raisedAbility,
+    });
+  }
+
+  function grantExperience(
+    state: StrategyState,
+    officer: OfficerState,
+    baseAmount: number,
+    content: GameContent,
+    events: StrategyEvent[],
+  ): void {
+    const campaign = content.campaign;
+    if (campaign === null || baseAmount <= 0 || officer.level >= campaign.settings.maximumLevel) {
+      return;
+    }
+    let multiplier = 1;
+    if (content.adventure !== null) {
+      const hasExperienceBonus = state.officers.some((entry) => {
+        if (entry.factionId !== campaign.scenario.playerFactionId || entry.status !== 'serving') {
+          return false;
+        }
+        const item = content.adventure?.items.find(
+          (candidate) => candidate.id === entry.equipment.specialItemId,
+        );
+        return item?.effect.kind === 'army-bonus' && item.effect.bonus === 'experience';
+      });
+      if (hasExperienceBonus) {
+        const bonusItem = content.adventure.items.find(
+          (candidate) =>
+            candidate.effect.kind === 'army-bonus' && candidate.effect.bonus === 'experience',
+        );
+        if (bonusItem?.effect.kind === 'army-bonus') {
+          multiplier += bonusItem.effect.share;
+        }
+      }
+    }
+    const gained = Math.round(baseAmount * multiplier);
+    if (gained <= 0) return;
+    officer.experience += gained;
+    events.push({ kind: 'experience-gained', officerId: officer.officerId, amount: gained });
+    while (
+      officer.level < campaign.settings.maximumLevel &&
+      officer.experience >= campaign.settings.experiencePerLevel
+    ) {
+      officer.experience -= campaign.settings.experiencePerLevel;
+      applySingleLevelUp(officer, campaign.settings.troopLimitPerLevel, events);
+    }
+    if (officer.level >= campaign.settings.maximumLevel) {
+      officer.experience = 0;
+    }
+  }
+
+  function raiseFamiliarity(
+    officer: OfficerState,
+    amount: number,
+    content: GameContent,
+    events: StrategyEvent[],
+  ): void {
+    const adventure = content.adventure;
+    if (adventure === null || amount <= 0) return;
+    const before = officer.familiarity;
+    officer.familiarity = Math.min(adventure.settings.maximumFamiliarity, before + amount);
+    const gained = officer.familiarity - before;
+    if (gained <= 0) return;
+    events.push({ kind: 'familiarity-raised', officerId: officer.officerId, amount: gained });
+
+    const character = content.characters.find((entry) => entry.id === officer.officerId);
+    if (character === undefined) return;
+    const sorted = [...character.personalSkills].sort(
+      (left, right) => left.familiarity - right.familiarity,
+    );
+    const seen = new Set<string>();
+    for (const entry of sorted) {
+      if (seen.has(entry.personalSkillId)) continue;
+      seen.add(entry.personalSkillId);
+      if (entry.familiarity > before && entry.familiarity <= officer.familiarity) {
+        if (adventure.personalSkills.some((skill) => skill.id === entry.personalSkillId)) {
+          events.push({
+            kind: 'skill-unlocked',
+            officerId: officer.officerId,
+            personalSkillId: entry.personalSkillId,
+          });
+        }
+      }
+    }
+  }
 
   function finishEnemyPhaseAndStartNextTurn(
     next: StrategyState,

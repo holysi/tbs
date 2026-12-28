@@ -21,7 +21,8 @@ export const duelEngine: DuelEngine = {
   createDuel(setup, content) {
     adventureContent(content);
     const team = (side: DuelSide): DuelFighter[] => (side === 'player' ? setup.players : setup.enemies)
-      .map(entry => ({ ...entry, side, nextActionAt: entry.wait, cooldownLeft: 0, isDefending: false, isProtected: false }));
+      .map(entry => ({ ...entry, side, nextActionAt: entry.wait,
+        cooldowns: entry.skills.map(skill => ({ skillId: skill.id, turnsLeft: 0 })), isDefending: false, isProtected: false }));
     const fighters = [...team('player'), ...team('enemy')];
     if (new Set(fighters.map(entry => entry.fighterId)).size !== fighters.length) throw new Error('參戰者代號重複。');
     if (fighters.some(entry => entry.wait <= 0)) throw new Error('待機時間必須大於零。');
@@ -49,7 +50,7 @@ export const duelEngine: DuelEngine = {
     const events: DuelEvent[] = [];
     const { source, enemies, wounded } = participants(state);
     const sourceId = source.fighterId;
-    const skill = command.kind === 'skill' ? source.skill : null;
+    const skill = command.kind === 'skill' ? source.skills.find(entry => entry.id === command.skillId) : null;
     function draw() {
       const random = nextRandom(state.randomState);
       state.randomState = random.nextState;
@@ -103,7 +104,9 @@ export const duelEngine: DuelEngine = {
         if (command.targetId === null || command.targetId === target.fighterId) strike(target);
       }
     }
-    source.cooldownLeft = skill ? skill.cooldown : Math.max(0, source.cooldownLeft - 1);
+    for (const cooldown of source.cooldowns) {
+      cooldown.turnsLeft = cooldown.skillId === skill?.id ? skill.cooldown : Math.max(0, cooldown.turnsLeft - 1);
+    }
     source.nextActionAt += source.wait;
     advance(state);
     if (state.outcome) events.push({ kind: 'duel-ended', outcome: state.outcome });

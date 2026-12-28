@@ -120,8 +120,12 @@ function listAttackableEnemies(
 ): BattleUnit[] {
   const livingEnemies = units.filter((unit) => unit.side !== activeUnit.side && unit.troops > 0);
   if (reach === 'all') return livingEnemies;
-  const frontEnemies = livingEnemies.filter((unit) => unit.position.row === 'front');
-  return frontEnemies.length > 0 ? frontEnemies : livingEnemies;
+  const frontColumns = livingEnemies
+    .filter((unit) => unit.position.row === 'front')
+    .map((unit) => unit.position.column);
+  return livingEnemies.filter(
+    (unit) => unit.position.row === 'front' || !frontColumns.includes(unit.position.column),
+  );
 }
 
 function computeOutcome(units: BattleUnit[]): BattleOutcome | null {

@@ -495,7 +495,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
     createElement(
       'span',
       'command-button-note',
-      activeTroop?.attackReach === 'front' ? '攻擊敵方前排（前排全滅可打後排）' : '可攻擊任意存活敵軍',
+      activeTroop?.attackReach === 'front' ? '攻擊前排，或前方沒有掩護的後排' : '可攻擊任意存活敵軍',
     ),
   );
 

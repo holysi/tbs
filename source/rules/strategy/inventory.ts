@@ -1,3 +1,4 @@
+import { listPersonalSkills } from './personal-skills.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { ItemStack } from '../../contracts/adventure.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
@@ -49,6 +50,11 @@ export function raiseFamiliarity(step: StrategyStep, entry: OfficerState, increa
   if (amount <= 0) return;
   entry.familiarity += amount;
   step.events.push({ kind: 'familiarity-raised', officerId: entry.officerId, amount });
+  for (const { skill, requiredFamiliarity, isUnlocked } of listPersonalSkills(entry, content)) {
+    if (isUnlocked && requiredFamiliarity > entry.familiarity - amount) {
+      step.events.push({ kind: 'skill-unlocked', officerId: entry.officerId, personalSkillId: skill.id });
+    }
+  }
 }
 
 export function raiseAbility(step: StrategyStep, entry: OfficerState, ability: keyof OfficerState['abilities'], increase: number) {

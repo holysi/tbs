@@ -107,7 +107,18 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     }
     const skill = reference(personalSkills, '個人技能');
     for (const entry of characters) {
-      entry.personalSkillId = skill(entry.personalSkillId, reporter(problems, 'characters.json', entry.id), 'personalSkillId') ?? '';
+      const report = reporter(problems, 'characters.json', entry.id);
+      const seen = new Set<string>();
+      entry.personalSkills = entry.personalSkills.filter(({ personalSkillId }, index) => {
+        const field = 'personalSkills.' + (index + 1) + '.personalSkillId';
+        if (!skill(personalSkillId, report, field)) return false;
+        if (seen.has(personalSkillId)) {
+          report(field, '已略過重複技能');
+          return false;
+        }
+        seen.add(personalSkillId);
+        return true;
+      });
     }
     const duelEnemies = await list('duel-enemies.json', enemyFields(skill));
     const province = reference(provinces, '領國');
