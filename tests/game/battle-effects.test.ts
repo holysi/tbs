@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { BattleUnit } from '../../source/contracts/battle.ts';
 import type { DuelFighter } from '../../source/contracts/duel.ts';
 import { effectKinds } from '../../source/content/effect-kinds.ts';
+import { scheduleHits } from '../../source/game/action-timing.ts';
 import {
   createEffectItems,
   createSoundCues,
@@ -33,11 +34,12 @@ test('合戰依兵種和特性選擇特效，落空只有落空音效', () => {
   ], units, content);
   assert.deepEqual(hits.map((hit) => hit.effect),
     [gunner.attackEffect, gunner.trait.effect, ashigaru.attackEffect, ashigaru.trait.effect]);
-  const items = createEffectItems(hits, 5);
+  const timed = scheduleHits(hits);
+  const items = createEffectItems(timed, 5);
   assert.deepEqual(items.map((item) => [item.id, item.targetId, item.isCritical]),
     [[5, '槍', false], [6, '槍', true], [7, '砲', false]]);
-  const sounds = createSoundCues(hits, true).map((cue) => cue.sound);
-  assert.deepEqual(sounds, [gunner.attackEffect, gunner.trait.effect, 'missed', ashigaru.trait.effect, 'critical', 'fallen']);
+  const sounds = createSoundCues(timed, true).map((cue) => cue.sound);
+  assert.deepEqual(sounds, [gunner.attackEffect, gunner.trait.effect, 'critical', 'missed', ashigaru.trait.effect, 'fallen']);
 });
 
 test('個人戰依技能選擇特效，全體攻擊只播放一次音效，結界顯示在全隊', () => {
@@ -56,7 +58,7 @@ test('個人戰依技能選擇特效，全體攻擊只播放一次音效，結�
     { ...damage, targetId: '乙', skillName: strike.name },
   ], fighters, content);
   assert.deepEqual(all.map((hit) => [hit.targetId, hit.effect]), [['甲', strike.effect], ['乙', strike.effect]]);
-  assert.deepEqual(createSoundCues(all, false), [{ sound: strike.effect, delaySeconds: 0 }]);
+  assert.deepEqual(createSoundCues(scheduleHits(all), false), [{ sound: strike.effect, delaySeconds: 0 }]);
   const rest = describeDuelHits([
     { ...damage, targetId: '甲', skillName: null },
     { kind: 'healed', sourceId: '甲', targetId: '乙', amount: 1, sourceName: '傷藥' },

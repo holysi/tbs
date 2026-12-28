@@ -1,4 +1,5 @@
 import type { BattleEvent } from '../contracts/battle.ts';
+import { findImpactMilliseconds, type TimedHit } from './action-timing.ts';
 
 export type UnitMotionKind = 'lunge' | 'empower' | 'shake' | 'heavy-shake' | 'dodge';
 
@@ -9,10 +10,13 @@ export type UnitMotionItem = {
   delayMilliseconds: number;
 };
 
-const impactDelayMilliseconds = 130;
-const counterDelayMilliseconds = 340;
+const lungeMilliseconds = 130;
 
-export function describeUnitMotions(events: BattleEvent[], startingId: number): UnitMotionItem[] {
+export function describeUnitMotions(
+  events: BattleEvent[],
+  hits: TimedHit[],
+  startingId: number,
+): UnitMotionItem[] {
   const items: UnitMotionItem[] = [];
   function add(unitId: string, kind: UnitMotionKind, delayMilliseconds: number): void {
     const isRepeated = items.some(
@@ -26,11 +30,11 @@ export function describeUnitMotions(events: BattleEvent[], startingId: number): 
   }
   for (const event of events) {
     if (event.kind === 'damage' || event.kind === 'missed') {
-      const startsAt = event.isCounter ? counterDelayMilliseconds : 0;
-      add(event.sourceUnitId, 'lunge', startsAt);
+      const impactAt = findImpactMilliseconds(hits, event.targetUnitId);
+      add(event.sourceUnitId, 'lunge', Math.max(0, impactAt - lungeMilliseconds));
       const reaction =
         event.kind === 'missed' ? 'dodge' : event.isCritical ? 'heavy-shake' : 'shake';
-      add(event.targetUnitId, reaction, startsAt + impactDelayMilliseconds);
+      add(event.targetUnitId, reaction, impactAt);
     } else if (event.kind === 'guard-prepared' || event.kind === 'shield-prepared') {
       add(event.sourceUnitId, 'empower', 0);
     }

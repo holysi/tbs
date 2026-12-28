@@ -10,6 +10,7 @@ export type UnitFeedbackItem = {
   unitId: string;
   kind: UnitFeedbackKind;
   text: string;
+  delayMilliseconds?: number;
 };
 
 export function extractBattleFeedback(
