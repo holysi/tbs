@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
-import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
+import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import {
   fastEnemyDelayMilliseconds,
   normalEnemyDelayMilliseconds,
@@ -61,7 +61,8 @@ test('迷宮會話可選寶箱房、通關一層後深入或帶著戰利品離�
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(entered, content);
-  const dungeonEngine = createDungeonEngine(duelEngine);
+  const duelEngine = createFakeDuelEngine();
+  const dungeonEngine = createFakeDungeonEngine(duelEngine);
   const manual = createManualScheduler();
 
   const session = createDungeonSession({
@@ -105,7 +106,8 @@ test('迷宮個人戰支援敵方速度切換、自動排程敵方回合，且 d
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(entered, content);
-  const dungeonEngine = createDungeonEngine(duelEngine);
+  const duelEngine = createFakeDuelEngine();
+  const dungeonEngine = createFakeDungeonEngine(duelEngine);
   const manual = createManualScheduler();
 
   const session = createDungeonSession({

@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { formatSharePercentage } from './strategy-formatters.ts';
 
@@ -31,10 +32,15 @@ export function buildProvinceTalentSection(
   const talentCount = strategyEngine.countTalents(state, provinceId);
   const totalTalents = talentCount.settled + talentCount.roaming;
 
+  const civilExperience = campaign.settings.civilExperience;
   const talentCard = createElement('div', 'action-card talent-search-card');
   talentCard.append(
     createElement('h3', 'action-card-title', '尋才'),
-    createElement('p', 'action-cost-line', '花費：1 點行動、金錢 0｜在領國尋找並登用在野人才'),
+    createElement(
+      'p',
+      'action-cost-line',
+      `花費：1 點行動、金錢 0｜在領國尋找並登用在野人才，執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+    ),
     createElement(
       'p',
       'detail-hint talent-count-line',

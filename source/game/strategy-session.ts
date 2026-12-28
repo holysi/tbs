@@ -63,6 +63,7 @@ export type StrategySession = {
   submitReplenishAll(expectedCommandSequence: number): boolean;
   completeBattle(battleState: BattleState, expectedBattleSequence: number): boolean;
   completeDungeon(runState: DungeonRunState, expectedDungeonSequence: number): boolean;
+  getLastDungeonFinishStep(): StrategyStep | null;
   selectStoryChoice(
     eventId: string,
     choiceId: string,
@@ -137,6 +138,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
   let completedBattleSequence = 0;
   let dungeonSequence = 0;
   let completedDungeonSequence = 0;
+  let lastDungeonFinishStep: StrategyStep | null = null;
   let nextLogId = 1;
   let logEntries: StrategyLogEntry[] = [];
   let storyQueue: StoryQueue = createStoryQueue();
@@ -253,6 +255,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         completedBattleSequence = 0;
         dungeonSequence = 0;
         completedDungeonSequence = 0;
+        lastDungeonFinishStep = null;
         logEntries = [];
         storyQueue = createStoryQueue();
         collectingEnemySummary = false;
@@ -278,6 +281,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       completedBattleSequence = state.phase === 'battle' ? battleSequence - 1 : battleSequence;
       dungeonSequence = state.phase === 'dungeon' ? dungeonSequence + 1 : dungeonSequence;
       completedDungeonSequence = state.phase === 'dungeon' ? dungeonSequence - 1 : dungeonSequence;
+      lastDungeonFinishStep = null;
       logEntries = [
         {
           id: nextLogId,
@@ -410,23 +414,30 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
 
       isSubmitting = true;
       completedDungeonSequence = expectedDungeonSequence;
+      lastDungeonFinishStep = null;
       errorMessage = null;
       noticeMessage = null;
 
       try {
         const step = strategyEngine.finishDungeon(state, runState, content);
+        lastDungeonFinishStep = step;
         commandSequence += 1;
         applyStep(step, false);
         emitChange();
         return true;
       } catch (error) {
         completedDungeonSequence = expectedDungeonSequence - 1;
+        lastDungeonFinishStep = null;
         errorMessage = `迷宮結算失敗：${describeError(error)}`;
         emitChange();
         return false;
       } finally {
         isSubmitting = false;
       }
+    },
+
+    getLastDungeonFinishStep(): StrategyStep | null {
+      return lastDungeonFinishStep;
     },
 
     selectStoryChoice(

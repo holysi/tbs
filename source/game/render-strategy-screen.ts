@@ -32,6 +32,7 @@ import {
   summarizeAttackAction,
   summarizeConstructionAction,
   summarizeReplenishAction,
+  summarizeTrainingAction,
 } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
 
@@ -45,6 +46,7 @@ export type StrategyLeftTab = 'officers' | 'captives';
 export type PendingStrategyConfirmation =
   | { kind: 'attack'; provinceId: string; officerIds: string[] }
   | { kind: 'construct'; officerId: string }
+  | { kind: 'train'; officerId: string }
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish-all' }
   | null;
@@ -81,6 +83,7 @@ export type StrategyScreenOptions = {
   onSetPendingConfirmation: (confirmation: PendingStrategyConfirmation) => void;
   onConfirmAttack: (provinceId: string, officerIds: string[]) => void;
   onConfirmConstruct: (officerId: string) => void;
+  onConfirmTrain?: (officerId: string) => void;
   onConfirmPersuade: (officerId: string, captiveId: string) => void;
   onConfirmReplenishAll: () => void;
   onChangeOfficerSortMode?: (mode: OfficerSortMode) => void;
@@ -800,6 +803,70 @@ function buildOfficerDetailPanel(
   }
   container.append(replenishCard);
 
+  const trainCard = createElement('div', 'action-card');
+  trainCard.append(createElement('h3', 'action-card-title', '鍛鍊'));
+  const trainingPreview = summarizeTrainingAction(state, officer, content, strategyEngine);
+  trainCard.append(
+    createElement(
+      'p',
+      'action-cost-line',
+      `花費：${trainingPreview.actionPointCost} 點行動、金錢 ${formatInteger(trainingPreview.goldCost)}｜效果：獲得 ${formatInteger(trainingPreview.experienceGain)} 經驗值`,
+    ),
+    createElement(
+      'p',
+      'detail-hint',
+      trainingPreview.isMaximumLevel
+        ? `目前等級 ${trainingPreview.currentLevel}（已達等級上限 ${trainingPreview.maximumLevel}）`
+        : `目前經驗 ${formatInteger(trainingPreview.currentExperience)} / ${formatInteger(trainingPreview.experiencePerLevel)}｜距離升級還差 ${formatInteger(trainingPreview.remainingToNextLevel)} 經驗值`,
+    ),
+  );
+  if (!trainingPreview.check.isAllowed) {
+    trainCard.append(createElement('p', 'inline-error', trainingPreview.check.reason));
+  }
+  if (
+    pendingConfirmation?.kind === 'train' &&
+    pendingConfirmation.officerId === officer.officerId &&
+    trainingPreview.check.isAllowed
+  ) {
+    const confirmBox = createElement('div', 'inline-confirm-box');
+    confirmBox.append(
+      createElement(
+        'p',
+        'inline-confirm-text',
+        `確定讓 ${officer.name} 進行鍛鍊？（花費 1 點行動、${formatInteger(trainingPreview.goldCost)} 金，獲得 ${formatInteger(trainingPreview.experienceGain)} 經驗值）`,
+      ),
+    );
+    const buttons = createElement('div', 'inline-confirm-actions');
+    buttons.append(
+      createButton({
+        className: 'primary-button compact-button',
+        text: '確認鍛鍊',
+        focusKey: 'confirm-train',
+        onClick: () => options.onConfirmTrain?.(officer.officerId),
+      }),
+      createButton({
+        className: 'secondary-button compact-button',
+        text: '取消',
+        focusKey: 'cancel-train',
+        onClick: () => onSetPendingConfirmation(null),
+      }),
+    );
+    confirmBox.append(buttons);
+    trainCard.append(confirmBox);
+  } else {
+    trainCard.append(
+      createButton({
+        className: 'primary-button compact-button',
+        text: '執行鍛鍊',
+        disabled: !trainingPreview.check.isAllowed,
+        focusKey: 'request-train',
+        onClick: () =>
+          onSetPendingConfirmation({ kind: 'train', officerId: officer.officerId }),
+      }),
+    );
+  }
+  container.append(trainCard);
+
   const constructCard = createElement('div', 'action-card');
   constructCard.append(createElement('h3', 'action-card-title', '內政建設'));
   const constructionPreview = summarizeConstructionAction(state, officer, content, strategyEngine);
@@ -807,7 +874,7 @@ function buildOfficerDetailPanel(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${constructionPreview.actionPointCost} 點行動、金錢 ${formatInteger(constructionPreview.goldCost)}｜效果：國力 +${constructionPreview.powerGain}`,
+      `花費：${constructionPreview.actionPointCost} 點行動、金錢 ${formatInteger(constructionPreview.goldCost)}｜效果：國力 +${constructionPreview.powerGain}，執行武將得到 ${formatInteger(constructionPreview.civilExperience)} 經驗值`,
     ),
   );
   if (!constructionPreview.check.isAllowed) {

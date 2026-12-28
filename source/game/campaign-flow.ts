@@ -153,6 +153,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onBeforeLoadState() {
       resetBattleSubState();
       adventureController.resetDungeonState();
+      adventureController.clearDelegatedSettlement();
       adventureController.closeModal();
     },
     onRequestRender: () => renderCurrentView(),
@@ -505,6 +506,13 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
           session.getSnapshot().commandSequence,
         );
       },
+      onConfirmTrain(officerId) {
+        pendingPanelConfirmation = null;
+        session.submitCommand(
+          { kind: 'train', officerId },
+          session.getSnapshot().commandSequence,
+        );
+      },
       onConfirmPersuade(officerId, captiveId) {
         pendingPanelConfirmation = null;
         session.submitCommand(
@@ -653,10 +661,17 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       });
       preferredDialogFocus = 'talent-recruited-close';
     } else {
-      const storyOverlay = adventureController.createStoryOverlayIfActive(snapshot);
-      const modalOverlay = storyOverlay === null ? adventureController.createModalOverlay(snapshot) : null;
-      const pickedOverlay = storyOverlay ?? modalOverlay;
-      if (storyOverlay !== null) scene = 'story';
+      const settlementOverlay = adventureController.createSettlementOverlayIfActive();
+      const storyOverlay =
+        settlementOverlay === null ? adventureController.createStoryOverlayIfActive(snapshot) : null;
+      const modalOverlay =
+        settlementOverlay === null && storyOverlay === null
+          ? adventureController.createModalOverlay(snapshot)
+          : null;
+      const pickedOverlay = settlementOverlay ?? storyOverlay ?? modalOverlay;
+      if (storyOverlay !== null && storyOverlay.overlayKind !== 'story-skill-unlocked') {
+        scene = 'story';
+      }
       if (pickedOverlay !== null) {
         nextOverlayKind = pickedOverlay.overlayKind;
         overlayElement = pickedOverlay.element;
@@ -786,6 +801,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
       selectedAttackerIds = [];
       pendingPanelConfirmation = null;
+      adventureController.clearDelegatedSettlement();
       session.startNewCampaign(seed);
     },
 
@@ -803,6 +819,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
       selectedAttackerIds = [];
       pendingPanelConfirmation = null;
+      adventureController.clearDelegatedSettlement();
       session.loadCampaignState(state, noticeMessage);
     },
 

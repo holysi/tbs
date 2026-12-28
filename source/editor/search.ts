@@ -27,13 +27,19 @@ function buildEntrySearchText(
   if (file === 'characters.json') {
     const factionId = typeof entry['factionId'] === 'string' ? entry['factionId'] : '';
     const troopTypeId = typeof entry['troopTypeId'] === 'string' ? entry['troopTypeId'] : '';
-    const skillId = typeof entry['personalSkillId'] === 'string' ? entry['personalSkillId'] : '';
     const faction = findEntryById(getCollectionEntries(state, 'factions.json'), factionId);
     const troopType = findEntryById(getCollectionEntries(state, 'troop-types.json'), troopTypeId);
-    const skill = findEntryById(getCollectionEntries(state, 'personal-skills.json'), skillId);
     if (faction !== undefined && typeof faction['name'] === 'string') parts.push(faction['name']);
     if (troopType !== undefined && typeof troopType['name'] === 'string') parts.push(troopType['name']);
-    if (skill !== undefined && typeof skill['name'] === 'string') parts.push(skill['name']);
+    const skillEntries = getCollectionEntries(state, 'personal-skills.json');
+    const personalSkills = entry['personalSkills'];
+    if (Array.isArray(personalSkills)) {
+      for (const skillItem of personalSkills) {
+        if (!isPlainObject(skillItem) || typeof skillItem['personalSkillId'] !== 'string') continue;
+        const skill = findEntryById(skillEntries, skillItem['personalSkillId']);
+        if (skill !== undefined && typeof skill['name'] === 'string') parts.push(skill['name']);
+      }
+    }
   }
 
   if (file === 'items.json') {

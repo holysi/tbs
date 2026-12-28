@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyEngine } from '../../source/contracts/strategy.ts';
-import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
-import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
+import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import { getCurrentStoryView } from '../../source/game/story-queue.ts';
 import { createStrategySession } from '../../source/game/strategy-session.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
@@ -180,7 +180,8 @@ test('迷宮結束返回地圖時 finishDungeon 只會被呼叫一次', () => {
     },
   };
   const saveController = createFakeSaveStore();
-  const dungeonEngine = createDungeonEngine(duelEngine);
+  const duelEngine = createFakeDuelEngine();
+  const dungeonEngine = createFakeDungeonEngine(duelEngine);
 
   const session = createStrategySession({
     strategyEngine: trackedEngine,
