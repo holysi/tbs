@@ -13,12 +13,13 @@ import {
   summarizePersuasionAction,
   summarizeReplenishAction,
 } from '../../source/game/strategy-formatters.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('頂部資訊與養兵負擔超過國力時的說明與減收比例文字', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const initial = engine.createCampaign(content, 11).state;
 
   const normalDisplay = buildTopBarDisplay(initial, content, engine);
@@ -66,7 +67,7 @@ test('頂部資訊與養兵負擔超過國力時的說明與減收比例文字',
 
 test('武將狀態文字區分可行動、已行動、第 N 回合恢復與兵力為零', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const state = engine.createCampaign(content, 11).state;
   const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga');
   assert.ok(nobunaga);
@@ -85,7 +86,7 @@ test('武將狀態文字區分可行動、已行動、第 N 回合恢復與兵�
 
 test('格式化全部 18 種戰略事件文字', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const state = engine.createCampaign(content, 11).state;
 
   const events: StrategyEvent[] = [
@@ -242,7 +243,7 @@ test('格式化全部 18 種戰略事件文字', () => {
 
 test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
   const state = {
     ...baseState,
@@ -299,7 +300,7 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
 
 test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
 
   const officers: OfficerState[] = baseState.officers.map((officer) => {

@@ -7,16 +7,17 @@ import {
 } from '../../source/game/battle-targeting.ts';
 import { buildBattleSetup } from '../../source/game/formation-state.ts';
 import { resolvePracticeRoster } from '../../source/game/practice-roster.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
+import type { BattleEngine } from '../../source/contracts/battle.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 function createStateWithActiveCharacter(characterId: string): {
   state: BattleState;
   content: ReturnType<typeof loadSampleContent>;
-  engine: ReturnType<typeof createPracticeBattleEngine>;
+  engine: BattleEngine;
 } {
   const content = loadSampleContent();
-  const engine = createPracticeBattleEngine();
+  const engine = battleEngine;
   const roster = resolvePracticeRoster(readSamplePracticeRosterText(), content);
   const setup = buildBattleSetup(roster.formation, content, 42);
   const baseState = engine.createBattle(setup, content);

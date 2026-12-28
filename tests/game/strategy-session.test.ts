@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { StrategyEngine } from '../../source/contracts/strategy.ts';
-import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
-import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import { getCurrentStoryView } from '../../source/game/story-queue.ts';
 import { createStrategySession } from '../../source/game/strategy-session.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
-import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
-import { loadSampleContent } from './support/sample-content.ts';
+import { loadInvasionContent, loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
+import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 
 test('新局進入第 1 回合自動存檔並排入開局對話，自動存檔失敗時顯示原因但遊戲繼續', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const saveController = createFakeSaveStore({
     failAutomaticSaveReason: '瀏覽器儲存空間已滿',
   });
@@ -35,7 +35,7 @@ test('新局進入第 1 回合自動存檔並排入開局對話，自動存檔�
 
 test('連續點擊同一序號指令只會送出一次給戰略規則', () => {
   const content = loadSampleContent();
-  const baseEngine = createFakeStrategyEngine();
+  const baseEngine = createStrategyEngine(battleEngine);
   let applyCount = 0;
   const trackedEngine: StrategyEngine = {
     ...baseEngine,
@@ -73,11 +73,8 @@ test('連續點擊同一序號指令只會送出一次給戰略規則', () => {
 });
 
 test('合戰返回地圖時 finishBattle 只會被呼叫一次，且防守戰後繼續後續敵方行動並顯示摘要', () => {
-  const content = loadSampleContent();
-  const baseEngine = createFakeStrategyEngine({
-    enemyAttackOnEndTurn: true,
-    secondEnemyAttackAfterDefense: false,
-  });
+  const content = loadInvasionContent();
+  const baseEngine = createStrategyEngine(battleEngine);
   let finishCount = 0;
   const trackedEngine: StrategyEngine = {
     ...baseEngine,
@@ -87,7 +84,6 @@ test('合戰返回地圖時 finishBattle 只會被呼叫一次，且防守戰後
     },
   };
   const saveController = createFakeSaveStore();
-  const battleEngine = createPracticeBattleEngine();
 
   const session = createStrategySession({
     strategyEngine: trackedEngine,
@@ -138,7 +134,7 @@ test('合戰返回地圖時 finishBattle 只會被呼叫一次，且防守戰後
 
 test('規則發生錯誤時顯示說明並保留目前狀態，不讓狀態清空', () => {
   const content = loadSampleContent();
-  const baseEngine = createFakeStrategyEngine();
+  const baseEngine = createStrategyEngine(battleEngine);
   const failingEngine: StrategyEngine = {
     ...baseEngine,
     applyCommand() {
@@ -170,7 +166,7 @@ test('規則發生錯誤時顯示說明並保留目前狀態，不讓狀態清�
 
 test('迷宮結束返回地圖時 finishDungeon 只會被呼叫一次', () => {
   const content = loadSampleContent();
-  const baseEngine = createFakeStrategyEngine();
+  const baseEngine = createStrategyEngine(battleEngine);
   let finishDungeonCount = 0;
   const trackedEngine: StrategyEngine = {
     ...baseEngine,
@@ -180,8 +176,7 @@ test('迷宮結束返回地圖時 finishDungeon 只會被呼叫一次', () => {
     },
   };
   const saveController = createFakeSaveStore();
-  const duelEngine = createFakeDuelEngine();
-  const dungeonEngine = createFakeDungeonEngine(duelEngine);
+  const dungeonEngine = createDungeonEngine(duelEngine);
 
   const session = createStrategySession({
     strategyEngine: trackedEngine,
@@ -221,37 +216,11 @@ test('迷宮結束返回地圖時 finishDungeon 只會被呼叫一次', () => {
 
 test('選擇劇情選項後立即呼叫 record-choice 並播放該選項對話，且不跳過後續圖片與獎勵', () => {
   const content = loadSampleContent();
-  const baseEngine = createFakeStrategyEngine();
+  const baseEngine = createStrategyEngine(battleEngine);
   const recordedChoices: Array<{ eventId: string; choiceId: string }> = [];
   const customEngine: StrategyEngine = {
     ...baseEngine,
     applyCommand(state, command, gameContent) {
-      if (command.kind === 'interact') {
-        const step = baseEngine.applyCommand(state, command, gameContent);
-        return {
-          state: step.state,
-          events: [
-            ...step.events,
-            { kind: 'story-started', eventId: 'nobunaga-acquaintance', name: '相識：市集' },
-            {
-              kind: 'choice-offered',
-              eventId: 'nobunaga-acquaintance',
-              prompt: '你的回答是？',
-              choices: [
-                {
-                  id: 'open-roads',
-                  text: '廢了關所',
-                  lines: [
-                    { characterId: 'oda-nobunaga', speakerName: '織田信長', text: '很好，就這麼辦。' },
-                  ],
-                },
-              ],
-            },
-            { kind: 'picture-unlocked', pictureId: 'nobunaga-market' },
-            { kind: 'ability-raised', officerId: 'oda-nobunaga', ability: 'intellect', amount: 1 },
-          ],
-        };
-      }
       if (command.kind === 'record-choice') {
         recordedChoices.push({ eventId: command.eventId, choiceId: command.choiceId });
       }
@@ -267,11 +236,17 @@ test('選擇劇情選項後立即呼叫 record-choice 並播放該選項對話�
     onChange() {},
   });
 
-  session.startNewCampaign(33);
-  session.skipDialogue();
+  const initial = baseEngine.createCampaign(content, 33).state;
+  session.loadCampaignState({
+    ...initial,
+    officers: initial.officers.map((officer) =>
+      officer.officerId === 'oda-nobunaga' ? { ...officer, familiarity: 24 } : officer,
+    ),
+  }, null);
 
   const sequence = session.getSnapshot().commandSequence;
   assert.equal(session.submitCommand({ kind: 'interact', officerId: 'oda-nobunaga' }, sequence), true);
+  session.skipDialogue();
 
   const atChoice = getCurrentStoryView(session.getSnapshot().storyQueue);
   assert.ok(atChoice !== null && atChoice.kind === 'choice');
@@ -285,9 +260,12 @@ test('選擇劇情選項後立即呼叫 record-choice 並播放該選項對話�
 
   const replyView = getCurrentStoryView(session.getSnapshot().storyQueue);
   assert.ok(replyView !== null && replyView.kind === 'dialogue');
-  assert.equal(replyView.line.text, '很好，就這麼辦。');
+  assert.equal(replyView.line.text, '廢掉？家老們會氣得跳腳。');
 
-  session.advanceStory();
+  session.skipDialogue();
+  assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue)?.kind, 'dialogue');
+
+  session.skipDialogue();
   assert.equal(getCurrentStoryView(session.getSnapshot().storyQueue)?.kind, 'picture');
 
   session.advanceStory();

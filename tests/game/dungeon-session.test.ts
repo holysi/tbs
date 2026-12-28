@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
-import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import {
   fastEnemyDelayMilliseconds,
   normalEnemyDelayMilliseconds,
   type BattleScheduler,
 } from '../../source/game/battle-session.ts';
 import { createDungeonSession } from '../../source/game/dungeon-session.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
+import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 
 function createManualScheduler(): {
   scheduler: BattleScheduler;
@@ -52,7 +53,7 @@ function createManualScheduler(): {
 
 test('迷宮會話可選寶箱房、通關一層後深入或帶著戰利品離開，且防止重複送出', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const baseState = strategyEngine.createCampaign(content, 11).state;
   const entered = strategyEngine.applyCommand(
     { ...baseState, knownDungeonIds: ['abandoned-mine'] },
@@ -61,8 +62,7 @@ test('迷宮會話可選寶箱房、通關一層後深入或帶著戰利品離�
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(entered, content);
-  const duelEngine = createFakeDuelEngine();
-  const dungeonEngine = createFakeDungeonEngine(duelEngine);
+  const dungeonEngine = createDungeonEngine(duelEngine);
   const manual = createManualScheduler();
 
   const session = createDungeonSession({
@@ -97,7 +97,7 @@ test('迷宮會話可選寶箱房、通關一層後深入或帶著戰利品離�
 
 test('迷宮個人戰支援敵方速度切換、自動排程敵方回合，且 dispose 會取消排程', () => {
   const content = loadSampleContent();
-  const strategyEngine = createFakeStrategyEngine();
+  const strategyEngine = createStrategyEngine(battleEngine);
   const baseState = strategyEngine.createCampaign(content, 11).state;
   const entered = strategyEngine.applyCommand(
     { ...baseState, knownDungeonIds: ['abandoned-mine'], inventory: [{ itemId: 'healing-salve', count: 1 }] },
@@ -106,8 +106,7 @@ test('迷宮個人戰支援敵方速度切換、自動排程敵方回合，且 d
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(entered, content);
-  const duelEngine = createFakeDuelEngine();
-  const dungeonEngine = createFakeDungeonEngine(duelEngine);
+  const dungeonEngine = createDungeonEngine(duelEngine);
   const manual = createManualScheduler();
 
   const session = createDungeonSession({

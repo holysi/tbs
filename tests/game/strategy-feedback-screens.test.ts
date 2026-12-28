@@ -15,14 +15,15 @@ import { buildProvinceTalentSection } from '../../source/game/render-talent-pane
 import { createStrategySession } from '../../source/game/strategy-session.ts';
 import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
-import { loadSampleContent } from './support/sample-content.ts';
+import { loadInvasionContent, loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 function buildStrategyScreenOptions(
   overrides: Partial<StrategyScreenOptions> = {},
 ): StrategyScreenOptions {
   const content = overrides.content ?? loadSampleContent();
-  const strategyEngine = overrides.strategyEngine ?? createFakeStrategyEngine();
+  const strategyEngine = overrides.strategyEngine ?? createStrategyEngine(battleEngine);
   const state = overrides.state ?? strategyEngine.createCampaign(content, 11).state;
   return {
     content,
@@ -70,8 +71,8 @@ function buildStrategyScreenOptions(
 test('防守選擇視窗標示疲勞標籤與休息說明，且僅剩疲勞武將時仍可出戰防守', () => {
   const dom = installFakeDom();
   try {
-    const content = loadSampleContent();
-    const engine = createFakeStrategyEngine({ enemyAttackOnEndTurn: true });
+    const content = loadInvasionContent();
+    const engine = createStrategyEngine(battleEngine);
     let state = engine.createCampaign(content, 11).state;
     state = {
       ...state,
@@ -144,7 +145,7 @@ test('尋才區塊顯示固定與流動人數但不顯示名字，顯示各武�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const baseState = engine.createCampaign(content, 11).state;
     const stateWithBothPools = {
       ...baseState,
@@ -230,7 +231,7 @@ test('尋才登用成功時記錄於 session 並顯示立繪替代字、名字�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine({ talentSearchResult: 'settled' });
+    const engine = createStrategyEngine(battleEngine);
     const saveStore = createFakeSaveStore();
     const session = createStrategySession({
       strategyEngine: engine,
@@ -284,7 +285,7 @@ test('畫面全面改用養兵負擔並顯示設定說明，勸誘俘虜顯示�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
     const stateWithCaptive = {
       ...initial,
@@ -340,7 +341,7 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
   const dom = installFakeDom();
   try {
     const content = loadSampleContent();
-    const engine = createFakeStrategyEngine();
+    const engine = createStrategyEngine(battleEngine);
     const initial = engine.createCampaign(content, 11).state;
 
     const baseOfficer = initial.officers.find((entry) => entry.officerId === 'oda-nobunaga')!;

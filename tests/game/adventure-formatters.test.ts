@@ -14,8 +14,9 @@ import {
   summarizeItemUseForOfficer,
 } from '../../source/game/adventure-formatters.ts';
 import { buildTopBarDisplay } from '../../source/game/strategy-formatters.ts';
-import { createFakeStrategyEngine } from './support/fake-strategy-engine.ts';
 import { loadSampleContent } from './support/sample-content.ts';
+import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
+import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 
 test('熟悉度階段依 25 相識、60 信賴、100 羈絆計算並指出下一個門檻', () => {
   const initial = describeFamiliarityStage(10, 100);
@@ -81,7 +82,7 @@ test('裝備與消耗品預覽顯示使用前後能力差異與上限 9，並標
   assert.deepEqual(differences, ['攻 7 → 9（+2）', '速 6 → 5（-1）']);
 
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
   const state = {
     ...baseState,
@@ -117,7 +118,7 @@ test('裝備與消耗品預覽顯示使用前後能力差異與上限 9，並標
 
 test('作戰許可證狀態說明可觸發與各種不能觸發的原因', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
 
   const readyState = {
@@ -170,7 +171,7 @@ test('作戰許可證狀態說明可觸發與各種不能觸發的原因', () =>
 
 test('商店顯示價格與買不起時的金錢或靈石差額', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
   const poorState = {
     ...baseState,
@@ -201,7 +202,7 @@ test('商店顯示價格與買不起時的金錢或靈石差額', () => {
 
 test('鑑賞清單對未解鎖圖片只顯示尚未解鎖且不洩漏名稱，已解鎖顯示完整資訊', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
   const state = { ...baseState, unlockedPictureIds: ['nobunaga-market'] };
 
@@ -221,7 +222,7 @@ test('鑑賞清單對未解鎖圖片只顯示尚未解鎖且不洩漏名稱，�
 
 test('迷宮可派兵力為 0 但未休息未行動的武將參加', () => {
   const content = loadSampleContent();
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const baseState = engine.createCampaign(content, 11).state;
   const state = {
     ...baseState,
@@ -243,7 +244,7 @@ test('迷宮可派兵力為 0 但未休息未行動的武將參加', () => {
 test('冒險內容為 null 時隱藏靈石與所有冒險功能，其餘戰略顯示照常', () => {
   const baseContent = loadSampleContent();
   const noAdventureContent = { ...baseContent, adventure: null };
-  const engine = createFakeStrategyEngine();
+  const engine = createStrategyEngine(battleEngine);
   const state = engine.createCampaign(noAdventureContent, 11).state;
 
   assert.equal(isAdventureAvailable(noAdventureContent), false);
