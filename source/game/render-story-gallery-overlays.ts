@@ -1,6 +1,4 @@
 import type { GameContent } from '../contracts/content.ts';
-import type { StrategyState } from '../contracts/strategy.ts';
-import { buildGalleryEntries } from './adventure-formatters.ts';
 import { getSurnameInitial, resolvePortraitAddress } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import type { ActiveStoryView } from './story-queue.ts';
@@ -12,16 +10,6 @@ export type StoryOverlayOptions = {
   onAdvance: () => void;
   onSkipDialogue: () => void;
   onSelectChoice: (eventId: string, choiceId: string) => void;
-};
-
-export type GalleryOverlayOptions = {
-  content: GameContent;
-  contentAddress: string;
-  state: StrategyState;
-  previewPictureId: string | null;
-  onOpenPreview: (pictureId: string) => void;
-  onClosePreview: () => void;
-  onClose: () => void;
 };
 
 function attachOptionalBackground(
@@ -48,7 +36,7 @@ function attachOptionalBackground(
   }
 }
 
-function createPictureShowcaseBox(
+export function createPictureShowcaseBox(
   imageAddress: string | null,
   pictureName: string,
 ): HTMLElement {
@@ -100,7 +88,7 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
     dialog.setAttribute('aria-label', `取得獎勵圖片：${pictureName}`);
 
     dialog.append(
-      createElement('div', 'picture-fullscreen-badge', '獲得獎勵圖片（已收錄至鑑賞）'),
+      createElement('div', 'picture-fullscreen-badge', '獲得獎勵圖片（已收錄至圖鑑）'),
       createPictureShowcaseBox(imageAddress, pictureName),
       createElement('h2', 'picture-fullscreen-title', pictureName),
       createElement('p', 'picture-fullscreen-description', pictureDescription),
@@ -294,128 +282,6 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
   );
   footer.append(actions);
   dialog.append(footer);
-  backdrop.append(dialog);
-  return backdrop;
-}
-
-export function createGalleryOverlay(options: GalleryOverlayOptions): HTMLElement {
-  const {
-    content,
-    contentAddress,
-    state,
-    previewPictureId,
-    onOpenPreview,
-    onClosePreview,
-    onClose,
-  } = options;
-
-  const entries = buildGalleryEntries(state, content, contentAddress);
-
-  if (previewPictureId !== null) {
-    const selected = entries.find((entry) => entry.pictureId === previewPictureId && entry.isUnlocked);
-    if (selected !== undefined) {
-      const backdrop = createElement('div', 'modal-backdrop picture-fullscreen-backdrop');
-      const dialog = createElement('div', 'picture-fullscreen-dialog');
-      dialog.setAttribute('role', 'dialog');
-      dialog.setAttribute('aria-modal', 'true');
-      dialog.setAttribute('aria-label', selected.displayName);
-
-      dialog.append(
-        createPictureShowcaseBox(selected.imageAddress, selected.displayName),
-        createElement('h2', 'picture-fullscreen-title', selected.displayName),
-        createElement('p', 'picture-fullscreen-description', selected.description),
-      );
-      const actions = createElement('div', 'modal-actions');
-      actions.append(
-        createButton({
-          className: 'primary-button',
-          text: '返回鑑賞列表',
-          focusKey: 'gallery-preview-back',
-          onClick: onClosePreview,
-        }),
-      );
-      dialog.append(actions);
-      backdrop.append(dialog);
-      return backdrop;
-    }
-  }
-
-  const backdrop = createElement('div', 'modal-backdrop');
-  const dialog = createElement('div', 'modal-dialog adventure-modal-dialog');
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', '獎勵圖片鑑賞');
-
-  const unlockedCount = entries.filter((entry) => entry.isUnlocked).length;
-  const header = createElement('div', 'modal-header-row');
-  header.append(
-    createElement('h2', 'modal-title', `獎勵圖片鑑賞（已解鎖 ${unlockedCount} / ${entries.length}）`),
-    createButton({
-      className: 'secondary-button compact-button',
-      text: '關閉（Esc）',
-      focusKey: 'gallery-dialog-close',
-      onClick: onClose,
-    }),
-  );
-  dialog.append(header);
-
-  if (entries.length === 0) {
-    dialog.append(createElement('p', 'detail-hint', '目前內容包中沒有可鑑賞的圖片。'));
-  } else {
-    const grid = createElement('div', 'gallery-grid');
-    for (const entry of entries) {
-      if (!entry.isUnlocked) {
-        const lockedCard = createElement('div', 'gallery-card is-locked');
-        const silhouette = createElement('div', 'gallery-silhouette');
-        silhouette.setAttribute('aria-hidden', 'true');
-        silhouette.append(createElement('span', 'gallery-silhouette-mark', '？'));
-        lockedCard.append(
-          silhouette,
-          createElement('div', 'gallery-card-title', '尚未解鎖'),
-        );
-        grid.append(lockedCard);
-        continue;
-      }
-
-      const unlockedCard = createButton({
-        className: 'gallery-card is-unlocked',
-        focusKey: `gallery-picture-${entry.pictureId}`,
-        ariaLabel: `鑑賞：${entry.displayName}`,
-        onClick: () => onOpenPreview(entry.pictureId),
-      });
-      const thumbnailBox = createElement('div', 'gallery-thumbnail-box');
-      const fallback = createElement('span', 'gallery-thumbnail-fallback', getSurnameInitial(entry.displayName));
-      thumbnailBox.append(fallback);
-      if (entry.imageAddress !== null) {
-        const image = document.createElement('img');
-        image.className = 'gallery-thumbnail-image';
-        image.alt = entry.displayName;
-        image.hidden = true;
-        image.addEventListener('load', () => {
-          image.hidden = false;
-          fallback.hidden = true;
-        });
-        image.addEventListener('error', () => {
-          image.remove();
-          fallback.hidden = false;
-        });
-        image.src = entry.imageAddress;
-        thumbnailBox.append(image);
-        if (image.complete && image.naturalWidth > 0) {
-          image.hidden = false;
-          fallback.hidden = true;
-        }
-      }
-      unlockedCard.append(
-        thumbnailBox,
-        createElement('div', 'gallery-card-title', entry.displayName),
-        createElement('p', 'gallery-card-description', entry.description),
-      );
-      grid.append(unlockedCard);
-    }
-    dialog.append(grid);
-  }
-
   backdrop.append(dialog);
   return backdrop;
 }
