@@ -208,3 +208,15 @@ test('失去開局領國後仍有收入並能探索及反攻', () => {
   engine.applyCommand(result.state, { kind: 'explore', officerId, provinceId: 'mino' }, content);
   engine.applyCommand(result.state, { ...attack, provinceId: 'owari' }, content);
 });
+
+test('玩家失去一個領國後，其他勢力本回合不再進攻', () => {
+  const state = threatened();
+  state.provinces.find(entry => entry.provinceId === 'mino')!.factionId = 'oda';
+  const waiting = engine.applyCommand(state, end, content).state;
+  assert.deepEqual(waiting.waitingEnemyFactionIds, ['azai']);
+  const result = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [] }, content);
+  assert.equal(result.events.filter(event => event.kind === 'attack-declared').length, 0);
+  assert.equal(result.state.phase, 'player-actions');
+  assert.equal(result.state.turn, state.turn + 1);
+  assert.equal(result.state.provinces.filter(entry => entry.factionId === 'oda').length, 1);
+});
