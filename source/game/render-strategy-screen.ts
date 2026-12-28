@@ -19,6 +19,7 @@ import {
 } from './render-adventure-panels.ts';
 import { buildCaptiveDetailPanel } from './render-captive-detail.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
+import { buildScoutingSection } from './render-scouting-panel.ts';
 import {
   buildProvinceTalentSection,
   type TalentPanelCallbacks,
@@ -27,6 +28,9 @@ import {
 import {
   buildTopBarDisplay,
   calculateOfficerStrength,
+  describeTroopLimitSource,
+  findFactionIntelligence,
+  findLeadership,
   formatOfficerStatusText,
   planReplenishAll,
   summarizeAttackAction,
@@ -46,6 +50,7 @@ export type StrategyLeftTab = 'officers' | 'captives';
 export type PendingStrategyConfirmation =
   | { kind: 'attack'; provinceId: string; officerIds: string[] }
   | { kind: 'construct'; officerId: string }
+  | { kind: 'scout'; provinceId: string }
   | { kind: 'train'; officerId: string }
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish-all' }
@@ -86,6 +91,7 @@ export type StrategyScreenOptions = {
   onConfirmTrain?: (officerId: string) => void;
   onConfirmPersuade: (officerId: string, captiveId: string) => void;
   onConfirmReplenishAll: () => void;
+  onConfirmScout?: (provinceId: string) => void;
   onChangeOfficerSortMode?: (mode: OfficerSortMode) => void;
   onToggleOnlyAvailableOfficers?: (onlyAvailable: boolean) => void;
   onOpenSaveDialog: () => void;
@@ -177,19 +183,21 @@ function buildMapPanel(options: StrategyScreenOptions): HTMLElement {
     const isPlayerOwned = ownerFactionId === scenario.playerFactionId;
     const isAttackable = attackableIds.has(province.id);
     const isSelected = selection.kind === 'province' && selection.provinceId === province.id;
+    const isScouted = strategyEngine.inspectProvince(state, province.id, content) !== null;
 
     const button = createButton({
       className: [
         'province-node',
         isPlayerOwned ? 'is-player-province' : 'is-enemy-province',
         isAttackable ? 'is-attackable' : '',
+        isScouted ? 'is-scouted' : '',
         isSelected ? 'is-selected' : '',
       ]
         .filter((part) => part !== '')
         .join(' '),
       focusKey: `province-${province.id}`,
       ariaPressed: isSelected,
-      ariaLabel: `${province.name}，所屬 ${ownerFaction?.name ?? ownerFactionId}${isAttackable ? '，可進攻' : ''}`,
+      ariaLabel: `${province.name}，所屬 ${ownerFaction?.name ?? ownerFactionId}${isAttackable ? '，可進攻' : ''}${isScouted ? '，已偵查' : ''}`,
       onClick: () => onSelectProvince(province.id),
     });
     button.style.left = `${province.mapPosition.horizontal}%`;
@@ -208,6 +216,9 @@ function buildMapPanel(options: StrategyScreenOptions): HTMLElement {
     );
     if (isAttackable) {
       button.append(createElement('span', 'province-attackable-badge', '可進攻'));
+    }
+    if (isScouted) {
+      button.append(createElement('span', 'province-scouted-badge', '已偵查'));
     }
     canvas.append(button);
   }
@@ -483,11 +494,10 @@ function buildProvinceDetailPanel(
   const provinceState = state.provinces.find((entry) => entry.provinceId === provinceId);
   const ownerFactionId = provinceState?.factionId ?? '';
   const ownerFaction = content.factions.find((entry) => entry.id === ownerFactionId);
-  const ownerSummary =
-    ownerFactionId === ''
-      ? null
-      : strategyEngine.summarizeFaction(state, ownerFactionId, content);
   const isPlayerOwned = ownerFactionId === scenario.playerFactionId;
+  const knownFaction = isPlayerOwned
+    ? strategyEngine.summarizeFaction(state, ownerFactionId, content)
+    : findFactionIntelligence(state, ownerFactionId, content, strategyEngine);
   const isAttackable = strategyEngine.listAttackableProvinceIds(state, content).includes(provinceId);
 
   const container = createElement('div', 'detail-content');
@@ -507,7 +517,9 @@ function buildProvinceDetailPanel(
     createElement(
       'div',
       'detail-summary-list',
-      `勢力戰力：${formatInteger(ownerSummary?.strength ?? 0)}｜勢力國力：${formatInteger(ownerSummary?.power ?? 0)}｜相鄰領國：${neighborNames}`,
+      knownFaction === null
+        ? `勢力戰力與國力：尚未偵查｜相鄰領國：${neighborNames}`
+        : `勢力戰力：${formatInteger(knownFaction.strength)}｜勢力國力：${formatInteger(knownFaction.power)}｜相鄰領國：${neighborNames}`,
     ),
   );
 
@@ -545,6 +557,8 @@ function buildProvinceDetailPanel(
     return container;
   }
 
+  container.append(buildScoutingSection(provinceId, province.name, options));
+
   if (!isAttackable) {
     container.append(
       createElement('p', 'detail-hint', '此領國未與我方領國相鄰，目前無法直接進攻。'),
@@ -552,7 +566,7 @@ function buildProvinceDetailPanel(
     return container;
   }
 
-  const actionSection = createElement('div', 'action-card');
+  const actionSection = createElement('div', 'action-card attack-card');
   actionSection.append(createElement('h3', 'action-card-title', `進攻「${province.name}」`));
 
   const availableIds = strategyEngine.listAvailableOfficerIds(state, scenario.playerFactionId);
@@ -569,9 +583,13 @@ function buildProvinceDetailPanel(
     createElement(
       'div',
       'strength-compare-inline',
-      `我方所選戰力 ${formatInteger(preview.selectedStrength)} vs 敵方勢力戰力 ${formatInteger(preview.enemyStrength)}`,
+      `我方所選戰力 ${formatInteger(preview.selectedStrength)} vs 敵方勢力戰力 ${preview.enemyStrength === null ? '不明' : formatInteger(preview.enemyStrength)}`,
     ),
   );
+
+  if (preview.enemyStrength === null) {
+    actionSection.append(createElement('p', 'detail-hint', '尚未偵查，敵方戰力不明'));
+  }
 
   if (availableIds.length === 0) {
     actionSection.append(createElement('p', 'inline-error', '目前沒有可出戰的我方武將。'));
@@ -709,7 +727,7 @@ function buildOfficerDetailPanel(
     createElement(
       'p',
       'detail-meta',
-      `等級 ${officer.level}｜經驗 ${officer.experience} / ${campaign.settings.experiencePerLevel}｜兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}`,
+      `等級 ${officer.level}｜經驗 ${officer.experience} / ${campaign.settings.experiencePerLevel}｜兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}${describeTroopLimitSource(officer, content, strategyEngine)}`,
     ),
   );
   profileRow.append(profileInfo);
@@ -724,6 +742,7 @@ function buildOfficerDetailPanel(
     ['防', formatAbilityValue(officer.abilities.defense, effective.defense)],
     ['知', formatAbilityValue(officer.abilities.intellect, effective.intellect)],
     ['速', formatAbilityValue(officer.abilities.speed, effective.speed)],
+    ['統御', String(findLeadership(content, officer.officerId) ?? '－')],
     ['探索', String(officer.strategy.exploration)],
     ['交涉', String(officer.strategy.negotiation)],
     ['建設', String(officer.strategy.construction)],
@@ -937,6 +956,24 @@ function buildOfficerDetailPanel(
   return container;
 }
 
+function createMetricWithTooltip(
+  name: string,
+  extraClass: string,
+  text: string,
+  explanation: string,
+): HTMLElement {
+  const wrapper = createElement('span', 'upkeep-metric-wrapper');
+  const trigger = createElement('span', `metric-pill upkeep-metric-trigger ${extraClass}`, text);
+  trigger.tabIndex = 0;
+  trigger.title = explanation;
+  trigger.setAttribute('aria-describedby', `${name}-metric-tooltip`);
+  const tooltip = createElement('span', 'metric-tooltip', explanation);
+  tooltip.id = `${name}-metric-tooltip`;
+  tooltip.setAttribute('role', 'tooltip');
+  wrapper.append(trigger, tooltip);
+  return wrapper;
+}
+
 export function renderStrategyScreen(
   container: HTMLElement,
   options: StrategyScreenOptions,
@@ -974,28 +1011,24 @@ export function renderStrategyScreen(
   const metricsBar = createElement('div', 'strategy-metrics-bar');
   metricsBar.append(
     createElement('span', 'metric-pill metric-turn', topDisplay.turnText),
-    createElement('span', 'metric-pill metric-action', topDisplay.actionPointsText),
+    createMetricWithTooltip(
+      'action-point',
+      'metric-action',
+      topDisplay.actionPointsText,
+      topDisplay.actionPointsHintText,
+    ),
     createElement('span', 'metric-pill', topDisplay.goldText),
   );
   if (topDisplay.spiritStoneText !== null) {
     metricsBar.append(createElement('span', 'metric-pill metric-spirit-stone', topDisplay.spiritStoneText));
   }
-  const upkeepWrapper = createElement('span', 'upkeep-metric-wrapper');
-  const upkeepTrigger = createElement(
-    'span',
-    `metric-pill upkeep-metric-trigger ${topDisplay.isCostExceeded ? 'metric-warning' : ''}`,
-    topDisplay.costText,
-  );
-  upkeepTrigger.tabIndex = 0;
-  upkeepTrigger.title = topDisplay.costTooltipText;
-  upkeepTrigger.setAttribute('aria-describedby', 'upkeep-metric-tooltip');
-  const upkeepTooltip = createElement('span', 'metric-tooltip', topDisplay.costTooltipText);
-  upkeepTooltip.id = 'upkeep-metric-tooltip';
-  upkeepTooltip.setAttribute('role', 'tooltip');
-  upkeepWrapper.append(upkeepTrigger, upkeepTooltip);
-
   metricsBar.append(
-    upkeepWrapper,
+    createMetricWithTooltip(
+      'upkeep',
+      topDisplay.isCostExceeded ? 'metric-warning' : '',
+      topDisplay.costText,
+      topDisplay.costTooltipText,
+    ),
     createElement('span', 'metric-pill', topDisplay.incomeText),
   );
   if (topDisplay.costWarningText !== null) {

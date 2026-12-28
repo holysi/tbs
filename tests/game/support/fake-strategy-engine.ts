@@ -7,13 +7,16 @@ import type { BattlePosition, BattleSetup, BattleSide, BattleState } from '../..
 import type { AbilityScores, GameContent, TroopType } from '../../../source/contracts/content.ts';
 import type { DuelFighterSetup } from '../../../source/contracts/duel.ts';
 import type {
+  ActionPointAllowance,
   DefenderChoice,
   FactionState,
   FactionSummary,
   OfficerPlacement,
   OfficerSkill,
   OfficerState,
+  ProvinceIntelligence,
   ProvinceState,
+  ScoutedOfficer,
   StrategyCheck,
   StrategyCommand,
   StrategyEngine,
@@ -176,7 +179,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
   const engine: StrategyEngine = {
     createCampaign(content: GameContent, seed: number): StrategyStep {
       const campaign = requireCampaign(content);
-      const { scenario, settings, events: storyEvents } = campaign;
+      const { scenario, events: storyEvents } = campaign;
       const factions: FactionState[] = scenario.startingFactions.map((entry) => ({
         factionId: entry.factionId,
         power: entry.power,
@@ -229,6 +232,7 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           roamingCursor += 1;
           isRoaming = true;
         }
+        const startingTroopLimit = engine.calculateTroopLimit(character.leadership, 1, content);
         return {
           officerId: character.id,
           name: character.name,
@@ -244,8 +248,8 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
           growthAbilities: [...character.growthAbilities],
           level: 1,
           experience: 0,
-          troops: character.startingTroopLimit,
-          troopLimit: character.startingTroopLimit,
+          troops: startingTroopLimit,
+          troopLimit: startingTroopLimit,
           hasActed: false,
           availableFromTurn: 1,
           learnedSkillIds: [],
@@ -313,15 +317,20 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         }
       }
 
+      const playerStartingPower =
+        factions.find((entry) => entry.factionId === scenario.playerFactionId)?.power ?? 0;
+      const initialActionPoints = engine.calculateActionPoints(playerStartingPower, content).points;
+
       return {
         state: {
           scenarioId: scenario.id,
           turn: 1,
           phase: 'player-actions',
-          actionPoints: settings.actionPointsPerTurn,
+          actionPoints: initialActionPoints,
           randomState: seed,
           factions,
           provinces,
+          scoutedProvinces: [],
           officers,
           finishedEventIds,
           waitingEnemyFactionIds: [],
@@ -558,6 +567,32 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         return { isAllowed: true };
       }
 
+      if (command.kind === 'scout') {
+        const province = state.provinces.find((entry) => entry.provinceId === command.provinceId);
+        if (province === undefined) {
+          return { isAllowed: false, reason: '找不到指定的領國。' };
+        }
+        if (province.factionId === scenario.playerFactionId) {
+          return { isAllowed: false, reason: '無法偵查我方領國。' };
+        }
+        const activeIntel = state.scoutedProvinces.find(
+          (entry) => entry.provinceId === command.provinceId && entry.untilTurn >= state.turn,
+        );
+        if (activeIntel !== undefined) {
+          return {
+            isAllowed: false,
+            reason: `此領國的情報仍然有效（至第 ${activeIntel.untilTurn} 回合結束）。`,
+          };
+        }
+        if (state.actionPoints <= 0) {
+          return { isAllowed: false, reason: '剩餘行動點數不足。' };
+        }
+        if (playerFaction.gold < settings.scoutingGold) {
+          return { isAllowed: false, reason: '金錢不足，無法進行偵查。' };
+        }
+        return { isAllowed: true };
+      }
+
       if (state.actionPoints <= 0) {
         return { isAllowed: false, reason: '剩餘行動點數不足' };
       }
@@ -722,6 +757,23 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
 
       if (command.kind === 'record-choice') {
         next.storyChoices.push({ eventId: command.eventId, choiceId: command.choiceId });
+        return { state: next, events };
+      }
+
+      if (command.kind === 'scout') {
+        next.actionPoints -= 1;
+        playerFaction.gold -= settings.scoutingGold;
+        const untilTurn = next.turn + settings.scoutingTurns - 1;
+        next.scoutedProvinces = [
+          ...next.scoutedProvinces.filter((entry) => entry.provinceId !== command.provinceId),
+          { provinceId: command.provinceId, untilTurn },
+        ];
+        events.push({
+          kind: 'province-scouted',
+          provinceId: command.provinceId,
+          untilTurn,
+          gold: settings.scoutingGold,
+        });
         return { state: next, events };
       }
 
@@ -1042,6 +1094,9 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         const defenders = listAvailableForFaction(next, defenderFactionId).slice(0, 4);
         if (defenders.length === 0) {
           province.factionId = scenario.playerFactionId;
+          next.scoutedProvinces = next.scoutedProvinces.filter(
+            (entry) => entry.provinceId !== command.provinceId,
+          );
           playerFaction.power += settings.powerPerProvince;
           const enemyFaction = next.factions.find((entry) => entry.factionId === defenderFactionId);
           if (enemyFaction !== undefined) {
@@ -1493,6 +1548,11 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         if (province !== undefined) {
           province.factionId = pending.attackerFactionId;
         }
+        if (pending.attackerFactionId === scenario.playerFactionId) {
+          next.scoutedProvinces = next.scoutedProvinces.filter(
+            (entry) => entry.provinceId !== pending.provinceId,
+          );
+        }
         const winnerFaction = next.factions.find((entry) => entry.factionId === pending.attackerFactionId);
         const loserFaction = next.factions.find((entry) => entry.factionId === pending.defenderFactionId);
         if (winnerFaction !== undefined) winnerFaction.power += settings.powerPerProvince;
@@ -1642,6 +1702,79 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
       );
     },
 
+    calculateTroopLimit(leadership: number, level: number, content: GameContent): number {
+      const settings = requireCampaign(content).settings;
+      return (
+        settings.baseTroopLimit +
+        leadership * settings.troopLimitPerLeadership +
+        (level - 1) * settings.troopLimitPerLevel
+      );
+    },
+
+    calculateActionPoints(power: number, content: GameContent): ActionPointAllowance {
+      const settings = requireCampaign(content).settings;
+      const clampedPower = Math.max(0, power);
+      const bonusPoints = Math.floor(clampedPower / settings.powerPerActionPoint);
+      const points = Math.min(settings.maximumActionPoints, settings.baseActionPoints + bonusPoints);
+      const nextPower =
+        points >= settings.maximumActionPoints
+          ? null
+          : (bonusPoints + 1) * settings.powerPerActionPoint;
+      return { points, nextPower };
+    },
+
+    inspectProvince(
+      state: StrategyState,
+      provinceId: string,
+      content: GameContent,
+    ): ProvinceIntelligence | null {
+      const campaign = requireCampaign(content);
+      const provinceState = state.provinces.find((entry) => entry.provinceId === provinceId);
+      if (
+        provinceState === undefined ||
+        provinceState.factionId === campaign.scenario.playerFactionId
+      ) {
+        return null;
+      }
+      const scouted = state.scoutedProvinces.find(
+        (entry) => entry.provinceId === provinceId && entry.untilTurn >= state.turn,
+      );
+      if (scouted === undefined) {
+        return null;
+      }
+      const factionSummary = engine.summarizeFaction(state, provinceState.factionId, content);
+      const officers: ScoutedOfficer[] = state.officers
+        .filter(
+          (officer) =>
+            officer.factionId === provinceState.factionId && officer.status === 'serving',
+        )
+        .sort((left, right) => right.troops - left.troops)
+        .map((officer) => ({
+          officerId: officer.officerId,
+          name: officer.name,
+          troopTypeId: officer.troopTypeId,
+          level: officer.level,
+          troops: officer.troops,
+          isReady: officer.troops > 0 && officer.availableFromTurn <= state.turn,
+        }));
+      const talentIds = state.officers
+        .filter(
+          (officer) =>
+            officer.status === 'free' && officer.locationProvinceId === provinceId,
+        )
+        .map((officer) => officer.officerId);
+
+      return {
+        provinceId,
+        factionId: provinceState.factionId,
+        untilTurn: scouted.untilTurn,
+        power: factionSummary.power,
+        strength: factionSummary.strength,
+        officers,
+        talentIds,
+      };
+    },
+
     calculateReplenishGold(troops: number, content: GameContent): number {
       const settings = requireCampaign(content).settings;
       if (troops <= 0) return 0;
@@ -1772,7 +1905,11 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
 
     next.turn += 1;
     next.phase = 'player-actions';
-    next.actionPoints = settings.actionPointsPerTurn;
+    next.scoutedProvinces = next.scoutedProvinces.filter((entry) => entry.untilTurn >= next.turn);
+    const playerFactionBefore = next.factions.find(
+      (entry) => entry.factionId === scenario.playerFactionId,
+    )!;
+    next.actionPoints = engine.calculateActionPoints(playerFactionBefore.power, content).points;
     next.waitingEnemyFactionIds = [];
     for (const officer of next.officers) {
       if (officer.factionId === scenario.playerFactionId) {

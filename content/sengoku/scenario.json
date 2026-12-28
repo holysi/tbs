@@ -81,7 +81,9 @@
       "characterIds": [
         "oda-nobunaga",
         "kinoshita-hideyoshi",
-        "maeda-toshiie"
+        "maeda-toshiie",
+        "niwa-nagahide",
+        "sassa-narimasa"
       ],
       "power": 35,
       "gold": 500
@@ -94,7 +96,11 @@
       ],
       "characterIds": [
         "matsudaira-motoyasu",
-        "taigen-sessai"
+        "taigen-sessai",
+        "okabe-motonobu",
+        "asahina-yasutomo",
+        "sakai-tadatsugu",
+        "sakakibara-yasumasa"
       ],
       "power": 35,
       "gold": 0
@@ -107,187 +113,60 @@
       ],
       "characterIds": [
         "azai-nagamasa",
-        "saika-magoichi"
+        "saika-magoichi",
+        "todo-takatora",
+        "inaba-ittetsu",
+        "ando-morinari",
+        "ujiie-bokuzen"
       ],
       "power": 35,
       "gold": 0
     }
   ],
-  "anonymousOfficers": [
-    {
-      "id": "imagawa-spear-captain",
-      "name": "今川足輕大將",
-      "factionId": "imagawa",
-      "troopTypeId": "ashigaru",
-      "abilities": {
-        "attack": 3,
-        "defense": 4,
-        "intellect": 2,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "imagawa-cavalry-captain",
-      "name": "今川騎馬大將",
-      "factionId": "imagawa",
-      "troopTypeId": "cavalry",
-      "abilities": {
-        "attack": 4,
-        "defense": 3,
-        "intellect": 2,
-        "speed": 4
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "azai-spear-captain",
-      "name": "淺井足輕大將",
-      "factionId": "azai",
-      "troopTypeId": "ashigaru",
-      "abilities": {
-        "attack": 3,
-        "defense": 4,
-        "intellect": 2,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "azai-onmyoji",
-      "name": "淺井陰陽師",
-      "factionId": "azai",
-      "troopTypeId": "onmyoji",
-      "abilities": {
-        "attack": 2,
-        "defense": 2,
-        "intellect": 4,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "oda-spear-captain",
-      "name": "織田足輕組頭",
-      "factionId": "oda",
-      "troopTypeId": "ashigaru",
-      "abilities": {
-        "attack": 3,
-        "defense": 4,
-        "intellect": 2,
-        "speed": 3
-      },
-      "troopLimit": 600
-    },
-    {
-      "id": "oda-onmyoji",
-      "name": "織田陰陽師",
-      "factionId": "oda",
-      "troopTypeId": "onmyoji",
-      "abilities": {
-        "attack": 2,
-        "defense": 2,
-        "intellect": 4,
-        "speed": 3
-      },
-      "troopLimit": 600
-    },
-    {
-      "id": "imagawa-gate-captain",
-      "name": "今川城門番頭",
-      "factionId": "imagawa",
-      "troopTypeId": "ashigaru",
-      "abilities": {
-        "attack": 3,
-        "defense": 4,
-        "intellect": 2,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "imagawa-gunner-captain",
-      "name": "今川鐵砲組頭",
-      "factionId": "imagawa",
-      "troopTypeId": "gunner",
-      "abilities": {
-        "attack": 4,
-        "defense": 2,
-        "intellect": 3,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "azai-gate-captain",
-      "name": "淺井城門番頭",
-      "factionId": "azai",
-      "troopTypeId": "ashigaru",
-      "abilities": {
-        "attack": 3,
-        "defense": 4,
-        "intellect": 2,
-        "speed": 3
-      },
-      "troopLimit": 850
-    },
-    {
-      "id": "azai-gunner-captain",
-      "name": "淺井鐵砲組頭",
-      "factionId": "azai",
-      "troopTypeId": "gunner",
-      "abilities": {
-        "attack": 4,
-        "defense": 2,
-        "intellect": 3,
-        "speed": 3
-      },
-      "troopLimit": 850
-    }
-  ],
+  "anonymousOfficers": [],
   "talentPools": {
     "settled": [
       {
         "provinceId": "owari",
         "characterIds": [
-          "niwa-nagahide",
-          "sassa-narimasa",
           "ikeda-tsuneoki",
-          "hachisuka-koroku"
+          "hachisuka-koroku",
+          "shibata-katsuie",
+          "murai-sadakatsu"
         ]
       },
       {
         "provinceId": "mino",
         "characterIds": [
           "takenaka-hanbei",
-          "inaba-ittetsu",
-          "ando-morinari",
-          "ujiie-bokuzen"
+          "mori-yoshinari",
+          "hori-hidemasa",
+          "sengoku-hidehisa"
         ]
       },
       {
         "provinceId": "mikawa",
         "characterIds": [
           "honda-tadakatsu",
-          "sakai-tadatsugu",
-          "sakakibara-yasumasa"
+          "ishikawa-kazumasa",
+          "torii-mototada"
         ]
       },
       {
         "provinceId": "omi",
         "characterIds": [
-          "todo-takatora",
           "ishida-mitsunari",
           "otani-yoshitsugu",
-          "gamo-ujisato"
+          "gamo-ujisato",
+          "isono-kazumasa"
         ]
       },
       {
         "provinceId": "suruga",
         "characterIds": [
           "ii-naotora",
-          "asahina-yasutomo",
-          "okabe-motonobu"
+          "imagawa-ujizane",
+          "yamada-nagamasa"
         ]
       }
     ],

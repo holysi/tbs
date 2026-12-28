@@ -433,6 +433,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
   const searcher = state.officers.find((entry) => entry.officerId === searcherId);
   const officer = state.officers.find((entry) => entry.officerId === officerId);
   const character = content.characters.find((entry) => entry.id === officerId);
+  const leadership = character?.leadership;
   const officerName = officer?.name ?? character?.name ?? officerId;
   const troopTypeId = officer?.troopTypeId ?? character?.troopTypeId ?? '';
   const troopType = content.troopTypes.find((entry) => entry.id === troopTypeId);
@@ -474,7 +475,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
       createElement(
         'p',
         'detail-meta',
-        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}`,
+        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}${leadership === undefined ? '' : `（統御 ${leadership}，等級 ${officer.level}）`}`,
       ),
     );
   }
@@ -485,11 +486,12 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
   const strategy = officer?.strategy ?? character?.strategy;
   if (abilities !== undefined && strategy !== undefined) {
     const statsGrid = createElement('dl', 'officer-stats-grid');
-    const statItems: Array<[string, number]> = [
+    const statItems: Array<[string, number | string]> = [
       ['攻', abilities.attack],
       ['防', abilities.defense],
       ['知', abilities.intellect],
       ['速', abilities.speed],
+      ['統御', leadership ?? '－'],
       ['探索', strategy.exploration],
       ['交涉', strategy.negotiation],
       ['建設', strategy.construction],

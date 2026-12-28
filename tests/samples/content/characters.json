@@ -25,7 +25,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
   {
@@ -62,7 +62,7 @@
         "familiarity": 60
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
   {
@@ -91,7 +91,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
   {
@@ -120,7 +120,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
   {
@@ -149,7 +149,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
   {
@@ -178,7 +178,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
   {
@@ -207,7 +207,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
   {
@@ -236,7 +236,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   },
   {
@@ -265,7 +265,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
   {
@@ -294,7 +294,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
   {
@@ -323,7 +323,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
   {
@@ -352,7 +352,7 @@
         "familiarity": 0
       }
     ],
-    "startingTroopLimit": 1000,
+    "leadership": 5,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   }
 ]

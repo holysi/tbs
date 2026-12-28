@@ -42,6 +42,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     factions: arrayOf(record({
       factionId, power: nonnegativeInteger, gold: nonnegativeInteger, isDefeated: boolean,
     })),
+    scoutedProvinces: arrayOf(record({ provinceId, untilTurn: positiveInteger })),
     provinces: arrayOf(record({ provinceId, factionId })),
     officers: arrayOf(record({
       familiarity: nonnegativeInteger, lastInteractionTurn: nonnegativeInteger, abilityItemUses: nonnegativeInteger,
@@ -95,6 +96,7 @@ function invalidAdventureField(state: StrategyState, content: GameContent) {
     if (effect?.kind === 'battle-permit' && effect.troopTypeId !== entry.troopTypeId) return 'officers.equipment';
   }
   const repeated = (values: string[]) => values.length !== new Set(values).size;
+  if (repeated(state.scoutedProvinces.map(entry => entry.provinceId))) return 'scoutedProvinces';
   if (repeated(state.inventory.map(entry => entry.itemId))) return 'inventory';
   if (repeated(state.knownDungeonIds)) return 'knownDungeonIds';
   if (repeated(state.clearedDungeonIds) || state.clearedDungeonIds.some(id => !state.knownDungeonIds.includes(id))) return 'clearedDungeonIds';

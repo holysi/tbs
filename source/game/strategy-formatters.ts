@@ -2,6 +2,7 @@ import type { AbilityName, GameContent, TroopType } from '../contracts/content.t
 import type {
   CampaignOutcome,
   OfficerState,
+  ProvinceIntelligence,
   StrategyCheck,
   StrategyEngine,
   StrategyEvent,
@@ -13,6 +14,7 @@ import { formatInteger } from './battle-formatters.ts';
 export type TopBarDisplay = {
   turnText: string;
   actionPointsText: string;
+  actionPointsHintText: string;
   goldText: string;
   spiritStoneText: string | null;
   powerText: string;
@@ -31,7 +33,16 @@ export type AttackActionPreview = {
   goldCost: number;
   powerGain: number;
   selectedStrength: number;
-  enemyStrength: number;
+  enemyStrength: number | null;
+  check: StrategyCheck;
+};
+
+export type ScoutActionPreview = {
+  actionPointCost: number;
+  goldCost: number;
+  turns: number;
+  remainingActionPoints: number;
+  remainingGold: number;
   check: StrategyCheck;
 };
 
@@ -193,6 +204,48 @@ export function calculateCombinedStrength(
   return total;
 }
 
+export function findLeadership(content: GameContent, officerId: string): number | null {
+  return content.characters.find((entry) => entry.id === officerId)?.leadership ?? null;
+}
+
+export function describeTroopLimitSource(
+  officer: OfficerState,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): string {
+  const leadership = findLeadership(content, officer.officerId);
+  if (leadership === null) return '';
+  const extra =
+    officer.troopLimit - strategyEngine.calculateTroopLimit(leadership, officer.level, content);
+  const extraText = extra > 0 ? `，其他加成 +${formatInteger(extra)}` : '';
+  return `（統御 ${leadership}，等級 ${officer.level}${extraText}）`;
+}
+
+export function findFactionIntelligence(
+  state: StrategyState,
+  factionId: string,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): ProvinceIntelligence | null {
+  for (const province of state.provinces) {
+    if (province.factionId !== factionId) continue;
+    const intelligence = strategyEngine.inspectProvince(state, province.provinceId, content);
+    if (intelligence !== null) return intelligence;
+  }
+  return null;
+}
+
+export function describeActionPointGrowth(
+  power: number,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): string {
+  const { points, nextPower } = strategyEngine.calculateActionPoints(power, content);
+  if (nextPower === null) return `下回合有 ${points} 點行動，已達上限。`;
+  const next = strategyEngine.calculateActionPoints(nextPower, content).points;
+  return `下回合有 ${points} 點行動。國力 ${nextPower} 時增加為 ${next} 點。`;
+}
+
 export function buildTopBarDisplay(
   state: StrategyState,
   content: GameContent,
@@ -209,6 +262,7 @@ export function buildTopBarDisplay(
     return {
       turnText: `第 ${state.turn} 回合`,
       actionPointsText: `行動點 ${state.actionPoints}`,
+      actionPointsHintText: '',
       goldText: '金錢 0',
       spiritStoneText,
       powerText: '國力 0',
@@ -227,7 +281,8 @@ export function buildTopBarDisplay(
 
   return {
     turnText: `第 ${state.turn} / ${settings.finalTurn} 回合`,
-    actionPointsText: `行動點 ${state.actionPoints} / ${settings.actionPointsPerTurn}`,
+    actionPointsText: `行動點 ${state.actionPoints}`,
+    actionPointsHintText: describeActionPointGrowth(summary.power, content, strategyEngine),
     goldText: `金錢 ${formatInteger(summary.gold)}`,
     spiritStoneText,
     powerText: `國力 ${formatInteger(summary.power)}`,
@@ -332,6 +387,10 @@ export function formatStrategyEvent(
       const provinceName = findProvinceName(content, event.provinceId);
       const searcherName = findOfficerName(state, content, event.searcherId);
       return `${searcherName}在「${provinceName}」尋才未獲回應，未能登用人才。`;
+    }
+    case 'province-scouted': {
+      const provinceName = findProvinceName(content, event.provinceId);
+      return `偵查「${provinceName}」（花費 ${formatInteger(event.gold)} 金），情報有效至第 ${event.untilTurn} 回合。`;
     }
     case 'officer-trained': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -462,10 +521,7 @@ export function summarizeAttackAction(
   const provinceState = state.provinces.find((entry) => entry.provinceId === provinceId);
   const defenderFactionId = provinceState?.factionId ?? '';
   const defenderFactionName = findFactionName(content, defenderFactionId);
-  const enemySummary =
-    defenderFactionId === ''
-      ? null
-      : strategyEngine.summarizeFaction(state, defenderFactionId, content);
+  const intelligence = findFactionIntelligence(state, defenderFactionId, content, strategyEngine);
   const selectedStrength = calculateCombinedStrength(state.officers, officerIds, content);
   const check = strategyEngine.checkCommand(
     state,
@@ -481,8 +537,27 @@ export function summarizeAttackAction(
     goldCost: 0,
     powerGain: content.campaign?.settings.powerPerProvince ?? 0,
     selectedStrength,
-    enemyStrength: enemySummary?.strength ?? 0,
+    enemyStrength: intelligence?.strength ?? null,
     check,
+  };
+}
+
+export function summarizeScoutAction(
+  state: StrategyState,
+  provinceId: string,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): ScoutActionPreview {
+  const campaign = content.campaign!;
+  const { settings, scenario } = campaign;
+  const faction = state.factions.find((entry) => entry.factionId === scenario.playerFactionId);
+  return {
+    actionPointCost: 1,
+    goldCost: settings.scoutingGold,
+    turns: settings.scoutingTurns,
+    remainingActionPoints: state.actionPoints,
+    remainingGold: faction?.gold ?? 0,
+    check: strategyEngine.checkCommand(state, { kind: 'scout', provinceId }, content),
   };
 }
 

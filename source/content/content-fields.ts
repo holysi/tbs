@@ -95,7 +95,8 @@ export const character = record<Character>({
     }
     return arrayOf(parse, true)(value, report, field) ?? [];
   },
-  startingTroopLimit: positiveInteger,
+  leadership: rule((value): value is number => typeof value === 'number' && Number.isInteger(value) &&
+    value >= 1 && value <= 10, '統御必須是 1 到 10 的整數'),
   portrait: imagePath,
 });
 

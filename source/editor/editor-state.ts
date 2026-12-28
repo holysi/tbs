@@ -479,7 +479,7 @@ function createDefaultEntry(state: EditorState, file: EditableFile, newId: strin
         growthAbilities: ['attack', 'defense'],
         personalSkills:
           defaultSkillId !== '' ? [{ personalSkillId: defaultSkillId, familiarity: 0 }] : [],
-        startingTroopLimit: 1000,
+        leadership: 5,
         portrait: defaultImage,
       };
     }

@@ -1,3 +1,4 @@
+import { calculateActionPoints } from '../rules/strategy/economy.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import { formatInteger } from './battle-formatters.ts';
@@ -161,6 +162,12 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
   container.replaceChildren(shell);
 }
 
+function describeActionPoints(power: number, content: GameContent): string {
+  const { maximumActionPoints, powerPerActionPoint } = content.campaign!.settings;
+  const { points } = calculateActionPoints(power, content);
+  return `${points} 點，國力每 ${powerPerActionPoint} 增加 1 點，最多 ${maximumActionPoints} 點`;
+}
+
 export function renderScenarioIntroScreen(
   container: HTMLElement,
   options: ScenarioIntroOptions,
@@ -214,7 +221,7 @@ export function renderScenarioIntroScreen(
   const entries: Array<[string, string]> = [
     ['輔佐勢力', playerFaction?.name ?? scenario.playerFactionId],
     ['領國目標', `於第 ${settings.finalTurn} 回合前統一全部 ${scenario.provinces.length} 國`],
-    ['每回合行動', `${settings.actionPointsPerTurn} 點`],
+    ['每回合行動', describeActionPoints(startingFaction?.power ?? 0, content)],
     [
       '起始局勢',
       startingFaction !== undefined

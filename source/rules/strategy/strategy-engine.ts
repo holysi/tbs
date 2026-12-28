@@ -1,3 +1,4 @@
+import { inspectProvince } from './scouting.ts';
 import { listPersonalSkills } from './personal-skills.ts';
 import { gainExperience } from './experience.ts';
 import { applyAdventure } from './adventure-commands.ts';
@@ -10,7 +11,7 @@ import { checkCommand } from './commands.ts';
 import { conquer } from './conquest.ts';
 import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
 import { continueEnemies } from './enemy-turn.ts';
 import { available, defenders, campaign, faction, officer, targets } from './forces.ts';
 import { invade } from './invasion.ts';
@@ -19,6 +20,7 @@ import { resolve } from './resolution.ts';
 
 export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
   return {
+    calculateActionPoints, calculateTroopLimit, inspectProvince,
     calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
     calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
@@ -74,6 +76,13 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
         player.gold -= gold;
         officer(state, officerId).troops += troops;
         step.events.push({ kind: 'troops-replenished', factionId, officerId, troops, gold });
+      } else if (command.kind === 'scout') {
+        const { provinceId } = command;
+        const untilTurn = state.turn + settings.scoutingTurns - 1;
+        state.actionPoints--;
+        player.gold -= settings.scoutingGold;
+        state.scoutedProvinces.push({ provinceId, untilTurn });
+        step.events.push({ kind: 'province-scouted', provinceId, untilTurn, gold: settings.scoutingGold });
       } else if (command.kind === 'search-talent') {
         searchTalent(step, command.provinceId, command.officerId, content);
       } else if (command.kind === 'attack') {

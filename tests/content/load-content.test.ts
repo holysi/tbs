@@ -15,7 +15,7 @@ test('戰國內容包完整載入', async () => {
   const { content, problems } = await loadContent(readText);
   assert.deepEqual(problems, []);
   assert.equal(content?.troopTypes.length, 4);
-  assert.equal(content?.characters.length, 38);
+  assert.equal(content?.characters.length, 48);
   assert.equal(content?.campaign?.scenario.provinces.length, 5);
   assert.equal(content?.campaign?.events.length, 29);
 });
@@ -55,18 +55,18 @@ test('必要檔案逐欄檢查版本、範圍和亂數順序', async () => {
   assert.equal((await replace('battle-settings.json', settings.replace('0.25', '1e999'))).content, null);
 });
 
-test('單筆武將多處錯誤仍保留其他七人', async () => {
+test('單筆武將多處錯誤仍保留其他武將', async () => {
   const characters = JSON.parse(await readText('characters.json'));
   const first = characters[0];
   first.abilities.attack = 10;
   first.abilities.speed = 0.5;
   first.strategy.construction = -1;
-  first.startingTroopLimit = 0;
+  first.leadership = 0;
   const { content, problems: allProblems } = await replace('characters.json', JSON.stringify(characters));
   const problems = allProblems.filter(problem => problem.file === 'characters.json');
   assert.deepEqual(content?.characters, characters.slice(1));
   assert.deepEqual(problems.map(problem => problem.field).sort(),
-    ['abilities.attack', 'abilities.speed', 'startingTroopLimit', 'strategy.construction']);
+    ['abilities.attack', 'abilities.speed', 'leadership', 'strategy.construction']);
   assert.ok(problems.every(problem => problem.entry === first.id && problem.file === 'characters.json'));
 });
 
@@ -83,7 +83,7 @@ test('立繪限相對路徑', async () => {
   for (const path of ['../a', '/a', 'a:b', 'a\\b', '', 'a/../b']) {
     characters[0].portrait = path;
     const result = await replace('characters.json', JSON.stringify(characters));
-    assert.equal(result.content?.characters.length, 37);
+    assert.equal(result.content?.characters.length, 47);
     assert.equal(result.problems[0]?.field, 'portrait');
   }
 });
@@ -97,7 +97,7 @@ test('停用不合法兵種與其武將，保留失去相剋目標的兵種', as
   const { content, problems } = await replace('troop-types.json', JSON.stringify(troops));
   assert.equal(content?.troopTypes.length, 3);
   assert.equal(content?.troopTypes[0]?.strongAgainst, '');
-  assert.equal(content?.characters.length, 25);
+  assert.equal(content?.characters.length, 33);
   for (const field of ['trait.cooldown', 'baseWait', 'ignoredDefenseShare', 'strongAgainst', 'troopTypeId']) {
     assert.ok(problems.some(problem => problem.field === field));
   }
@@ -107,7 +107,7 @@ test('武將引用不存在的勢力時略過該筆', async () => {
   const characters = JSON.parse(await readText('characters.json'));
   characters[0].factionId = 'missing';
   const result = await replace('characters.json', JSON.stringify(characters));
-  assert.equal(result.content?.characters.length, 37);
+  assert.equal(result.content?.characters.length, 47);
   assert.equal(result.problems[0]?.field, 'factionId');
 });
 
@@ -153,7 +153,7 @@ test('必要戰略檔損壞仍能練習合戰，事件檔損壞只停用事件',
       await replace(file, '{'), await replace(file, 'null'),
       await loadContent(path => path === file ? Promise.reject(new Error('缺檔')) : readText(path)),
     ]) {
-      assert.equal(result.content?.characters.length, 38);
+      assert.equal(result.content?.characters.length, 48);
       assert.equal(result.content?.troopTypes.length, 4);
       if (file === 'story-events.json') assert.deepEqual(result.content?.campaign?.events, []);
       else assert.equal(result.content?.campaign, null);
@@ -165,7 +165,9 @@ test('必要戰略檔損壞仍能練習合戰，事件檔損壞只停用事件',
 test('逐欄驗證戰略數值', async () => {
   const file = 'strategy-settings.json';
   const settings = JSON.parse(await readText(file));
-  const positive = ['actionPointsPerTurn', 'finalTurn', 'goldPerPower', 'costAbilityDivisor', 'costTroopDivisor',
+  const inconsistent = await replace(file, JSON.stringify({ ...settings, maximumActionPoints: settings.baseActionPoints - 1 }));
+  assert.equal(inconsistent.problems[0]?.field, 'maximumActionPoints');
+  const positive = ['baseActionPoints', 'powerPerActionPoint', 'maximumActionPoints', 'scoutingTurns', 'baseTroopLimit', 'finalTurn', 'goldPerPower', 'costAbilityDivisor', 'costTroopDivisor',
     'replenishTroopsPerPurchase', 'constructionAbilityDivisor', 'experiencePerLevel', 'maximumLevel', 'enemyFirstAttackTurn'];
   for (const field of Object.keys(settings)) {
     const invalid = ['captureChance', 'recruitTroopShare', 'incomeLossPerExcessCost', 'minimumIncomeShare',
@@ -211,14 +213,16 @@ test('情境檢查地圖路徑、座標、鄰接、連通、歸屬和唯一性',
 
 test('只略過無效的起始武將引用與無名武將', async () => {
   const scenario = JSON.parse(await readText('scenario.json'));
+  const originalIds = [...scenario.startingFactions[0].characterIds];
   scenario.startingFactions[0].characterIds.push('missing');
+  scenario.anonymousOfficers = JSON.parse(await readFile('tests/samples/content/scenario.json', 'utf8')).anonymousOfficers;
   const first = scenario.anonymousOfficers[0];
   const validOfficers = scenario.anonymousOfficers.length;
   scenario.anonymousOfficers.push(first, { ...first, id: 'oda-nobunaga' }, { ...first, id: 'one', factionId: 'missing' },
     { ...first, id: 'two', troopTypeId: 'missing' }, null);
   const result = await replace('scenario.json', JSON.stringify(scenario));
   assert.equal(result.content?.campaign?.scenario.anonymousOfficers.length, validOfficers);
-  assert.equal(result.content?.campaign?.scenario.startingFactions[0]?.characterIds.length, 3);
+  assert.deepEqual(result.content?.campaign?.scenario.startingFactions[0]?.characterIds, originalIds);
   assert.equal(result.problems.length, 6);
 });
 
@@ -267,7 +271,7 @@ test('技能、兵種、戰利品與發現引用逐筆隔離', async () => {
     if (path === 'discoveries.json') data.push(data.at(-1));
     return JSON.stringify(data);
   });
-  assert.equal(loaded.content?.characters.length, 38);
+  assert.equal(loaded.content?.characters.length, 48);
   assert.equal(loaded.content?.adventure?.items.length, 13);
   for (const file of ['characters', 'duel-enemies', 'items', 'dungeons', 'discoveries']) {
     assert.ok(loaded.problems.some(problem => problem.file === file + '.json'));
@@ -339,5 +343,14 @@ test('迷宮成長設定拒絕負值、小數經驗與超出範圍的撤退比�
       const result = await replace(file, JSON.stringify({ ...settings, [field]: value }));
       assert.ok(result.problems.some(problem => problem.field === field));
     }
+  }
+});
+
+test('統御接受兩端整數並拒絕小數與超出範圍的值', async () => {
+  const characters = JSON.parse(await readText('characters.json'));
+  for (const leadership of [0, 1, 1.5, 10, 11]) {
+    characters[0].leadership = leadership;
+    const result = await replace('characters.json', JSON.stringify(characters));
+    assert.equal(result.problems.some(problem => problem.field === 'leadership'), ![1, 10].includes(leadership));
   }
 });

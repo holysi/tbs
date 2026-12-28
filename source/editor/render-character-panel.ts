@@ -1,6 +1,7 @@
 import type { AbilityName, CharacterSkill } from '../contracts/content.ts';
 import type { EditableFile } from '../contracts/editor.ts';
 import {
+  calculateLevelOneTroopLimit,
   calculateDuelPreview,
   calculateTroopTypeAverages,
   describeCharacterTalentPool,
@@ -442,7 +443,7 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
   const troopTypeId = readString(character, 'troopTypeId');
   const personalSkills = readPersonalSkills(character);
   const portrait = readString(character, 'portrait');
-  const startingTroopLimit = readNumber(character, 'startingTroopLimit', 1000);
+  const leadership = readNumber(character, 'leadership', 5);
 
   const faction = findEntryById(getCollectionEntries(state, 'factions.json'), factionId);
   const factionColor =
@@ -571,19 +572,26 @@ export function renderCharacterPanel(options: CharacterPanelOptions): HTMLElemen
       ...revertHandler('troopTypeId'),
     }),
     renderNumberField({
-      fieldPath: 'startingTroopLimit',
-      label: '起始兵力上限',
-      value: startingTroopLimit,
-      unit: '人',
-      rangeText: '1 以上整數',
-      description: '開局或加入勢力時此武將的初始兵力上限。',
+      fieldPath: 'leadership',
+      label: '統御',
+      value: leadership,
+      unit: '點',
+      rangeText: '1 到 10 的整數',
+      description: '統御越高，兵力上限越高。',
       minimum: 1,
-      step: 50,
+      maximum: 10,
+      step: 1,
       isInteger: true,
-      isModified: isFieldModified(state, 'characters.json', characterId, 'startingTroopLimit'),
+      isModified: isFieldModified(state, 'characters.json', characterId, 'leadership'),
       onChange: (next) =>
-        options.onUpdateField('characters.json', characterId, 'startingTroopLimit', next),
-      ...revertHandler('startingTroopLimit'),
+        options.onUpdateField('characters.json', characterId, 'leadership', next),
+      ...revertHandler('leadership'),
+    }),
+    renderReadOnlyField({
+      fieldPath: 'levelOneTroopLimit',
+      label: '等級 1 兵力上限',
+      value: `${calculateLevelOneTroopLimit(state, leadership).toLocaleString('zh-Hant')} 人`,
+      description: '由統御換算。換算方式在數值面板的「戰略與經濟」設定。',
     }),
   );
   basicCard.append(basicGrid);

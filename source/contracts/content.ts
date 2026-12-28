@@ -49,7 +49,7 @@ export type Character = {
   strategy: StrategyScores;
   growthAbilities: AbilityName[];
   personalSkills: CharacterSkill[];
-  startingTroopLimit: number;
+  leadership: number;
   portrait: string;
 };
 

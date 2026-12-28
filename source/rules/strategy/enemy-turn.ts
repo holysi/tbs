@@ -3,7 +3,7 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyStep } from '../../contracts/strategy.ts';
 import { finish } from './conquest.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { summarizeFaction } from './economy.ts';
+import { calculateActionPoints, summarizeFaction } from './economy.ts';
 import { campaign, faction, fullTroops, strongest, targets } from './forces.ts';
 import { invade } from './invasion.ts';
 import { resolve } from './resolution.ts';
@@ -18,7 +18,8 @@ function nextTurn(step: StrategyStep, content: GameContent) {
   state.turn++;
   moveTalents(state, content);
   state.phase = 'player-actions';
-  state.actionPoints = settings.actionPointsPerTurn;
+  state.actionPoints = calculateActionPoints(faction(state, player).power, content).points;
+  state.scoutedProvinces = state.scoutedProvinces.filter(entry => entry.untilTurn >= state.turn);
   events.push({ kind: 'turn-started', turn: state.turn });
   for (const entry of state.officers) {
     if (entry.factionId === player) entry.hasActed = false;
