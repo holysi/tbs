@@ -22,6 +22,13 @@ import {
   type TargetCommandKind,
   type TargetOption,
 } from './battle-targeting.ts';
+import {
+  describeTacticShow,
+  fastTacticShowMilliseconds,
+  normalTacticShowMilliseconds,
+  type TacticShow,
+} from './tactic-show.ts';
+import { describeUnitMotions, type UnitMotionItem } from './unit-motions.ts';
 
 export const normalEnemyDelayMilliseconds = 700;
 export const fastEnemyDelayMilliseconds = 200;
@@ -57,6 +64,8 @@ export type BattleSessionSnapshot = {
   logEntries: BattleLogEntry[];
   feedbackItems: UnitFeedbackItem[];
   effectItems: EffectItem[];
+  motionItems: UnitMotionItem[];
+  tacticShow: TacticShow | null;
   enemyDelayMilliseconds: number;
 };
 
@@ -82,6 +91,7 @@ export type BattleSession = {
   cancelRetreat(): boolean;
   confirmRetreat(expectedTurnSequence: number): boolean;
   toggleEnemySpeed(): void;
+  skipTacticShow(): void;
   dispose(): void;
 };
 
@@ -113,6 +123,11 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   let logEntries: BattleLogEntry[] = [];
   let activeFeedback: UnitFeedbackItem[] = [];
   let activeEffects: EffectItem[] = [];
+  let nextMotionId = 1;
+  let activeMotions: UnitMotionItem[] = [];
+  let nextTacticShowId = 1;
+  let tacticShow: TacticShow | null = null;
+  let finishTacticShow: (() => void) | null = null;
   let enemyDelayMilliseconds =
     options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
       ? fastEnemyDelayMilliseconds
@@ -148,11 +163,22 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     feedbackTimerHandles.clear();
   }
 
-  function enterError(error: unknown): void {
-    cancelPendingTimer();
+  function clearFeedback(): void {
     cancelFeedbackTimers();
     activeFeedback = [];
     activeEffects = [];
+    activeMotions = [];
+  }
+
+  function clearTacticShow(): void {
+    tacticShow = null;
+    finishTacticShow = null;
+  }
+
+  function enterError(error: unknown): void {
+    cancelPendingTimer();
+    clearFeedback();
+    clearTacticShow();
     interaction = {
       phase: 'error',
       message: `合戰執行發生錯誤：${describeError(error)}`,
@@ -206,6 +232,8 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       logEntries: [...logEntries],
       feedbackItems: [...activeFeedback],
       effectItems: [...activeEffects],
+      motionItems: [...activeMotions],
+      tacticShow,
       enemyDelayMilliseconds,
     };
   }
@@ -233,7 +261,10 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     const hits = describeBattleHits(events, state.units, content);
     const created = extractBattleFeedback(events, nextFeedbackId);
     const createdEffects = createEffectItems(hits, nextEffectId);
-    if (created.length === 0 && createdEffects.length === 0) return;
+    const createdMotions = describeUnitMotions(events, nextMotionId);
+    if (created.length + createdEffects.length + createdMotions.length === 0) return;
+    nextMotionId += createdMotions.length;
+    activeMotions = [...activeMotions, ...createdMotions];
     nextEffectId += createdEffects.length;
     activeEffects = [...activeEffects, ...createdEffects];
     nextFeedbackId += created.length;
@@ -247,6 +278,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       if (disposed) return;
       activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
       activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
+      activeMotions = activeMotions.filter((item) => !createdMotions.includes(item));
       onChange(buildSnapshot());
     }, feedbackDurationMilliseconds);
     if (!completed) {
@@ -294,6 +326,34 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   function executeCommand(command: BattleCommand): void {
     interaction = { phase: 'busy' };
     turnSequence += 1;
+    const description = describeTacticShow(state, command, content);
+    if (description === null) {
+      resolveCommand(command);
+      return;
+    }
+    cancelPendingTimer();
+    tacticShow = {
+      ...description,
+      id: nextTacticShowId,
+      durationMilliseconds:
+        enemyDelayMilliseconds === fastEnemyDelayMilliseconds
+          ? fastTacticShowMilliseconds
+          : normalTacticShowMilliseconds,
+    };
+    nextTacticShowId += 1;
+    finishTacticShow = () => {
+      cancelPendingTimer();
+      clearTacticShow();
+      resolveCommand(command);
+    };
+    pendingTimerHandle = scheduler.schedule(
+      () => finishTacticShow?.(),
+      tacticShow.durationMilliseconds,
+    );
+    emitChange();
+  }
+
+  function resolveCommand(command: BattleCommand): void {
     try {
       const step = battleEngine.applyCommand(state, command, content);
       state = step.state;
@@ -301,9 +361,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       if (state.outcome === null) {
         scheduleFeedback(step.events);
       } else {
-        cancelFeedbackTimers();
-        activeFeedback = [];
-        activeEffects = [];
+        clearFeedback();
       }
     } catch (error) {
       enterError(error);
@@ -344,12 +402,11 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     start(): void {
       if (disposed) return;
       cancelPendingTimer();
-      cancelFeedbackTimers();
+      clearFeedback();
+      clearTacticShow();
       battleId = nextBattleSessionId;
       nextBattleSessionId += 1;
       logEntries = [];
-      activeFeedback = [];
-      activeEffects = [];
       turnSequence = 0;
       try {
         state = battleEngine.createBattle(setup, content);
@@ -439,8 +496,14 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       onChange(buildSnapshot());
     },
 
+    skipTacticShow(): void {
+      if (disposed) return;
+      finishTacticShow?.();
+    },
+
     dispose(): void {
       disposed = true;
+      clearTacticShow();
       cancelPendingTimer();
       cancelFeedbackTimers();
     },

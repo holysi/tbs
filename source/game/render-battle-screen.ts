@@ -14,7 +14,9 @@ import {
   type BattleSessionSnapshot,
 } from './battle-session.ts';
 import type { TargetCommandKind, TargetOption } from './battle-targeting.ts';
+import { playUnitMotion } from './play-unit-motion.ts';
 import { createEffectElement } from './render-effect.ts';
+import { createTacticShowElement } from './render-tactic-show.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 
@@ -37,6 +39,7 @@ export type BattleScreenOptions = {
   onRequestRetreat: () => void;
   onCancelRetreat: () => void;
   onConfirmRetreat: (turnSequence: number) => void;
+  onSkipTacticShow: () => void;
   onRematch?: () => void;
   onReturnToFormation?: () => void;
   onReturnToMap?: () => void;
@@ -76,6 +79,9 @@ type ActiveBattleView = {
   lastTurnOrderKey: string;
   lastCommandKey: string;
   lastLogKey: string;
+  lastMotionId: number;
+  tacticShowId: number | null;
+  tacticShowElement: HTMLElement | null;
   latestOptions: BattleScreenOptions;
 };
 
@@ -855,9 +861,28 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
     lastTurnOrderKey: '',
     lastCommandKey: '',
     lastLogKey: '',
+    lastMotionId: 0,
+    tacticShowId: null,
+    tacticShowElement: null,
     latestOptions: options,
   };
   return view;
+}
+
+function updateTacticShow(view: ActiveBattleView, options: BattleScreenOptions): void {
+  const { tacticShow, playerSide } = options.snapshot;
+  if (view.tacticShowId === (tacticShow?.id ?? null)) return;
+  view.tacticShowElement?.remove();
+  view.tacticShowElement = null;
+  view.tacticShowId = tacticShow?.id ?? null;
+  if (tacticShow === null) return;
+  view.tacticShowElement = createTacticShowElement(
+    tacticShow,
+    options.contentAddress,
+    tacticShow.side === playerSide,
+    () => view.latestOptions.onSkipTacticShow(),
+  );
+  view.shell.append(view.tacticShowElement);
 }
 
 function updateActiveBattleView(view: ActiveBattleView, options: BattleScreenOptions): void {
@@ -894,6 +919,16 @@ function updateActiveBattleView(view: ActiveBattleView, options: BattleScreenOpt
       updateUnitCardView(cardView, unit, options);
     }
   }
+
+  for (const item of snapshot.motionItems) {
+    if (item.id <= view.lastMotionId) continue;
+    view.lastMotionId = item.id;
+    const unit = snapshot.state.units.find((entry) => entry.unitId === item.unitId);
+    const cardView = view.unitCards.get(item.unitId);
+    if (unit === undefined || cardView === undefined) continue;
+    playUnitMotion(cardView.card, item, unit.side === snapshot.playerSide);
+  }
+  updateTacticShow(view, options);
 
   const interactionKey =
     snapshot.interaction.phase === 'selecting-target'

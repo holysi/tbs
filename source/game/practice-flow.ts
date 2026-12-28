@@ -182,6 +182,9 @@ export function createPracticeFlow(options: PracticeFlowOptions): PracticeFlow {
       onConfirmRetreat(turnSequence) {
         activeSession?.confirmRetreat(turnSequence);
       },
+      onSkipTacticShow() {
+        activeSession?.skipTacticShow();
+      },
       onRematch() {
         beginBattle();
       },

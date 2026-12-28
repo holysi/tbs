@@ -329,6 +329,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       onConfirmRetreat(turnSequence) {
         activeBattleSession?.confirmRetreat(turnSequence);
       },
+      onSkipTacticShow() {
+        activeBattleSession?.skipTacticShow();
+      },
       onReturnToFormation() {
         disposeBattleSession();
         renderStrategyFormationView(session.getSnapshot());
