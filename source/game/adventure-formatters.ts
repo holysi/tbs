@@ -1,8 +1,9 @@
-import type { Item, ItemCategory } from '../contracts/adventure.ts';
+import type { AdventureSettings, Item, ItemCategory } from '../contracts/adventure.ts';
 import type { AbilityName, AbilityScores, GameContent } from '../contracts/content.ts';
 import type {
   OfficerState,
   StrategyCheck,
+  StrategyCommand,
   StrategyEngine,
   StrategyState,
 } from '../contracts/strategy.ts';
@@ -139,53 +140,27 @@ export function countSpiritStones(
 
 export function describeFamiliarityStage(
   familiarity: number,
-  maximumFamiliarity: number = 100,
+  settings: Pick<
+    AdventureSettings,
+    'acquaintanceFamiliarity' | 'trustFamiliarity' | 'bondFamiliarity' | 'maximumFamiliarity'
+  >,
 ): FamiliarityStageDisplay {
-  const clampedValue = Math.max(0, Math.min(maximumFamiliarity, familiarity));
-  if (clampedValue >= 100 || clampedValue >= maximumFamiliarity) {
-    return {
-      value: clampedValue,
-      maximum: maximumFamiliarity,
-      stageLabel: '羈絆',
-      nextStageLabel: null,
-      nextThreshold: null,
-      remainingToNext: 0,
-      isMaximum: true,
-    };
-  }
-  if (clampedValue >= 60) {
-    const nextThreshold = Math.min(100, maximumFamiliarity);
-    return {
-      value: clampedValue,
-      maximum: maximumFamiliarity,
-      stageLabel: '信賴',
-      nextStageLabel: '羈絆',
-      nextThreshold,
-      remainingToNext: Math.max(0, nextThreshold - clampedValue),
-      isMaximum: false,
-    };
-  }
-  if (clampedValue >= 25) {
-    const nextThreshold = Math.min(60, maximumFamiliarity);
-    return {
-      value: clampedValue,
-      maximum: maximumFamiliarity,
-      stageLabel: '相識',
-      nextStageLabel: '信賴',
-      nextThreshold,
-      remainingToNext: Math.max(0, nextThreshold - clampedValue),
-      isMaximum: false,
-    };
-  }
-  const nextThreshold = Math.min(25, maximumFamiliarity);
+  const stages = [
+    { label: '尚未相識', threshold: 0 },
+    { label: '相識', threshold: settings.acquaintanceFamiliarity },
+    { label: '信賴', threshold: settings.trustFamiliarity },
+    { label: '羈絆', threshold: settings.bondFamiliarity },
+  ];
+  const nextStage = stages.find((stage) => familiarity < stage.threshold);
+  const currentStage = stages.findLast((stage) => familiarity >= stage.threshold) ?? stages[0]!;
   return {
-    value: clampedValue,
-    maximum: maximumFamiliarity,
-    stageLabel: '尚未相識',
-    nextStageLabel: '相識',
-    nextThreshold,
-    remainingToNext: Math.max(0, nextThreshold - clampedValue),
-    isMaximum: false,
+    value: familiarity,
+    maximum: settings.maximumFamiliarity,
+    stageLabel: currentStage.label,
+    nextStageLabel: nextStage?.label ?? null,
+    nextThreshold: nextStage?.threshold ?? null,
+    remainingToNext: nextStage === undefined ? 0 : nextStage.threshold - familiarity,
+    isMaximum: nextStage === undefined,
   };
 }
 
@@ -245,6 +220,59 @@ export function listDungeonEligibleOfficers(
   );
 }
 
+function previewCommand(
+  state: StrategyState,
+  command: StrategyCommand,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): { check: StrategyCheck; result: StrategyState | null } {
+  const check = strategyEngine.checkCommand(state, command, content);
+  return {
+    check,
+    result: check.isAllowed ? strategyEngine.applyCommand(state, command, content).state : null,
+  };
+}
+
+function findOfficer(state: StrategyState | null, officerId: string): OfficerState | undefined {
+  return state?.officers.find((entry) => entry.officerId === officerId);
+}
+
+function describeItemUse(
+  state: StrategyState,
+  result: StrategyState,
+  item: Item,
+  officer: OfficerState | null,
+  ability: AbilityName | null,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): string[] {
+  if (item.effect.kind === 'raise-all-familiarity') {
+    const playerFactionId = content.campaign?.scenario.playerFactionId;
+    return state.officers
+      .filter((entry) => entry.factionId === playerFactionId && entry.status === 'serving')
+      .map((entry) => {
+        const after = findOfficer(result, entry.officerId) ?? entry;
+        return `${entry.name} 熟悉度 ${entry.familiarity} → ${after.familiarity}`;
+      });
+  }
+  if (officer === null) return [];
+  const after = findOfficer(result, officer.officerId) ?? officer;
+  if (item.effect.kind === 'fill-troops') {
+    return [
+      `兵力 ${formatInteger(officer.troops)} → ${formatInteger(after.troops)}（+${formatInteger(after.troops - officer.troops)}）`,
+    ];
+  }
+  if (ability === null) return [];
+  const differences = formatAbilityDifferences(
+    strategyEngine.calculateAbilities(officer, content),
+    strategyEngine.calculateAbilities(after, content),
+  );
+  if (differences.length > 0) return differences;
+  return [
+    `${abilityDisplayLabels[ability]} 基礎 ${officer.abilities[ability]} → ${after.abilities[ability]}（含裝備已達上限）`,
+  ];
+}
+
 export function summarizeItemUseForOfficer(
   state: StrategyState,
   item: Item,
@@ -253,125 +281,92 @@ export function summarizeItemUseForOfficer(
   content: GameContent,
   strategyEngine: StrategyEngine,
 ): ItemActionPreview {
-  const adventure = content.adventure;
-  if (adventure === null) {
-    return {
-      item,
-      officerId: officer?.officerId ?? null,
-      differenceLines: [],
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: null,
-      check: { isAllowed: false, reason: '冒險內容未載入' },
-    };
+  const { effect } = item;
+  const affectsEveryone = effect.kind === 'raise-all-familiarity';
+  const { check, result } = previewCommand(
+    state,
+    {
+      kind: 'use-item',
+      itemId: item.id,
+      officerId: affectsEveryone ? null : (officer?.officerId ?? null),
+      ability: effect.kind === 'raise-ability' ? ability : null,
+    },
+    content,
+    strategyEngine,
+  );
+  let extraNote: string | null = null;
+  if (effect.kind === 'heal-in-duel') extraNote = '此道具只能在迷宮個人戰中使用。';
+  if (effect.kind === 'raise-ability' && officer !== null) {
+    extraNote = `已使用次數：${officer.abilityItemUses} / ${effect.usesPerOfficer}`;
   }
-
-  if (item.effect.kind === 'raise-all-familiarity') {
-    const playerFactionId = content.campaign?.scenario.playerFactionId ?? '';
-    const maximum = adventure.settings.maximumFamiliarity;
-    const amount = item.effect.amount;
-    const differenceLines = state.officers
-      .filter((entry) => entry.factionId === playerFactionId && entry.status === 'serving')
-      .map((entry) => {
-        const nextValue = Math.min(maximum, entry.familiarity + amount);
-        return `${entry.name} 熟悉度 ${entry.familiarity} → ${nextValue}`;
-      });
-    const check = strategyEngine.checkCommand(
-      state,
-      { kind: 'use-item', itemId: item.id, officerId: null, ability: null },
-      content,
-    );
-    return {
-      item,
-      officerId: null,
-      differenceLines,
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: null,
-      check,
-    };
-  }
-
-  if (officer === null) {
-    return {
-      item,
-      officerId: null,
-      differenceLines: [],
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: null,
-      check: { isAllowed: false, reason: '請先選擇一名武將' },
-    };
-  }
-
-  if (item.effect.kind === 'fill-troops') {
-    const added = Math.max(0, officer.troopLimit - officer.troops);
-    const check = strategyEngine.checkCommand(
-      state,
-      { kind: 'use-item', itemId: item.id, officerId: officer.officerId, ability: null },
-      content,
-    );
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines: [
-        `兵力 ${formatInteger(officer.troops)} → ${formatInteger(officer.troopLimit)}（+${formatInteger(added)}）`,
-      ],
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: null,
-      check,
-    };
-  }
-
-  if (item.effect.kind === 'raise-ability') {
-    const check = strategyEngine.checkCommand(
-      state,
-      { kind: 'use-item', itemId: item.id, officerId: officer.officerId, ability },
-      content,
-    );
-    const differenceLines: string[] = [];
-    if (ability !== null) {
-      const beforeEffective = strategyEngine.calculateAbilities(officer, content);
-      const simulatedOfficer: OfficerState = {
-        ...officer,
-        abilities: {
-          ...officer.abilities,
-          [ability]: Math.min(9, officer.abilities[ability] + item.effect.amount),
-        },
-      };
-      const afterEffective = strategyEngine.calculateAbilities(simulatedOfficer, content);
-      const effectiveDifferences = formatAbilityDifferences(beforeEffective, afterEffective);
-      if (effectiveDifferences.length > 0) {
-        differenceLines.push(...effectiveDifferences);
-      } else {
-        const baseBefore = officer.abilities[ability];
-        const baseAfter = Math.min(9, baseBefore + item.effect.amount);
-        differenceLines.push(
-          `${abilityDisplayLabels[ability]} 基礎 ${baseBefore} → ${baseAfter}（含裝備已達上限 9）`,
-        );
-      }
-    }
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines,
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: `已使用次數：${officer.abilityItemUses} / ${item.effect.usesPerOfficer}`,
-      check,
-    };
-  }
-
   return {
     item,
-    officerId: officer.officerId,
-    differenceLines: [],
+    officerId: affectsEveryone ? null : (officer?.officerId ?? null),
+    differenceLines:
+      result === null ? [] : describeItemUse(state, result, item, officer, ability, content, strategyEngine),
     replacedItemName: null,
     requiresPermanentConfirmation: false,
-    extraNote: item.effect.kind === 'heal-in-duel' ? '此道具只能在迷宮個人戰中使用。' : null,
-    check: { isAllowed: false, reason: '此道具無法在戰略畫面直接使用' },
+    extraNote,
+    check,
   };
+}
+
+function describeEquipment(
+  result: StrategyState | null,
+  item: Item,
+  officer: OfficerState,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): string[] {
+  const after = findOfficer(result, officer.officerId);
+  if (item.effect.kind === 'army-bonus') {
+    const label = item.effect.bonus === 'experience' ? '全軍經驗' : '全軍收入';
+    return [`${label} +${Math.round(item.effect.share * 100)}%`];
+  }
+  if (item.effect.kind === 'battle-permit') {
+    const { troopTypeId } = item.effect;
+    const troopName = content.troopTypes.find((entry) => entry.id === troopTypeId)?.name ?? troopTypeId;
+    const lines = [`適用兵種：${troopName}`];
+    if (result !== null && after !== undefined) {
+      lines.push(evaluatePermitStatus(result, after, content, strategyEngine).summaryText);
+    }
+    return lines;
+  }
+  if (after === undefined) return [];
+  const differences = formatAbilityDifferences(
+    strategyEngine.calculateAbilities(officer, content),
+    strategyEngine.calculateAbilities(after, content),
+  );
+  return differences.length > 0 ? differences : ['裝備後各項能力無變化（已達上限或與目前相同）'];
+}
+
+function describeEquipmentNotes(
+  state: StrategyState,
+  item: Item,
+  officer: OfficerState,
+  replacedItemName: string | null,
+  content: GameContent,
+): string | null {
+  const { effect } = item;
+  if (effect.kind === 'equip-abilities' && effect.isPermanent) {
+    return '注意：此裝備裝上後不可卸除，也無法以其他裝備替換。';
+  }
+  const notes: string[] = [];
+  if (replacedItemName !== null) notes.push(`將替換「${replacedItemName}」並放回背包。`);
+  if (effect.kind === 'army-bonus') {
+    const isAlreadyActive = state.officers.some((entry) => {
+      if (entry.factionId !== officer.factionId || entry.status !== 'serving') return false;
+      if (entry.officerId === officer.officerId) return false;
+      const equipped = content.adventure?.items.find(
+        (candidate) => candidate.id === entry.equipment.specialItemId,
+      );
+      return equipped?.effect.kind === 'army-bonus' && equipped.effect.bonus === effect.bonus;
+    });
+    if (isAlreadyActive) {
+      notes.push('提示：全軍已有其他武將裝備同類全體加成，同種加成僅會計算一次。');
+    }
+  }
+  return notes.length > 0 ? notes.join(' ') : null;
 }
 
 export function summarizeEquipmentForOfficer(
@@ -381,127 +376,25 @@ export function summarizeEquipmentForOfficer(
   content: GameContent,
   strategyEngine: StrategyEngine,
 ): ItemActionPreview {
-  const adventure = content.adventure;
-  if (adventure === null) {
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines: [],
-      replacedItemName: null,
-      requiresPermanentConfirmation: false,
-      extraNote: null,
-      check: { isAllowed: false, reason: '冒險內容未載入' },
-    };
-  }
-
-  const check = strategyEngine.checkCommand(
+  const { check, result } = previewCommand(
     state,
     { kind: 'equip', itemId: item.id, officerId: officer.officerId },
     content,
+    strategyEngine,
   );
-
-  if (item.effect.kind === 'equip-abilities') {
-    const beforeAbilities = strategyEngine.calculateAbilities(officer, content);
-    const simulatedOfficer: OfficerState = {
-      ...officer,
-      equipment: {
-        ...officer.equipment,
-        singleItemId: item.id,
-      },
-    };
-    const afterAbilities = strategyEngine.calculateAbilities(simulatedOfficer, content);
-    const differenceLines = formatAbilityDifferences(beforeAbilities, afterAbilities);
-    if (differenceLines.length === 0) {
-      differenceLines.push('裝備後各項能力無變化（已達上限 9 或與目前相同）');
-    }
-    const previousItem =
-      officer.equipment.singleItemId === null
-        ? undefined
-        : adventure.items.find((entry) => entry.id === officer.equipment.singleItemId);
-    const extraNote = item.effect.isPermanent
-      ? '注意：此裝備裝上後不可卸除，也無法以其他裝備替換。'
-      : previousItem !== undefined
-        ? `將替換「${previousItem.name}」並放回背包。`
-        : null;
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines,
-      replacedItemName: previousItem?.name ?? null,
-      requiresPermanentConfirmation: item.effect.isPermanent,
-      extraNote,
-      check,
-    };
-  }
-
-  const previousSpecial =
-    officer.equipment.specialItemId === null
-      ? undefined
-      : adventure.items.find((entry) => entry.id === officer.equipment.specialItemId);
-
-  if (item.effect.kind === 'army-bonus') {
-    const bonusKind = item.effect.bonus;
-    const percent = Math.round(item.effect.share * 100);
-    const bonusText =
-      bonusKind === 'experience' ? `全軍經驗 +${percent}%` : `全軍收入 +${percent}%`;
-    const playerFactionId = content.campaign?.scenario.playerFactionId ?? '';
-    const sameBonusAlreadyEquipped = state.officers.some((entry) => {
-      if (entry.factionId !== playerFactionId || entry.status !== 'serving') return false;
-      if (entry.officerId === officer.officerId) return false;
-      const equipped = adventure.items.find((candidate) => candidate.id === entry.equipment.specialItemId);
-      return equipped?.effect.kind === 'army-bonus' && equipped.effect.bonus === bonusKind;
-    });
-    const extraNotes: string[] = [];
-    if (previousSpecial !== undefined) {
-      extraNotes.push(`將替換「${previousSpecial.name}」並放回背包。`);
-    }
-    if (sameBonusAlreadyEquipped) {
-      extraNotes.push('提示：全軍已有其他武將裝備同類全體加成，同種加成僅會計算一次。');
-    }
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines: [bonusText],
-      replacedItemName: previousSpecial?.name ?? null,
-      requiresPermanentConfirmation: false,
-      extraNote: extraNotes.length > 0 ? extraNotes.join(' ') : null,
-      check,
-    };
-  }
-
-  if (item.effect.kind === 'battle-permit') {
-    const requiredTroopTypeId = item.effect.troopTypeId;
-    const requiredTroopName =
-      content.troopTypes.find((entry) => entry.id === requiredTroopTypeId)?.name ??
-      requiredTroopTypeId;
-    const simulatedOfficer: OfficerState = {
-      ...officer,
-      equipment: {
-        ...officer.equipment,
-        specialItemId: item.id,
-      },
-    };
-    const permitStatus = evaluatePermitStatus(state, simulatedOfficer, content, strategyEngine);
-    const differenceLines = [`適用兵種：${requiredTroopName}`, permitStatus.summaryText];
-    return {
-      item,
-      officerId: officer.officerId,
-      differenceLines,
-      replacedItemName: previousSpecial?.name ?? null,
-      requiresPermanentConfirmation: false,
-      extraNote:
-        previousSpecial !== undefined ? `將替換「${previousSpecial.name}」並放回背包。` : null,
-      check,
-    };
-  }
-
+  const previousItemId =
+    item.effect.kind === 'equip-abilities'
+      ? officer.equipment.singleItemId
+      : officer.equipment.specialItemId;
+  const replacedItemName =
+    content.adventure?.items.find((entry) => entry.id === previousItemId)?.name ?? null;
   return {
     item,
     officerId: officer.officerId,
-    differenceLines: [],
-    replacedItemName: null,
-    requiresPermanentConfirmation: false,
-    extraNote: null,
+    differenceLines: describeEquipment(result, item, officer, content, strategyEngine),
+    replacedItemName,
+    requiresPermanentConfirmation: item.effect.kind === 'equip-abilities' && item.effect.isPermanent,
+    extraNote: describeEquipmentNotes(state, item, officer, replacedItemName, content),
     check,
   };
 }
@@ -512,14 +405,10 @@ export function evaluatePermitStatus(
   content: GameContent,
   strategyEngine: StrategyEngine,
 ): PermitStatusDisplay {
-  const adventure = content.adventure;
-  const specialItemId = officer.equipment.specialItemId;
-  const permitItem =
-    adventure === null || specialItemId === null
-      ? undefined
-      : adventure.items.find((entry) => entry.id === specialItemId);
-
-  if (adventure === null || permitItem === undefined || permitItem.effect.kind !== 'battle-permit') {
+  const permitItem = content.adventure?.items.find(
+    (entry) => entry.id === officer.equipment.specialItemId,
+  );
+  if (permitItem?.effect.kind !== 'battle-permit') {
     return {
       hasPermit: false,
       itemId: null,
@@ -530,49 +419,8 @@ export function evaluatePermitStatus(
       summaryText: '未裝備作戰許可證',
     };
   }
-
-  const reasons: string[] = [];
-  if (!officer.equipment.isPermitEnabled) {
-    reasons.push('目前已停用');
-  }
-  if (officer.availableFromTurn > state.turn) {
-    reasons.push(`武將休養中（第 ${officer.availableFromTurn} 回合恢復）`);
-  }
-  if (officer.hasActed) {
-    reasons.push('本回合已行動');
-  }
-  const minimumTroops = adventure.settings.permitMinimumTroops;
-  if (officer.troops <= minimumTroops) {
-    reasons.push(
-      `兵力需超過 ${formatInteger(minimumTroops)} 人（目前 ${formatInteger(officer.troops)} 人）`,
-    );
-  }
-  const requiredTroopTypeId = permitItem.effect.troopTypeId;
-  if (requiredTroopTypeId !== officer.troopTypeId) {
-    const requiredName =
-      content.troopTypes.find((entry) => entry.id === requiredTroopTypeId)?.name ??
-      requiredTroopTypeId;
-    reasons.push(`兵種不相符（需${requiredName}）`);
-  }
-
-  const attackableProvinceIds = strategyEngine.listAttackableProvinceIds(state, content);
-  const adjacentEnemyFactionIds = new Set<string>();
-  for (const provinceId of attackableProvinceIds) {
-    const owner = state.provinces.find((entry) => entry.provinceId === provinceId)?.factionId;
-    if (owner !== undefined) adjacentEnemyFactionIds.add(owner);
-  }
-  const hasAdjacentEnemyTarget = [...adjacentEnemyFactionIds].some(
-    (factionId) => strategyEngine.listAvailableOfficerIds(state, factionId).length > 0,
-  );
-  if (!hasAdjacentEnemyTarget) {
-    reasons.push('沒有相鄰且有可用守軍的敵方勢力');
-  }
-
+  const reasons = strategyEngine.listPermitObstacles(state, officer.officerId, content);
   const canTrigger = reasons.length === 0;
-  const summaryText = canTrigger
-    ? '可於本回合結束時自動觸發（觸發後將標記為已行動）'
-    : `目前無法觸發：${reasons.join('；')}`;
-
   return {
     hasPermit: true,
     itemId: permitItem.id,
@@ -580,7 +428,9 @@ export function evaluatePermitStatus(
     isEnabled: officer.equipment.isPermitEnabled,
     canTrigger,
     reasons,
-    summaryText,
+    summaryText: canTrigger
+      ? '可於本回合結束時自動觸發（觸發後將標記為已行動）'
+      : `目前無法觸發：${reasons.join('；')}`,
   };
 }
 

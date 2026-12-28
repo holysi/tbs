@@ -364,10 +364,7 @@ export function buildOfficerAdventureSection(
   const wrapper = createElement('div', 'adventure-detail-stack');
 
   const familiarityCard = createElement('div', 'action-card');
-  const stage = describeFamiliarityStage(
-    officer.familiarity,
-    adventure.settings.maximumFamiliarity,
-  );
+  const stage = describeFamiliarityStage(officer.familiarity, adventure.settings);
   const familiarityHeader = createElement('div', 'familiarity-header');
   familiarityHeader.append(
     createElement('h3', 'action-card-title', '熟悉度與互動'),
@@ -382,7 +379,7 @@ export function buildOfficerAdventureSection(
   barTrack.append(barFill);
 
   const nextHint = stage.isMaximum
-    ? '已達最高階段「羈絆」（100 / 100）'
+    ? `已達最高階段「${stage.stageLabel}」（${stage.value} / ${stage.maximum}）`
     : `目前 ${stage.value} / ${stage.maximum}｜下一階段「${stage.nextStageLabel}」（門檻 ${stage.nextThreshold}，還差 ${stage.remainingToNext}）`;
 
   familiarityCard.append(

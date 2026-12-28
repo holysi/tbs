@@ -22,13 +22,11 @@ const enoughAdvantage = 1.05;
 
 function chooseAction(state: StrategyState): StrategyCommand {
   if (state.phase === 'choosing-defenders') {
-    const gold = engine.summarizeFaction(state, player, content).gold;
-    const affordable = engine.calculateAffordableTroops(gold, content, true);
     const chosen = engine.listDefenderChoices(state, player).slice(0, content.battleSettings.maximumUnitsPerSide)
       .map(({ officerId }) => state.officers.find(entry => entry.officerId === officerId)!);
-    const wounded = chosen.find(entry => entry.troops < entry.troopLimit);
-    if (wounded && affordable > 0) {
-      return { kind: 'replenish', officerId: wounded.officerId, troops: Math.min(affordable, wounded.troopLimit - wounded.troops) };
+    for (const { officerId } of chosen) {
+      const [wounded] = engine.planReplenishment(state, content, [officerId]).items;
+      if (wounded) return { kind: 'replenish', officerId, troops: wounded.troops };
     }
     const officerIds = chosen.filter(entry => entry.troops > 0).map(entry => entry.officerId);
     return { kind: 'choose-defenders', officerIds };
@@ -51,13 +49,8 @@ function chooseAction(state: StrategyState): StrategyCommand {
   }
   const summary = engine.summarizeFaction(state, player, content);
   const settings = content.campaign!.settings;
-  for (const entry of state.officers) {
-    if (entry.factionId !== player || entry.status !== 'serving') continue;
-    const affordable = settings.replenishGoldPerPurchase === 0 ? entry.troopLimit :
-      Math.floor(summary.gold / settings.replenishGoldPerPurchase) * settings.replenishTroopsPerPurchase;
-    const troops = Math.min(entry.troopLimit - entry.troops, affordable);
-    if (troops > 0) return { kind: 'replenish', officerId: entry.officerId, troops };
-  }
+  const [wounded] = engine.planReplenishment(state, content).items;
+  if (wounded) return { kind: 'replenish', officerId: wounded.officerId, troops: wounded.troops };
   const available = strongest(state, player, content, state.officers.length);
   if (!state.actionPoints) return { kind: 'end-turn' };
   if (!available.length) return spareAction(state);

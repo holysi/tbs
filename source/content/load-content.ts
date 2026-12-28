@@ -105,6 +105,11 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
       report('個人戰', '命中機率、亂數範圍或待機時間不合法');
       return null;
     }
+    if (settings.acquaintanceFamiliarity >= settings.trustFamiliarity ||
+        settings.trustFamiliarity >= settings.bondFamiliarity || settings.bondFamiliarity > settings.maximumFamiliarity) {
+      report('bondFamiliarity', '相識、信賴、羈絆的熟悉度必須依序遞增，且不可超過熟悉度上限');
+      return null;
+    }
     const skill = reference(personalSkills, '個人技能');
     for (const entry of characters) {
       const report = reporter(problems, 'characters.json', entry.id);

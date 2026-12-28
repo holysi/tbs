@@ -367,6 +367,16 @@ export type ProvinceIntelligence = {
   talentIds: string[];
 };
 
+export type ReplenishmentItem = { officerId: string; troops: number; gold: number };
+
+export type ReplenishmentPlan = {
+  items: ReplenishmentItem[];
+  totalTroops: number;
+  totalGold: number;
+  missingTotalTroops: number;
+  isPartial: boolean;
+};
+
 export type ActionPointAllowance = {
   points: number;
   nextPower: number | null;
@@ -395,11 +405,14 @@ export type StrategyEngine = {
   calculateExplorationChance(officer: OfficerState, content: GameContent): number;
   finishBattle(state: StrategyState, battle: BattleState, content: GameContent): StrategyStep;
   summarizeFaction(state: StrategyState, factionId: string, content: GameContent): FactionSummary;
+  calculateOfficerStrength(officer: OfficerState, content: GameContent): number;
+  calculateConstructionPower(officer: OfficerState, content: GameContent): number;
+  planReplenishment(state: StrategyState, content: GameContent, officerIds?: string[]): ReplenishmentPlan;
+  listPermitObstacles(state: StrategyState, officerId: string, content: GameContent): string[];
   calculateOfficerCost(officer: OfficerState, content: GameContent): number;
   calculatePersuasionGold(officer: OfficerState, content: GameContent): number;
   calculateTroopLimit(leadership: number, level: number, content: GameContent): number;
   calculateActionPoints(power: number, content: GameContent): ActionPointAllowance;
   inspectProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceIntelligence | null;
   calculateReplenishGold(troops: number, content: GameContent, isEmergency?: boolean): number;
-  calculateAffordableTroops(gold: number, content: GameContent, isEmergency?: boolean): number;
 };
