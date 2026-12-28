@@ -2,7 +2,7 @@ import type { SoundName, SoundRecording } from '../contracts/sound.ts';
 import { effectKinds } from './effect-kinds.ts';
 import { isRecord } from './validation.ts';
 
-const soundNames: readonly SoundName[] = [...effectKinds, 'critical', 'missed', 'fallen'];
+const soundNames: readonly SoundName[] = [...effectKinds, 'critical', 'missed', 'fallen', 'tactic', 'click'];
 const filePattern = /^[a-z0-9-]+(\/[a-z0-9-]+)*\.(mp3|wav)$/;
 const maximumSeconds = 5;
 
