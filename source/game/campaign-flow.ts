@@ -23,10 +23,12 @@ import {
 } from './formation-state.ts';
 import { renderBattleScreen } from './render-battle-screen.ts';
 import { renderFormationScreen } from './render-formation-screen.ts';
+import type { OfficerSortMode } from './officer-list.ts';
 import {
   createDefenderChoiceOverlay,
   createEndTurnConfirmOverlay,
   createEnemySummaryOverlay,
+  createTalentRecruitedOverlay,
 } from './render-strategy-overlays.ts';
 import {
   renderStrategyScreen,
@@ -34,6 +36,7 @@ import {
   type StrategyLeftTab,
   type StrategySelection,
 } from './render-strategy-screen.ts';
+import type { TalentPanelCallbacks, TalentPanelState } from './render-talent-panel.ts';
 import { renderEndingScreen } from './render-title-screen.ts';
 import { createSaveDialogController } from './save-dialog-controller.ts';
 import {
@@ -92,6 +95,12 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
   let replenishAmount = 100;
   let selectedPersuaderId: string | null = null;
   let pendingPanelConfirmation: PendingStrategyConfirmation = null;
+  let officerSortMode: OfficerSortMode = 'availability';
+  let showOnlyAvailableOfficers = false;
+  let talentPanelState: TalentPanelState = {
+    selectedSearcherId: null,
+    confirmingSearch: false,
+  };
   let selectedDefenderIds: string[] = [];
   let confirmingAbandon = false;
   let confirmingEndTurn = false;
@@ -408,6 +417,8 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       replenishAmount,
       selectedPersuaderId,
       pendingConfirmation: pendingPanelConfirmation,
+      officerSortMode,
+      showOnlyAvailableOfficers,
       onToggleProblems() {
         problemsExpanded = !problemsExpanded;
         renderCurrentView();
@@ -427,6 +438,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       onSelectProvince(provinceId) {
         selection = { kind: 'province', provinceId };
         pendingPanelConfirmation = null;
+        talentPanelState = { ...talentPanelState, confirmingSearch: false };
         adventureController.resetPanelState();
         renderCurrentView();
       },
@@ -434,6 +446,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         selection = { kind: 'officer', officerId };
         leftTab = 'officers';
         pendingPanelConfirmation = null;
+        talentPanelState = { ...talentPanelState, confirmingSearch: false };
         adventureController.resetPanelState();
         const officer = state.officers.find((entry) => entry.officerId === officerId);
         if (officer !== undefined) {
@@ -503,6 +516,14 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         pendingPanelConfirmation = null;
         session.submitReplenishAll(session.getSnapshot().commandSequence);
       },
+      onChangeOfficerSortMode(mode) {
+        officerSortMode = mode;
+        renderCurrentView();
+      },
+      onToggleOnlyAvailableOfficers(onlyAvailable) {
+        showOnlyAvailableOfficers = onlyAvailable;
+        renderCurrentView();
+      },
       onOpenSaveDialog() {
         if (session.getSnapshot().state.phase !== 'player-actions') return;
         saveDialogController.open('save');
@@ -515,6 +536,29 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       onOpenGalleryDialog: () => adventureController.openModal('gallery'),
       adventurePanelState: adventureController.getPanelState(),
       adventurePanelCallbacks: adventureController.getPanelCallbacks(),
+      talentPanelState,
+      talentPanelCallbacks: {
+        onSelectSearcher(officerId) {
+          talentPanelState = { selectedSearcherId: officerId, confirmingSearch: false };
+          renderCurrentView();
+        },
+        onRequestSearch() {
+          talentPanelState = { ...talentPanelState, confirmingSearch: true };
+          adventureController.resetPanelState();
+          renderCurrentView();
+        },
+        onCancelSearch() {
+          talentPanelState = { ...talentPanelState, confirmingSearch: false };
+          renderCurrentView();
+        },
+        onConfirmSearch(provinceId, officerId) {
+          talentPanelState = { ...talentPanelState, confirmingSearch: false };
+          session.submitCommand(
+            { kind: 'search-talent', provinceId, officerId },
+            session.getSnapshot().commandSequence,
+          );
+        },
+      } satisfies TalentPanelCallbacks,
       onRequestEndTurn() {
         const latest = session.getSnapshot();
         if (latest.state.phase !== 'player-actions') return;
@@ -593,6 +637,21 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         },
       });
       preferredDialogFocus = 'enemy-summary-close';
+    } else if (snapshot.recruitedTalent !== null) {
+      nextOverlayKind = 'talent-recruited';
+      overlayElement = createTalentRecruitedOverlay({
+        content,
+        contentAddress,
+        state,
+        provinceId: snapshot.recruitedTalent.provinceId,
+        searcherId: snapshot.recruitedTalent.searcherId,
+        officerId: snapshot.recruitedTalent.officerId,
+        isRoaming: snapshot.recruitedTalent.isRoaming,
+        onClose() {
+          session.dismissRecruitedTalent();
+        },
+      });
+      preferredDialogFocus = 'talent-recruited-close';
     } else {
       const storyOverlay = adventureController.createStoryOverlayIfActive(snapshot);
       const modalOverlay = storyOverlay === null ? adventureController.createModalOverlay(snapshot) : null;
@@ -697,11 +756,16 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
 
   function handleSessionChange(snapshot: StrategySessionSnapshot): void {
     if (snapshot.state.phase === 'choosing-defenders') {
-      const available = strategyEngine.listAvailableOfficerIds(
+      const choices = strategyEngine.listDefenderChoices(
         snapshot.state,
         campaign.scenario.playerFactionId,
       );
-      selectedDefenderIds = available.slice(0, content.battleSettings.maximumUnitsPerSide);
+      const freshIds = choices
+        .filter((choice) => !choice.isTired)
+        .map((choice) => choice.officerId);
+      const initialIds =
+        freshIds.length > 0 ? freshIds : choices.map((choice) => choice.officerId);
+      selectedDefenderIds = initialIds.slice(0, content.battleSettings.maximumUnitsPerSide);
       confirmingAbandon = false;
     }
     renderCurrentView();
@@ -717,6 +781,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         provinceId: playerProvince ?? campaign.scenario.provinces[0]?.id ?? '',
       };
       leftTab = 'officers';
+      officerSortMode = 'availability';
+      showOnlyAvailableOfficers = false;
+      talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
       selectedAttackerIds = [];
       pendingPanelConfirmation = null;
       session.startNewCampaign(seed);
@@ -731,6 +798,9 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         provinceId: playerProvince?.provinceId ?? campaign.scenario.provinces[0]?.id ?? '',
       };
       leftTab = 'officers';
+      officerSortMode = 'availability';
+      showOnlyAvailableOfficers = false;
+      talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
       selectedAttackerIds = [];
       pendingPanelConfirmation = null;
       session.loadCampaignState(state, noticeMessage);
@@ -767,6 +837,21 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
           event.preventDefault();
           session.dismissEnemySummary();
         }
+        return;
+      }
+
+      if (snapshot.recruitedTalent !== null) {
+        if (event.key === 'Escape' || event.key === 'Enter') {
+          event.preventDefault();
+          session.dismissRecruitedTalent();
+        }
+        return;
+      }
+
+      if (event.key === 'Escape' && talentPanelState.confirmingSearch) {
+        event.preventDefault();
+        talentPanelState = { ...talentPanelState, confirmingSearch: false };
+        renderCurrentView();
         return;
       }
 

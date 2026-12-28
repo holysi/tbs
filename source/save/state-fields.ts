@@ -48,7 +48,9 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
       personalSkillId: (value, report, field) => value === '' ? '' : skillId(value, report, field),
       equipment: record({ singleItemId: nullable(single), specialItemId: nullable(special), isPermitEnabled: boolean }),
       officerId: identifier, name: text, isAnonymous: boolean, factionId: optionalFaction,
-      originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent'),
+      originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent', 'free'),
+      locationProvinceId: (value, report, field) => value === '' ? '' : provinceId(value, report, field),
+      isRoaming: boolean,
       troopTypeId: rule((value): value is string => typeof value === 'string' && troops.has(value), '兵種不存在'),
       abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
       strategy: record({ exploration: score, negotiation: score, construction: score }),
@@ -81,6 +83,9 @@ function invalidAdventureField(state: StrategyState, content: GameContent) {
   const items = adventure?.items ?? [];
   const maximumUses = Math.max(0, ...items.map(item => item.effect.kind === 'raise-ability' ? item.effect.usesPerOfficer : 0));
   for (const entry of state.officers) {
+    if (entry.status === 'free') {
+      if (!entry.locationProvinceId || entry.factionId || entry.originalFactionId) return 'officers.locationProvinceId';
+    } else if (entry.locationProvinceId || entry.isRoaming) return 'officers.locationProvinceId';
     if (entry.familiarity > (adventure?.settings.maximumFamiliarity ?? 0)) return 'officers.familiarity';
     if (entry.lastInteractionTurn > state.turn) return 'officers.lastInteractionTurn';
     if (entry.abilityItemUses > maximumUses) return 'officers.abilityItemUses';

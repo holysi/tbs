@@ -4,6 +4,7 @@ import type {
   EquipmentSlot,
   ItemStack,
   OfficerEquipment,
+  PersonalSkill,
 } from './adventure.ts';
 import type { BattlePosition, BattleSetup, BattleSide, BattleState } from './battle.ts';
 import type { AbilityName, AbilityScores, GameContent, StrategyScores } from './content.ts';
@@ -33,6 +34,11 @@ export type StartingFaction = {
   gold: number;
 };
 
+export type TalentPools = {
+  settled: { provinceId: string; characterIds: string[] }[];
+  roamingCharacterIds: string[];
+};
+
 export type Scenario = {
   id: string;
   name: string;
@@ -43,6 +49,7 @@ export type Scenario = {
   provinces: Province[];
   startingFactions: StartingFaction[];
   anonymousOfficers: AnonymousOfficer[];
+  talentPools: TalentPools;
 };
 
 export type StrategySettings = {
@@ -52,7 +59,8 @@ export type StrategySettings = {
   powerPerProvince: number;
   costAbilityDivisor: number;
   costTroopDivisor: number;
-  exceededCostIncomeShare: number;
+  incomeLossPerExcessCost: number;
+  minimumIncomeShare: number;
   replenishTroopsPerPurchase: number;
   replenishGoldPerPurchase: number;
   constructionGold: number;
@@ -61,11 +69,17 @@ export type StrategySettings = {
   persuasionGold: number;
   persuasionDiscountPerNegotiation: number;
   recruitTroopShare: number;
+  talentBaseChance: number;
+  talentChancePerNegotiation: number;
+  roamingMoveChance: number;
   captureChance: number;
   returnDelayTurns: number;
   restTurns: number;
   sortieExperience: number;
   victoryExperience: number;
+  civilExperience: number;
+  trainingGold: number;
+  trainingExperience: number;
   experiencePerLevel: number;
   maximumLevel: number;
   troopLimitPerLevel: number;
@@ -119,7 +133,7 @@ export type StrategyContent = {
   events: StoryEvent[];
 };
 
-export type OfficerStatus = 'serving' | 'captive' | 'absent';
+export type OfficerStatus = 'serving' | 'captive' | 'absent' | 'free';
 
 export type OfficerState = {
   officerId: string;
@@ -128,6 +142,8 @@ export type OfficerState = {
   factionId: string;
   originalFactionId: string;
   status: OfficerStatus;
+  locationProvinceId: string;
+  isRoaming: boolean;
   troopTypeId: string;
   abilities: AbilityScores;
   strategy: StrategyScores;
@@ -138,7 +154,7 @@ export type OfficerState = {
   troopLimit: number;
   hasActed: boolean;
   availableFromTurn: number;
-  personalSkillId: string;
+  learnedSkillIds: string[];
   familiarity: number;
   lastInteractionTurn: number;
   abilityItemUses: number;
@@ -207,10 +223,12 @@ export type StrategyState = {
 export type StrategyCommand =
   | { kind: 'attack'; provinceId: string; officerIds: string[] }
   | { kind: 'construct'; officerId: string }
+  | { kind: 'train'; officerId: string }
   | { kind: 'persuade'; officerId: string; captiveId: string }
   | { kind: 'replenish'; officerId: string; troops: number }
   | { kind: 'choose-defenders'; officerIds: string[] }
   | { kind: 'explore'; provinceId: string; officerId: string }
+  | { kind: 'search-talent'; provinceId: string; officerId: string }
   | { kind: 'enter-dungeon'; dungeonId: string; officerIds: string[] }
   | { kind: 'interact'; officerId: string }
   | { kind: 'use-item'; itemId: string; officerId: string | null; ability: AbilityName | null }
@@ -246,6 +264,9 @@ export type StrategyEvent =
   | { kind: 'officer-captured'; officerId: string }
   | { kind: 'officer-joined'; officerId: string; factionId: string }
   | { kind: 'officer-returned'; officerId: string; factionId: string }
+  | { kind: 'talent-recruited'; provinceId: string; searcherId: string; officerId: string; isRoaming: boolean }
+  | { kind: 'talent-not-recruited'; provinceId: string; searcherId: string }
+  | { kind: 'officer-trained'; officerId: string; gold: number }
   | { kind: 'experience-gained'; officerId: string; amount: number }
   | { kind: 'level-gained'; officerId: string; level: number; ability: AbilityName | null }
   | { kind: 'faction-defeated'; factionId: string }
@@ -256,6 +277,7 @@ export type StrategyEvent =
   | { kind: 'ability-raised'; officerId: string; ability: AbilityName; amount: number }
   | { kind: 'troop-limit-raised'; officerId: string; amount: number }
   | { kind: 'skill-learned'; officerId: string; personalSkillId: string }
+  | { kind: 'skill-unlocked'; officerId: string; personalSkillId: string }
   | { kind: 'exploration-failed'; provinceId: string; officerId: string; gold: number }
   | { kind: 'dungeon-discovered'; provinceId: string; dungeonId: string }
   | { kind: 'items-gained'; items: ItemStack[] }
@@ -294,9 +316,21 @@ export type FactionSummary = {
   totalCost: number;
   expectedIncome: number;
   isCostExceeded: boolean;
+  excessCost: number;
+  incomeShare: number;
   provinceIds: string[];
   strength: number;
 };
+
+export type DefenderChoice = { officerId: string; isTired: boolean };
+
+export type OfficerSkill = {
+  skill: PersonalSkill;
+  requiredFamiliarity: number;
+  isUnlocked: boolean;
+};
+
+export type TalentCount = { settled: number; roaming: number };
 
 export type StrategyEngine = {
   createCampaign(content: GameContent, seed: number): StrategyStep;
@@ -304,12 +338,17 @@ export type StrategyEngine = {
   applyCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyStep;
   listAttackableProvinceIds(state: StrategyState, content: GameContent): string[];
   listAvailableOfficerIds(state: StrategyState, factionId: string): string[];
+  listDefenderChoices(state: StrategyState, factionId: string): DefenderChoice[];
+  countTalents(state: StrategyState, provinceId: string): TalentCount;
+  calculateTalentChance(officer: OfficerState, content: GameContent): number;
   suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[];
   createBattleSetup(
     state: StrategyState,
     playerPlacements: OfficerPlacement[],
     content: GameContent,
   ): BattleSetup;
+  listPersonalSkills(officer: OfficerState, content: GameContent): OfficerSkill[];
+  listDelegableDungeonIds(state: StrategyState, content: GameContent): string[];
   createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup;
   finishDungeon(state: StrategyState, run: DungeonRunState, content: GameContent): StrategyStep;
   calculateAbilities(officer: OfficerState, content: GameContent): AbilityScores;

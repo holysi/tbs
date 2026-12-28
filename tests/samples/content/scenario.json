@@ -166,5 +166,25 @@
       },
       "troopLimit": 600
     }
-  ]
+  ],
+  "talentPools": {
+    "settled": [
+      {
+        "provinceId": "owari",
+        "characterIds": [
+          "settled-talent"
+        ]
+      },
+      {
+        "provinceId": "mino",
+        "characterIds": [
+          "second-settled-talent"
+        ]
+      }
+    ],
+    "roamingCharacterIds": [
+      "roaming-talent",
+      "second-roaming-talent"
+    ]
+  }
 }

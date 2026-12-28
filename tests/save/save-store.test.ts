@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { loadContent } from '../../source/content/load-content.ts';
 import type { StrategyState } from '../../source/contracts/strategy.ts';
+import { createCampaign } from '../../source/rules/strategy/create-campaign.ts';
 import { createSaveStore } from '../../source/save/save-store.ts';
 
 const { content } = await loadContent(path => readFile('content/sengoku/' + path, 'utf8'));
@@ -16,6 +17,7 @@ const state: StrategyState = {
   officers: content.characters.map(character => {
     const factionId = scenario.startingFactions.find(entry => entry.characterIds.includes(character.id))?.factionId ?? '';
     return {
+      locationProvinceId: '', isRoaming: false,
       officerId: character.id, name: character.name, factionId, originalFactionId: factionId,
       status: factionId ? 'serving' : 'absent', troopTypeId: character.troopTypeId, abilities: character.abilities, strategy: character.strategy,
       growthAbilities: character.growthAbilities, level: 1, experience: 0, troops: 500, troopLimit: 1000,
@@ -143,7 +145,7 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
   const { store } = setup();
   const original = store.exportText(slot, content!)!;
   for (const change of [
-    { formatVersion: 3 },
+    { formatVersion: 4 },
     { state: { ...state, pendingBattle: { playerSide: 'unknown' } } },
     { state: { ...state, outcome: { result: 'victory', reason: 0 } } },
     { state: { ...state, waitingEnemyFactionIds: ['missing'] } },
@@ -162,7 +164,7 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
 test('第一版存檔升級後取得新局預設值', () => {
   const { store } = setup();
   const data = JSON.parse(store.exportText(slot, content!)!);
-  assert.equal(data.formatVersion, 2);
+  assert.equal(data.formatVersion, 3);
   delete data.checksum;
   data.formatVersion = 1;
   for (const field of ['pendingDungeon','inventory','knownDungeonIds','clearedDungeonIds','discoveryProgress',
@@ -222,4 +224,31 @@ test('迷宮待處理名單與背包能完整讀回', () => {
   const loaded = store.load(slot, content!);
   assert.ok(loaded.isLoaded);
   assert.deepEqual(loaded.state, pending);
+});
+
+test('第二版補齊在野人才，第三版拒絕錯誤所在地和所屬', () => {
+  const { store } = setup();
+  const data = JSON.parse(store.exportText(slot, content!)!);
+  delete data.checksum;
+  data.formatVersion = 2;
+  data.state.officers = data.state.officers.slice(0, 8);
+  for (const entry of data.state.officers) {
+    delete entry.locationProvinceId;
+    delete entry.isRoaming;
+  }
+  let hash = 2166136261;
+  for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+  assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded);
+  const free = result.state.officers.filter(entry => entry.status === 'free');
+  assert.equal(free.length, 30);
+  const initial = createCampaign(content!, state.randomState).state;
+  assert.deepEqual(free, initial.officers.filter(entry => entry.status === 'free'));
+  assert.deepEqual(result.state.officers.slice(0, 8), state.officers.slice(0, 8));
+  for (const change of [{ locationProvinceId: '' }, { locationProvinceId: 'missing' }, { factionId: 'oda' },
+    { status: 'serving' as const }]) {
+    const officers = [{ ...free[0]!, ...change }];
+    assert.equal(store.save(slot, { ...state, officers }, '', content!).isSaved, false);
+  }
 });

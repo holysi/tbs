@@ -43,6 +43,7 @@ export function buildProvinceAdventureSection(
   strategyEngine: StrategyEngine,
   panelState: AdventurePanelState,
   callbacks: AdventurePanelCallbacks,
+  talentSection?: HTMLElement | null,
 ): HTMLElement | null {
   const adventure = content.adventure;
   const campaign = content.campaign;
@@ -142,6 +143,9 @@ export function buildProvinceAdventureSection(
     }
   }
   wrapper.append(exploreCard);
+  if (talentSection !== undefined && talentSection !== null) {
+    wrapper.append(talentSection);
+  }
 
   const provinceDungeons = adventure.dungeons.filter(
     (dungeon) => dungeon.provinceId === provinceId && state.knownDungeonIds.includes(dungeon.id),
