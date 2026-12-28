@@ -1,9 +1,9 @@
 {
   "id": "rise-of-owari",
   "name": "尾張崛起",
-  "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，織田家只有一國之地。三十個月之內，助信長平定五國。",
+  "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，三好掌握京畿，武田的騎兵盤據群山。織田家只有一國之地。七十二個月之內，助信長平定十五國。",
   "playerFactionId": "oda",
-  "mapImage": "maps/central-provinces.png",
+  "mapImage": "maps/fifteen-provinces.png",
   "battleBackground": "battle-backgrounds/plains.png",
   "provinces": [
     {
@@ -16,7 +16,7 @@
       ],
       "mapPosition": {
         "horizontal": 42,
-        "vertical": 66
+        "vertical": 75
       }
     },
     {
@@ -26,11 +26,14 @@
       "neighborIds": [
         "owari",
         "mikawa",
-        "omi"
+        "omi",
+        "echizen",
+        "hida",
+        "south-shinano"
       ],
       "mapPosition": {
-        "horizontal": 40,
-        "vertical": 34
+        "horizontal": 41,
+        "vertical": 55
       }
     },
     {
@@ -40,11 +43,12 @@
       "neighborIds": [
         "owari",
         "mino",
-        "suruga"
+        "totomi",
+        "south-shinano"
       ],
       "mapPosition": {
-        "horizontal": 62,
-        "vertical": 70
+        "horizontal": 58,
+        "vertical": 80
       }
     },
     {
@@ -52,11 +56,13 @@
       "name": "近江",
       "description": "坐擁琵琶湖水運，淺井家的根據地。",
       "neighborIds": [
-        "mino"
+        "mino",
+        "echizen",
+        "yamashiro"
       ],
       "mapPosition": {
-        "horizontal": 17,
-        "vertical": 46
+        "horizontal": 26,
+        "vertical": 62
       }
     },
     {
@@ -64,11 +70,149 @@
       "name": "駿河",
       "description": "富士山麓的繁華之地，今川家的根據地。",
       "neighborIds": [
-        "mikawa"
+        "totomi",
+        "kai"
       ],
       "mapPosition": {
         "horizontal": 85,
+        "vertical": 77
+      }
+    },
+    {
+      "id": "echizen",
+      "name": "越前",
+      "description": "北陸的雪國，盛產和紙與刀劍。",
+      "neighborIds": [
+        "omi",
+        "mino",
+        "hida"
+      ],
+      "mapPosition": {
+        "horizontal": 27,
+        "vertical": 38
+      }
+    },
+    {
+      "id": "yamashiro",
+      "name": "山城",
+      "description": "天下的中心，京都所在之地。",
+      "neighborIds": [
+        "omi",
+        "settsu",
+        "yamato"
+      ],
+      "mapPosition": {
+        "horizontal": 13,
+        "vertical": 68
+      }
+    },
+    {
+      "id": "settsu",
+      "name": "攝津",
+      "description": "港口與商人之國，三好家的根據地。",
+      "neighborIds": [
+        "yamashiro",
+        "yamato"
+      ],
+      "mapPosition": {
+        "horizontal": 7,
+        "vertical": 85
+      }
+    },
+    {
+      "id": "yamato",
+      "name": "大和",
+      "description": "古老的寺社之國，僧兵勢力盤根錯節。",
+      "neighborIds": [
+        "yamashiro",
+        "settsu"
+      ],
+      "mapPosition": {
+        "horizontal": 22,
+        "vertical": 87
+      }
+    },
+    {
+      "id": "totomi",
+      "name": "遠江",
+      "description": "河流縱橫的沿海要道，聯繫三河與駿河。",
+      "neighborIds": [
+        "mikawa",
+        "suruga"
+      ],
+      "mapPosition": {
+        "horizontal": 72,
+        "vertical": 85
+      }
+    },
+    {
+      "id": "kai",
+      "name": "甲斐",
+      "description": "群山中的盆地，武田家的根據地。",
+      "neighborIds": [
+        "suruga",
+        "south-shinano",
+        "kozuke"
+      ],
+      "mapPosition": {
+        "horizontal": 80,
+        "vertical": 57
+      }
+    },
+    {
+      "id": "south-shinano",
+      "name": "南信濃",
+      "description": "天龍川流過的狹長山谷，武田家西進的門戶。",
+      "neighborIds": [
+        "mino",
+        "mikawa",
+        "kai",
+        "north-shinano"
+      ],
+      "mapPosition": {
+        "horizontal": 62,
         "vertical": 60
+      }
+    },
+    {
+      "id": "north-shinano",
+      "name": "北信濃",
+      "description": "高原上的古戰場，川中島就在這裡。",
+      "neighborIds": [
+        "south-shinano",
+        "kozuke",
+        "hida"
+      ],
+      "mapPosition": {
+        "horizontal": 64,
+        "vertical": 38
+      }
+    },
+    {
+      "id": "kozuke",
+      "name": "上野",
+      "description": "關東平原的入口，良馬的產地。",
+      "neighborIds": [
+        "kai",
+        "north-shinano"
+      ],
+      "mapPosition": {
+        "horizontal": 80,
+        "vertical": 30
+      }
+    },
+    {
+      "id": "hida",
+      "name": "飛驒",
+      "description": "深山中的木工之國，山路險峻。",
+      "neighborIds": [
+        "mino",
+        "echizen",
+        "north-shinano"
+      ],
+      "mapPosition": {
+        "horizontal": 45,
+        "vertical": 32
       }
     }
   ],
@@ -91,8 +235,9 @@
     {
       "factionId": "imagawa",
       "provinceIds": [
-        "mikawa",
-        "suruga"
+        "suruga",
+        "totomi",
+        "mikawa"
       ],
       "characterIds": [
         "matsudaira-motoyasu",
@@ -109,7 +254,8 @@
       "factionId": "azai",
       "provinceIds": [
         "omi",
-        "mino"
+        "mino",
+        "echizen"
       ],
       "characterIds": [
         "azai-nagamasa",
@@ -121,6 +267,58 @@
       ],
       "power": 35,
       "gold": 500
+    },
+    {
+      "factionId": "miyoshi",
+      "provinceIds": [
+        "settsu",
+        "yamashiro",
+        "yamato"
+      ],
+      "characterIds": [
+        "miyoshi-nagayoshi",
+        "matsunaga-hisahide",
+        "miyoshi-yoshikata",
+        "sogo-kazumasa",
+        "atagi-fuyuyasu",
+        "iwanari-tomomichi"
+      ],
+      "power": 40,
+      "gold": 500
+    },
+    {
+      "factionId": "takeda",
+      "provinceIds": [
+        "kai",
+        "south-shinano",
+        "north-shinano",
+        "kozuke",
+        "hida"
+      ],
+      "characterIds": [
+        "takeda-shingen",
+        "takeda-nobushige",
+        "takeda-nobukado",
+        "takeda-katsuyori",
+        "yamamoto-kansuke",
+        "baba-nobuharu",
+        "yamagata-masakage",
+        "kosaka-masanobu",
+        "naito-masatoyo",
+        "sanada-yukitaka",
+        "sanada-nobutsuna",
+        "sanada-masayuki",
+        "akiyama-torashige",
+        "oyamada-nobushige",
+        "anayama-nobukimi",
+        "hara-toratane",
+        "amari-torayasu",
+        "itagaki-nobukata",
+        "kiso-yoshimasa",
+        "tsuchiya-masatsugu"
+      ],
+      "power": 100,
+      "gold": 1000
     }
   ],
   "anonymousOfficers": [],

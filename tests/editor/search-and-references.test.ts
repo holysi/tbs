@@ -20,7 +20,7 @@ test('中文搜尋可篩選武將道具與圖片素材', () => {
   const matchedGunners = filterEntriesByQuery(state, 'characters.json', '鐵砲');
   assert.equal(matchedGunners.includes('oda-nobunaga'), true);
   assert.equal(matchedGunners.includes('saika-magoichi'), true);
-  assert.equal(matchedGunners.length, 11);
+  assert.equal(matchedGunners.length, 17);
 
   const matchedItems = filterEntriesByQuery(state, 'items.json', '許可證');
   assert.equal(matchedItems.length, 4);
@@ -90,10 +90,10 @@ test('計算同兵種平均值與等級一和等級十的個人戰數值', () =>
   const state = createEditorState(pack);
 
   const averages = calculateTroopTypeAverages(state, 'gunner');
-  assert.equal(averages.attack, 5.4);
-  assert.equal(averages.defense, 4);
-  assert.equal(averages.intellect, 5.8);
-  assert.equal(averages.speed, 5.4);
+  assert.equal(averages.attack, 5.1);
+  assert.equal(averages.defense, 4.2);
+  assert.equal(averages.intellect, 6.1);
+  assert.equal(averages.speed, 5.2);
 
   const nobunagaPreview = calculateDuelPreview(state, 'oda-nobunaga');
   assert.ok(nobunagaPreview !== null);
