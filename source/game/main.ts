@@ -33,6 +33,11 @@ const gameArea = document.querySelector<HTMLElement>('#game');
 
 if (gameArea !== null) {
   const sound = startSound({ gameArea, contentAddress, readText });
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('button') !== null) {
+      sound.play([{ sound: 'click', delaySeconds: 0 }]);
+    }
+  });
   const changeMusic = startMusic({ gameArea, contentAddress, readText });
   void startGame(gameArea, {
     battleEngine,

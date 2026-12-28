@@ -36,5 +36,7 @@ export function listEffects(content: GameContent): EffectEntry[] {
     { sound: 'critical', name: '爆擊', uses: ['任何攻擊爆擊時，和攻擊的音效一起播放'] },
     { sound: 'missed', name: '落空', uses: ['任何攻擊落空時，沒有畫面特效'] },
     { sound: 'fallen', name: '退場', uses: ['部隊潰走或武將倒下時，沒有畫面特效'] },
+    { sound: 'tactic', name: '戰法發動', uses: ['戰法演出開始時'] },
+    { sound: 'click', name: '按鈕點擊', uses: ['點擊任何按鈕時'] },
   ];
 }

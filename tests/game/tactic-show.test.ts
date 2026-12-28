@@ -16,6 +16,7 @@ type Task = { handle: number; delay: number; callback: () => void };
 
 function startTacticBattle(): {
   session: BattleSession;
+  sounds: string[];
   tasks: Task[];
   runShow(delay: number): void;
   useTactic(): void;
@@ -27,6 +28,7 @@ function startTacticBattle(): {
   let applied = 0;
   let nextHandle = 1;
   const tasks: Task[] = [];
+  const sounds: string[] = [];
   const engine: BattleEngine = {
     ...baseEngine,
     createBattle(setup, battleContent) {
@@ -59,10 +61,12 @@ function startTacticBattle(): {
       },
     },
     onChange() {},
+    onSounds: (cues) => sounds.push(...cues.map((cue) => cue.sound)),
   });
   session.start();
   return {
     session,
+    sounds,
     tasks,
     runShow(delay) {
       const index = tasks.findIndex((task) => task.delay === delay);
@@ -86,6 +90,7 @@ test('發動戰法先播放演出，播完才結算，期間不接受其他指�
   const active = snapshot.state.units.find((unit) => unit.unitId === snapshot.state.activeUnitId);
   assert.equal(snapshot.tacticShow?.unitName, active?.name);
   assert.ok(snapshot.tacticShow?.tacticName);
+  assert.deepEqual(battle.sounds, ['tactic']);
   assert.equal(snapshot.interaction.phase, 'busy');
   assert.equal(battle.session.submitWait(snapshot.turnSequence), false);
   assert.equal(battle.countApplied(), 0);
