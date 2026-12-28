@@ -48,6 +48,7 @@ test('防守後第二個勢力仍進攻，無人可守立即失敗，放棄亦�
 test('敵方先補兵再建設，最後回合結束即敗', () => {
   const state = start();
   state.officers.find(entry => entry.factionId === 'imagawa')!.troops = 0;
+  Object.assign(state.factions.find(entry => entry.factionId === 'imagawa')!, { power: 10, gold: 5000 });
   const result = engine.applyCommand(state, end, content);
   assert.ok(result.events.some(event => event.kind === 'troops-replenished'));
   assert.ok(result.events.some(event => event.kind === 'power-increased'));
@@ -232,6 +233,7 @@ test('敵軍兵力加成只在敵方時有效，登用後回到自身上限', ()
   assert.equal(find(state, id).troops, troopLimit * 1.5);
   assert.equal(find(state, 'oda-nobunaga').troops, find(state, 'oda-nobunaga').troopLimit);
   find(state, id).troops = 1;
+  state.factions.find(entry => entry.factionId === 'azai')!.gold = 9999;
   const replenished = engine.applyCommand(state, end, data).state;
   assert.equal(find(replenished, id).troops, troopLimit * 1.5);
   Object.assign(find(state, id), { status: 'captive', factionId: 'oda' });

@@ -92,7 +92,7 @@ export type StrategySettings = {
   enemyTroopBonusShare: number;
   enemyAttackStrengthShare: number;
   enemyFirstAttackTurn: number;
-  enemyConstructionPower: number;
+  enemyMaximumOfficers: number;
 };
 
 export type EventCondition =

@@ -164,8 +164,10 @@ function play(seed: number) {
     if (state.turn !== previousTurn) actionPoints = state.actionPoints;
   }
   const serving = state.officers.filter(entry => entry.factionId === player && entry.status === 'serving');
+  const rivals = state.officers.filter(entry => entry.factionId !== player && entry.status === 'serving');
+  const rivalLevels = rivals.reduce((sum, entry) => sum + entry.level, 0);
   const levels = serving.reduce((sum, entry) => sum + entry.level, 0);
-  return { scouting, actionPoints, delegations, levels, officers: serving.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  return { scouting, actionPoints, delegations, levels, officers: serving.length, rivalLevels, rivals: rivals.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -177,6 +179,8 @@ let totalScouting = 0;
 let totalActionPoints = 0;
 let totalLevels = 0;
 let totalOfficers = 0;
+let totalRivalLevels = 0;
+let totalRivals = 0;
 let totalDelegations = 0;
 let recruits = 0;
 let defences = 0;
@@ -192,6 +196,8 @@ for (let index = 0; index < games; index++) {
   totalActionPoints += result.actionPoints;
   totalLevels += result.levels;
   totalOfficers += result.officers;
+  totalRivalLevels += result.rivalLevels;
+  totalRivals += result.rivals;
   totalDelegations += result.delegations;
   recruits += result.recruited;
   defences += result.defended;
@@ -213,6 +219,7 @@ console.log('失去所有領國：' + percentage(counts['no-provinces']));
 console.log('超過回合限制：' + percentage(counts['time-limit']));
 console.log('平均通關迷宮：' + (cleared / games).toFixed(2) + ' 座');
 console.log('結束時我方在役武將平均等級：' + (totalLevels / totalOfficers).toFixed(2));
+console.log('結束時敵方在役武將平均等級：' + (totalRivals ? totalRivalLevels / totalRivals : 0).toFixed(2));
 console.log('平均委任次數：' + (totalDelegations / games).toFixed(2) + ' 次');
 console.log('平均解鎖圖片：' + (pictures / games).toFixed(2) + ' 張');
 console.log('平均尋才登用人數：' + (recruits / games).toFixed(2) + ' 人');

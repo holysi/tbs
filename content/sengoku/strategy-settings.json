@@ -35,8 +35,8 @@
   "baseTroopLimit": 400,
   "troopLimitPerLeadership": 100,
   "troopLimitPerLevel": 100,
-  "enemyTroopBonusShare": 0.3,
+  "enemyTroopBonusShare": 0.05,
   "enemyAttackStrengthShare": 0.9,
   "enemyFirstAttackTurn": 10,
-  "enemyConstructionPower": 2
+  "enemyMaximumOfficers": 6
 }

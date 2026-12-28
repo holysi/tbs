@@ -348,7 +348,7 @@ export function formatStrategyEvent(
         const officerName = findOfficerName(state, content, event.officerId);
         return `${officerName}完成建設，${factionName}國力 +${formatInteger(event.amount)}。`;
       }
-      return `${factionName}進行內政建設，國力 +${formatInteger(event.amount)}。`;
+      return `${factionName}進行內政建設，國力提升。`;
     }
     case 'troops-replenished': {
       const factionName = findFactionName(content, event.factionId);

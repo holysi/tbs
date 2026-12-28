@@ -103,7 +103,7 @@
         "sakakibara-yasumasa"
       ],
       "power": 35,
-      "gold": 0
+      "gold": 500
     },
     {
       "factionId": "azai",
@@ -120,7 +120,7 @@
         "ujiie-bokuzen"
       ],
       "power": 35,
-      "gold": 0
+      "gold": 500
     }
   ],
   "anonymousOfficers": [],

@@ -56,12 +56,12 @@ test('固定優先，失敗才判定流動，尋才消耗行動且不花錢', ()
   assert.throws(() => engine.applyCommand(state, search, data), /這裡目前沒有在野人才。/);
 });
 
-test('超額收入保留下限且敵方不減收', () => {
+test('超額收入保留下限，敵我規則相同', () => {
   const state = start();
   for (const faction of state.factions) faction.power = 5;
   const summary = engine.summarizeFaction(state, 'oda', content);
   assert.deepEqual([summary.excessCost, summary.incomeShare, summary.expectedIncome], [18, 0.3, 15]);
-  assert.equal(engine.summarizeFaction(state, 'azai', content).expectedIncome, 50);
+  assert.equal(engine.summarizeFaction(state, 'azai', content).expectedIncome, 15);
 });
 
 test('超額仍能尋才，成功後劇情可讓另一名流動人才加入', () => {

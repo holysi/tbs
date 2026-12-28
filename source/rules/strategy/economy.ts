@@ -21,11 +21,11 @@ export function calculateReplenishGold(troops: number, content: GameContent) {
 }
 
 export function summarizeFaction(state: StrategyState, factionId: string, content: GameContent) {
-  const { scenario, settings } = campaign(content);
+  const { settings } = campaign(content);
   const { power, gold } = faction(state, factionId);
   const totalCost = state.officers.filter(entry => entry.factionId === factionId && entry.status === 'serving')
     .reduce((sum, entry) => sum + calculateOfficerCost(entry, content), 0);
-  const isCostExceeded = factionId === scenario.playerFactionId && totalCost > power;
+  const isCostExceeded = totalCost > power;
   const excessCost = isCostExceeded ? totalCost - power : 0;
   const incomeShare = Math.max(settings.minimumIncomeShare,
     Number((1 - excessCost * settings.incomeLossPerExcessCost).toFixed(14)));
@@ -53,4 +53,9 @@ export function calculateActionPoints(power: number, content: GameContent) {
   const additional = Math.floor(power / powerPerActionPoint);
   const points = Math.min(maximumActionPoints, baseActionPoints + additional);
   return { points, nextPower: points === maximumActionPoints ? null : (additional + 1) * powerPerActionPoint };
+}
+
+export function calculateConstructionPower(entry: OfficerState, content: GameContent) {
+  const { constructionBasePower, constructionAbilityDivisor } = campaign(content).settings;
+  return constructionBasePower + Math.floor(entry.strategy.construction / constructionAbilityDivisor);
 }

@@ -42,7 +42,7 @@ export const strategySettings = record<StrategySettings>({
   enemyAttackStrengthShare: rule((value): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0, '必須是大於零的數字'),
   enemyFirstAttackTurn: positiveInteger,
-  enemyConstructionPower: nonnegativeInteger,
+  enemyMaximumOfficers: positiveInteger,
 });
 
 const coordinate = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 100,

@@ -1,7 +1,7 @@
 import { armyBonus, raiseFamiliarity } from './inventory.ts';
 import { campaign, officer } from './forces.ts';
 import type { AbilityName, GameContent } from '../../contracts/content.ts';
-import type { OfficerState, StrategySettings, StrategyStep } from '../../contracts/strategy.ts';
+import type { OfficerState, StrategySettings, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 
 
 function grow(entry: OfficerState): AbilityName | null {
@@ -34,6 +34,13 @@ export function gainExperience(step: StrategyStep, entry: OfficerState, base: nu
   while (entry.experience >= settings.experiencePerLevel && entry.level < settings.maximumLevel) {
     entry.experience -= settings.experiencePerLevel;
     levelUp(step, entry, settings);
+  }
+}
+
+export function gainQuietly(state: StrategyState, ids: string[], amount: number, content: GameContent) {
+  for (const officerId of ids) {
+    const entry = officer(state, officerId);
+    if (entry.status === 'serving') gainExperience({ state, events: [] }, entry, amount, content);
   }
 }
 

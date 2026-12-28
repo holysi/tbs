@@ -139,6 +139,8 @@ COST = 四項能力總和 ÷ `costAbilityDivisor`（無條件進位）+ 兵力�
 
 ### 敵方行動
 
+本節和「只有玩家勢力的武將獲得經驗」已由 [敵方勢力成長](enemy-growth.md) 取代；進攻目標的選法和防守流程不變。
+
 `end-turn` 後，未滅亡的敵方勢力依情境順序各做一件事。`waitingEnemyFactionIds` 記錄還沒行動的勢力。
 
 1. 目前回合不早於 `enemyFirstAttackTurn`，且自己的 `strength` 大於 0 時，找出相鄰的其他勢力領國。目標勢力的 `strength` 低於自己的 `enemyAttackStrengthShare` 倍時可以進攻。選 `strength` 最低的，相同時選情境中較前面的領國。
