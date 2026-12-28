@@ -453,8 +453,7 @@ test('角色面板可增刪調整個人技能與解鎖熟悉度，達三個時�
     findButtonByText(dom.root, '個人戰與探索').click();
 
     const newAdventureFields: Array<[string, string]> = [
-      ['dungeonClearExperience', '60'],
-      ['dungeonAttemptExperience', '20'],
+      ['dungeonStrengthPerExperience', '400'],
       ['dungeonFamiliarity', '5'],
       ['delegationRetreatHealthShare', '35'],
     ];

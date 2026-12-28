@@ -3,6 +3,7 @@ import type { DungeonRunSetup, DungeonRunState } from '../../contracts/adventure
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
+import { calculateDefeatExperience } from '../dungeon/enemies.ts';
 import { matchesRoster } from './deployment.ts';
 import { gainExperience, levelUp } from './experience.ts';
 import { campaign, faction, officer, troopType } from './forces.ts';
@@ -88,13 +89,11 @@ export function finishDungeon(previous: StrategyState, run: DungeonRunState, con
     state.clearedDungeonIds.push(dungeonId);
     for (const id of pending.officerIds) levelUp(step, officer(state, id), campaign(content).settings);
   }
-  if (result !== 'left' || run.floorIndex !== 0 || run.roomIndex !== null) {
-    const settings = content.adventure.settings;
-    for (const id of pending.officerIds) {
-      const entry = officer(state, id);
-      gainExperience(step, entry, result === 'cleared' ? settings.dungeonClearExperience : settings.dungeonAttemptExperience, content);
-      if (result === 'cleared') raiseFamiliarity(step, entry, settings.dungeonFamiliarity, content);
-    }
+  const experience = calculateDefeatExperience(run.defeatedEnemyIds, content);
+  for (const id of pending.officerIds) {
+    const entry = officer(state, id);
+    if (experience) gainExperience(step, entry, experience, content);
+    if (result === 'cleared') raiseFamiliarity(step, entry, content.adventure.settings.dungeonFamiliarity, content);
   }
   state.randomState = nextRandom(state.randomState).nextState;
   state.pendingDungeon = null;

@@ -80,8 +80,7 @@ export type AdventureSettings = {
   interactionFamiliarity: number;
   victoryFamiliarity: number;
   maximumFamiliarity: number;
-  dungeonClearExperience: number;
-  dungeonAttemptExperience: number;
+  dungeonStrengthPerExperience: number;
   dungeonFamiliarity: number;
   delegationRetreatHealthShare: number;
   permitMinimumTroops: number;
@@ -142,6 +141,7 @@ export type DungeonRunState = {
   healingItems: ItemStack[];
   usedItems: ItemStack[];
   loot: ItemStack[];
+  defeatedEnemyIds: string[];
   duel: DuelState | null;
   result: 'cleared' | 'left' | 'defeated' | null;
 };

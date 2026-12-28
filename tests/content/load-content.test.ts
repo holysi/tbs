@@ -338,7 +338,7 @@ test('略過重複、錯誤門檻和第四個技能，保留武將與空清單',
 test('迷宮成長設定拒絕負值、小數經驗與超出範圍的撤退比例', async () => {
   const file = 'adventure-settings.json';
   const settings = JSON.parse(await readText(file));
-  for (const field of ['dungeonClearExperience', 'dungeonAttemptExperience', 'dungeonFamiliarity', 'delegationRetreatHealthShare']) {
+  for (const field of ['dungeonStrengthPerExperience', 'dungeonFamiliarity', 'delegationRetreatHealthShare']) {
     for (const value of [-1, field === 'delegationRetreatHealthShare' ? 1.1 : 0.5]) {
       const result = await replace(file, JSON.stringify({ ...settings, [field]: value }));
       assert.ok(result.problems.some(problem => problem.field === field));

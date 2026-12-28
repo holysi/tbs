@@ -306,6 +306,7 @@ export function createAdventureFlowController(
         healingItems: [],
         usedItems: [],
         loot: [],
+        defeatedEnemyIds: [],
         duel: null,
         result: null,
       },

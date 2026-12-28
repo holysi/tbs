@@ -3,7 +3,7 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../../contracts/duel.ts';
 import { adventureContent, addItems } from '../duel/adventure.ts';
 import { nextRandom } from '../shared/random.ts';
-import { createEnemies } from './enemies.ts';
+import { createEnemies, createEnemyFighterId } from './enemies.ts';
 
 function findDungeon(content: GameContent, dungeonId: string) {
   const dungeon = adventureContent(content).dungeons.find(entry => entry.id === dungeonId);
@@ -62,7 +62,7 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
         throw new Error('迷宮需選擇一到三名不同武將，且至少一人仍能戰鬥。');
       }
       return { dungeonId: setup.dungeonId, phase: 'choosing-room', floorIndex: 0, roomIndex: null,
-        fighters, healingItems, usedItems: [], loot: [], duel: null, result: null, randomState: setup.seed >>> 0 };
+        fighters, healingItems, usedItems: [], loot: [], defeatedEnemyIds: [], duel: null, result: null, randomState: setup.seed >>> 0 };
     },
     applyCommand(previous, command, content) {
       const dungeon = findDungeon(content, previous.dungeonId);
@@ -109,6 +109,11 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
             if (entry.side === 'player') {
               state.fighters.find(fighter => fighter.fighterId === entry.fighterId)!.health = entry.health;
             }
+          }
+          const room = dungeon.floors[floorIndex]!.rooms[state.roomIndex!]!;
+          if (room.kind === 'duel' || room.kind === 'boss') {
+            state.defeatedEnemyIds.push(...room.enemyIds.filter((id, index) =>
+              duel.fighters.some(entry => entry.fighterId === createEnemyFighterId(id, index) && entry.health <= 0)));
           }
           state.randomState = duel.randomState;
           state.healingItems = duel.healingItems;

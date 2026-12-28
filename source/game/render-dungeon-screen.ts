@@ -10,12 +10,14 @@ import {
 import { fastEnemyDelayMilliseconds } from './battle-session.ts';
 import {
   buildDungeonResultSummary,
+  describeDefeatedEnemies,
   formatDungeonGrowthText,
   formatItemStackList,
   formatRoomKindLabel,
 } from './duel-formatters.ts';
 import type { DungeonSessionSnapshot } from './dungeon-session.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
+import { calculateDefeatExperience } from '../rules/dungeon/enemies.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 
 export type DungeonScreenOptions = {
@@ -70,7 +72,7 @@ function describeRoomDetails(room: DungeonRoom, content: GameContent): string {
   const enemyNames = room.enemyIds.map(
     (id) => adventure?.duelEnemies.find((entry) => entry.id === id)?.name ?? id,
   );
-  return `敵人：${enemyNames.join('、')}`;
+  return `敵人：${enemyNames.join('、')}｜全數打敗後每人經驗 +${formatInteger(calculateDefeatExperience(room.enemyIds, content))}`;
 }
 
 export function renderDungeonScreen(
@@ -227,6 +229,13 @@ export function renderDungeonScreen(
     const partyCard = createElement('div', 'result-side-card');
     partyCard.append(createElement('h3', 'result-side-title', '隊伍成長與狀態'));
     const partyList = createElement('ul', 'result-unit-list');
+    partyList.append(
+      createElement(
+        'li',
+        'result-unit-item',
+        describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience),
+      ),
+    );
     for (const growth of summary.officerGrowths) {
       partyList.append(
         createElement(
@@ -316,7 +325,16 @@ export function renderDungeonScreen(
   statusSidebar.append(partyList);
 
   const bagBox = createElement('div', 'dungeon-bag-box');
+  const { defeatedEnemyIds } = snapshot.state;
   bagBox.append(
+    createElement('h3', 'section-subheading', '打敗的敵人'),
+    createElement(
+      'p',
+      'detail-hint',
+      defeatedEnemyIds.length === 0
+        ? '尚未打敗敵人。'
+        : `${formatInteger(defeatedEnemyIds.length)} 名，每人經驗 +${formatInteger(calculateDefeatExperience(defeatedEnemyIds, content))}（結算時獲得）`,
+    ),
     createElement('h3', 'section-subheading', '目前戰利品'),
     createElement(
       'p',

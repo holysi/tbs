@@ -6,7 +6,7 @@ import { arrayOf, isRecord, record, rule, type Rule } from './validation.ts';
 export const adventureSettings = record<AdventureSettings>({
   explorationBaseChance: share, explorationChancePerAbility: share,
   explorationFailureGold: nonnegativeInteger, explorationExhaustedGold: nonnegativeInteger,
-  dungeonClearExperience: nonnegativeInteger, dungeonAttemptExperience: nonnegativeInteger,
+  dungeonStrengthPerExperience: positiveInteger,
   dungeonFamiliarity: nonnegativeInteger, delegationRetreatHealthShare: share,
   interactionFamiliarity: nonnegativeInteger, victoryFamiliarity: nonnegativeInteger, maximumFamiliarity: positiveInteger,
   permitMinimumTroops: nonnegativeInteger, permitEnemyLossShare: share, permitOwnLossShare: share,

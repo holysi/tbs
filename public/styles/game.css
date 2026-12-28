@@ -3433,6 +3433,11 @@ button:focus-visible {
   background: var(--washi-base);
 }
 
+.dungeon-party-card .portrait-frame {
+  width: 56px;
+  height: 70px;
+}
+
 .dungeon-party-card.is-fallen {
   opacity: 0.6;
 }

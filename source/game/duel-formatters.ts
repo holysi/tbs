@@ -19,6 +19,7 @@ import {
   getSurnameInitial,
   resolvePortraitAddress,
 } from './battle-formatters.ts';
+import { calculateDefeatExperience } from '../rules/dungeon/enemies.ts';
 import { formatAbilityLabel } from './strategy-formatters.ts';
 
 export type DuelFighterSkillDisplay = {
@@ -116,6 +117,8 @@ export type DungeonResultSummary = {
   subtitle: string;
   loot: Array<{ itemId: string; name: string; count: number }>;
   usedItems: Array<{ itemId: string; name: string; count: number }>;
+  defeatedEnemyCount: number;
+  defeatExperience: number;
   isFirstClear: boolean;
   officerGrowths: DungeonOfficerGrowthSummary[];
 };
@@ -499,6 +502,11 @@ export function formatDungeonGrowthText(growth: DungeonOfficerGrowthSummary): st
   return `${growth.officerName}：${parts.join('｜')}`;
 }
 
+export function describeDefeatedEnemies(count: number, experience: number): string {
+  if (count === 0) return '沒有打敗敵人，未獲得經驗值。';
+  return `打敗 ${formatInteger(count)} 名敵人，每名武將獲得 ${formatInteger(experience)} 經驗值。`;
+}
+
 export function buildDungeonResultSummary(
   runState: DungeonRunState,
   beforeStrategyState: StrategyState,
@@ -611,6 +619,8 @@ export function buildDungeonResultSummary(
     subtitle,
     loot,
     usedItems,
+    defeatedEnemyCount: runState.defeatedEnemyIds.length,
+    defeatExperience: calculateDefeatExperience(runState.defeatedEnemyIds, content),
     isFirstClear,
     officerGrowths,
   };

@@ -3,6 +3,7 @@ import type {
   DungeonRunState,
   ItemStack,
 } from '../../../source/contracts/adventure.ts';
+import { calculateDefeatExperience } from '../../../source/rules/dungeon/enemies.ts';
 import type { BattlePosition, BattleSetup, BattleSide, BattleState } from '../../../source/contracts/battle.ts';
 import type { AbilityScores, GameContent, TroopType } from '../../../source/contracts/content.ts';
 import type { DuelFighterSetup } from '../../../source/contracts/duel.ts';
@@ -1458,20 +1459,13 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         }
       }
 
-      const leftWithoutCompletingRoom =
-        run.floorIndex === 0 && run.result === 'left' && run.roomIndex === null;
-      if (!leftWithoutCompletingRoom) {
-        const experienceReward =
-          run.result === 'cleared'
-            ? adventure.settings.dungeonClearExperience
-            : adventure.settings.dungeonAttemptExperience;
-        for (const officerId of next.pendingDungeon!.officerIds) {
-          const officer = next.officers.find((entry) => entry.officerId === officerId);
-          if (officer === undefined) continue;
-          grantExperience(next, officer, experienceReward, content, events);
-          if (run.result === 'cleared') {
-            raiseFamiliarity(officer, adventure.settings.dungeonFamiliarity, content, events);
-          }
+      const experienceReward = calculateDefeatExperience(run.defeatedEnemyIds, content);
+      for (const officerId of next.pendingDungeon!.officerIds) {
+        const officer = next.officers.find((entry) => entry.officerId === officerId);
+        if (officer === undefined) continue;
+        if (experienceReward > 0) grantExperience(next, officer, experienceReward, content, events);
+        if (run.result === 'cleared') {
+          raiseFamiliarity(officer, adventure.settings.dungeonFamiliarity, content, events);
         }
       }
 

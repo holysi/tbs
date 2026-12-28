@@ -107,6 +107,7 @@ export function createFakeDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
         fighters: structuredClone(setup.fighters),
         healingItems: setup.healingItems.map((entry) => ({ ...entry })),
         usedItems: [],
+        defeatedEnemyIds: [],
         loot: [],
         duel: null,
         result: null,
@@ -268,6 +269,13 @@ export function createFakeDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
           }
           next.healingItems = duelStep.state.healingItems.map((entry) => ({ ...entry }));
           mergeLoot(next.usedItems, duelStep.state.usedItems);
+          const foughtRoom = dungeon.floors[next.floorIndex]?.rooms[next.roomIndex ?? 0];
+          if (foughtRoom !== undefined && (foughtRoom.kind === 'duel' || foughtRoom.kind === 'boss')) {
+            const enemies = duelStep.state.fighters.filter((entry) => entry.side === 'enemy');
+            next.defeatedEnemyIds.push(
+              ...foughtRoom.enemyIds.filter((_, index) => (enemies[index]?.health ?? 1) <= 0),
+            );
+          }
           next.duel = null;
 
           if (duelStep.state.outcome === 'defeat') {

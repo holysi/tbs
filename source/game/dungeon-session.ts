@@ -112,6 +112,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     healingItems: [],
     usedItems: [],
     loot: [],
+    defeatedEnemyIds: [],
     duel: null,
     result: null,
   };

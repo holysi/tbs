@@ -156,6 +156,8 @@ test('第一戰用完傷藥後下一戰不能再用，戰敗仍累計消耗', ()
   assert.throws(() => game.act({ kind: 'duel', command: { kind: 'use-item', itemId: medicine.itemId, targetId: '甲' } }));
   fight(game);
   assert.equal(game.state.result, 'defeated');
+  assert.ok(game.state.defeatedEnemyIds.length > 0);
+  assert.ok(game.state.defeatedEnemyIds.every(id => id === game.enemy.id));
   assert.deepEqual(game.state.usedItems, [medicine]);
   assert.deepEqual(game.state.loot, []);
 });
