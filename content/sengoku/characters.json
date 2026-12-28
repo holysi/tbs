@@ -19,7 +19,16 @@
       "attack",
       "intellect"
     ],
-    "personalSkillId": "triple-volley",
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 30
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
@@ -43,7 +52,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "quick-wit",
+    "personalSkills": [
+      {
+        "personalSkillId": "quick-wit",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
@@ -67,7 +89,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "spear-of-honor",
+    "personalSkills": [
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
@@ -91,7 +126,20 @@
       "intellect",
       "speed"
     ],
-    "personalSkillId": "bellflower-barrier",
+    "personalSkills": [
+      {
+        "personalSkillId": "bellflower-barrier",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
@@ -115,7 +163,20 @@
       "defense",
       "intellect"
     ],
-    "personalSkillId": "patient-guard",
+    "personalSkills": [
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1300,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
@@ -139,7 +200,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "meditation",
+    "personalSkills": [
+      {
+        "personalSkillId": "meditation",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1300,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
@@ -163,7 +237,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "hawk-charge",
+    "personalSkills": [
+      {
+        "personalSkillId": "hawk-charge",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1300,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
@@ -187,7 +274,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "crow-shot",
+    "personalSkills": [
+      {
+        "personalSkillId": "crow-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1300,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
   },
@@ -211,7 +311,20 @@
       "defense",
       "intellect"
     ],
-    "personalSkillId": "iron-wall",
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/niwa-nagahide/portrait-normal.png"
   },
@@ -235,7 +348,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "aimed-shot",
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/sassa-narimasa/portrait-normal.png"
   },
@@ -259,7 +385,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "swift-thrust",
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 900,
     "portrait": "characters/ikeda-tsuneoki/portrait-normal.png"
   },
@@ -283,7 +422,20 @@
       "defense",
       "attack"
     ],
-    "personalSkillId": "field-medicine",
+    "personalSkills": [
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 900,
     "portrait": "characters/hachisuka-koroku/portrait-normal.png"
   },
@@ -307,7 +459,20 @@
       "intellect",
       "speed"
     ],
-    "personalSkillId": "phantom-mist",
+    "personalSkills": [
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 800,
     "portrait": "characters/takenaka-hanbei/portrait-normal.png"
   },
@@ -331,7 +496,20 @@
       "defense",
       "attack"
     ],
-    "personalSkillId": "mountain-breaker",
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/inaba-ittetsu/portrait-normal.png"
   },
@@ -355,7 +533,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "aimed-shot",
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 850,
     "portrait": "characters/ando-morinari/portrait-normal.png"
   },
@@ -379,7 +570,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "sweeping-spear",
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/ujiie-bokuzen/portrait-normal.png"
   },
@@ -403,7 +607,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "mountain-breaker",
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/honda-tadakatsu/portrait-normal.png"
   },
@@ -427,7 +644,20 @@
       "defense",
       "intellect"
     ],
-    "personalSkillId": "iron-wall",
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/sakai-tadatsugu/portrait-normal.png"
   },
@@ -451,7 +681,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "sweeping-spear",
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/sakakibara-yasumasa/portrait-normal.png"
   },
@@ -475,7 +718,20 @@
       "defense",
       "attack"
     ],
-    "personalSkillId": "iron-wall",
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/todo-takatora/portrait-normal.png"
   },
@@ -499,7 +755,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "field-medicine",
+    "personalSkills": [
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 800,
     "portrait": "characters/ishida-mitsunari/portrait-normal.png"
   },
@@ -523,7 +792,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "spirit-flame",
+    "personalSkills": [
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "prayer-of-healing",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 850,
     "portrait": "characters/otani-yoshitsugu/portrait-normal.png"
   },
@@ -547,7 +829,20 @@
       "attack",
       "intellect"
     ],
-    "personalSkillId": "swift-thrust",
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/gamo-ujisato/portrait-normal.png"
   },
@@ -571,7 +866,20 @@
       "defense",
       "intellect"
     ],
-    "personalSkillId": "sweeping-spear",
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 900,
     "portrait": "characters/ii-naotora/portrait-normal.png"
   },
@@ -595,7 +903,20 @@
       "defense",
       "attack"
     ],
-    "personalSkillId": "iron-wall",
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/asahina-yasutomo/portrait-normal.png"
   },
@@ -619,7 +940,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "mountain-breaker",
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/okabe-motonobu/portrait-normal.png"
   },
@@ -643,7 +977,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "sweeping-spear",
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/maeda-keiji/portrait-normal.png"
   },
@@ -667,7 +1014,20 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "swift-thrust",
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/yamanaka-shikanosuke/portrait-normal.png"
   },
@@ -691,7 +1051,20 @@
       "speed",
       "attack"
     ],
-    "personalSkillId": "hidden-blade",
+    "personalSkills": [
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 850,
     "portrait": "characters/hattori-hanzo/portrait-normal.png"
   },
@@ -715,7 +1088,20 @@
       "speed",
       "intellect"
     ],
-    "personalSkillId": "hidden-blade",
+    "personalSkills": [
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 800,
     "portrait": "characters/momochi-sandayu/portrait-normal.png"
   },
@@ -739,7 +1125,20 @@
       "intellect",
       "speed"
     ],
-    "personalSkillId": "phantom-mist",
+    "personalSkills": [
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 750,
     "portrait": "characters/kashin-koji/portrait-normal.png"
   },
@@ -763,7 +1162,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "sword-saint",
+    "personalSkills": [
+      {
+        "personalSkillId": "sword-saint",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 850,
     "portrait": "characters/kamiizumi-nobutsuna/portrait-normal.png"
   },
@@ -787,7 +1199,20 @@
       "attack",
       "intellect"
     ],
-    "personalSkillId": "mountain-breaker",
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 950,
     "portrait": "characters/shima-sakon/portrait-normal.png"
   },
@@ -811,7 +1236,20 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "swift-thrust",
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 900,
     "portrait": "characters/kani-saizo/portrait-normal.png"
   },
@@ -835,7 +1273,20 @@
       "attack",
       "intellect"
     ],
-    "personalSkillId": "aimed-shot",
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 900,
     "portrait": "characters/takigawa-kazumasu/portrait-normal.png"
   },
@@ -859,7 +1310,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "spirit-flame",
+    "personalSkills": [
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "prayer-of-healing",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 800,
     "portrait": "characters/tsuchimikado-arinaga/portrait-normal.png"
   },
@@ -883,7 +1347,20 @@
       "speed",
       "intellect"
     ],
-    "personalSkillId": "prayer-of-healing",
+    "personalSkills": [
+      {
+        "personalSkillId": "prayer-of-healing",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 800,
     "portrait": "characters/mochizuki-chiyome/portrait-normal.png"
   },
@@ -907,7 +1384,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "field-medicine",
+    "personalSkills": [
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "prayer-of-healing",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 850,
     "portrait": "characters/hosokawa-fujitaka/portrait-normal.png"
   }
