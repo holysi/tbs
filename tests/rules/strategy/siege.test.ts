@@ -62,6 +62,17 @@ test('每隊花一點行動點，每回合只能攻城一次，武將必須駐�
   assert.ok(!engine.checkCommand(state, twoTeams, content).isAllowed);
 });
 
+test('領國越多，每回合能攻城的次數越多', () => {
+  const state = start();
+  const data = structuredClone(content);
+  data.campaign!.settings.provincesPerExtraSiege = 2;
+  assert.equal(engine.calculateSiegeLimit(state, data), 1);
+  own(state, 'omi');
+  assert.equal(engine.calculateSiegeLimit(state, data), 2);
+  state.siegesThisTurn = 1;
+  assert.ok(engine.checkCommand(state, twoTeams, data).isAllowed);
+});
+
 test('能打的守將全部敗退才開城，勝方帶剩餘兵力續戰，敗方不能再上場', () => {
   const siege = march(crowdedMino(), peaceful, twoTeams);
   assert.deepEqual(siege.pendingBattle!.defenderTeams.map(team => team.officerIds.length), [4, 2]);

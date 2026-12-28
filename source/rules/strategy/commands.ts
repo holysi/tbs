@@ -7,7 +7,7 @@ import { calculatePersuasionGold } from './economy.ts';
 import { freeSeats, owns } from './provinces.ts';
 import { quoteReplenishment } from './replenishment.ts';
 import { retreatRejection } from './retreat.ts';
-import { listAbleDefenders } from './siege.ts';
+import { calculateSiegeLimit, listAbleDefenders } from './siege.ts';
 import { listStationable } from './stationing.ts';
 
 const siegePhases = {
@@ -98,7 +98,8 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   if (command.kind === 'attack') {
     const { provinceId, teams } = command;
     if (!targets(state, player, content).some(entry => entry.provinceId === provinceId)) return '只能進攻相鄰的敵方領國。';
-    if (state.siegesThisTurn >= settings.siegesPerTurn) return '每回合最多攻城 ' + settings.siegesPerTurn + ' 次。';
+    const siegeLimit = calculateSiegeLimit(state, content);
+    if (state.siegesThisTurn >= siegeLimit) return '這回合最多攻城 ' + siegeLimit + ' 次。';
     if (!teams.length) return '請至少編成一隊。';
     const problem = teamRejection(teams, content);
     if (problem) return problem;

@@ -41,6 +41,7 @@ export const strategySettings = record<StrategySettings>({
   garrisonMaximumTroops: nonnegativeInteger,
   maximumSiegeTeams: positiveInteger,
   siegesPerTurn: positiveInteger,
+  provincesPerExtraSiege: positiveInteger,
   emergencyReplenishPriceMultiplier: rule((value): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value >= 1, '必須是大於或等於 1 的數字'),
   constructionGold: nonnegativeInteger,

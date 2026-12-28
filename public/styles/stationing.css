@@ -348,3 +348,20 @@ button.siege-card:hover {
   width: 100%;
   min-height: 9px;
 }
+
+@media (max-height: 820px), (max-width: 1300px) {
+  .province-node {
+    min-width: 66px;
+    padding: 1px 4px;
+    gap: 0;
+    line-height: 1.2;
+  }
+
+  .province-node-name {
+    font-size: 14px;
+  }
+
+  .province-node-faction {
+    display: none;
+  }
+}
