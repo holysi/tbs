@@ -322,5 +322,95 @@
     "name": "雪夜的神樂",
     "description": "沒有觀眾的雪夜，千代女跳了一支舞。",
     "image": "pictures/chiyome-dance.png"
+  },
+  {
+    "id": "kenshin-salt",
+    "name": "雪地上的鹽車",
+    "description": "謙信目送一車車的鹽，往敵人的國家去。",
+    "image": "pictures/kenshin-salt.png"
+  },
+  {
+    "id": "kenshin-moon",
+    "name": "月下獨酌",
+    "description": "謙信坐在廊下，就著一點鹽和梅干喝酒。",
+    "image": "pictures/kenshin-moon.png"
+  },
+  {
+    "id": "kenshin-spring",
+    "name": "融雪的早晨",
+    "description": "春天來了，謙信第一次摘下頭巾，讓風吹過。",
+    "image": "pictures/kenshin-spring.png"
+  },
+  {
+    "id": "kanetsugu-letter",
+    "name": "停不下來的信",
+    "description": "兼續的信越寫越長，一直垂到地板上。",
+    "image": "pictures/kanetsugu-letter.png"
+  },
+  {
+    "id": "kanetsugu-field",
+    "name": "田裡的青年",
+    "description": "兼續捲起褲管，和農人一起在田裡種苗。",
+    "image": "pictures/kanetsugu-field.png"
+  },
+  {
+    "id": "kanetsugu-bridge",
+    "name": "橋上的約定",
+    "description": "細雨中的木橋上，兼續把傘讓給了對方。",
+    "image": "pictures/kanetsugu-bridge.png"
+  },
+  {
+    "id": "motonari-letters",
+    "name": "一整箱的家書",
+    "description": "元就坐在一整箱的家書中間，還在寫下一封。",
+    "image": "pictures/motonari-letters.png"
+  },
+  {
+    "id": "motonari-arrows",
+    "name": "折不斷的箭",
+    "description": "元就把三支箭握在一起，考考眼前的年輕人。",
+    "image": "pictures/motonari-arrows.png"
+  },
+  {
+    "id": "motonari-plum",
+    "name": "冬天的梅樹",
+    "description": "元就在雪中種下一棵也許看不到開花的梅樹。",
+    "image": "pictures/motonari-plum.png"
+  },
+  {
+    "id": "takakage-chart",
+    "name": "海圖前的沉默",
+    "description": "隆景看著海圖，想了很久才開口。",
+    "image": "pictures/takakage-chart.png"
+  },
+  {
+    "id": "takakage-ship",
+    "name": "夜航",
+    "description": "星空下，隆景站在船頭，看著兄弟的船燈。",
+    "image": "pictures/takakage-ship.png"
+  },
+  {
+    "id": "takakage-harbor",
+    "name": "回航的清晨",
+    "description": "清晨的港口，隆景毫不猶豫地伸出了手。",
+    "image": "pictures/takakage-harbor.png"
+  },
+  {
+    "id": "takeyoshi-toll",
+    "name": "海上的過路費",
+    "description": "武吉坐在船頭，伸手要過路費。",
+    "image": "pictures/takeyoshi-toll.png"
+  },
+  {
+    "id": "takeyoshi-tide",
+    "name": "讀潮水的人",
+    "description": "武吉把手伸進海裡，聽著潮水的聲音。",
+    "image": "pictures/takeyoshi-tide.png"
+  },
+  {
+    "id": "takeyoshi-horizon",
+    "name": "海平線的另一邊",
+    "description": "武吉掌著舵，朝著沒有人去過的海平線前進。",
+    "image": "pictures/takeyoshi-horizon.png"
   }
 ]

@@ -21,7 +21,7 @@ test('戰國內容包完整載入', async () => {
   const largest = content?.campaign?.scenario.startingFactions.find(entry => entry.factionId === 'takeda');
   assert.equal(largest?.provinceIds.length, 5);
   assert.equal(largest?.characterIds.length, 20);
-  assert.equal(content?.campaign?.events.length, 59);
+  assert.equal(content?.campaign?.events.length, 74);
 });
 
 for (const file of ['content.json', 'battle-settings.json', 'characters.json', 'troop-types.json', 'factions.json']) {
@@ -256,7 +256,7 @@ test('冒險主檔損壞保留劇情，附屬檔錯誤只停用相關資料', as
   for (const file of ['items.json', 'adventure-settings.json', 'personal-skills.json']) {
     const { content } = await replace(file, '{');
     assert.equal(content?.adventure, null);
-    assert.equal(content?.campaign?.events.length, 59);
+    assert.equal(content?.campaign?.events.length, 74);
     assert.ok(content.campaign.events.every(event => event.results.every(result =>
       !['unlock-picture', 'gain-item', 'learn-skill'].includes(result.kind))));
   }
