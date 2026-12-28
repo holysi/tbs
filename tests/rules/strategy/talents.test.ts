@@ -33,6 +33,7 @@ test('固定優先，失敗才判定流動，尋才消耗行動且不花錢', ()
   for (const chance of [1, 0.5, 0]) {
     settings.talentBaseChance = chance;
     const result = engine.applyCommand(state, search, data);
+    assert.equal(result.state.officers[0]!.experience, settings.civilExperience);
     assert.deepEqual(result, engine.applyCommand(state, search, data));
     assert.equal(result.state.actionPoints, state.actionPoints - 1);
     assert.equal(result.state.factions[0]!.gold, state.factions[0]!.gold);
@@ -75,7 +76,7 @@ test('超額仍能尋才，成功後劇情可讓另一名流動人才加入', ()
     results: [{ kind: 'character-joins', characterId: 'roaming-talent' }],
   }];
   const result = engine.applyCommand(state, search, data);
-  assert.deepEqual(result.events.map(event => event.kind), ['talent-recruited', 'story-started', 'officer-joined']);
+  assert.deepEqual(result.events.map(event => event.kind), ['talent-recruited', 'story-started', 'officer-joined', 'experience-gained']);
   const visitor = result.state.officers.find(entry => entry.officerId === 'roaming-talent')!;
   assert.deepEqual([visitor.status, visitor.locationProvinceId, visitor.isRoaming], ['serving', '', false]);
 });

@@ -1,5 +1,5 @@
 import type { AbilityScores } from './content.ts';
-import type { DuelCommand, DuelEvent, DuelFighterSetup, DuelState } from './duel.ts';
+import type { DuelCommand, DuelEvent, DuelFighterSetup, DuelSide, DuelState } from './duel.ts';
 
 export type ItemCategory = 'special' | 'consumable' | 'equipment' | 'army-equipment' | 'permit';
 
@@ -80,6 +80,10 @@ export type AdventureSettings = {
   interactionFamiliarity: number;
   victoryFamiliarity: number;
   maximumFamiliarity: number;
+  dungeonClearExperience: number;
+  dungeonAttemptExperience: number;
+  dungeonFamiliarity: number;
+  delegationRetreatHealthShare: number;
   permitMinimumTroops: number;
   permitEnemyLossShare: number;
   permitOwnLossShare: number;
@@ -150,6 +154,7 @@ export type DungeonCommand =
 
 export type DungeonEvent =
   | { kind: 'room-entered'; floorIndex: number; roomIndex: number }
+  | { kind: 'duel-started'; fighters: { fighterId: string; name: string; side: DuelSide }[] }
   | { kind: 'duel'; event: DuelEvent }
   | { kind: 'loot-found'; items: ItemStack[] }
   | { kind: 'party-rested'; healShare: number }

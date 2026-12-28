@@ -7,6 +7,15 @@ import type {
 } from '../contracts/strategy.ts';
 import { formatStrategyEvent } from './strategy-formatters.ts';
 
+export type UnlockedSkillNotice = {
+  officerId: string;
+  officerName: string;
+  skillId: string;
+  skillName: string;
+  description: string;
+  cooldown: number;
+};
+
 export type StoryQueueItem =
   | {
       kind: 'dialogue';
@@ -34,6 +43,12 @@ export type StoryQueueItem =
       eventId: string;
       title: string;
       lines: string[];
+    }
+  | {
+      kind: 'skill-unlocked';
+      eventId: string;
+      title: string;
+      skills: UnlockedSkillNotice[];
     };
 
 export type StoryQueue = {
@@ -73,6 +88,12 @@ export type ActiveStoryView =
       eventId: string;
       title: string;
       lines: string[];
+    }
+  | {
+      kind: 'skill-unlocked';
+      eventId: string;
+      title: string;
+      skills: UnlockedSkillNotice[];
     };
 
 export function createStoryQueue(): StoryQueue {
@@ -99,6 +120,37 @@ function appendRewardLine(
     title,
     lines: [text],
   });
+}
+
+function appendSkillUnlock(
+  items: StoryQueueItem[],
+  eventId: string,
+  title: string,
+  entry: UnlockedSkillNotice,
+): void {
+  const last = items[items.length - 1];
+  if (last !== undefined && last.kind === 'skill-unlocked' && last.eventId === eventId) {
+    last.skills.push(entry);
+    return;
+  }
+  items.push({
+    kind: 'skill-unlocked',
+    eventId,
+    title,
+    skills: [entry],
+  });
+}
+
+function resolveOfficerDisplayName(
+  state: StrategyState,
+  content: GameContent,
+  officerId: string,
+): string {
+  const fromState = state.officers.find((entry) => entry.officerId === officerId);
+  if (fromState !== undefined) return fromState.name;
+  const fromCharacter = content.characters.find((entry) => entry.id === officerId);
+  if (fromCharacter !== undefined) return fromCharacter.name;
+  return '未知武將';
 }
 
 export function extractStoryQueueItems(
@@ -172,6 +224,20 @@ export function extractStoryQueueItems(
       );
       continue;
     }
+    if (event.kind === 'skill-unlocked') {
+      const skill = content.adventure?.personalSkills.find(
+        (entry) => entry.id === event.personalSkillId,
+      );
+      appendSkillUnlock(items, currentEventId, currentTitle, {
+        officerId: event.officerId,
+        officerName: resolveOfficerDisplayName(state, content, event.officerId),
+        skillId: event.personalSkillId,
+        skillName: skill?.name ?? '未知技能',
+        description: skill?.description ?? '',
+        cooldown: skill?.cooldown ?? 0,
+      });
+      continue;
+    }
     if (event.kind === 'ability-raised' && (inStoryEvent || !itemUsedInStep)) {
       appendRewardLine(
         items,
@@ -242,6 +308,14 @@ export function getCurrentStoryView(queue: StoryQueue): ActiveStoryView | null {
       eventId: current.eventId,
       title: current.title,
       pictureId: current.pictureId,
+    };
+  }
+  if (current.kind === 'skill-unlocked') {
+    return {
+      kind: 'skill-unlocked',
+      eventId: current.eventId,
+      title: current.title,
+      skills: current.skills,
     };
   }
   return {

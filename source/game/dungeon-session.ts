@@ -73,7 +73,8 @@ export type DungeonSession = {
   goDeeper(expectedSequence: number): boolean;
   leaveDungeon(expectedSequence: number): boolean;
   selectDuelAttack(): boolean;
-  selectDuelSkill(expectedSequence: number): boolean;
+  selectDuelSkill(skillId: string, expectedSequence: number): boolean;
+  selectDuelSkillByShortcut(shortcutNumber: number, expectedSequence: number): boolean;
   selectDuelItem(itemId?: string): boolean;
   cancelDuelSelection(): boolean;
   submitDuelTarget(targetFighterId: string, expectedSequence: number): boolean;
@@ -91,12 +92,7 @@ function describeError(error: unknown): string {
 
 const emptyDuelCommandSummary: DuelCommandSummary = {
   canAttack: false,
-  canSkill: false,
-  skillNeedsTarget: false,
-  skillLabel: '個人技能',
-  skillDescription: '',
-  skillStatusText: '',
-  skillEstimateText: null,
+  skills: [],
   canDefend: false,
   canUseItem: false,
   usableHealingItems: [],
@@ -214,6 +210,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       duelTurnOrder: [...cachedTurnOrder],
       duelCommands: {
         ...cachedCommandSummary,
+        skills: cachedCommandSummary.skills.map((skill) => ({ ...skill })),
         usableHealingItems: cachedCommandSummary.usableHealingItems.map((item) => ({ ...item })),
       },
       duelTargetOptions: new Map(cachedTargetOptions),
@@ -434,24 +431,44 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       return true;
     },
 
-    selectDuelSkill(expectedSequence: number): boolean {
-      if (!canAcceptDuelPlayerAction(expectedSequence) || !cachedCommandSummary.canSkill) {
+    selectDuelSkill(skillId: string, expectedSequence: number): boolean {
+      const skillOption = cachedCommandSummary.skills.find((entry) => entry.skillId === skillId);
+      if (
+        !canAcceptDuelPlayerAction(expectedSequence) ||
+        skillOption === undefined ||
+        !skillOption.canUse
+      ) {
         return false;
       }
-      if (!cachedCommandSummary.skillNeedsTarget) {
-        executeCommand({ kind: 'duel', command: { kind: 'skill', targetId: null } });
+      if (!skillOption.needsTarget) {
+        executeCommand({
+          kind: 'duel',
+          command: { kind: 'skill', skillId: skillOption.skillId, targetId: null },
+        });
         return true;
       }
       if (
         interaction.phase === 'duel-selecting-target' &&
-        interaction.selection.mode === 'skill'
+        interaction.selection.mode === 'skill' &&
+        interaction.selection.skillId === skillOption.skillId
       ) {
         interaction = { phase: 'duel-player-idle' };
       } else {
-        interaction = { phase: 'duel-selecting-target', selection: { mode: 'skill' } };
+        interaction = {
+          phase: 'duel-selecting-target',
+          selection: { mode: 'skill', skillId: skillOption.skillId },
+        };
       }
       emitChange();
       return true;
+    },
+
+    selectDuelSkillByShortcut(shortcutNumber: number, expectedSequence: number): boolean {
+      const skillOption = cachedCommandSummary.skills.find(
+        (entry) => entry.shortcutNumber === shortcutNumber,
+      );
+      if (skillOption === undefined) return false;
+      return this.selectDuelSkill(skillOption.skillId, expectedSequence);
     },
 
     selectDuelItem(itemId?: string): boolean {

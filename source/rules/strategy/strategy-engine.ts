@@ -1,3 +1,5 @@
+import { listPersonalSkills } from './personal-skills.ts';
+import { gainExperience } from './experience.ts';
 import { applyAdventure } from './adventure-commands.ts';
 import { calculateAbilities } from './inventory.ts';
 import { calculateExplorationChance, createDungeonSetup, finishDungeon } from './exploration.ts';
@@ -20,7 +22,13 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
     calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
     calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
-    calculateTalentChance, countTalents,
+    calculateTalentChance, countTalents, listPersonalSkills,
+    listDelegableDungeonIds(state, content) {
+      const player = campaign(content).scenario.playerFactionId;
+      return (content.adventure?.dungeons ?? []).filter(({ id, provinceId }) =>
+        state.knownDungeonIds.includes(id) && state.clearedDungeonIds.includes(id) &&
+        state.provinces.some(entry => entry.provinceId === provinceId && entry.factionId === player)).map(entry => entry.id);
+    },
     listDefenderChoices(state, factionId) {
       return defenders(state, factionId).map(entry => ({ officerId: entry.officerId, isTired: entry.hasActed }))
         .sort((first, second) => Number(first.isTired) - Number(second.isTired));
@@ -73,12 +81,16 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
         for (const id of command.officerIds) officer(state, id).hasActed = true;
         const target = state.provinces.find(entry => entry.provinceId === command.provinceId)!;
         invade(step, content, target, factionId, [...command.officerIds]);
-      } else if (command.kind === 'construct' || command.kind === 'persuade') {
+      } else if (command.kind === 'train' || command.kind === 'construct' || command.kind === 'persuade') {
         const { officerId } = command;
         const entry = officer(state, officerId);
         state.actionPoints--;
         entry.hasActed = true;
-        if (command.kind === 'construct') {
+        if (command.kind === 'train') {
+          player.gold -= settings.trainingGold;
+          step.events.push({ kind: 'officer-trained', officerId, gold: settings.trainingGold });
+          gainExperience(step, entry, settings.trainingExperience, content);
+        } else if (command.kind === 'construct') {
           const amount = settings.constructionBasePower +
             Math.floor(entry.strategy.construction / settings.constructionAbilityDivisor);
           player.gold -= settings.constructionGold;
@@ -94,6 +106,10 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
           step.events.push({ kind: 'officer-joined', officerId: captive.officerId, factionId });
         }
       } else applyAdventure(step, command, content);
+      if (command.kind === 'construct' || command.kind === 'persuade' ||
+          command.kind === 'explore' || command.kind === 'search-talent') {
+        gainExperience(step, officer(state, command.officerId), settings.civilExperience, content);
+      }
       return step;
     },
   };

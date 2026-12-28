@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DuelEvent } from '../../source/contracts/duel.ts';
-import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
-import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
+import { createFakeDuelEngine } from './support/fake-duel-engine.ts';
+import { createFakeDungeonEngine } from './support/fake-dungeon-engine.ts';
 import { extractDuelFeedback } from '../../source/game/duel-feedback.ts';
 import {
   buildDuelTargetOptions,
@@ -33,7 +33,8 @@ test('格式化全部個人戰事件文字與受擊回饋', () => {
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(dungeonState, content);
-  const dungeonEngine = createDungeonEngine(duelEngine);
+  const duelEngine = createFakeDuelEngine();
+  const dungeonEngine = createFakeDungeonEngine(duelEngine);
   const run = dungeonEngine.startRun(setup, content);
   const inDuel = dungeonEngine.applyCommand(run, { kind: 'enter-room', roomIndex: 0 }, content).state;
   const duel = inDuel.duel!;
@@ -95,7 +96,8 @@ test('個人戰行動順序顯示 6 次，且目標顯示預估傷害或恢復�
   ).state;
 
   const setup = strategyEngine.createDungeonSetup(dungeonState, content);
-  const dungeonEngine = createDungeonEngine(duelEngine);
+  const duelEngine = createFakeDuelEngine();
+  const dungeonEngine = createFakeDungeonEngine(duelEngine);
   const run = dungeonEngine.startRun(setup, content);
   const entered = dungeonEngine.applyCommand(run, { kind: 'enter-room', roomIndex: 0 }, content);
   const duel = entered.state.duel!;
@@ -108,7 +110,8 @@ test('個人戰行動順序顯示 6 次，且目標顯示預估傷害或恢復�
   const commands = duelEngine.listCommands(duel, content);
   const summary = summarizeDuelCommands(duel, commands, content, duelEngine);
   assert.equal(summary.canAttack, true);
-  assert.equal(summary.canSkill, true);
+  assert.equal(summary.skills.length >= 1, true);
+  assert.equal(summary.skills[0]?.canUse, true);
   assert.equal(summary.canDefend, true);
 
   const attackTargets = buildDuelTargetOptions(duel, commands, { mode: 'attack' }, content, duelEngine);

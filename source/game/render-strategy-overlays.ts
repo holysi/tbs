@@ -6,6 +6,10 @@ import {
   resolvePortraitAddress,
 } from './battle-formatters.ts';
 import type { ActiveDialogueView } from './dialogue-state.ts';
+import {
+  formatDungeonGrowthText,
+  type DungeonResultSummary,
+} from './duel-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { calculateCombinedStrength, calculateOfficerStrength } from './strategy-formatters.ts';
 
@@ -52,6 +56,12 @@ export type TalentRecruitedOverlayOptions = {
   searcherId: string;
   officerId: string;
   isRoaming: boolean;
+  onClose: () => void;
+};
+
+export type DungeonSettlementOverlayOptions = {
+  summary: DungeonResultSummary;
+  logLines: string[];
   onClose: () => void;
 };
 
@@ -501,6 +511,109 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
       className: 'primary-button',
       text: '確認',
       focusKey: 'talent-recruited-close',
+      onClick: onClose,
+    }),
+  );
+  dialog.append(actions);
+  backdrop.append(dialog);
+  return backdrop;
+}
+
+export function createDungeonSettlementOverlay(
+  options: DungeonSettlementOverlayOptions,
+): HTMLElement {
+  const { summary, logLines, onClose } = options;
+  const backdrop = createElement('div', 'modal-backdrop');
+  const dialog = createElement('div', 'modal-dialog dungeon-settlement-dialog');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', `${summary.dungeonName}委任電腦結算`);
+
+  const header = createElement('div', 'settlement-header-row');
+  header.append(
+    createElement('span', 'settlement-mode-badge', '委任電腦結算'),
+    createElement(
+      'span',
+      `settlement-result-badge ${summary.result === 'defeated' ? 'is-defeat' : 'is-victory'}`,
+      summary.headline,
+    ),
+  );
+  dialog.append(
+    header,
+    createElement('h2', 'modal-title', `${summary.dungeonName}｜${summary.headline}`),
+    createElement('p', 'modal-subtitle', summary.subtitle),
+    createElement(
+      'p',
+      'detail-hint',
+      '委任會自動使用傷藥，體力太低時會自動撤退。',
+    ),
+  );
+
+  const grid = createElement('div', 'settlement-columns');
+
+  const lootBox = createElement('div', 'settlement-card');
+  lootBox.append(createElement('h3', 'section-subheading', '戰利品與用掉的道具'));
+  const lootList = createElement('ul', 'result-unit-list');
+  if (summary.loot.length === 0) {
+    lootList.append(
+      createElement(
+        'li',
+        'result-unit-item',
+        summary.result === 'defeated' ? '戰敗失去本次全部戰利品。' : '本次未取得戰利品。',
+      ),
+    );
+  } else {
+    for (const entry of summary.loot) {
+      lootList.append(
+        createElement('li', 'result-unit-item', `戰利品：${entry.name} ×${formatInteger(entry.count)}`),
+      );
+    }
+  }
+  if (summary.usedItems.length === 0) {
+    lootList.append(createElement('li', 'result-unit-item', '用掉的道具：無'));
+  } else {
+    for (const used of summary.usedItems) {
+      lootList.append(
+        createElement('li', 'result-unit-item', `已消耗：${used.name} ×${formatInteger(used.count)}`),
+      );
+    }
+  }
+  lootBox.append(lootList);
+
+  const growthBox = createElement('div', 'settlement-card');
+  growthBox.append(createElement('h3', 'section-subheading', '武將經驗、升級與熟悉度'));
+  const growthList = createElement('ul', 'result-unit-list');
+  for (const growth of summary.officerGrowths) {
+    growthList.append(
+      createElement(
+        'li',
+        `result-unit-item ${growth.health <= 0 ? 'is-routed' : ''}`,
+        formatDungeonGrowthText(growth),
+      ),
+    );
+  }
+  growthBox.append(growthList);
+
+  grid.append(lootBox, growthBox);
+  dialog.append(grid);
+
+  if (logLines.length > 0) {
+    const logSection = createElement('div', 'settlement-log-box');
+    logSection.append(createElement('h3', 'section-subheading', '攻略過程紀錄'));
+    const logList = createElement('ol', 'settlement-log-list');
+    for (const line of logLines) {
+      logList.append(createElement('li', 'battle-log-item', line));
+    }
+    logSection.append(logList);
+    dialog.append(logSection);
+  }
+
+  const actions = createElement('div', 'modal-actions');
+  actions.append(
+    createButton({
+      className: 'primary-button',
+      text: '確認',
+      focusKey: 'dungeon-settlement-close',
       onClick: onClose,
     }),
   );

@@ -23,10 +23,13 @@
   "restTurns": 1,
   "sortieExperience": 50,
   "victoryExperience": 50,
+  "civilExperience": 30,
+  "trainingGold": 150,
+  "trainingExperience": 80,
   "experiencePerLevel": 100,
   "maximumLevel": 10,
   "troopLimitPerLevel": 100,
-  "enemyAttackStrengthShare": 0.9,
-  "enemyFirstAttackTurn": 8,
+  "enemyAttackStrengthShare": 0.85,
+  "enemyFirstAttackTurn": 10,
   "enemyConstructionPower": 2
 }

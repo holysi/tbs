@@ -20,7 +20,7 @@ export function createOfficers(content: GameContent, seed: number) {
       settled.find(group => group.characterIds.includes(entry.id))?.provinceId ?? '';
     return {
       isRoaming, locationProvinceId,
-      ...officerDefaults(content, entry.id),
+      ...officerDefaults(),
       officerId: entry.id, name: entry.name, isAnonymous: !named, factionId, originalFactionId: factionId,
       status: factionId ? 'serving' : locationProvinceId ? 'free' : 'absent', troopTypeId: entry.troopTypeId, abilities: { ...entry.abilities },
       strategy: named ? { ...entry.strategy } : { construction: 0, negotiation: 0, exploration: 0 },

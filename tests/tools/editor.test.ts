@@ -205,7 +205,7 @@ test('已有錯誤導致略過冒險資料時仍能偵測技能刪除', async co
   const skills = await change('personal-skills.json');
   skills.data.shift();
   const result = await service.saveChanges([skills]);
-  assert.ok(!result.isSaved && result.problems.some(problem => problem.field === 'personalSkillId'));
+  assert.ok(!result.isSaved && result.problems.some(problem => problem.field.endsWith('.personalSkillId')));
 });
 
 test('本機服務提供編輯器與建置檔案，存檔時只更新指定內容包', async context => {

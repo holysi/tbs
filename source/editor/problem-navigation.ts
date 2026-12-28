@@ -49,6 +49,9 @@ function normalizeFieldPath(file: EditableFile, rawField: string): string | null
   if (rawField.startsWith('growthAbilities.')) {
     return 'growthAbilities';
   }
+  if (rawField.startsWith('personalSkills.')) {
+    return 'personalSkills';
+  }
   return rawField;
 }
 
