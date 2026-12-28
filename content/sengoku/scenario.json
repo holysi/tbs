@@ -244,5 +244,66 @@
       },
       "troopLimit": 950
     }
-  ]
+  ],
+  "talentPools": {
+    "settled": [
+      {
+        "provinceId": "owari",
+        "characterIds": [
+          "niwa-nagahide",
+          "sassa-narimasa",
+          "ikeda-tsuneoki",
+          "hachisuka-koroku"
+        ]
+      },
+      {
+        "provinceId": "mino",
+        "characterIds": [
+          "takenaka-hanbei",
+          "inaba-ittetsu",
+          "ando-morinari",
+          "ujiie-bokuzen"
+        ]
+      },
+      {
+        "provinceId": "mikawa",
+        "characterIds": [
+          "honda-tadakatsu",
+          "sakai-tadatsugu",
+          "sakakibara-yasumasa"
+        ]
+      },
+      {
+        "provinceId": "omi",
+        "characterIds": [
+          "todo-takatora",
+          "ishida-mitsunari",
+          "otani-yoshitsugu",
+          "gamo-ujisato"
+        ]
+      },
+      {
+        "provinceId": "suruga",
+        "characterIds": [
+          "ii-naotora",
+          "asahina-yasutomo",
+          "okabe-motonobu"
+        ]
+      }
+    ],
+    "roamingCharacterIds": [
+      "maeda-keiji",
+      "yamanaka-shikanosuke",
+      "hattori-hanzo",
+      "momochi-sandayu",
+      "kashin-koji",
+      "kamiizumi-nobutsuna",
+      "shima-sakon",
+      "kani-saizo",
+      "takigawa-kazumasu",
+      "tsuchimikado-arinaga",
+      "mochizuki-chiyome",
+      "hosokawa-fujitaka"
+    ]
+  }
 }

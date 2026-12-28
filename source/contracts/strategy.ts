@@ -33,6 +33,11 @@ export type StartingFaction = {
   gold: number;
 };
 
+export type TalentPools = {
+  settled: { provinceId: string; characterIds: string[] }[];
+  roamingCharacterIds: string[];
+};
+
 export type Scenario = {
   id: string;
   name: string;
@@ -43,6 +48,7 @@ export type Scenario = {
   provinces: Province[];
   startingFactions: StartingFaction[];
   anonymousOfficers: AnonymousOfficer[];
+  talentPools: TalentPools;
 };
 
 export type StrategySettings = {
@@ -52,7 +58,8 @@ export type StrategySettings = {
   powerPerProvince: number;
   costAbilityDivisor: number;
   costTroopDivisor: number;
-  exceededCostIncomeShare: number;
+  incomeLossPerExcessCost: number;
+  minimumIncomeShare: number;
   replenishTroopsPerPurchase: number;
   replenishGoldPerPurchase: number;
   constructionGold: number;
@@ -61,6 +68,9 @@ export type StrategySettings = {
   persuasionGold: number;
   persuasionDiscountPerNegotiation: number;
   recruitTroopShare: number;
+  talentBaseChance: number;
+  talentChancePerNegotiation: number;
+  roamingMoveChance: number;
   captureChance: number;
   returnDelayTurns: number;
   restTurns: number;
@@ -119,7 +129,7 @@ export type StrategyContent = {
   events: StoryEvent[];
 };
 
-export type OfficerStatus = 'serving' | 'captive' | 'absent';
+export type OfficerStatus = 'serving' | 'captive' | 'absent' | 'free';
 
 export type OfficerState = {
   officerId: string;
@@ -128,6 +138,8 @@ export type OfficerState = {
   factionId: string;
   originalFactionId: string;
   status: OfficerStatus;
+  locationProvinceId: string;
+  isRoaming: boolean;
   troopTypeId: string;
   abilities: AbilityScores;
   strategy: StrategyScores;
@@ -211,6 +223,7 @@ export type StrategyCommand =
   | { kind: 'replenish'; officerId: string; troops: number }
   | { kind: 'choose-defenders'; officerIds: string[] }
   | { kind: 'explore'; provinceId: string; officerId: string }
+  | { kind: 'search-talent'; provinceId: string; officerId: string }
   | { kind: 'enter-dungeon'; dungeonId: string; officerIds: string[] }
   | { kind: 'interact'; officerId: string }
   | { kind: 'use-item'; itemId: string; officerId: string | null; ability: AbilityName | null }
@@ -246,6 +259,8 @@ export type StrategyEvent =
   | { kind: 'officer-captured'; officerId: string }
   | { kind: 'officer-joined'; officerId: string; factionId: string }
   | { kind: 'officer-returned'; officerId: string; factionId: string }
+  | { kind: 'talent-recruited'; provinceId: string; searcherId: string; officerId: string; isRoaming: boolean }
+  | { kind: 'talent-not-recruited'; provinceId: string; searcherId: string }
   | { kind: 'experience-gained'; officerId: string; amount: number }
   | { kind: 'level-gained'; officerId: string; level: number; ability: AbilityName | null }
   | { kind: 'faction-defeated'; factionId: string }
@@ -294,9 +309,15 @@ export type FactionSummary = {
   totalCost: number;
   expectedIncome: number;
   isCostExceeded: boolean;
+  excessCost: number;
+  incomeShare: number;
   provinceIds: string[];
   strength: number;
 };
+
+export type DefenderChoice = { officerId: string; isTired: boolean };
+
+export type TalentCount = { settled: number; roaming: number };
 
 export type StrategyEngine = {
   createCampaign(content: GameContent, seed: number): StrategyStep;
@@ -304,6 +325,9 @@ export type StrategyEngine = {
   applyCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyStep;
   listAttackableProvinceIds(state: StrategyState, content: GameContent): string[];
   listAvailableOfficerIds(state: StrategyState, factionId: string): string[];
+  listDefenderChoices(state: StrategyState, factionId: string): DefenderChoice[];
+  countTalents(state: StrategyState, provinceId: string): TalentCount;
+  calculateTalentChance(officer: OfficerState, content: GameContent): number;
   suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[];
   createBattleSetup(
     state: StrategyState,
