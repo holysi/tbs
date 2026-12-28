@@ -35,8 +35,13 @@ test('防守後第二個勢力仍進攻，無人可守立即失敗，放棄亦�
   battle.outcome = { winner: 'defender', reason: 'remaining-troops' };
   const result = engine.finishBattle(defending, battle, content);
   assert.ok(result.events.some(event => event.kind === 'attack-declared' && event.attackerFactionId === 'azai'));
-  finished(result.state, 'no-provinces');
+  assert.equal(result.state.phase, 'choosing-defenders');
+  assert.ok(engine.listDefenderChoices(result.state, 'oda').every(entry => entry.isTired));
   for (const officer of state.officers) if (officer.factionId === 'oda') officer.hasActed = true;
+  const tired = engine.applyCommand(state, end, content).state;
+  const second = engine.applyCommand(tired, { kind: 'choose-defenders', officerIds }, content).state;
+  finished(engine.finishBattle(second, battle, content).state, 'no-provinces');
+  for (const officer of state.officers) if (officer.factionId === 'oda') officer.troops = 0;
   finished(engine.applyCommand(state, end, content).state, 'no-provinces');
 });
 
@@ -171,4 +176,35 @@ test('雙數等級的能力已滿時保留餘額並回報無成長', () => {
   const step = engine.finishBattle(state, battle, content);
   assert.equal(step.state.officers[0]!.experience, 15);
   assert.ok(step.events.some(event => event.kind === 'level-gained' && event.ability === null));
+});
+
+for (const winner of ['attacker', 'defender'] as const) {
+  test('疲勞防守後休息且不能再次上陣，勝方為' + winner, () => {
+    const state = threatened();
+    state.officers[0]!.hasActed = true;
+    assert.deepEqual(engine.listDefenderChoices(state, 'oda').map(entry => entry.isTired), [false, false, true]);
+    const waiting = engine.applyCommand(state, end, content).state;
+    const defending = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [officerId] }, content).state;
+    const battle = battleFor(defending);
+    battle.outcome = { winner, reason: 'remaining-troops' };
+    const result = engine.finishBattle(defending, battle, content).state;
+    assert.equal(result.officers[0]!.availableFromTurn, 5);
+    assert.ok(!engine.listDefenderChoices(result, 'oda').some(entry => entry.officerId === officerId));
+    if (winner === 'defender') {
+      assert.equal(result.phase, 'choosing-defenders');
+      assert.throws(() => engine.applyCommand(result, { kind: 'choose-defenders', officerIds: [officerId] }, content));
+    }
+  });
+}
+
+test('失去開局領國後仍有收入並能探索及反攻', () => {
+  const state = threatened();
+  state.provinces.find(entry => entry.provinceId === 'mino')!.factionId = 'oda';
+  const waiting = engine.applyCommand(state, end, content).state;
+  waiting.waitingEnemyFactionIds = [];
+  const result = engine.applyCommand(waiting, { kind: 'choose-defenders', officerIds: [] }, content);
+  assert.equal(result.state.outcome, null);
+  assert.ok(result.state.factions[0]!.gold > state.factions[0]!.gold);
+  engine.applyCommand(result.state, { kind: 'explore', officerId, provinceId: 'mino' }, content);
+  engine.applyCommand(result.state, { ...attack, provinceId: 'owari' }, content);
 });

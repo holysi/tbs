@@ -9,7 +9,11 @@ export const strategySettings = record<StrategySettings>({
   powerPerProvince: nonnegativeInteger,
   costAbilityDivisor: positiveInteger,
   costTroopDivisor: positiveInteger,
-  exceededCostIncomeShare: share,
+  incomeLossPerExcessCost: share,
+  minimumIncomeShare: share,
+  talentBaseChance: share,
+  talentChancePerNegotiation: share,
+  roamingMoveChance: share,
   replenishTroopsPerPurchase: positiveInteger,
   replenishGoldPerPurchase: nonnegativeInteger,
   constructionGold: nonnegativeInteger,
@@ -50,6 +54,10 @@ export const scenarioFields = record<Scenario>({
     factionId: identifier, provinceIds: arrayOf(identifier), characterIds: arrayOf(identifier, true),
     power: nonnegativeInteger, gold: nonnegativeInteger,
   })),
+  talentPools: record({
+    settled: arrayOf(record({ provinceId: identifier, characterIds: arrayOf(identifier, true) }), true),
+    roamingCharacterIds: arrayOf(identifier, true),
+  }),
   anonymousOfficers: arrayOf(record({
     id: identifier, name: text, factionId: identifier, troopTypeId: identifier,
     abilities: record({ attack: score, defense: score, intellect: score, speed: score }),

@@ -35,7 +35,7 @@ test('開局、國力、建設、休息中補兵和超額收入', () => {
   assert.equal(restored.factions[0]!.gold, 294);
   assert.equal(restored.actionPoints, 0);
   assert.equal(restored.officers[0]!.troops, 1000);
-  assert.equal(engine.applyCommand(restored, end, content).state.factions[0]!.gold, 399);
+  assert.equal(engine.applyCommand(restored, end, content).state.factions[0]!.gold, 483);
 });
 
 test('拒絕錯誤階段、目標、名單、兵數、金錢及行動點', () => {
@@ -65,9 +65,9 @@ test('勸誘檢查歸屬、現在與加入後的負擔和金錢', () => {
   captive.status = 'captive';
   reject(state, persuade);
   captive.factionId = 'oda';
-  reject(state, persuade);
+  assert.ok(engine.checkCommand(state, persuade, content).isAllowed);
   state.factions[0]!.power = 20;
-  reject(state, persuade);
+  assert.ok(engine.checkCommand(state, persuade, content).isAllowed);
   state.factions[0]!.power = 31;
   state.factions[0]!.gold = 89;
   reject(state, persuade);

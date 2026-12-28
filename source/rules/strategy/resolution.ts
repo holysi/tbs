@@ -29,6 +29,12 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
       throw new Error('合戰武將或兵力與出戰資料不符。');
     }
     entry.troops = unit.troops;
+    if (defenderFactionId === player && unit.side === 'defender' && entry.hasActed) {
+      const delay = entry.troops ? 2 : Math.max(2, 1 + settings.restTurns);
+      entry.availableFromTurn = Math.max(entry.availableFromTurn, state.turn + delay);
+      events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
+      continue;
+    }
     if (entry.troops) continue;
     if (winnerFactionId === player && entry.factionId !== player && !entry.isAnonymous && battle.outcome.reason !== 'retreat') {
       const random = nextRandom(state.randomState);

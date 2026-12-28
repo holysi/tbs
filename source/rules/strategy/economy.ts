@@ -1,7 +1,7 @@
 import { armyBonus } from './inventory.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyState } from '../../contracts/strategy.ts';
-import { campaign, faction, strongest } from './forces.ts';
+import { campaign, faction, strongestDefenders } from './forces.ts';
 
 export function calculateOfficerCost(entry: OfficerState, content: GameContent) {
   const { costAbilityDivisor, costTroopDivisor } = campaign(content).settings;
@@ -25,9 +25,13 @@ export function summarizeFaction(state: StrategyState, factionId: string, conten
   const totalCost = state.officers.filter(entry => entry.factionId === factionId && entry.status === 'serving')
     .reduce((sum, entry) => sum + calculateOfficerCost(entry, content), 0);
   const isCostExceeded = factionId === scenario.playerFactionId && totalCost > power;
-  const income = power * settings.goldPerPower * (isCostExceeded ? settings.exceededCostIncomeShare : 1);
-  const expectedIncome = Math.floor(income + income * armyBonus(state, factionId, content, 'income'));
+  const excessCost = isCostExceeded ? totalCost - power : 0;
+  const incomeShare = Math.max(settings.minimumIncomeShare,
+    Number((1 - excessCost * settings.incomeLossPerExcessCost).toFixed(14)));
+  const income = power * settings.goldPerPower * incomeShare;
+  const adjusted = income + income * armyBonus(state, factionId, content, 'income');
+  const expectedIncome = Math.floor(adjusted + Number.EPSILON * adjusted * 2);
   const provinceIds = state.provinces.filter(entry => entry.factionId === factionId).map(entry => entry.provinceId);
-  const strength = strongest(state, factionId, content).reduce((sum, entry) => sum + entry.strength, 0);
-  return { factionId, power, gold, totalCost, expectedIncome, isCostExceeded, provinceIds, strength };
+  const strength = strongestDefenders(state, factionId, content).reduce((sum, entry) => sum + entry.strength, 0);
+  return { factionId, power, gold, totalCost, expectedIncome, isCostExceeded, excessCost, incomeShare, provinceIds, strength };
 }

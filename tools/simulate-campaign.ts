@@ -20,8 +20,11 @@ const enoughStrengthShare = 1.3;
 const enoughAdvantage = 1.05;
 
 function chooseAction(state: StrategyState): StrategyCommand {
-  const officerIds = strongest(state, player, content).map(entry => entry.officerId);
-  if (state.phase === 'choosing-defenders') return { kind: 'choose-defenders', officerIds };
+  if (state.phase === 'choosing-defenders') {
+    const choices = engine.listDefenderChoices(state, player);
+    const officerIds = choices.slice(0, content.battleSettings.maximumUnitsPerSide).map(entry => entry.officerId);
+    return { kind: 'choose-defenders', officerIds };
+  }
   for (const { itemId } of state.inventory) {
     const item = content.adventure?.items.find(entry => entry.id === itemId);
     if (!item || !['equipment','army-equipment','permit'].includes(item.category)) continue;
@@ -53,6 +56,10 @@ function chooseAction(state: StrategyState): StrategyCommand {
   const isSafe = state.turn < settings.enemyFirstAttackTurn;
   const spare = isSafe || available.length > defendersToKeep ? available.at(-1)!.officerId : null;
   if (spare) {
+    for (const provinceId of summary.provinceIds) {
+      const { settled, roaming } = engine.countTalents(state, provinceId);
+      if (settled || roaming) return { kind: 'search-talent', officerId: spare, provinceId };
+    }
     for (const captive of state.officers.filter(entry => entry.status === 'captive')) {
       const command: StrategyCommand = { kind: 'persuade', officerId: spare, captiveId: captive.officerId };
       if (engine.checkCommand(state, command, content).isAllowed) return command;
@@ -62,7 +69,9 @@ function chooseAction(state: StrategyState): StrategyCommand {
     const { factionId } = state.provinces.find(entry => entry.provinceId === provinceId)!;
     return { provinceId, strength: engine.summarizeFaction(state, factionId, content).strength };
   }).sort((first, second) => first.strength - second.strength)[0];
-  if (weakest && summary.strength >= weakest.strength * enoughAdvantage) {
+  const attackStrength = available.slice(0, content.battleSettings.maximumUnitsPerSide)
+    .reduce((sum, entry) => sum + entry.strength, 0);
+  if (weakest && attackStrength >= weakest.strength * enoughAdvantage) {
     const team: string[] = [];
     let strength = 0;
     for (const entry of available.slice(0, content.battleSettings.maximumUnitsPerSide)) {
@@ -104,6 +113,7 @@ function spareAction(state: StrategyState, spare: string | null = null): Strateg
 
 function play(seed: number) {
   let state = engine.createCampaign(content, seed).state;
+  let recruited = 0;
   while (!state.outcome) {
     if (state.phase === 'battle') {
       const placements = engine.suggestPlacements(state, state.pendingBattle!.playerSide, content);
@@ -121,10 +131,12 @@ function play(seed: number) {
       }
       state = engine.finishDungeon(state, run, content).state;
     } else {
-      state = engine.applyCommand(state, chooseAction(state), content).state;
+      const step = engine.applyCommand(state, chooseAction(state), content);
+      if (step.events.some(event => event.kind === 'talent-recruited')) recruited++;
+      state = step.state;
     }
   }
-  return { turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  return { recruited, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -132,12 +144,16 @@ const started = performance.now();
 const games = 200;
 const initialSeed = 20261228;
 const counts = { unified: 0, 'no-provinces': 0, 'time-limit': 0 };
+let recruits = 0;
+let earlyDefeats = 0;
 let turns = 0;
 let cleared = 0;
 let pictures = 0;
 for (let index = 0; index < games; index++) {
   const result = play(initialSeed + index);
   counts[result.reason]++;
+  recruits += result.recruited;
+  if (result.turn < 10 && result.reason !== 'unified') earlyDefeats++;
   turns += result.turn;
   cleared += result.cleared;
   pictures += result.pictures;
@@ -154,4 +170,6 @@ console.log('失去所有領國：' + percentage(counts['no-provinces']));
 console.log('超過回合限制：' + percentage(counts['time-limit']));
 console.log('平均通關迷宮：' + (cleared / games).toFixed(2) + ' 座');
 console.log('平均解鎖圖片：' + (pictures / games).toFixed(2) + ' 張');
+console.log('平均尋才登用人數：' + (recruits / games).toFixed(2) + ' 人');
+console.log('第 10 回合前失敗：' + percentage(earlyDefeats));
 console.log('耗時：' + ((performance.now() - started) / 1000).toFixed(3) + ' 秒');

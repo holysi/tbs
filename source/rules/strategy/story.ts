@@ -60,7 +60,9 @@ export function triggerStory({ state, events }: StrategyStep, content: GameConte
           events.push({ kind: 'skill-learned', officerId, personalSkillId: result.personalSkillId });
           continue;
         }
-        if (entry.status !== 'absent') continue;
+        if (entry.status !== 'absent' && entry.status !== 'free') continue;
+        entry.locationProvinceId = '';
+        entry.isRoaming = false;
         entry.status = 'serving';
         entry.factionId = factionId;
         entry.troops = entry.troopLimit;
