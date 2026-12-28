@@ -7,6 +7,8 @@ import type {
   BattleState,
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
+import type { SoundCue } from '../contracts/sound.ts';
+import { createEffectItems, createSoundCues, describeBattleHits, type EffectItem } from './battle-effects.ts';
 import {
   extractBattleFeedback,
   feedbackDurationMilliseconds,
@@ -54,6 +56,7 @@ export type BattleSessionSnapshot = {
   targetOptions: Map<string, TargetOption>;
   logEntries: BattleLogEntry[];
   feedbackItems: UnitFeedbackItem[];
+  effectItems: EffectItem[];
   enemyDelayMilliseconds: number;
 };
 
@@ -65,6 +68,7 @@ export type BattleSessionOptions = {
   scheduler: BattleScheduler;
   initialEnemyDelayMilliseconds?: number;
   onChange: (snapshot: BattleSessionSnapshot) => void;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
 };
 
 export type BattleSession = {
@@ -91,7 +95,7 @@ function describeError(error: unknown): string {
 }
 
 export function createBattleSession(options: BattleSessionOptions): BattleSession {
-  const { battleEngine, content, setup, scheduler, onChange } = options;
+  const { battleEngine, content, setup, scheduler, onChange, onSounds } = options;
   const playerSide: BattleSide = options.playerSide ?? 'attacker';
 
   let battleId = 0;
@@ -105,8 +109,10 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   let turnSequence = 0;
   let nextLogId = 1;
   let nextFeedbackId = 1;
+  let nextEffectId = 1;
   let logEntries: BattleLogEntry[] = [];
   let activeFeedback: UnitFeedbackItem[] = [];
+  let activeEffects: EffectItem[] = [];
   let enemyDelayMilliseconds =
     options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
       ? fastEnemyDelayMilliseconds
@@ -146,6 +152,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     cancelPendingTimer();
     cancelFeedbackTimers();
     activeFeedback = [];
+    activeEffects = [];
     interaction = {
       phase: 'error',
       message: `合戰執行發生錯誤：${describeError(error)}`,
@@ -198,6 +205,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       targetOptions: new Map(cachedTargets),
       logEntries: [...logEntries],
       feedbackItems: [...activeFeedback],
+      effectItems: [...activeEffects],
       enemyDelayMilliseconds,
     };
   }
@@ -209,6 +217,8 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   }
 
   function recordEvents(events: BattleEvent[]): void {
+    const hits = describeBattleHits(events, state.units, content);
+    onSounds?.(createSoundCues(hits, events.some((event) => event.kind === 'routed')));
     for (const event of events) {
       const entry: BattleLogEntry = {
         id: nextLogId,
@@ -220,8 +230,12 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   }
 
   function scheduleFeedback(events: BattleEvent[]): void {
+    const hits = describeBattleHits(events, state.units, content);
     const created = extractBattleFeedback(events, nextFeedbackId);
-    if (created.length === 0) return;
+    const createdEffects = createEffectItems(hits, nextEffectId);
+    if (created.length === 0 && createdEffects.length === 0) return;
+    nextEffectId += createdEffects.length;
+    activeEffects = [...activeEffects, ...createdEffects];
     nextFeedbackId += created.length;
     activeFeedback = [...activeFeedback, ...created];
     const createdIds = new Set(created.map((item) => item.id));
@@ -232,6 +246,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       feedbackTimerHandles.delete(timerHandle);
       if (disposed) return;
       activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
+      activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
       onChange(buildSnapshot());
     }, feedbackDurationMilliseconds);
     if (!completed) {
@@ -288,6 +303,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       } else {
         cancelFeedbackTimers();
         activeFeedback = [];
+        activeEffects = [];
       }
     } catch (error) {
       enterError(error);
@@ -333,6 +349,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       nextBattleSessionId += 1;
       logEntries = [];
       activeFeedback = [];
+      activeEffects = [];
       turnSequence = 0;
       try {
         state = battleEngine.createBattle(setup, content);

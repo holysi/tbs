@@ -1,3 +1,4 @@
+import { effectKinds } from '../content/effect-kinds.ts';
 import type { ItemCategory, ItemEffect, PersonalSkill } from '../contracts/adventure.ts';
 import type { AbilityName, AttackReach, TraitKind } from '../contracts/content.ts';
 import type { EditableFile, SimulationResult } from '../contracts/editor.ts';
@@ -20,6 +21,7 @@ import {
   armyBonusLabels,
   attackAbilityLabels,
   attackReachLabels,
+  battleEffectLabels,
   itemCategoryMetadata,
   itemEffectCategoryMap,
   itemEffectKindLabels,
@@ -43,6 +45,11 @@ import {
 } from './render-field.ts';
 import { renderSimulationPanel } from './render-simulation-panel.ts';
 import { filterSettingsByQuery } from './search.ts';
+
+const battleEffectChoices: SelectOptionItem[] = effectKinds.map((value) => ({
+  value,
+  label: battleEffectLabels[value],
+}));
 
 export type ValuesPanelOptions = {
   state: EditorState;
@@ -371,6 +378,16 @@ function renderTroopTypesSection(options: ValuesPanelOptions): HTMLElement {
         options.onUpdateField('troop-types.json', selectedEntryId, 'attackAbility', next),
       ...revertHandler('attackAbility'),
     }),
+    renderSelectField({
+      fieldPath: 'attackEffect',
+      label: '普通攻擊特效',
+      value: readString(selected, 'attackEffect'),
+      choices: battleEffectChoices,
+      description: '合戰中普通攻擊的畫面特效和音效。',
+      isModified: isFieldModified(state, 'troop-types.json', selectedEntryId, 'attackEffect'),
+      onChange: (next) => options.onUpdateField('troop-types.json', selectedEntryId, 'attackEffect', next),
+      ...revertHandler('attackEffect'),
+    }),
     renderNumberField({
       fieldPath: 'ignoredDefenseShare',
       label: '無視防禦比例',
@@ -440,6 +457,16 @@ function renderTroopTypesSection(options: ValuesPanelOptions): HTMLElement {
       isModified: isFieldModified(state, 'troop-types.json', selectedEntryId, 'trait.kind'),
       onChange: (next) => options.onUpdateField('troop-types.json', selectedEntryId, 'trait.kind', next),
       ...revertHandler('trait.kind'),
+    }),
+    renderSelectField({
+      fieldPath: 'trait.effect',
+      label: '特性特效',
+      value: readString(trait, 'effect'),
+      choices: battleEffectChoices,
+      description: '使用特性時的畫面特效和音效。',
+      isModified: isFieldModified(state, 'troop-types.json', selectedEntryId, 'trait.effect'),
+      onChange: (next) => options.onUpdateField('troop-types.json', selectedEntryId, 'trait.effect', next),
+      ...revertHandler('trait.effect'),
     }),
     renderTextField({
       fieldPath: 'trait.name',
@@ -1023,6 +1050,16 @@ function renderPersonalSkillsSection(options: ValuesPanelOptions): HTMLElement {
       isModified: isFieldModified(state, 'personal-skills.json', selectedEntryId, 'name'),
       onChange: (next) => options.onUpdateField('personal-skills.json', selectedEntryId, 'name', next),
       ...revertHandler('name'),
+    }),
+    renderSelectField({
+      fieldPath: 'effect',
+      label: '技能特效',
+      value: readString(skill, 'effect'),
+      choices: battleEffectChoices,
+      description: '使用技能時的畫面特效和音效。',
+      isModified: isFieldModified(state, 'personal-skills.json', selectedEntryId, 'effect'),
+      onChange: (next) => options.onUpdateField('personal-skills.json', selectedEntryId, 'effect', next),
+      ...revertHandler('effect'),
     }),
     renderSelectField({
       fieldPath: 'kind',

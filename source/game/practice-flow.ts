@@ -1,3 +1,4 @@
+import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import {
@@ -26,6 +27,7 @@ export type PracticeFlowOptions = {
   createSeed: () => number;
   baseProblems: ContentProblem[];
   scheduler: BattleScheduler;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
   onReturnToTitle: () => void;
 };
 
@@ -72,6 +74,7 @@ export function createPracticeFlow(options: PracticeFlowOptions): PracticeFlow {
     createSeed,
     baseProblems,
     scheduler,
+    onSounds,
     onReturnToTitle,
   } = options;
 
@@ -240,6 +243,7 @@ export function createPracticeFlow(options: PracticeFlowOptions): PracticeFlow {
         lastPhase = snapshot.interaction.phase;
         renderBattleView(snapshot, previousPhase);
       },
+      onSounds,
     });
     activeSession.start();
   }

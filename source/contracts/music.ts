@@ -10,7 +10,9 @@ export type MusicTrack = {
   volume: number;
 };
 
-export type MusicSettings = {
+export type VolumeSettings = {
   volume: number;
   isMuted: boolean;
 };
+
+export type MusicSettings = VolumeSettings;

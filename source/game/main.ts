@@ -7,6 +7,7 @@ import { createStrategyEngine } from '../rules/strategy/strategy-engine.ts';
 import { createSaveStore } from '../save/save-store.ts';
 import { startGame } from './start-game.ts';
 import { startMusic } from './start-music.ts';
+import { startSound } from './start-sound.ts';
 
 const contentAddress = '/content/sengoku';
 
@@ -31,6 +32,8 @@ const browserStorage: SaveStorage = {
 const gameArea = document.querySelector<HTMLElement>('#game');
 
 if (gameArea !== null) {
+  const sound = startSound(gameArea);
+  const changeMusic = startMusic({ gameArea, contentAddress, readText });
   void startGame(gameArea, {
     battleEngine,
     duelEngine,
@@ -40,6 +43,10 @@ if (gameArea !== null) {
     loadContent: () => loadContent(readText),
     createSeed,
     contentAddress,
-    onSceneChange: startMusic({ gameArea, contentAddress, readText }),
+    onSceneChange(scene) {
+      changeMusic(scene);
+      sound.setScene(scene);
+    },
+    onSounds: (cues) => sound.play(cues),
   });
 }

@@ -1,4 +1,4 @@
-import type { AbilityScores } from './content.ts';
+import type { AbilityScores, EffectKind } from './content.ts';
 import type { DuelCommand, DuelEvent, DuelFighterSetup, DuelSide, DuelState } from './duel.ts';
 
 export type ItemCategory = 'special' | 'consumable' | 'equipment' | 'army-equipment' | 'permit';
@@ -33,6 +33,7 @@ export type PersonalSkill = {
   kind: 'strike-one' | 'strike-all' | 'heal-one' | 'protect-all';
   power: number;
   cooldown: number;
+  effect: EffectKind;
 };
 
 export type DuelEnemy = {

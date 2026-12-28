@@ -1,3 +1,4 @@
+import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine, BattleSide } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
@@ -57,6 +58,7 @@ export type CampaignFlowOptions = {
   problems: ContentProblem[];
   scheduler: BattleScheduler;
   onSceneChange: (scene: MusicScene) => void;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
   onReturnToTitle: () => void;
 };
 
@@ -80,6 +82,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     problems,
     scheduler,
     onSceneChange,
+    onSounds,
     onReturnToTitle,
   } = options;
   const campaign = content.campaign!;
@@ -138,6 +141,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onToggleProblems() {
       problemsExpanded = !problemsExpanded;
     },
+    onSounds,
     getPreferredEnemyDelay: () => preferredEnemyDelayMilliseconds,
     setPreferredEnemyDelay(delayMilliseconds) {
       preferredEnemyDelayMilliseconds = delayMilliseconds;
@@ -391,6 +395,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         lastPhase = battleSnapshot.interaction.phase;
         renderStrategyBattleView(battleSnapshot, previousPhase);
       },
+      onSounds,
     });
     activeBattleSession.start();
   }

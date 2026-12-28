@@ -10,6 +10,7 @@ import {
   buildDuelTurnOrderDisplay,
 } from './duel-formatters.ts';
 import type { DungeonSessionSnapshot } from './dungeon-session.ts';
+import { continueAnimation, createEffectElement } from './render-effect.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 
@@ -162,13 +163,21 @@ function buildFighterCard(
   const fighterFeedback = snapshot.feedbackItems.filter(
     (item) => item.fighterId === fighter.fighterId,
   );
-  if (fighterFeedback.length > 0) {
+  const fighterEffects = snapshot.effectItems.filter(
+    (item) => item.targetId === fighter.fighterId,
+  );
+  if (fighterFeedback.length > 0 || fighterEffects.length > 0) {
     const feedbackLayer = createElement('div', 'unit-feedback-layer');
     feedbackLayer.setAttribute('aria-hidden', 'true');
     for (const item of fighterFeedback) {
-      feedbackLayer.append(
-        createElement('span', `unit-feedback-badge duel-feedback-${item.kind}`, item.text),
-      );
+      const badge = createElement('span', `unit-feedback-badge duel-feedback-${item.kind}`, item.text);
+      continueAnimation(badge, item);
+      feedbackLayer.append(badge);
+    }
+    for (const item of fighterEffects) {
+      const element = createEffectElement(item);
+      continueAnimation(element, item);
+      feedbackLayer.append(element);
     }
     card.append(feedbackLayer);
   }

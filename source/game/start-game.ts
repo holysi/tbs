@@ -1,3 +1,4 @@
+import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentLoadResult, ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
@@ -20,6 +21,7 @@ export type GameServices = {
   createSeed: () => number;
   contentAddress: string;
   onSceneChange?: (scene: MusicScene) => void;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
 };
 
 const activeCleanups = new WeakMap<HTMLElement, () => void>();
@@ -99,6 +101,7 @@ export async function startGame(
       problems,
       scheduler,
       onSceneChange: changeScene,
+      onSounds: services.onSounds,
       onReturnToTitle() {
         showTitleFlow();
       },
@@ -122,6 +125,7 @@ export async function startGame(
       createSeed: services.createSeed,
       baseProblems: problems,
       scheduler,
+      onSounds: services.onSounds,
       onReturnToTitle() {
         showTitleFlow();
       },
