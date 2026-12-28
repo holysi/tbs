@@ -81,6 +81,7 @@ export type StrategySettings = {
   garrisonMaximumTroops: number;
   maximumSiegeTeams: number;
   siegesPerTurn: number;
+  provincesPerExtraSiege: number;
   emergencyReplenishPriceMultiplier: number;
   constructionGold: number;
   constructionBasePower: number;
@@ -492,6 +493,7 @@ export type StrategyEngine = {
   createCampaign(content: GameContent, seed: number): StrategyStep;
   checkCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyCheck;
   applyCommand(state: StrategyState, command: StrategyCommand, content: GameContent): StrategyStep;
+  calculateSiegeLimit(state: StrategyState, content: GameContent): number;
   listAttackableProvinceIds(state: StrategyState, content: GameContent): string[];
   listAvailableOfficerIds(state: StrategyState, factionId: string): string[];
   listAttackerIds(state: StrategyState, provinceId: string, content: GameContent): string[];

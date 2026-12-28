@@ -383,7 +383,7 @@ test('舊存檔補上新加入的武將，但不補回已滅亡勢力的武將',
   }
 });
 
-test('五國地圖的存檔升級到十五國，已征服勢力的新領國歸征服者', () => {
+test('五國地圖的存檔升級到二十五國，已征服勢力的新領國歸征服者', () => {
   const oldProvinces = ['owari', 'mino', 'mikawa', 'omi', 'suruga'];
   const oldFactions = ['oda', 'imagawa', 'azai'];
   function upgrade(change: (state: StrategyState) => void) {
@@ -391,7 +391,10 @@ test('五國地圖的存檔升級到十五國，已征服勢力的新領國歸�
     const previous = structuredClone(state);
     previous.provinces = previous.provinces.filter(entry => oldProvinces.includes(entry.provinceId));
     previous.factions = previous.factions.filter(entry => oldFactions.includes(entry.factionId));
-    previous.officers = previous.officers.filter(entry => !['takeda', 'miyoshi'].includes(entry.factionId));
+    previous.officers = previous.officers.filter(entry => !['takeda', 'miyoshi', 'uesugi'].includes(entry.factionId));
+    for (const entry of previous.officers.filter(officer => officer.factionId === 'mori')) {
+      Object.assign(entry, { status: 'absent', factionId: '', originalFactionId: '', locationProvinceId: '' });
+    }
     change(previous);
     assert.ok(store.save(slot, previous, '', content!).isSaved);
     const result = store.load(slot, content!);
@@ -403,11 +406,13 @@ test('五國地圖的存檔升級到十五國，已征服勢力的新領國歸�
   }
 
   const upgraded = upgrade(() => {});
-  assert.equal(upgraded.provinces.length, 15);
+  assert.equal(upgraded.provinces.length, 25);
   assert.equal(owner(upgraded, 'kai'), 'takeda');
   assert.equal(owner(upgraded, 'totomi'), 'imagawa');
-  assert.equal(upgraded.factions.length, 5);
+  assert.equal(upgraded.factions.length, 7);
   assert.equal(upgraded.officers.filter(entry => entry.factionId === 'takeda').length, 20);
+  assert.equal(upgraded.officers.filter(entry => entry.factionId === 'uesugi').length, 10);
+  assert.equal(upgraded.officers.filter(entry => entry.factionId === 'mori' && entry.locationProvinceId).length, 10);
   assert.ok(!engine.applyCommand(upgraded, { kind: 'end-turn' }, content!).state.outcome);
 
   const conquered = upgrade(previous => {

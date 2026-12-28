@@ -282,5 +282,195 @@
         "amount": 300
       }
     ]
+  },
+  {
+    "provinceId": "echigo",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 400
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "etchu",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "noto",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "kaga",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 400
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "tamba",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "provinceId": "harima",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 400
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "ise",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 500
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "bitchu",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "aki",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 500
+      },
+      {
+        "kind": "item",
+        "itemId": "war-fan",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "izumo",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 500
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      }
+    ]
   }
 ]

@@ -1,9 +1,9 @@
 {
   "id": "rise-of-owari",
   "name": "尾張崛起",
-  "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，三好掌握京畿，武田的騎兵盤據群山。織田家只有一國之地。七十二個月之內，助信長平定十五國。",
+  "introduction": "群雄割據的戰國之世，你以軍師的身分來到尾張，輔佐年輕的織田信長。東有今川，北有淺井，三好掌握京畿，武田的騎兵盤據群山，上杉雄踞北陸，毛利稱霸西國。織田家只有一國之地。期限之內，助信長平定二十五國。",
   "playerFactionId": "oda",
-  "mapImage": "maps/fifteen-provinces.png",
+  "mapImage": "maps/twenty-five-provinces.png",
   "battleBackground": "battle-backgrounds/plains.png",
   "provinces": [
     {
@@ -12,11 +12,12 @@
       "description": "織田家的根據地，平原廣闊，商業興盛。",
       "neighborIds": [
         "mino",
-        "mikawa"
+        "mikawa",
+        "ise"
       ],
       "mapPosition": {
-        "horizontal": 42,
-        "vertical": 75
+        "horizontal": 60,
+        "vertical": 63
       }
     },
     {
@@ -32,8 +33,8 @@
         "south-shinano"
       ],
       "mapPosition": {
-        "horizontal": 41,
-        "vertical": 55
+        "horizontal": 55,
+        "vertical": 48
       }
     },
     {
@@ -47,8 +48,8 @@
         "south-shinano"
       ],
       "mapPosition": {
-        "horizontal": 58,
-        "vertical": 80
+        "horizontal": 72,
+        "vertical": 68
       }
     },
     {
@@ -58,11 +59,12 @@
       "neighborIds": [
         "mino",
         "echizen",
-        "yamashiro"
+        "yamashiro",
+        "ise"
       ],
       "mapPosition": {
-        "horizontal": 26,
-        "vertical": 62
+        "horizontal": 43,
+        "vertical": 52
       }
     },
     {
@@ -74,8 +76,8 @@
         "kai"
       ],
       "mapPosition": {
-        "horizontal": 85,
-        "vertical": 77
+        "horizontal": 93,
+        "vertical": 72
       }
     },
     {
@@ -85,11 +87,12 @@
       "neighborIds": [
         "omi",
         "mino",
-        "hida"
+        "hida",
+        "kaga"
       ],
       "mapPosition": {
-        "horizontal": 27,
-        "vertical": 38
+        "horizontal": 41,
+        "vertical": 36
       }
     },
     {
@@ -99,11 +102,12 @@
       "neighborIds": [
         "omi",
         "settsu",
-        "yamato"
+        "yamato",
+        "tamba"
       ],
       "mapPosition": {
-        "horizontal": 13,
-        "vertical": 68
+        "horizontal": 38,
+        "vertical": 66
       }
     },
     {
@@ -112,11 +116,12 @@
       "description": "港口與商人之國，三好家的根據地。",
       "neighborIds": [
         "yamashiro",
-        "yamato"
+        "yamato",
+        "harima"
       ],
       "mapPosition": {
-        "horizontal": 7,
-        "vertical": 85
+        "horizontal": 29,
+        "vertical": 86
       }
     },
     {
@@ -125,11 +130,12 @@
       "description": "古老的寺社之國，僧兵勢力盤根錯節。",
       "neighborIds": [
         "yamashiro",
-        "settsu"
+        "settsu",
+        "ise"
       ],
       "mapPosition": {
-        "horizontal": 22,
-        "vertical": 87
+        "horizontal": 43,
+        "vertical": 83
       }
     },
     {
@@ -141,8 +147,8 @@
         "suruga"
       ],
       "mapPosition": {
-        "horizontal": 72,
-        "vertical": 85
+        "horizontal": 81,
+        "vertical": 83
       }
     },
     {
@@ -155,8 +161,8 @@
         "kozuke"
       ],
       "mapPosition": {
-        "horizontal": 80,
-        "vertical": 57
+        "horizontal": 87,
+        "vertical": 53
       }
     },
     {
@@ -170,8 +176,8 @@
         "north-shinano"
       ],
       "mapPosition": {
-        "horizontal": 62,
-        "vertical": 60
+        "horizontal": 71,
+        "vertical": 50
       }
     },
     {
@@ -181,11 +187,12 @@
       "neighborIds": [
         "south-shinano",
         "kozuke",
-        "hida"
+        "hida",
+        "echigo"
       ],
       "mapPosition": {
-        "horizontal": 64,
-        "vertical": 38
+        "horizontal": 72,
+        "vertical": 34
       }
     },
     {
@@ -194,11 +201,12 @@
       "description": "關東平原的入口，良馬的產地。",
       "neighborIds": [
         "kai",
-        "north-shinano"
+        "north-shinano",
+        "echigo"
       ],
       "mapPosition": {
-        "horizontal": 80,
-        "vertical": 30
+        "horizontal": 90,
+        "vertical": 33
       }
     },
     {
@@ -208,11 +216,151 @@
       "neighborIds": [
         "mino",
         "echizen",
-        "north-shinano"
+        "north-shinano",
+        "etchu"
       ],
       "mapPosition": {
-        "horizontal": 45,
-        "vertical": 32
+        "horizontal": 57,
+        "vertical": 31
+      }
+    },
+    {
+      "id": "echigo",
+      "name": "越後",
+      "description": "雪深糧足的北國，上杉家的根據地。",
+      "neighborIds": [
+        "etchu",
+        "north-shinano",
+        "kozuke"
+      ],
+      "mapPosition": {
+        "horizontal": 82,
+        "vertical": 13
+      }
+    },
+    {
+      "id": "etchu",
+      "name": "越中",
+      "description": "立山腳下的平原，北陸各國往來必經之地。",
+      "neighborIds": [
+        "echigo",
+        "noto",
+        "kaga",
+        "hida"
+      ],
+      "mapPosition": {
+        "horizontal": 65,
+        "vertical": 15
+      }
+    },
+    {
+      "id": "noto",
+      "name": "能登",
+      "description": "伸入北海的半島，七尾城難攻不落。",
+      "neighborIds": [
+        "etchu",
+        "kaga"
+      ],
+      "mapPosition": {
+        "horizontal": 51,
+        "vertical": 8
+      }
+    },
+    {
+      "id": "kaga",
+      "name": "加賀",
+      "description": "一向宗門徒自治的國家，僧侶與農民一同持槍。",
+      "neighborIds": [
+        "etchu",
+        "noto",
+        "echizen"
+      ],
+      "mapPosition": {
+        "horizontal": 46,
+        "vertical": 22
+      }
+    },
+    {
+      "id": "tamba",
+      "name": "丹波",
+      "description": "京都背後的山國，豪族各據山頭。",
+      "neighborIds": [
+        "yamashiro",
+        "harima",
+        "izumo"
+      ],
+      "mapPosition": {
+        "horizontal": 27,
+        "vertical": 50
+      }
+    },
+    {
+      "id": "harima",
+      "name": "播磨",
+      "description": "扼守山陽道的平原，東西勢力爭奪之地。",
+      "neighborIds": [
+        "tamba",
+        "settsu",
+        "bitchu"
+      ],
+      "mapPosition": {
+        "horizontal": 25,
+        "vertical": 68
+      }
+    },
+    {
+      "id": "ise",
+      "name": "伊勢",
+      "description": "神宮所在的聖地，海陸商路匯集。",
+      "neighborIds": [
+        "owari",
+        "omi",
+        "yamato"
+      ],
+      "mapPosition": {
+        "horizontal": 55,
+        "vertical": 78
+      }
+    },
+    {
+      "id": "bitchu",
+      "name": "備中",
+      "description": "河川環繞的低地，城池隱身水田之中。",
+      "neighborIds": [
+        "harima",
+        "aki",
+        "izumo"
+      ],
+      "mapPosition": {
+        "horizontal": 12,
+        "vertical": 63
+      }
+    },
+    {
+      "id": "aki",
+      "name": "安藝",
+      "description": "瀨戶內海水軍的家鄉，毛利家的根據地。",
+      "neighborIds": [
+        "bitchu",
+        "izumo"
+      ],
+      "mapPosition": {
+        "horizontal": 6,
+        "vertical": 79
+      }
+    },
+    {
+      "id": "izumo",
+      "name": "出雲",
+      "description": "諸神聚集之國，山中盛產銀與鐵。",
+      "neighborIds": [
+        "tamba",
+        "bitchu",
+        "aki"
+      ],
+      "mapPosition": {
+        "horizontal": 8,
+        "vertical": 46
       }
     }
   ],
@@ -255,7 +403,8 @@
       "provinceIds": [
         "omi",
         "mino",
-        "echizen"
+        "echizen",
+        "ise"
       ],
       "characterIds": [
         "azai-nagamasa",
@@ -273,7 +422,9 @@
       "provinceIds": [
         "settsu",
         "yamashiro",
-        "yamato"
+        "yamato",
+        "tamba",
+        "harima"
       ],
       "characterIds": [
         "miyoshi-nagayoshi",
@@ -319,6 +470,51 @@
       ],
       "power": 100,
       "gold": 1000
+    },
+    {
+      "factionId": "uesugi",
+      "provinceIds": [
+        "echigo",
+        "etchu",
+        "noto",
+        "kaga"
+      ],
+      "characterIds": [
+        "uesugi-kenshin",
+        "naoe-kagetsuna",
+        "kakizaki-kageie",
+        "usami-sadamitsu",
+        "amakasu-kagemochi",
+        "saito-tomonobu",
+        "honjo-shigenaga",
+        "irobe-katsunaga",
+        "uesugi-kagekatsu",
+        "naoe-kanetsugu"
+      ],
+      "power": 55,
+      "gold": 500
+    },
+    {
+      "factionId": "mori",
+      "provinceIds": [
+        "aki",
+        "bitchu",
+        "izumo"
+      ],
+      "characterIds": [
+        "mori-motonari",
+        "mori-takamoto",
+        "kikkawa-motoharu",
+        "kobayakawa-takakage",
+        "shishido-takaie",
+        "kuchiba-michiyoshi",
+        "fukubara-sadatoshi",
+        "kumagai-nobunao",
+        "murakami-takeyoshi",
+        "shimizu-muneharu"
+      ],
+      "power": 45,
+      "gold": 500
     }
   ],
   "anonymousOfficers": [],
@@ -365,6 +561,32 @@
           "ii-naotora",
           "imagawa-ujizane",
           "yamada-nagamasa"
+        ]
+      },
+      {
+        "provinceId": "tamba",
+        "characterIds": [
+          "hatano-hideharu",
+          "akai-naomasa"
+        ]
+      },
+      {
+        "provinceId": "harima",
+        "characterIds": [
+          "bessho-nagaharu",
+          "kuroda-kanbei"
+        ]
+      },
+      {
+        "provinceId": "ise",
+        "characterIds": [
+          "kitabatake-tomonori"
+        ]
+      },
+      {
+        "provinceId": "kaga",
+        "characterIds": [
+          "shimotsuma-rairen"
         ]
       }
     ],
