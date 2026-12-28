@@ -527,7 +527,7 @@
   },
   {
     "id": "hideyoshi-acquaintance",
-    "name": "木下秀吉：相識",
+    "name": "木下秀吉 相識：暖過的草鞋",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -544,12 +544,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下雪的早晨，你推開門，看見秀吉蹲在玄關，懷裡鼓鼓的。"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "軍師大人，早！草鞋給您暖好了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……你從什麼時候開始蹲在這裡的？"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "天還沒亮吧。不冷不冷，我從小就這樣過來的。"
+          },
+          {
             "characterId": "kinoshita-hideyoshi",
             "speakerName": "木下秀吉",
             "text": "軍師大人，您不嫌我出身低，這份情我記著。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "你接過還帶著體溫的草鞋。",
+        "choices": [
+          {
+            "id": "come-in",
+            "text": "「進來烤火，早飯一起吃。」",
+            "lines": [
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "咦？我、我可以坐進去嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天早上，他連喝了四碗味噌湯。"
+              }
+            ]
+          },
+          {
+            "id": "next-time",
+            "text": "「下次換我替你暖。」",
+            "lines": [
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "那可不行！我的腳太臭，會燻到您的！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他笑得太大聲，把隔壁的利家吵醒了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hideyoshi-sandals"
       },
       {
         "kind": "raise-ability",
@@ -561,7 +623,7 @@
   },
   {
     "id": "hideyoshi-trust",
-    "name": "木下秀吉：信賴",
+    "name": "木下秀吉 信賴：一夜之牆",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -571,6 +633,10 @@
         "kind": "familiarity-at-least",
         "characterId": "kinoshita-hideyoshi",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hideyoshi-acquaintance"
       }
     ],
     "results": [
@@ -578,12 +644,79 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "暴雨沖垮了城牆。奉行說要修二十天，秀吉說三天。"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "把工人分成十組，每組修一段。最快的那組，酒錢加倍！"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "錢從哪裡來？"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "從我的俸祿扣。反正我一個人也吃不完。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "第三天夜裡，你提著燈籠過去，看見他和工人一起扛石頭，滿臉是泥。"
+          },
+          {
             "characterId": "kinoshita-hideyoshi",
             "speakerName": "木下秀吉",
             "text": "主公要我跑十里，我會跑二十里。軍師要我跑，我跑三十里！"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "最後一塊石頭還在地上。",
+        "choices": [
+          {
+            "id": "carry",
+            "text": "捲起袖子，和他一起扛。",
+            "lines": [
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "軍師大人！您的手是拿扇子的啊！"
+              },
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "……嘿嘿。這塊石頭，我要跟別人炫耀一輩子。"
+              }
+            ]
+          },
+          {
+            "id": "sake",
+            "text": "「酒錢算我的，你把俸祿留著。」",
+            "lines": [
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "您這樣，大家會搶著來修牆的。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "果然，隔天城裡來了三十個想修牆的人。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hideyoshi-wall"
       },
       {
         "kind": "raise-ability",
@@ -595,7 +728,7 @@
   },
   {
     "id": "hideyoshi-bond",
-    "name": "木下秀吉：羈絆",
+    "name": "木下秀吉 羈絆：最好的房間",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -605,6 +738,10 @@
         "kind": "familiarity-at-least",
         "characterId": "kinoshita-hideyoshi",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hideyoshi-trust"
       }
     ],
     "results": [
@@ -612,12 +749,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "傍晚的山丘上，秀吉用樹枝在地上畫了一座城。"
+          },
+          {
             "characterId": "kinoshita-hideyoshi",
             "speakerName": "木下秀吉",
-            "text": "要是哪天我也有了自己的城，一定替您留一間最好的房。"
+            "text": "這裡是天守，這裡是馬廄。這裡種柿子樹，我娘喜歡柿子。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "這間特別大的房間是？"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "要是哪天我也有了自己的城，一定替您留一間最好的房。就是這間。"
+          },
+          {
+            "characterId": "kinoshita-hideyoshi",
+            "speakerName": "木下秀吉",
+            "text": "小時候我們一家擠在一個角落裡睡。我那時就想，以後要有一個地方，誰來了都不必擠。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "風吹過來，地上的線有些模糊了。",
+        "choices": [
+          {
+            "id": "window",
+            "text": "「窗戶要朝著尾張。」",
+            "lines": [
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "朝尾張！對，這樣主公喊一聲，我就聽得見。"
+              }
+            ]
+          },
+          {
+            "id": "guest",
+            "text": "「多留幾間，給沒有家的人。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "秀吉沒有說話，低頭又畫了好多個小方格。"
+              },
+              {
+                "characterId": "kinoshita-hideyoshi",
+                "speakerName": "木下秀吉",
+                "text": "……軍師大人，我會蓋得很大很大的。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hideyoshi-castle"
       },
       {
         "kind": "raise-troop-limit",
@@ -628,7 +822,7 @@
   },
   {
     "id": "toshiie-acquaintance",
-    "name": "前田利家：相識",
+    "name": "前田利家 相識：打架的理由",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -645,12 +839,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "利家和人在市集打了一架，被罰在河邊反省。你帶著傷藥去看他。"
+          },
+          {
             "characterId": "maeda-toshiie",
             "speakerName": "前田利家",
-            "text": "你替我算的那一路奇襲，痛快！下次也叫上我。"
+            "text": "對方說我的衣服像戲子。衣服我忍了，他又說主公是傻瓜。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "然後呢？"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "然後他就飛出去了。"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "對了，你替我算的那一路奇襲，痛快！下次也叫上我。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "你把傷藥遞過去。",
+        "choices": [
+          {
+            "id": "scold",
+            "text": "「下次先數到十，再動手。」",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "數到十？……好吧。數快一點行不行？"
+              }
+            ]
+          },
+          {
+            "id": "praise",
+            "text": "「衣服很好看。」",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "哈！我就知道你識貨！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他當場要把毛皮披肩送你。大熱天裡，你費了很大的力氣才推掉。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "toshiie-river"
       },
       {
         "kind": "raise-ability",
@@ -662,7 +913,7 @@
   },
   {
     "id": "toshiie-trust",
-    "name": "前田利家：信賴",
+    "name": "前田利家 信賴：算盤與槍",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -672,6 +923,10 @@
         "kind": "familiarity-at-least",
         "characterId": "maeda-toshiie",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "toshiie-acquaintance"
       }
     ],
     "results": [
@@ -679,12 +934,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "深夜，利家的房間還亮著燈。他瞪著算盤，像瞪著敵人。"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "軍糧、箭矢、草鞋……打仗原來要買這麼多東西。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "這些帳，交給奉行就好。"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "上次我衝得太前面，後面的人兩天沒飯吃。沒有人怪我。所以我才得自己學。"
+          },
+          {
             "characterId": "maeda-toshiie",
             "speakerName": "前田利家",
             "text": "以前我只管往前衝。現在衝之前，會先看你的旗。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把算盤推到你面前。",
+        "choices": [
+          {
+            "id": "teach",
+            "text": "在他旁邊坐下，從頭教起。",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "慢一點，再一次。你別笑，我的手比筷子還粗。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "天亮時，他終於算對了第一筆帳，高興得把整條街都叫醒了。"
+              }
+            ]
+          },
+          {
+            "id": "own-way",
+            "text": "「用你的方法算：一碗飯，一個人。」",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "一碗飯，一個人……三百碗、一天三次……我懂了！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他把算珠當成士兵，算得比誰都認真。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "toshiie-abacus"
       },
       {
         "kind": "raise-ability",
@@ -696,7 +1013,7 @@
   },
   {
     "id": "toshiie-bond",
-    "name": "前田利家：羈絆",
+    "name": "前田利家 羈絆：背後",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -706,6 +1023,10 @@
         "kind": "familiarity-at-least",
         "characterId": "maeda-toshiie",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "toshiie-trust"
       }
     ],
     "results": [
@@ -713,12 +1034,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "戰鬥結束了。夕陽下，利家一直走在你後面三步的地方。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你平常不是都走最前面嗎？"
+          },
+          {
+            "characterId": "maeda-toshiie",
+            "speakerName": "前田利家",
+            "text": "今天有支箭從後面飛過來，你沒發現吧。我發現了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你這才看見，他的披肩上破了一個洞。"
+          },
+          {
             "characterId": "maeda-toshiie",
             "speakerName": "前田利家",
             "text": "我的槍是主公的，不過你的背後，我也順便顧了。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他說得像在談今天的晚飯。",
+        "choices": [
+          {
+            "id": "side",
+            "text": "「那就走我旁邊，我也想看著你。」",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "……你這傢伙，突然說這種話。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他別過臉，耳朵和披肩一樣紅。"
+              }
+            ]
+          },
+          {
+            "id": "mend",
+            "text": "「披肩給我，我來補。」",
+            "lines": [
+              {
+                "characterId": "maeda-toshiie",
+                "speakerName": "前田利家",
+                "text": "你會縫？哈哈，縫歪了我也照穿！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "縫得真的很歪。他穿著它打完了往後的每一場仗。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "toshiie-sunset"
       },
       {
         "kind": "raise-troop-limit",
@@ -729,7 +1112,7 @@
   },
   {
     "id": "mitsuhide-acquaintance",
-    "name": "明智光秀：相識",
+    "name": "明智光秀 相識：一局棋",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -746,12 +1129,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "庭院裡的桔梗開了。光秀在廊下擺好棋盤，等你坐下。"
+          },
+          {
             "characterId": "akechi-mitsuhide",
             "speakerName": "明智光秀",
-            "text": "與您對弈，在下總能多看見一步。"
+            "text": "在下聽說，看一個人下棋，就知道他怎麼打仗。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "那你看出什麼了？"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "您明明能吃掉這個角，卻先去救中間那顆孤子。"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "與您對弈，在下總能多看見一步。只是……那顆孤子，救了也贏不了多少。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "光秀等著你的回答。",
+        "choices": [
+          {
+            "id": "not-count",
+            "text": "「棋子不是用來算帳的。」",
+            "lines": [
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "……這句話，在下要想很久。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那盤棋沒有下完。他說想留著，下次再繼續。"
+              }
+            ]
+          },
+          {
+            "id": "trap",
+            "text": "「其實那是陷阱。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "光秀低頭看了很久，忽然笑出聲來。"
+              },
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "在下輸了。原來您連心軟都能拿來用。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "mitsuhide-go"
       },
       {
         "kind": "raise-ability",
@@ -763,7 +1208,7 @@
   },
   {
     "id": "mitsuhide-trust",
-    "name": "明智光秀：信賴",
+    "name": "明智光秀 信賴：藏起一半的話",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -773,6 +1218,10 @@
         "kind": "familiarity-at-least",
         "characterId": "akechi-mitsuhide",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "mitsuhide-acquaintance"
       }
     ],
     "results": [
@@ -780,12 +1229,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "夜裡，光秀請你去他的房間。桌上放著一封沒有拆的信。"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "舊主家的人寫來的。他們要在下回去，說在這裡，在下終究是外人。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你為什麼不拆？"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "因為在下已經猜到內容，也怕自己猜對了。"
+          },
+          {
             "characterId": "akechi-mitsuhide",
             "speakerName": "明智光秀",
             "text": "在下習慣把話藏一半。對您，似乎不必。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "信就放在你們中間。",
+        "choices": [
+          {
+            "id": "burn",
+            "text": "「不想看就燒了吧。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "光秀把信放進火盆，看著它捲起、變黑。"
+              },
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "意外地輕呢。在下還以為，它會更重一些。"
+              }
+            ]
+          },
+          {
+            "id": "read",
+            "text": "「拆開吧，我在這裡。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他讀完信，沉默了一會兒，然後把信放進火盆。"
+              },
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "他們寫的和在下猜的一樣。可是在下的回答，和以前不一樣了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "mitsuhide-letter"
       },
       {
         "kind": "raise-ability",
@@ -797,7 +1308,7 @@
   },
   {
     "id": "mitsuhide-bond",
-    "name": "明智光秀：羈絆",
+    "name": "明智光秀 羈絆：桔梗的約定",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -807,6 +1318,10 @@
         "kind": "familiarity-at-least",
         "characterId": "akechi-mitsuhide",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "mitsuhide-trust"
       }
     ],
     "results": [
@@ -814,12 +1329,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "滿月的晚上，光秀站在盛開的桔梗前。"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "在下昨夜做了一個夢。夢裡到處是火，在下手裡拿著旗，卻不記得要往哪裡去。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "只是夢而已。"
+          },
+          {
+            "characterId": "akechi-mitsuhide",
+            "speakerName": "明智光秀",
+            "text": "是。可是醒來以後，在下很想見您。"
+          },
+          {
             "characterId": "akechi-mitsuhide",
             "speakerName": "明智光秀",
             "text": "無論將來旁人如何議論，在下此刻的忠誠是真的。請您記得。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他摘下一朵桔梗，遞到你面前。",
+        "choices": [
+          {
+            "id": "remember",
+            "text": "「我會記得。要是你忘了，我就提醒你。」",
+            "lines": [
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "那麼，在下就放心地忘記那個夢了。"
+              }
+            ]
+          },
+          {
+            "id": "call-me",
+            "text": "「下次再作那個夢，就來敲我的門。」",
+            "lines": [
+              {
+                "characterId": "akechi-mitsuhide",
+                "speakerName": "明智光秀",
+                "text": "半夜也可以嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "光秀第一次笑得不像一個軍人。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "mitsuhide-bellflower"
       },
       {
         "kind": "raise-troop-limit",
@@ -830,7 +1402,7 @@
   },
   {
     "id": "motoyasu-acquaintance",
-    "name": "松平元康：相識",
+    "name": "松平元康 相識：熱飯",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -847,12 +1419,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "元康剛來的那天，你讓人送了飯去。過了半個時辰，飯還是滿的。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "不合胃口嗎？"
+          },
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "不。我在想，這碗飯要用什麼來還。"
+          },
+          {
             "characterId": "matsudaira-motoyasu",
             "speakerName": "松平元康",
             "text": "俘虜也能得到熱飯。織田家的軍師，果然奇怪。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "飯的熱氣快要散了。",
+        "choices": [
+          {
+            "id": "no-debt",
+            "text": "「飯就是飯，不用還。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "元康低頭吃了一口，然後再也沒有停下來。"
+              },
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "……很好吃。這句話是真的。"
+              }
+            ]
+          },
+          {
+            "id": "repay",
+            "text": "「那就吃飽，明天幫我搬書。」",
+            "lines": [
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "搬書。好，這個我還得起。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "第二天，他把整個書庫都整理好了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motoyasu-rice"
       },
       {
         "kind": "raise-ability",
@@ -864,7 +1493,7 @@
   },
   {
     "id": "motoyasu-trust",
-    "name": "松平元康：信賴",
+    "name": "松平元康 信賴：人質的童年",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -874,6 +1503,10 @@
         "kind": "familiarity-at-least",
         "characterId": "matsudaira-motoyasu",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "motoyasu-acquaintance"
       }
     ],
     "results": [
@@ -881,12 +1514,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "元康養了一隻受傷的鷹。今天，牠的翅膀好了。"
+          },
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "我小時候也想養鷹。可是住在別人家裡，不能養會飛走的東西。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "為什麼？"
+          },
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "大人說，看著牠飛走，我會想家。"
+          },
+          {
             "characterId": "matsudaira-motoyasu",
             "speakerName": "松平元康",
             "text": "我從小在別人家裡當人質，學會了等。在這裡，好像不用再等了。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "鷹在他的手臂上張開翅膀。",
+        "choices": [
+          {
+            "id": "let-go",
+            "text": "「放牠走吧，牠知道回來的路。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "元康舉起手臂。鷹盤旋了三圈，才飛向山的另一邊。"
+              },
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "……您說對了。傍晚牠真的回來了。"
+              }
+            ]
+          },
+          {
+            "id": "go-home",
+            "text": "「你也回一趟三河吧，我去跟主公說。」",
+            "lines": [
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "您不怕我一去不回？"
+              },
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "……我會回來的。有人相信我會回來，這是第一次。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motoyasu-falcon"
       },
       {
         "kind": "raise-ability",
@@ -898,7 +1593,7 @@
   },
   {
     "id": "motoyasu-bond",
-    "name": "松平元康：羈絆",
+    "name": "松平元康 羈絆：新米",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -908,6 +1603,10 @@
         "kind": "familiarity-at-least",
         "characterId": "matsudaira-motoyasu",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "motoyasu-trust"
       }
     ],
     "results": [
@@ -915,12 +1614,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "元康在城外借了一小塊田。秋天，稻子熟了。"
+          },
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "別人都笑我，說武士不該種田。"
+          },
+          {
+            "characterId": "matsudaira-motoyasu",
+            "speakerName": "松平元康",
+            "text": "可是打仗打了這麼多年，我從來沒有看過一樣東西從頭長到尾。"
+          },
+          {
             "characterId": "matsudaira-motoyasu",
             "speakerName": "松平元康",
             "text": "等天下太平，我想種一片田。到時候請您來吃新米。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把第一把稻穗交給你。",
+        "choices": [
+          {
+            "id": "help",
+            "text": "「不用等，明年我和你一起種。」",
+            "lines": [
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "您會插秧嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "第二年春天，你在泥裡摔了三次。元康笑到直不起腰。"
+              }
+            ]
+          },
+          {
+            "id": "wait",
+            "text": "「我等。不管要等多久。」",
+            "lines": [
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "等待這件事，我很擅長。"
+              },
+              {
+                "characterId": "matsudaira-motoyasu",
+                "speakerName": "松平元康",
+                "text": "不過兩個人一起等，好像會快一點。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motoyasu-harvest"
       },
       {
         "kind": "raise-troop-limit",
@@ -931,7 +1687,7 @@
   },
   {
     "id": "sessai-acquaintance",
-    "name": "太原雪齋：相識",
+    "name": "太原雪齋 相識：掃地的和尚",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -948,12 +1704,69 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "清晨的寺院，雪齋在掃落葉。他掃過的地方，馬上又落滿了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "大師，這樣掃得完嗎？"
+          },
+          {
             "characterId": "taigen-sessai",
             "speakerName": "太原雪齋",
-            "text": "老衲輸給了年輕人，倒也不覺得可惜。"
+            "text": "掃不完。所以明天還有事做。"
+          },
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "老衲輸給了年輕人，倒也不覺得可惜。落葉不掉，新芽長不出來。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把另一支掃帚遞給你。",
+        "choices": [
+          {
+            "id": "sweep",
+            "text": "接過掃帚，默默一起掃。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "兩個人掃了一個時辰。地上還是滿滿的落葉。"
+              },
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "嗯。今天的院子，比昨天熱鬧。"
+              }
+            ]
+          },
+          {
+            "id": "shake",
+            "text": "「把樹搖一搖，一次掃完不就好了？」",
+            "lines": [
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "哈哈哈！老衲修行四十年，怎麼沒想到。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天，兩個人真的去搖了樹。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "sessai-leaves"
       },
       {
         "kind": "raise-ability",
@@ -965,7 +1778,7 @@
   },
   {
     "id": "sessai-trust",
-    "name": "太原雪齋：信賴",
+    "name": "太原雪齋 信賴：空的棋盤",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -975,6 +1788,10 @@
         "kind": "familiarity-at-least",
         "characterId": "taigen-sessai",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "sessai-acquaintance"
       }
     ],
     "results": [
@@ -982,12 +1799,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "雪齋請你喝茶，順便考你兵法。桌上放著一張空的棋盤。"
+          },
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "三萬大軍壓境，你只有三千人。第一步下在哪裡？"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……我想先問，他們為什麼要來。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "雪齋倒茶的手停了一下。"
+          },
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "老衲教過很多人。每個人都搶著告訴我怎麼贏，只有你先問為什麼打。"
+          },
+          {
             "characterId": "taigen-sessai",
             "speakerName": "太原雪齋",
             "text": "您用兵不貪，這一點比兵法更難學。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "茶倒好了，熱氣慢慢升起。",
+        "choices": [
+          {
+            "id": "no-battle",
+            "text": "「最好的一步，是不用下的那一步。」",
+            "lines": [
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "那麼這盤棋，老衲已經看完了。喝茶吧。"
+              }
+            ]
+          },
+          {
+            "id": "mistakes",
+            "text": "「大師也有下錯的時候嗎？」",
+            "lines": [
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "有。老衲把一個孩子教得太會忍耐，忘了教他怎麼笑。"
+              },
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "聽說他最近在你們這裡，種起田來了。真好。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "sessai-tea"
       },
       {
         "kind": "raise-ability",
@@ -999,7 +1878,7 @@
   },
   {
     "id": "sessai-bond",
-    "name": "太原雪齋：羈絆",
+    "name": "太原雪齋 羈絆：最後一課",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1009,6 +1888,10 @@
         "kind": "familiarity-at-least",
         "characterId": "taigen-sessai",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "sessai-trust"
       }
     ],
     "results": [
@@ -1016,12 +1899,59 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下山的石階很長。雪齋提著燈籠，讓你走在前面。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "大師，您走前面吧，您認得路。"
+          },
+          {
+            "characterId": "taigen-sessai",
+            "speakerName": "太原雪齋",
+            "text": "老衲老了，看近的東西看不清楚，只看得見遠的。燈籠放在後面，才照得到你的腳下。"
+          },
+          {
             "characterId": "taigen-sessai",
             "speakerName": "太原雪齋",
             "text": "老衲能教的都教了。往後，換老衲來聽您說。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "山腳下，城裡的燈一盞一盞亮了。",
+        "choices": [
+          {
+            "id": "question",
+            "text": "「那我說，請大師聽聽哪裡錯了。」",
+            "lines": [
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "好。先說好，老衲耳朵不好，錯的地方大概聽不見。"
+              }
+            ]
+          },
+          {
+            "id": "carry-lantern",
+            "text": "接過燈籠，走到他身邊。",
+            "lines": [
+              {
+                "characterId": "taigen-sessai",
+                "speakerName": "太原雪齋",
+                "text": "……嗯。這樣也好。兩個人，剛好照亮一條路。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "sessai-lantern"
       },
       {
         "kind": "raise-troop-limit",
@@ -1032,7 +1962,7 @@
   },
   {
     "id": "nagamasa-acquaintance",
-    "name": "淺井長政：相識",
+    "name": "淺井長政 相識：近江的湖",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1049,12 +1979,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "清晨的湖邊，漁船一艘一艘回來了。"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "開戰的時候，我以為這裡會燒成平地。"
+          },
+          {
             "characterId": "azai-nagamasa",
             "speakerName": "淺井長政",
             "text": "您守住了約定，沒有為難近江的百姓。謝謝。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "打仗的是我們，不是漁夫。"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "這句話，很多人都會說。做到的人，我只見過一個。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "一個老漁夫認出長政，送來一條大魚。",
+        "choices": [
+          {
+            "id": "cook",
+            "text": "「在這裡烤來吃吧。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "長政生火的動作很熟練。他說，小時候常常偷跑出來釣魚。"
+              },
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "別告訴我的家臣，他們到現在還以為我在念書。"
+              }
+            ]
+          },
+          {
+            "id": "share",
+            "text": "「分給大家吧。」",
+            "lines": [
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "好。……您知道嗎，我父親也會這麼說。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "一條魚煮成一大鍋湯，整個碼頭的人都喝到了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagamasa-lake"
       },
       {
         "kind": "raise-ability",
@@ -1066,7 +2058,7 @@
   },
   {
     "id": "nagamasa-trust",
-    "name": "淺井長政：信賴",
+    "name": "淺井長政 信賴：撕成兩半的旗",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1076,6 +2068,10 @@
         "kind": "familiarity-at-least",
         "characterId": "azai-nagamasa",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nagamasa-acquaintance"
       }
     ],
     "results": [
@@ -1083,12 +2079,84 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "長政的桌上放著兩封信。一封來自老朋友，一封來自這裡的軍令。"
+          },
+          {
             "characterId": "azai-nagamasa",
             "speakerName": "淺井長政",
-            "text": "義理有時會把人撕成兩半。您讓我不必選。"
+            "text": "兩邊都對我有恩。我想了一整夜，想找出兩邊都不辜負的辦法。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "找到了嗎？"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "沒有。每一種辦法，都會有人在裡面流血。"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "義理有時會把人撕成兩半。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "燭火快要燒完了。",
+        "choices": [
+          {
+            "id": "i-go",
+            "text": "「老朋友那邊，我陪你去說。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你們花了三天的時間。最後，那封信換成了一份不打仗的約定。"
+              },
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "您讓我不必選。……我不知道該怎麼報答您。"
+              }
+            ]
+          },
+          {
+            "id": "rest",
+            "text": "「先睡吧。這次的仗，你不用去。」",
+            "lines": [
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "可是軍令……"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "軍令我來改。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "長政深深地低下頭，很久都沒有抬起來。"
+              },
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "您讓我不必選。這份恩情，我不會忘。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagamasa-banner"
       },
       {
         "kind": "raise-ability",
@@ -1100,7 +2168,7 @@
   },
   {
     "id": "nagamasa-bond",
-    "name": "淺井長政：羈絆",
+    "name": "淺井長政 羈絆：信任",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1110,6 +2178,10 @@
         "kind": "familiarity-at-least",
         "characterId": "azai-nagamasa",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nagamasa-trust"
       }
     ],
     "results": [
@@ -1117,12 +2189,84 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你從前線趕回來，路上遇到大雪。城門前，有人撐著一把傘。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你站在這裡多久了？"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "沒有很久。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "他的肩膀上積了厚厚一層雪。"
+          },
+          {
+            "characterId": "azai-nagamasa",
+            "speakerName": "淺井長政",
+            "text": "大家都說您趕不回來了。我說，您說過今天會到。"
+          },
+          {
             "characterId": "azai-nagamasa",
             "speakerName": "淺井長政",
             "text": "我曾以為信任是一種賭注。遇見您之後，才知道它是一種選擇。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把傘移到你頭上。",
+        "choices": [
+          {
+            "id": "together",
+            "text": "把傘推回中間。「一起撐。」",
+            "lines": [
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "這樣兩個人都會淋濕一半。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "那就一人一半。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "長政笑了，腳步放得很慢。"
+              }
+            ]
+          },
+          {
+            "id": "choose",
+            "text": "「那我也選你。」",
+            "lines": [
+              {
+                "characterId": "azai-nagamasa",
+                "speakerName": "淺井長政",
+                "text": "……是。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他只回答了一個字。那天晚上，他把這個字想了很久。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagamasa-snow"
       },
       {
         "kind": "raise-troop-limit",
@@ -1133,7 +2277,7 @@
   },
   {
     "id": "magoichi-acquaintance",
-    "name": "雜賀孫市：相識",
+    "name": "雜賀孫市 相識：雇主",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1150,12 +2294,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "孫市坐在屋頂上，把報酬數了兩遍。"
+          },
+          {
             "characterId": "saika-magoichi",
             "speakerName": "雜賀孫市",
-            "text": "你付錢爽快，話又少。好雇主。"
+            "text": "一文不少。你付錢爽快，話又少。好雇主。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你數了兩遍。"
+          },
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "第一遍是數錢，第二遍是開心。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "一隻烏鴉跳過來，叼走了一枚。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "孫市看著烏鴉飛走。",
+        "choices": [
+          {
+            "id": "let-crow",
+            "text": "「牠也該領薪水。」",
+            "lines": [
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "哈！說得對，牠放哨比我認真。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "後來，每次發餉，他都會多擺一枚在屋簷上。"
+              }
+            ]
+          },
+          {
+            "id": "pay-again",
+            "text": "再補一枚給他。",
+            "lines": [
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "喂，你這樣做生意會破產的。"
+              },
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "……不過，下次開打，我會多打中一個。免費。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "magoichi-coins"
       },
       {
         "kind": "raise-ability",
@@ -1167,7 +2373,7 @@
   },
   {
     "id": "magoichi-trust",
-    "name": "雜賀孫市：信賴",
+    "name": "雜賀孫市 信賴：住得太舒服",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1177,6 +2383,10 @@
         "kind": "familiarity-at-least",
         "characterId": "saika-magoichi",
         "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "magoichi-acquaintance"
       }
     ],
     "results": [
@@ -1184,12 +2394,74 @@
         "kind": "show-dialogue",
         "lines": [
           {
+            "characterId": "",
+            "speakerName": "",
+            "text": "契約到期的那天，孫市沒有來領最後一筆錢。你在城裡最大的樹上找到了他。"
+          },
+          {
             "characterId": "saika-magoichi",
             "speakerName": "雜賀孫市",
-            "text": "本來打算拿了錢就走，結果住得太舒服了。"
+            "text": "唉，被發現了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你的船昨天就開走了。"
+          },
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "我知道，我從這裡看著它開走的。"
+          },
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "本來打算拿了錢就走，結果住得太舒服了。你們廚房的醃蘿蔔，是犯規的。"
           }
         ],
         "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把帽子蓋在臉上，裝作睡著了。",
+        "choices": [
+          {
+            "id": "new-contract",
+            "text": "「那就再簽一年。」",
+            "lines": [
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "一年太長。先簽到蘿蔔吃完吧。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天起，廚房的醃蘿蔔缸永遠是滿的。"
+              }
+            ]
+          },
+          {
+            "id": "no-contract",
+            "text": "「不用簽了，想住就住。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "帽子底下安靜了很久。"
+              },
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "……沒有契約的地方，我還沒住過呢。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "magoichi-tree"
       },
       {
         "kind": "raise-ability",
@@ -1201,7 +2473,7 @@
   },
   {
     "id": "magoichi-bond",
-    "name": "雜賀孫市：羈絆",
+    "name": "雜賀孫市 羈絆：不收錢的一槍",
     "conditions": [
       {
         "kind": "character-in-service",
@@ -1211,12 +2483,36 @@
         "kind": "familiarity-at-least",
         "characterId": "saika-magoichi",
         "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "magoichi-trust"
       }
     ],
     "results": [
       {
         "kind": "show-dialogue",
         "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "敵人趁著雨夜偷襲。你回頭的時候，刀已經到了眼前。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "一聲槍響。敵人倒下了，城樓上飄起一縷白煙。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "火繩在雨裡點得著？"
+          },
+          {
+            "characterId": "saika-magoichi",
+            "speakerName": "雜賀孫市",
+            "text": "點不著。所以我用自己的披肩替它擋雨，擋了一整晚。"
+          },
           {
             "characterId": "saika-magoichi",
             "speakerName": "雜賀孫市",
@@ -1226,8 +2522,4515 @@
         "background": ""
       },
       {
+        "kind": "offer-choice",
+        "prompt": "他全身都濕透了。",
+        "choices": [
+          {
+            "id": "ask",
+            "text": "「為什麼？」",
+            "lines": [
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "就叫你別問了！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他氣沖沖地走了三步，又走回來，把乾的那條圍巾丟在你頭上。"
+              }
+            ]
+          },
+          {
+            "id": "soup",
+            "text": "「廚房有熱湯，還有蘿蔔。」",
+            "lines": [
+              {
+                "characterId": "saika-magoichi",
+                "speakerName": "雜賀孫市",
+                "text": "……你這個人，真的很懂怎麼雇人。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "magoichi-shot"
+      },
+      {
         "kind": "raise-troop-limit",
         "characterId": "saika-magoichi",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "naotora-acquaintance",
+    "name": "井伊直虎 相識：女城主",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "ii-naotora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "ii-naotora",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "有人在評定上說，女人不該領兵。直虎沒有生氣，只是站了起來。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "家裡能扛這個名字的男人都死了。名字不能掉在地上，所以我撿了起來。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "這樣的回答，夠嗎？"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "大廳裡安靜了很久。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "所有人都看著你。",
+        "choices": [
+          {
+            "id": "enough",
+            "text": "「夠了。下一個議題。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "散會以後，直虎在走廊上追上了你。"
+              },
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "你連理由都沒有多說一句。……我很喜歡。"
+              }
+            ]
+          },
+          {
+            "id": "results",
+            "text": "「看她打一仗，再來說話。」",
+            "lines": [
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "這位軍師說話真不客氣。"
+              },
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "好，那就打一仗。輸了，我自己把名字放下。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "她贏了。從此再也沒有人提起那件事。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "naotora-gate"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "ii-naotora",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "naotora-trust",
+    "name": "井伊直虎 信賴：井邊",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "ii-naotora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "ii-naotora",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "naotora-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "井伊家的老家有一口古井。直虎說，她小時候常常對著井說話。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "我以前有個未婚夫。他逃亡的那天晚上，說十年後會回來。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "他回來了嗎？"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "回來了，帶著妻子和孩子。那孩子笑起來，跟他一模一樣。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "我那時候才知道，等一個人，和守一個家，是兩件事。我選了後面那件。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "井水裡映著幾顆星星。",
+        "choices": [
+          {
+            "id": "regret",
+            "text": "「妳後悔過嗎？」",
+            "lines": [
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "後悔過三次。每次都是在算年貢的時候。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "她笑了起來，笑聲在井裡響了好久。"
+              }
+            ]
+          },
+          {
+            "id": "tell-well",
+            "text": "「今天想對井說什麼？」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "直虎彎下腰，小聲說了一句話。"
+              },
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "不告訴你。……不過，跟你有一點關係。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "naotora-well"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "ii-naotora",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "naotora-bond",
+    "name": "井伊直虎 羈絆：紅色的披風",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "ii-naotora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "ii-naotora",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "naotora-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "天剛亮，直虎牽了兩匹馬來敲你的門。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "陪我去一個地方。不談軍務，不談年貢。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "山脊上，雲海在腳下翻滾。她忽然策馬跑了起來。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "我接下家名以後，每一次騎馬，都是去打仗，或是去談判。"
+          },
+          {
+            "characterId": "ii-naotora",
+            "speakerName": "井伊直虎",
+            "text": "今天是第一次，哪裡都不去，只是想騎馬。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "她在前面停下來，回頭看你。",
+        "choices": [
+          {
+            "id": "race",
+            "text": "「輸的人請吃團子！」",
+            "lines": [
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "你會後悔的！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你請了三串。她說贏來的團子特別甜。"
+              }
+            ]
+          },
+          {
+            "id": "slow",
+            "text": "「慢慢走吧，雲還沒散。」",
+            "lines": [
+              {
+                "characterId": "ii-naotora",
+                "speakerName": "井伊直虎",
+                "text": "……好。那就慢慢走。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那條路你們走了整個早上。誰都沒有提起要回去。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "naotora-ride"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "ii-naotora",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "takatora-acquaintance",
+    "name": "藤堂高虎 相識：白吃的麻糬",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "todo-takatora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "todo-takatora",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "麻糬店的老闆來城裡找人，說有個高個子的武士吃了二十個，沒有付錢。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "我打算出人頭地之後再還！加倍還！"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你現在的主公是誰？"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "第三個……不對，第四個。沒有人留得住我。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "老闆笑著看你們。",
+        "choices": [
+          {
+            "id": "pay",
+            "text": "替他把錢付了。",
+            "lines": [
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "這筆我記著，將來我當了城主，連你的份一起還。"
+              }
+            ]
+          },
+          {
+            "id": "work",
+            "text": "「留下來洗盤子。」",
+            "lines": [
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "我可是要當城主的男人啊！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他洗了一整天。老闆說，盤子從來沒有這麼乾淨過。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takatora-mochi"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "todo-takatora",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takatora-trust",
+    "name": "藤堂高虎 信賴：築城的圖",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "todo-takatora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "todo-takatora",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takatora-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "高虎三天沒有出門。你推開門，滿地都是城牆的圖。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "你看，石牆要是再斜一點，敵人就爬不上來。再斜太多，雨水會把土帶走。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "我以為你只喜歡打仗。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "打仗，贏了就結束。城會留下來。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "我換過很多主公，因為他們只問我殺了幾個人。沒有人看過這些圖。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把最大的一張推到你面前。",
+        "choices": [
+          {
+            "id": "build",
+            "text": "「先蓋一座小的給我看。」",
+            "lines": [
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "多小？……不管多小，我都會蓋成最好的！"
+              }
+            ]
+          },
+          {
+            "id": "question-plan",
+            "text": "「這裡的水從哪裡排出去？」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "高虎瞪著圖，慢慢張大了嘴巴。"
+              },
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "……你是第一個問這個的人。等我，今天晚上重畫！"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takatora-plan"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "todo-takatora",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takatora-bond",
+    "name": "藤堂高虎 羈絆：最後一個主公",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "todo-takatora"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "todo-takatora",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takatora-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "新城開工的那天，高虎把第一塊石頭親手放好。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "石頭的背面，我刻了幾個字。以後不會有人看見。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "刻了什麼？"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "本來想刻自己的名字，後來改了。"
+          },
+          {
+            "characterId": "todo-takatora",
+            "speakerName": "藤堂高虎",
+            "text": "刻的是「不換了」。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "海風把他的頭髮吹得亂七八糟。",
+        "choices": [
+          {
+            "id": "mochi",
+            "text": "拿出一盒麻糬。「慶祝一下。」",
+            "lines": [
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "哈哈哈！二十個？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "這次他付了錢，而且真的是加倍。"
+              }
+            ]
+          },
+          {
+            "id": "my-name",
+            "text": "「旁邊的空位，刻我的名字吧。」",
+            "lines": [
+              {
+                "characterId": "todo-takatora",
+                "speakerName": "藤堂高虎",
+                "text": "早就留好了。你看，這裡特別平。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "海浪拍著石頭，兩個人在背面蹲了很久。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takatora-stone"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "todo-takatora",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "nagayoshi-acquaintance",
+    "name": "三好長慶 相識：連歌之夜",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "miyoshi-nagayoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "miyoshi-nagayoshi",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "長慶邀你參加歌會。輪到他的時候，他停了很久。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "古沼之淺處……下面的句子，有人說接不下去。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "京城的人笑我，說拿刀的人不該拿筆。後來他們怕我，又說我的歌天下第一。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "您自己覺得呢？"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "都不是。只是一首還沒寫完的歌。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "詩箋傳到了你手上。",
+        "choices": [
+          {
+            "id": "join",
+            "text": "試著接下一句。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你接得不太好。長慶看了，卻輕輕笑了。"
+              },
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "這一句沒有討好我的意思。很久沒有讀到這樣的歌了。"
+              }
+            ]
+          },
+          {
+            "id": "wait-poem",
+            "text": "「寫不出來就先放著，喝酒吧。」",
+            "lines": [
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "放著也可以嗎？……原來還有這種寫法。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagayoshi-poem"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "miyoshi-nagayoshi",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "nagayoshi-trust",
+    "name": "三好長慶 信賴：兄弟的座位",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "miyoshi-nagayoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "miyoshi-nagayoshi",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nagayoshi-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "長慶的桌上總是多擺三只酒杯。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "我有三個弟弟。一個會喝茶，一個會打仗，一個會寫歌。加起來，剛好是我缺的部分。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "您很想他們。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "小時候，我們四個人約好要一起看京城的燈。後來燈看到了，人卻總是湊不齊。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "得了天下的人都說高處寒冷。其實不是冷，是沒有人搶你的菜吃。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "夜風吹動了簾子。",
+        "choices": [
+          {
+            "id": "sit",
+            "text": "在旁邊坐下，搶走他盤裡的一塊魚。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "長慶愣住了，然後笑到眼角都是淚。"
+              },
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "好。好……就是這樣。"
+              }
+            ]
+          },
+          {
+            "id": "write-letter",
+            "text": "「寫信吧，明天我派快馬送去。」",
+            "lines": [
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "寫什麼呢？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "寫「今晚的魚很好吃」。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那封信他寫了一夜，只有一行字。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagayoshi-cups"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "miyoshi-nagayoshi",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "nagayoshi-bond",
+    "name": "三好長慶 羈絆：寫完的歌",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "miyoshi-nagayoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "miyoshi-nagayoshi",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "nagayoshi-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "夏天的最後一夜，河上漂滿了水燈。長慶拿著一張寫滿字的詩箋。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "那首歌，我寫完了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "下一句是什麼？"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "本來想寫沼澤乾了，變成田。後來發現，水只是流到別的地方去了。"
+          },
+          {
+            "characterId": "miyoshi-nagayoshi",
+            "speakerName": "三好長慶",
+            "text": "人也是這樣。離開的人，不是不見了，是流到我看不到的地方。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把詩箋摺好，放進水燈裡。",
+        "choices": [
+          {
+            "id": "watch",
+            "text": "安靜地陪他看著燈漂遠。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "燈在轉彎的地方停了一下，好像回了頭。"
+              },
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "……走吧。今晚我想熱鬧一點，把大家都叫來。"
+              }
+            ]
+          },
+          {
+            "id": "copy",
+            "text": "「這麼好的歌，不留一份嗎？」",
+            "lines": [
+              {
+                "characterId": "miyoshi-nagayoshi",
+                "speakerName": "三好長慶",
+                "text": "留在你那裡吧。我念，你記。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他念得很慢。那是你聽過最安靜的聲音。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "nagayoshi-river"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "miyoshi-nagayoshi",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "hisahide-acquaintance",
+    "name": "松永久秀 相識：毒茶",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsunaga-hisahide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsunaga-hisahide",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "久秀請你喝茶。茶很香，他的笑容很可疑。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "放心，沒有毒。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……您這麼說，反而讓人不放心。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "哈哈，大家都這麼說。我殺過主君，燒過大佛，傳言裡我什麼壞事都做過。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "你猜，哪一件是真的？"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "茶碗在你手裡，還很燙。",
+        "choices": [
+          {
+            "id": "drink",
+            "text": "一口喝完。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "久秀第一次沒有笑。"
+              },
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "……你這個人，不是傻瓜，就是比我還壞。"
+              }
+            ]
+          },
+          {
+            "id": "swap",
+            "text": "「我們換一碗喝吧。」",
+            "lines": [
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "哦？好習慣。活得久的人都會這麼做。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "兩碗茶都很好喝。至於傳言，他最後也沒有回答。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hisahide-tea"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "matsunaga-hisahide",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hisahide-trust",
+    "name": "松永久秀 信賴：平蜘蛛",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsunaga-hisahide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsunaga-hisahide",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hisahide-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "深夜，你撞見久秀在擦一只扁扁的鐵茶釜，動作很輕。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "哎呀，被看見了。這東西叫平蜘蛛，多少大名拿城來換，我都沒有給。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "為什麼不換？"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "城，換了主人就換了臉。這只釜不會。三十年前它怎麼煮水，今天還是怎麼煮。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "我騙過很多人，只有煮茶的時候，水沒滾就是沒滾，騙不了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他忽然把茶釜遞過來。",
+        "choices": [
+          {
+            "id": "hold",
+            "text": "小心地用雙手接住。",
+            "lines": [
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "嗯，手沒有抖。你沒有在算它值多少錢。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他把茶釜收回去，順手替你煮了一壺水。"
+              }
+            ]
+          },
+          {
+            "id": "refuse",
+            "text": "「太貴重了，我怕摔到。」",
+            "lines": [
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "哈！大家都搶著摸，就你躲。"
+              },
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "所以才想讓你拿啊。算了，下次吧。……還有下次，真好。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hisahide-kettle"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "matsunaga-hisahide",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hisahide-bond",
+    "name": "松永久秀 羈絆：惡人的真話",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "matsunaga-hisahide"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "matsunaga-hisahide",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hisahide-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "夏夜，久秀拉你上高樓看煙火。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "我以前想過，自己死的時候一定要很熱鬧。轟的一聲，連這只茶釜一起，讓所有人記住。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "現在呢？"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "現在覺得有點可惜。茶還沒喝夠。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "告訴你一個祕密：我這輩子背叛過很多人，每一次都提前想好了退路。"
+          },
+          {
+            "characterId": "matsunaga-hisahide",
+            "speakerName": "松永久秀",
+            "text": "來到這裡以後，我忘了想。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "煙火照亮了他的臉。",
+        "choices": [
+          {
+            "id": "believe",
+            "text": "「我相信。」",
+            "lines": [
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "哎呀，惡人說真話，竟然有人信。這世道要變了。"
+              }
+            ]
+          },
+          {
+            "id": "prepare",
+            "text": "「需要的話，我替你想一條退路。」",
+            "lines": [
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "……不用了。"
+              },
+              {
+                "characterId": "matsunaga-hisahide",
+                "speakerName": "松永久秀",
+                "text": "退路這種東西，沒有人等在那裡，就只是一條路而已。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hisahide-fireworks"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "matsunaga-hisahide",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "shingen-acquaintance",
+    "name": "武田信玄 相識：不動如山",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takeda-shingen"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takeda-shingen",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "早晨的營地裡，信玄一個人坐著看山。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "軍師，你看那座山，它在做什麼？"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……什麼都沒做。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "對。可是所有的路，都得繞著它走。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "我年輕的時候想當風，想當火。打了半輩子才知道，最難的是不動。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他拍了拍旁邊的凳子。",
+        "choices": [
+          {
+            "id": "sit-mountain",
+            "text": "坐下來，和他一起看山。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "一個時辰過去了，誰都沒有說話。"
+              },
+              {
+                "characterId": "takeda-shingen",
+                "speakerName": "武田信玄",
+                "text": "哈哈哈！你比我那些家臣有定力多了。"
+              }
+            ]
+          },
+          {
+            "id": "ask-sleep",
+            "text": "「您是不是只是還沒睡醒？」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "營帳後面傳來家臣倒抽一口氣的聲音。"
+              },
+              {
+                "characterId": "takeda-shingen",
+                "speakerName": "武田信玄",
+                "text": "……被你看穿了。別說出去。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "shingen-mountain"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "takeda-shingen",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "shingen-trust",
+    "name": "武田信玄 信賴：人就是城",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takeda-shingen"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takeda-shingen",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "shingen-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "信玄帶受傷的士兵到山裡療養，自己站在鍋子前面盛湯。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "大將親自盛湯？"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "他們替我挨了刀，我替他們盛一碗湯，還是我占便宜。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "人就是城，人就是牆，人就是壕溝。石頭堆得再高，沒有人，就只是石頭。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "我父親不懂這個道理。我把他趕走的那天，也怕自己有一天會不懂。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他遞給你一碗滿滿的湯。",
+        "choices": [
+          {
+            "id": "honest",
+            "text": "「您懂。看他們的臉就知道了。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "信玄回頭看了一眼那些大口喝湯的士兵，沒有說話，又替每個人添了一碗。"
+              }
+            ]
+          },
+          {
+            "id": "remind",
+            "text": "「要是哪天您忘了，我會說。」",
+            "lines": [
+              {
+                "characterId": "takeda-shingen",
+                "speakerName": "武田信玄",
+                "text": "好！到時候我要是生氣，你就把這碗湯潑過來！"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "shingen-bath"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "takeda-shingen",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "shingen-bond",
+    "name": "武田信玄 羈絆：沒打完的那一仗",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takeda-shingen"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takeda-shingen",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "shingen-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "霧很濃的早晨，信玄帶你走到河邊。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "我在這樣的霧裡，和一個人打了很多次。誰都沒有贏。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "您恨他嗎？"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "恨？哈哈。這世上最懂我的人，大概就是他。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "我以前想，只要贏了他，這輩子就夠了。現在我想的是，打完以後，要請他喝酒。"
+          },
+          {
+            "characterId": "takeda-shingen",
+            "speakerName": "武田信玄",
+            "text": "軍師，你要讓我看到那一天。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "河的對岸，霧慢慢散開了。",
+        "choices": [
+          {
+            "id": "promise",
+            "text": "「我答應您。酒我來準備。」",
+            "lines": [
+              {
+                "characterId": "takeda-shingen",
+                "speakerName": "武田信玄",
+                "text": "要準備很多！那傢伙的酒量，我可是聽說過的。"
+              }
+            ]
+          },
+          {
+            "id": "win-first",
+            "text": "「那得先把天下打完。」",
+            "lines": [
+              {
+                "characterId": "takeda-shingen",
+                "speakerName": "武田信玄",
+                "text": "說得好！走，上馬！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "山，終於動了。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "shingen-river"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "takeda-shingen",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "kansuke-acquaintance",
+    "name": "山本勘助 相識：獨眼看見的",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "yamamoto-kansuke"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "yamamoto-kansuke",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "勘助在沙盤上排好山谷，然後把你的旗子拿掉了。"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "你死了。剛才那條路，兩邊都有伏兵。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……您怎麼看出來的？"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "年輕人有兩隻眼睛，就以為什麼都看到了。我只有一隻，所以每個地方都得看兩遍。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把旗子還給你。",
+        "choices": [
+          {
+            "id": "again",
+            "text": "「再來一次。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天晚上，你死了十七次。"
+              },
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "十八次的時候，你活下來了。不錯，我花了三十年。"
+              }
+            ]
+          },
+          {
+            "id": "cover-eye",
+            "text": "遮住一隻眼睛，重新看沙盤。",
+            "lines": [
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "哈！還真的有人照做。"
+              },
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "……看到了嗎？對，就是那個影子。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kansuke-map"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "yamamoto-kansuke",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kansuke-trust",
+    "name": "山本勘助 信賴：沒人要的軍師",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "yamamoto-kansuke"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "yamamoto-kansuke",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kansuke-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下雨的時候，勘助的腿會痛。他坐在屋簷下，說起了從前。"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "我去過很多國家求職。每個主公看見我的臉，就說「下次再談」。"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "瞎了一隻眼，瘸了一條腿，五十歲還沒有打過一場像樣的仗。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "後來呢？"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "後來有個人，連我的臉都沒看，先看了我畫的圖。從那天起，我的命就有地方放了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "雨越下越大。",
+        "choices": [
+          {
+            "id": "see-map",
+            "text": "「您的圖，現在還有嗎？」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "勘助從懷裡拿出一張很舊的紙，邊角都磨破了。"
+              },
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "你是第二個開口要看的人。"
+              }
+            ]
+          },
+          {
+            "id": "walk",
+            "text": "「腿還痛嗎？我扶您走。」",
+            "lines": [
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "哼，我還沒老到要人扶。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他嘴上這麼說，手卻搭上了你的肩膀。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kansuke-road"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "yamamoto-kansuke",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kansuke-bond",
+    "name": "山本勘助 羈絆：啄木鳥",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "yamamoto-kansuke"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "yamamoto-kansuke",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kansuke-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "天亮前的山頂很冷。勘助把一捲很厚的圖交給你。"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "這是我畢生畫的圖。哪裡有水，哪裡能躲，哪條路騎馬會摔。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "為什麼給我？"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "我這輩子最怕的，不是輸。是輸了以後，發現錯的那一步是我教的。"
+          },
+          {
+            "characterId": "yamamoto-kansuke",
+            "speakerName": "山本勘助",
+            "text": "所以你要看，要改，把我錯的地方都劃掉。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "圖很重，邊角被摸得發亮。",
+        "choices": [
+          {
+            "id": "correct",
+            "text": "當場指出一個錯的地方。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "勘助瞪大了獨眼，然後大笑起來，笑到咳嗽。"
+              },
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "好！好！這下我可以放心老了！"
+              }
+            ]
+          },
+          {
+            "id": "together-map",
+            "text": "「還有空白的地方，我們一起去畫。」",
+            "lines": [
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "我這條腿，走不了多遠了。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "那就走慢一點。"
+              },
+              {
+                "characterId": "yamamoto-kansuke",
+                "speakerName": "山本勘助",
+                "text": "……哼。明天天一亮就出發，別遲到。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kansuke-dawn"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "yamamoto-kansuke",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "masayuki-acquaintance",
+    "name": "真田昌幸 相識：六文錢的賭局",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "sanada-masayuki"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "sanada-masayuki",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "營地裡傳來一陣哀號。昌幸又把大家的零用錢贏光了。"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "軍師也來一局？猜銅錢在哪隻手，很簡單的。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你猜左手，沒有。猜右手，也沒有。"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "嘿嘿，在您的袖子裡。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "袖子裡真的有六枚銅錢。",
+        "choices": [
+          {
+            "id": "again-coin",
+            "text": "「再來，這次我看你的腳。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "唔，您怎麼知道我用腳……不玩了不玩了！"
+              }
+            ]
+          },
+          {
+            "id": "return-money",
+            "text": "「錢還給大家，我就教你更厲害的。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "真的？您說話要算話！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他把錢全還了。其實你還沒想好要教什麼。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "masayuki-dice"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "sanada-masayuki",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "masayuki-trust",
+    "name": "真田昌幸 信賴：小城的守法",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "sanada-masayuki"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "sanada-masayuki",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "masayuki-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "昌幸做了一個城的模型，要你攻攻看。你的木頭小兵，掉進了第七個洞。"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "小國要活下去，不能靠力氣，只能靠讓對方頭痛。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "這是你父親教的？"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "父親教我怎麼贏。這個是我自己想的：怎麼樣才不會死人。"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "您看，掉進洞裡只會很丟臉，不會受傷。丟臉的人，明天還可以回家。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "模型旁邊，躺著一排丟臉的木頭小兵。",
+        "choices": [
+          {
+            "id": "praise-idea",
+            "text": "「這是我看過最好的城。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "……真的嗎？大家都說我在玩。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他低頭撥弄著小兵，嘴角一直翹著。"
+              }
+            ]
+          },
+          {
+            "id": "eighth",
+            "text": "「第八個洞，應該挖在這裡。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "哇，好壞！我喜歡！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天，兩個人挖洞挖到忘了吃晚飯。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "masayuki-trap"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "sanada-masayuki",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "masayuki-bond",
+    "name": "真田昌幸 羈絆：回家的路費",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "sanada-masayuki"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "sanada-masayuki",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "masayuki-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "出陣的早晨，昌幸跑來，把一串銅錢塞進你手裡。"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "六文錢。我們家的人上戰場都會帶，渡三途川的船錢。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "這麼不吉利的東西給我做什麼？"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "所以才要給您保管啊！"
+          },
+          {
+            "characterId": "sanada-masayuki",
+            "speakerName": "真田昌幸",
+            "text": "船錢在您那裡，我就沒辦法過河。這樣我就一定得回來拿。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他的眼睛很亮，手卻有一點抖。",
+        "choices": [
+          {
+            "id": "keep",
+            "text": "把銅錢收進懷裡。「回來我再還你。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "不可以弄丟喔！弄丟我就要收利息！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天晚上，他第一個跑回營地，伸出手來。"
+              }
+            ]
+          },
+          {
+            "id": "exchange",
+            "text": "把自己的扇子交給他。「這個換你保管。」",
+            "lines": [
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "……那我們兩個都得回來了。"
+              },
+              {
+                "characterId": "sanada-masayuki",
+                "speakerName": "真田昌幸",
+                "text": "好公平的賭局。這次，我不會作弊。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "masayuki-coins"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "sanada-masayuki",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "keiji-acquaintance",
+    "name": "前田慶次 相識：屋頂上的宴會",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-keiji"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-keiji",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "夜裡，有人在屋頂上唱歌。唱得不算好，但是很大聲。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "喂，軍師！上來！月亮在這裡比較大！"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "底下的人都在看你。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "那就讓他們看啊！一輩子板著臉，多浪費臉！"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他對你伸出一隻手。",
+        "choices": [
+          {
+            "id": "climb",
+            "text": "抓住他的手，爬上屋頂。",
+            "lines": [
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "對嘛！來，會不會唱？不會？那就用喊的！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "第二天，全城都知道軍師唱歌有多難聽。"
+              }
+            ]
+          },
+          {
+            "id": "bring-sake",
+            "text": "「等等，我去拿酒。」",
+            "lines": [
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "……我決定了，你是我這輩子的朋友！"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "keiji-roof"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "maeda-keiji",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "keiji-trust",
+    "name": "前田慶次 信賴：松風",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-keiji"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-keiji",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "keiji-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "慶次的馬叫松風，誰都不給騎。牠踢傷過三個馬夫。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "牠不是壞脾氣，只是不喜歡被人決定要去哪裡。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "跟你一樣。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "慶次摸著馬的動作停了下來。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "……家裡的人要我繼承，要我規矩，要我把這身衣服換掉。我試過三天，差點忘了自己怎麼笑。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "所以我跑出來了。松風也是。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "松風低下頭，聞了聞你的手。",
+        "choices": [
+          {
+            "id": "ask-horse",
+            "text": "「可以請你載我一程嗎？」你問的是馬。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "松風噴了一口氣，跪下了前腿。"
+              },
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "嘿！你先問了牠！從來沒有人先問牠的！"
+              }
+            ]
+          },
+          {
+            "id": "no-ride",
+            "text": "「我陪你走就好。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "一人一馬一起看著你，表情幾乎一模一樣。"
+              },
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "松風說，牠喜歡你。我也是。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "keiji-horse"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "maeda-keiji",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "keiji-bond",
+    "name": "前田慶次 羈絆：天下第一的閒人",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "maeda-keiji"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "maeda-keiji",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "keiji-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "山坡上的櫻花開了。慶次鋪好蓆子，擺了兩只杯子。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "有人出五千石要我去當大將。我說不去。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "為什麼？五千石很多。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "那裡沒有這棵樹，也沒有會爬屋頂的軍師。"
+          },
+          {
+            "characterId": "maeda-keiji",
+            "speakerName": "前田慶次",
+            "text": "我這個人，沒有主公，沒有家，什麼都留不住。不過每年這個時候，我想在這裡。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "花瓣落進了酒杯。",
+        "choices": [
+          {
+            "id": "every-year",
+            "text": "「那就每年都來。」",
+            "lines": [
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "說好了！誰先老得爬不上來，就由另一個人背！"
+              }
+            ]
+          },
+          {
+            "id": "drink-petal",
+            "text": "連花瓣一起喝下去。",
+            "lines": [
+              {
+                "characterId": "maeda-keiji",
+                "speakerName": "前田慶次",
+                "text": "哈哈哈！痛快！這才是我的朋友！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那年的春天，好像比往年長了一點。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "keiji-spring"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "maeda-keiji",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "hanbei-acquaintance",
+    "name": "竹中半兵衛 相識：十六個人的城",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takenaka-hanbei"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takenaka-hanbei",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "傳說這個人只用十六個人，就拿下了一座城。你在書堆裡找到了他。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "那件事啊……我只是想讓主公好好聽人說話而已。後來就把城還給他了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "還了？"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "我不想要城。城太大，打掃起來很累。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "他說完，輕輕咳了兩聲。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他膝上的書，正好是你也在讀的那一本。",
+        "choices": [
+          {
+            "id": "discuss",
+            "text": "「第三卷，我覺得寫錯了。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "半兵衛的眼睛亮了起來。"
+              },
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "我也這麼覺得！請坐，請坐。茶……茶在哪裡呢？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "茶被埋在書底下。你們找了很久。"
+              }
+            ]
+          },
+          {
+            "id": "blanket",
+            "text": "先替他披上一件外衣。",
+            "lines": [
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "……謝謝。通常大家都先問我怎麼打仗。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hanbei-books"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "takenaka-hanbei",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hanbei-trust",
+    "name": "竹中半兵衛 信賴：有限的時間",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takenaka-hanbei"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takenaka-hanbei",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hanbei-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "半兵衛又病倒了。你去看他時，他正偷偷在棉被底下畫陣形。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "啊，被發現了。請不要告訴大夫。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你該休息。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "我知道自己的身體。所以想把腦子裡的東西，趕快搬出來一些。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "別人用一輩子慢慢下棋。我的沙漏比較小，只好下快一點。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把一碗很苦的藥推得遠遠的。",
+        "choices": [
+          {
+            "id": "candy",
+            "text": "拿出一塊糖。「喝完才有。」",
+            "lines": [
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "您把我當小孩子嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他皺著臉把藥喝光，伸出了手。"
+              }
+            ]
+          },
+          {
+            "id": "write-for",
+            "text": "「你說，我寫。你躺著。」",
+            "lines": [
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "……這樣啊。那麼，第一頁。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你寫了一整個下午。他說著說著睡著了，臉上帶著笑。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hanbei-medicine"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "takenaka-hanbei",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hanbei-bond",
+    "name": "竹中半兵衛 羈絆：明年的螢火蟲",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "takenaka-hanbei"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "takenaka-hanbei",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "hanbei-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你把半兵衛帶到溪邊。他說，已經很多年沒有在晚上出過門了。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "螢火蟲只能活十幾天呢。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "嗯。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "我以前看到牠們，會覺得難過。今天卻覺得，牠們好忙啊，忙著發光，根本沒空難過。"
+          },
+          {
+            "characterId": "takenaka-hanbei",
+            "speakerName": "竹中半兵衛",
+            "text": "軍師。我以前從來不說「明年」。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "一隻螢火蟲停在他的扇子上。",
+        "choices": [
+          {
+            "id": "next-year",
+            "text": "「明年再來。」",
+            "lines": [
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "……好。明年再來。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他說那兩個字的時候，很小心，像在捧著什麼東西。"
+              }
+            ]
+          },
+          {
+            "id": "tomorrow",
+            "text": "「明天也來吧。」",
+            "lines": [
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "明天？哈哈，對，明天也可以。"
+              },
+              {
+                "characterId": "takenaka-hanbei",
+                "speakerName": "竹中半兵衛",
+                "text": "那後天呢？"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "hanbei-firefly"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "takenaka-hanbei",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "chiyome-acquaintance",
+    "name": "望月千代女 相識：會走路的巫女",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mochizuki-chiyome"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mochizuki-chiyome",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "神社前，一位巫女對你行禮。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "軍師大人昨天晚飯吃了烤魚，睡前看了半卷書，還把茶打翻了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……這是神明告訴妳的？"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "是您家對面賣豆腐的婆婆告訴我的。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "她笑得很溫柔，你卻覺得背後有點涼。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "賣豆腐的婆婆，在遠處對你揮了揮手。",
+        "choices": [
+          {
+            "id": "hire",
+            "text": "「請教我，怎麼讓豆腐婆婆也告訴我。」",
+            "lines": [
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "第一步：每天買一塊豆腐，好好跟她說早安。"
+              },
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "……大部分的人，都不肯做第一步呢。"
+              }
+            ]
+          },
+          {
+            "id": "spill",
+            "text": "「茶的事，請保密。」",
+            "lines": [
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "好的。那麼，一塊豆腐。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "保密的價錢意外地便宜。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "chiyome-shrine"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "mochizuki-chiyome",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "chiyome-trust",
+    "name": "望月千代女 信賴：女孩們的家",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mochizuki-chiyome"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mochizuki-chiyome",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "chiyome-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "千代女收留了很多戰爭裡失去家的女孩。晚上，她教她們寫字。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "外面的人說，我把她們養大，是為了當密探。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "是嗎？"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "我教她們走路、認字、記住人的臉。學會了這些，一個人在亂世也能活下去。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "要不要當密探，長大以後她們自己選。去年有兩個人，選了開麵店。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "一個女孩拉著你的袖子，要你看她寫的字。",
+        "choices": [
+          {
+            "id": "teach-kids",
+            "text": "坐下來，一起教。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你教的字，千代女隔天全部重教了一遍。"
+              },
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "軍師大人的字，實在太醜了呢。"
+              }
+            ]
+          },
+          {
+            "id": "noodles",
+            "text": "「下次帶大家去吃麵吧。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "屋子裡一下子歡呼起來。"
+              },
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "這下糟了。您不知道她們多會吃。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "chiyome-children"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "mochizuki-chiyome",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "chiyome-bond",
+    "name": "望月千代女 羈絆：真正的名字",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mochizuki-chiyome"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mochizuki-chiyome",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "chiyome-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下雪的夜裡，神社的舞台亮著燈。千代女一個人在跳神樂。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "這支舞是跳給神明看的。不過，今晚允許您偷看。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "舞跳完了，雪地上連一個腳印都沒有。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "做我們這一行的，每到一個地方，就換一個名字。久了以後，連自己都會忘記，哪一個是真的。"
+          },
+          {
+            "characterId": "mochizuki-chiyome",
+            "speakerName": "望月千代女",
+            "text": "小時候，母親叫我的那個名字，只有我記得。我想，再多一個人記得也好。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "她靠近你耳邊，說了兩個字。",
+        "choices": [
+          {
+            "id": "repeat",
+            "text": "輕輕地念了一遍那個名字。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "千代女閉上眼睛，聽了很久。"
+              },
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "……真好聽。原來別人念起來，是這個聲音。"
+              }
+            ]
+          },
+          {
+            "id": "keep-secret",
+            "text": "「我會帶進墳墓裡。」",
+            "lines": [
+              {
+                "characterId": "mochizuki-chiyome",
+                "speakerName": "望月千代女",
+                "text": "不行，要帶回家裡才對。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "她笑了。這一次，你知道那個笑容是真的。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "chiyome-dance"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "mochizuki-chiyome",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "kenshin-acquaintance",
+    "name": "上杉謙信 相識：給敵人的鹽",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "uesugi-kenshin"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "uesugi-kenshin",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "雪地上，一車車的鹽往南走。那是敵人的國家。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "他們缺鹽，正是進攻的時候。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "我和他們打仗，用的是弓箭，不是鹽。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "沒有鹽，先倒下的是孩子和老人。他們不是我的對手。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "最後一輛車的輪子，陷進了雪裡。",
+        "choices": [
+          {
+            "id": "push",
+            "text": "走過去，幫忙推車。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "謙信也走了過來，把肩膀靠在車板上。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "軍師，你的力氣很小。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "……我知道。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "不過，你先動了。"
+              }
+            ]
+          },
+          {
+            "id": "they-use",
+            "text": "「他們吃飽了，會再打過來的。」",
+            "lines": [
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "嗯。到時候，就堂堂正正地再打一次。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "你不喜歡嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他問得很認真，你忽然答不出來。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kenshin-salt"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "uesugi-kenshin",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kenshin-trust",
+    "name": "上杉謙信 信賴：一個人的酒",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "uesugi-kenshin"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "uesugi-kenshin",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kenshin-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "月光很亮。謙信一個人在廊下喝酒，下酒菜只有鹽和梅干。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "您的家臣都在大廳裡，正熱鬧。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "我去了，他們會坐得很直。所以我不去。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "大家說我是軍神。神不會冷，不會累，也不會想找人說話。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "……其實，會的。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他旁邊的位子積著薄薄的雪。",
+        "choices": [
+          {
+            "id": "brush-snow",
+            "text": "把雪撥開，坐下來。",
+            "lines": [
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "冷嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "冷。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "我也是。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他說完，像放下了一件很重的東西。"
+              }
+            ]
+          },
+          {
+            "id": "bring-food",
+            "text": "「光吃鹽不行，我去拿熱的。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你端回來一鍋熱騰騰的豆腐。謙信看著鍋子，看了很久。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "神的供品，通常是冷的。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "這個……比較好。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kenshin-moon"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "uesugi-kenshin",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kenshin-bond",
+    "name": "上杉謙信 羈絆：毘字旗下",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "uesugi-kenshin"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "uesugi-kenshin",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kenshin-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "越後的雪終於化了。謙信站在溪邊，慢慢解下頭巾。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "冬天的時候，雪把所有的路都封起來。我小時候很喜歡，因為誰都不能出去打仗。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "現在呢？"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "現在我是那個等雪融化的人。每一年，我都有點討厭自己。"
+          },
+          {
+            "characterId": "uesugi-kenshin",
+            "speakerName": "上杉謙信",
+            "text": "軍師，仗打完以後，春天會是什麼樣子？"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "溪水帶著碎冰，嘩啦嘩啦地流過。",
+        "choices": [
+          {
+            "id": "show",
+            "text": "「會很吵。大家都在種田、吵架、放風箏。」",
+            "lines": [
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "風箏……我沒有放過。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天下午，軍神的風箏掛在樹上三次。"
+              }
+            ]
+          },
+          {
+            "id": "together-spring",
+            "text": "「我們一起去看就知道了。」",
+            "lines": [
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "好。"
+              },
+              {
+                "characterId": "uesugi-kenshin",
+                "speakerName": "上杉謙信",
+                "text": "那麼我會好好打完，好好回來。這是我第一次，不是對神明許願。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kenshin-spring"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "uesugi-kenshin",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "kanetsugu-acquaintance",
+    "name": "直江兼續 相識：太長的信",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "naoe-kanetsugu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "naoe-kanetsugu",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "兼續寫了一封抗議信。信紙從桌上垂下來，一路鋪到了門口。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "對方說的話不合道理，所以我一條一條回答他！"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "現在第幾條了？"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "第十六條！"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他抬起頭，臉上沾了一點墨。",
+        "choices": [
+          {
+            "id": "shorten",
+            "text": "「最重要的，是哪一條？」",
+            "lines": [
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "……第三條。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那封信最後只剩一行。對方收到後，隔天就道歉了。"
+              }
+            ]
+          },
+          {
+            "id": "add",
+            "text": "「第九條可以寫得更狠。」",
+            "lines": [
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "原來您是這種人！我喜歡！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "信後來變成二十條。聽說對方看完以後，躺了三天。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kanetsugu-letter"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "naoe-kanetsugu",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kanetsugu-trust",
+    "name": "直江兼續 信賴：愛的字",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "naoe-kanetsugu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "naoe-kanetsugu",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kanetsugu-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "兼續的頭盔上有一個大大的「愛」字。很多人偷偷笑他。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "我知道他們在笑。沒關係。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "這個字不是寫給敵人看的，是寫給我自己看的。上了戰場，人很容易忘記自己為什麼來。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "所以沒有打仗的時候，我就來種田。種田的時候，不會忘記。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他從泥裡拔出腳，差點跌倒。",
+        "choices": [
+          {
+            "id": "plant",
+            "text": "捲起袖子，下田幫忙。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你們種的那一排歪歪扭扭的，農人們笑了整個下午。"
+              },
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "歪了也會長！您看，它們很努力！"
+              }
+            ]
+          },
+          {
+            "id": "ask-love",
+            "text": "「那你為什麼來？」",
+            "lines": [
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "為了讓那位老婆婆，明年也能罵我種得太歪。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "遠處的老婆婆真的罵了起來。兼續開心地揮了揮手。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kanetsugu-field"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "naoe-kanetsugu",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "kanetsugu-bond",
+    "name": "直江兼續 羈絆：不說謊的軍師",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "naoe-kanetsugu"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "naoe-kanetsugu",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "kanetsugu-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下雨的橋上，兼續等了你很久。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "我想了三天，有一件事一定要告訴您。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "那天的作戰，我說我有十成把握。其實只有六成。我怕說了，大家會不敢走。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "結果贏了。"
+          },
+          {
+            "characterId": "naoe-kanetsugu",
+            "speakerName": "直江兼續",
+            "text": "贏了也不可以說謊。尤其是對您。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "雨打在傘上，滴滴答答的。",
+        "choices": [
+          {
+            "id": "know",
+            "text": "「我知道。你說謊的時候，會一直眨眼睛。」",
+            "lines": [
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "……您早就知道了？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "所以我多準備了四成。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "兼續張著嘴巴站在雨裡，然後大聲笑了出來。"
+              }
+            ]
+          },
+          {
+            "id": "next-honest",
+            "text": "「下次直接說六成。剩下的，我來想辦法。」",
+            "lines": [
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "是！那麼從現在開始，我的六成，加上您的四成！"
+              },
+              {
+                "characterId": "naoe-kanetsugu",
+                "speakerName": "直江兼續",
+                "text": "這樣就是十成了。這次不是說謊。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "kanetsugu-bridge"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "naoe-kanetsugu",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "motonari-acquaintance",
+    "name": "毛利元就 相識：囉嗦的老人",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mori-motonari"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mori-motonari",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "元就寫了一封信給兒子，叫他早點睡。接著又寫了一封，叫他別忘了前一封。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "年輕人總是嫌我囉嗦。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "一天幾封？"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "不多，五封。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "我十歲就沒有父母了。沒有人囉嗦過我。所以我想，囉嗦這種東西，能給的時候就要多給。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他又拿起一張新的紙。",
+        "choices": [
+          {
+            "id": "for-me",
+            "text": "「也寫一封給我吧。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "元就看了你一會兒，提起了筆。"
+              },
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "「天冷了，記得加衣服。」……好了，拿去。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天明明很熱，你還是把信收得好好的。"
+              }
+            ]
+          },
+          {
+            "id": "combine",
+            "text": "「五封合成一封，兒子比較會看。」",
+            "lines": [
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "哦！有道理。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "第二天，兒子收到了一封像棉被那麼厚的信。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motonari-letters"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "mori-motonari",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "motonari-trust",
+    "name": "毛利元就 信賴：三支箭",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mori-motonari"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mori-motonari",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "motonari-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "元就拿出一支箭，輕輕折斷了。接著，他拿出三支。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "軍師，你來折折看。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你折不斷。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "這個故事，我對三個兒子說過。人人都誇我聰明。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "其實那天，大兒子哭了，二兒子折斷了兩支，三兒子問我，為什麼不拿四支。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "……那您怎麼回答？"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "我說，吃飯了。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他把那三支箭放到你手上。",
+        "choices": [
+          {
+            "id": "fourth",
+            "text": "把自己的一支箭也加進去。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "元就看著四支箭，好一會兒沒有說話。"
+              },
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "……那個問題，原來是這樣回答的。"
+              }
+            ]
+          },
+          {
+            "id": "who-cried",
+            "text": "「哭的那個，後來怎麼樣了？」",
+            "lines": [
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "他最溫柔，所以最累。我常常想，那天應該先抱抱他，再講道理。"
+              },
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "我現在寫信給他，都寫得特別長。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motonari-arrows"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "mori-motonari",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "motonari-bond",
+    "name": "毛利元就 羈絆：算不到的事",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "mori-motonari"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "mori-motonari",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "motonari-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "下著小雪，元就在院子裡種一棵很小的梅樹。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "這棵樹要很多年才會開花。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "嗯，我大概看不到。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "我這一生什麼都算。算敵人，算盟友，算自己人。算到最後，沒有人敢在我面前打瞌睡。"
+          },
+          {
+            "characterId": "mori-motonari",
+            "speakerName": "毛利元就",
+            "text": "只有一件事我沒有算到。這把年紀了，還會遇到一個讓我不想算的人。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "雪落在小小的花苞上。",
+        "choices": [
+          {
+            "id": "see-bloom",
+            "text": "「明年就會開，我去找最好的花匠。」",
+            "lines": [
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "呵呵，不用。慢慢開比較好。"
+              },
+              {
+                "characterId": "mori-motonari",
+                "speakerName": "毛利元就",
+                "text": "……不過，你這麼說，我就想多活幾年試試看。"
+              }
+            ]
+          },
+          {
+            "id": "nap",
+            "text": "「那您現在就打個瞌睡吧，我看著。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "元就在廊下坐下，真的閉上了眼睛。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他睡得很沉。雪停了，誰也沒有去叫他。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "motonari-plum"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "mori-motonari",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "takakage-acquaintance",
+    "name": "小早川隆景 相識：慢一拍的回答",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kobayakawa-takakage"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kobayakawa-takakage",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "評定的時候，隆景總是最後一個開口。你問了他一個問題，他想了整整一盞茶的時間。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "……可以。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "就這樣？"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "馬上回答的人，多半在回答自己想說的話。我想確定，我聽的是你的問題。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "分別的時候會後悔的，常常是決定得太快的事。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "大家都等得有點不耐煩了。",
+        "choices": [
+          {
+            "id": "wait-answer",
+            "text": "「慢慢來，我等你。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "隆景抬起眼睛，看了你一會兒。"
+              },
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "……你是第一個這麼說的人。"
+              },
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "那麼，我有第二個答案。比剛才的好。"
+              }
+            ]
+          },
+          {
+            "id": "time-limit",
+            "text": "「敵人不會等你一盞茶。」",
+            "lines": [
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "對。所以打仗的答案，我昨天就先想好了。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他從袖子裡拿出三張寫滿字的紙。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takakage-chart"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "kobayakawa-takakage",
+        "ability": "intellect",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takakage-trust",
+    "name": "小早川隆景 信賴：弟弟的位置",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kobayakawa-takakage"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kobayakawa-takakage",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takakage-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "夜裡，船隊靜靜地前進。遠處有兩點燈火。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "那是我兩個哥哥的船。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "大哥溫柔，二哥勇猛。小時候我想，那我只好當聰明的那個。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "當得很好。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "有一次我發燒，說了一整天的胡話。二哥很高興，說「原來你也會說沒用的話」。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "那是我記得的，最開心的一天。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "船身輕輕地搖晃。",
+        "choices": [
+          {
+            "id": "useless",
+            "text": "「那現在說一句沒用的話吧。」",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "隆景想了比平常更久的時間。"
+              },
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "……那顆星星，長得像章魚。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "哪一顆？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "你們找了整晚的章魚。"
+              }
+            ]
+          },
+          {
+            "id": "brothers",
+            "text": "「把船開近一點，去找他們喝酒。」",
+            "lines": [
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "這樣會打亂隊形。"
+              },
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "……就亂一次吧。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takakage-ship"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "kobayakawa-takakage",
+        "ability": "defense",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takakage-bond",
+    "name": "小早川隆景 羈絆：不用想的答案",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "kobayakawa-takakage"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "kobayakawa-takakage",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takakage-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "出航的早晨，風浪很大。跳板搖得厲害，你停下了腳步。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "一隻手馬上伸了過來。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "抓住。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你這次沒有想。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "隆景自己也愣住了，看著伸出去的手。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "……真的。"
+          },
+          {
+            "characterId": "kobayakawa-takakage",
+            "speakerName": "小早川隆景",
+            "text": "我想了很多年，怎麼樣才能不後悔。原來有些事情，不用想就知道。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "浪花打上來，濺濕了兩個人的袖子。",
+        "choices": [
+          {
+            "id": "grab",
+            "text": "抓緊他的手，跳上船。",
+            "lines": [
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "出航。"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "他的聲音和平常一樣平靜，只是那隻手，過了很久才放開。"
+              }
+            ]
+          },
+          {
+            "id": "think-now",
+            "text": "「現在開始想也來得及喔。」",
+            "lines": [
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "不用了。"
+              },
+              {
+                "characterId": "kobayakawa-takakage",
+                "speakerName": "小早川隆景",
+                "text": "……這個答案，也沒有想。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takakage-harbor"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "kobayakawa-takakage",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "id": "takeyoshi-acquaintance",
+    "name": "村上武吉 相識：過路費",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "murakami-takeyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "murakami-takeyoshi",
+        "familiarity": 25
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "你們的船剛進海峽，就被十幾艘小船圍住了。"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "歡迎歡迎！這片海是村上家的。過路費，一船一貫！"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "我們現在是同一邊的。"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "同一邊？那算你便宜一點，九百文！"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "別這個表情嘛。交了錢，我包你不觸礁、不迷路、不被別的海賊搶。很划算的。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "他的手一直伸著，沒有要收回去的意思。",
+        "choices": [
+          {
+            "id": "pay-toll",
+            "text": "「那兩貫，連回程一起。」",
+            "lines": [
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "爽快！小的們，給客人帶路！唱歌的那個，今天唱好聽一點！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "歌很難聽，路倒是真的一個礁石都沒碰到。"
+              }
+            ]
+          },
+          {
+            "id": "bargain",
+            "text": "「我請你吃飯，抵過路費。」",
+            "lines": [
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "吃什麼？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "你想吃什麼？"
+              },
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "山豬！我這輩子都在吃魚！"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takeyoshi-toll"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "murakami-takeyoshi",
+        "ability": "attack",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takeyoshi-trust",
+    "name": "村上武吉 信賴：看不見的路",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "murakami-takeyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "murakami-takeyoshi",
+        "familiarity": 60
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takeyoshi-acquaintance"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "太陽下山了，前面是整片海峽裡最危險的一段。武吉把燈吹熄了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "你在做什麼？"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "噓。燈亮著，就只看得見燈照得到的地方。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "他把手伸進水裡，閉上了眼睛。"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "左邊的水比較冷，下面有深溝。右邊在轉圈，那裡沉過三艘船。……我爹的船，也在那裡。"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "他沒有教完我，就走了。剩下的，是海教我的。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "小船在黑暗裡滑過，沒有一點聲音。",
+        "choices": [
+          {
+            "id": "hand-water",
+            "text": "也把手伸進水裡。",
+            "lines": [
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "感覺到了嗎？"
+              },
+              {
+                "characterId": "",
+                "speakerName": "軍師",
+                "text": "……很冷。"
+              },
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "哈哈！第一課，及格！"
+              }
+            ]
+          },
+          {
+            "id": "greet",
+            "text": "對著右邊的漩渦，輕輕行了一個禮。",
+            "lines": [
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "武吉沒有說話。船過了很遠，他才開口。"
+              },
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "喂。以後你過這片海，不收錢。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takeyoshi-tide"
+      },
+      {
+        "kind": "raise-ability",
+        "characterId": "murakami-takeyoshi",
+        "ability": "speed",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "takeyoshi-bond",
+    "name": "村上武吉 羈絆：帶你去看海",
+    "conditions": [
+      {
+        "kind": "character-in-service",
+        "characterId": "murakami-takeyoshi"
+      },
+      {
+        "kind": "familiarity-at-least",
+        "characterId": "murakami-takeyoshi",
+        "familiarity": 100
+      },
+      {
+        "kind": "event-finished",
+        "eventId": "takeyoshi-trust"
+      }
+    ],
+    "results": [
+      {
+        "kind": "show-dialogue",
+        "lines": [
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "天還沒亮，武吉把你從被子裡挖起來，拖上了船。"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "我這輩子守著一條海峽，誰要過，都得問我。很威風吧？"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "可是有一天我發現，大家都是要去別的地方。只有我，一直待在門口。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "軍師",
+            "text": "所以？"
+          },
+          {
+            "characterId": "murakami-takeyoshi",
+            "speakerName": "村上武吉",
+            "text": "所以我把門打開了。過路費，也不收了。"
+          },
+          {
+            "characterId": "",
+            "speakerName": "",
+            "text": "船開出海峽，前面什麼都沒有，只有一條發亮的線。"
+          }
+        ],
+        "background": ""
+      },
+      {
+        "kind": "offer-choice",
+        "prompt": "太陽從海平線上跳了出來。",
+        "choices": [
+          {
+            "id": "farther",
+            "text": "「再遠一點！」",
+            "lines": [
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "哈哈哈！抓緊了！小的們，升帆！"
+              },
+              {
+                "characterId": "",
+                "speakerName": "",
+                "text": "那天，連魚都追不上你們的船。"
+              }
+            ]
+          },
+          {
+            "id": "seasick",
+            "text": "「……我想吐。」",
+            "lines": [
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "什麼？！現在？！"
+              },
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "唉，沒辦法。看著遠的地方，不要看腳下。對，就是那條線。"
+              },
+              {
+                "characterId": "murakami-takeyoshi",
+                "speakerName": "村上武吉",
+                "text": "……怎麼樣，很漂亮吧？"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "unlock-picture",
+        "pictureId": "takeyoshi-horizon"
+      },
+      {
+        "kind": "raise-troop-limit",
+        "characterId": "murakami-takeyoshi",
         "amount": 300
       }
     ]
