@@ -61,5 +61,8 @@
   "enemyMarchTroopShare": 0,
   "enemyPowerTargetShare": 1,
   "enemyWithdrawStrengthShare": 0.5,
-  "cityDefenseShare": 0
+  "cityDefenseShare": 0,
+  "garrisonDefenseShare": 0,
+  "baseMilitia": 0,
+  "militiaPerPath": 0
 }

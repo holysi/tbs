@@ -10,7 +10,6 @@ import {
   findFactionName,
   findOfficerName,
   findProvinceName,
-  formatSharePercentage,
 } from './strategy-formatters.ts';
 
 export type SiegePreparationOverlayOptions = {
@@ -44,19 +43,24 @@ function sumTroops(state: StrategyState, officerIds: string[]): number {
 
 function describeSituation(options: SiegePreparationOverlayOptions): HTMLElement {
   const { content, state, strategyEngine, side, provinceId, draft } = options;
-  const { settings } = content.campaign!;
   const box = createElement('div', 'strength-comparison-box');
-  const reduction = formatSharePercentage(settings.cityDefenseShare);
+  const { militia, garrisonTroops } = strategyEngine.summarizeProvince(state, provinceId, content);
+  const isKnown = side === 'defender' || strategyEngine.inspectProvince(state, provinceId, content) !== null;
+  const garrison = createElement(
+    'div',
+    'strength-column',
+    `守備隊：${isKnown ? formatInteger(garrisonTroops) : `至少 ${formatInteger(militia)}`} 人，武將敗退後上場`,
+  );
   if (side === 'attacker') {
     const forecast = forecastSiege(state, provinceId, draft.teams, content, strategyEngine);
     const guard =
       forecast.enemyOfficerCount === 0
-        ? '沒有武將，由預備兵守城'
+        ? '沒有武將'
         : `${forecast.enemyOfficerCount} 名武將，戰力 ${forecast.enemyStrength === null ? '不明（尚未偵查）' : formatInteger(forecast.enemyStrength)}`;
     box.append(
       createElement('div', 'strength-column', `我方戰力：${formatInteger(forecast.selectedStrength)}`),
       createElement('div', 'strength-column', `守軍：${guard}`),
-      createElement('div', 'strength-column', `守城方受到的傷害減少 ${reduction}`),
+      garrison,
     );
     return box;
   }
@@ -73,7 +77,7 @@ function describeSituation(options: SiegePreparationOverlayOptions): HTMLElement
       'strength-column',
       `我方戰力：${formatInteger(calculateCombinedStrength(state.officers, draft.teams.flat(), content, strategyEngine))}`,
     ),
-    createElement('div', 'strength-column', `我軍守城，受到的傷害減少 ${reduction}`),
+    garrison,
   );
   return box;
 }
@@ -222,8 +226,8 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
       'p',
       'modal-subtitle',
       isAttack
-        ? `最多編 ${settings.maximumSiegeTeams} 隊輪流上場，能守城的武將全部敗退才開城。每隊花 1 點行動，目前有 ${state.actionPoints} 點。這回合還能攻城 ${strategyEngine.calculateSiegeLimit(state, content) - state.siegesThisTurn} 次。`
-        : '城裡能打的武將都要編入隊伍，全部敗退才會失守。已經行動過的武將也能守城。',
+        ? `最多編 ${settings.maximumSiegeTeams} 隊輪流上場，能守城的武將和守備隊全部敗退才開城。每隊花 1 點行動，目前有 ${state.actionPoints} 點。這回合還能攻城 ${strategyEngine.calculateSiegeLimit(state, content) - state.siegesThisTurn} 次。`
+        : '城裡能打的武將都要編入隊伍。武將全部敗退後由守備隊接手，守備隊也敗退才會失守。已經行動過的武將也能守城。',
     ),
     describeSituation(options),
   );
@@ -247,7 +251,7 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
   const chosen = teams.flat();
   if (isAttack && chosen.length > 0) {
     const guards = countRemainingGuards(state, chosen, content).map(({ provinceName: name, count }) =>
-      count > 0 ? `${name}留下 ${count} 名武將守城` : `${name}只剩預備兵守城`,
+      count > 0 ? `${name}留下 ${count} 名武將守城` : `${name}只剩守備隊守城`,
     );
     dialog.append(createElement('p', 'detail-hint', `出兵後，${guards.join('，')}。`));
   }

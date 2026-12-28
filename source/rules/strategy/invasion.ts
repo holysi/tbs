@@ -1,6 +1,7 @@
 import type { GameContent } from '../../contracts/content.ts';
 import type { ProvinceState, StrategyStep } from '../../contracts/strategy.ts';
 import { campaign, officer } from './forces.ts';
+import { musterMilitia } from './provinces.ts';
 import { canDefend, replenishDefenders } from './replenishment.ts';
 import { beginSiege, createTeams, listAbleDefenders, splitTeams } from './siege.ts';
 
@@ -15,7 +16,7 @@ export function invade(step: StrategyStep, content: GameContent, target: Provinc
   if (playerSide === 'attacker') replenishDefenders(step, provinceId, defenderFactionId, content);
   state.pendingBattle = {
     provinceId, attackerFactionId, defenderFactionId, playerSide, attackerIds: [], defenderIds: [],
-    attackerTeams: createTeams(teams), defenderTeams: [], remnants: [], round: 1,
+    attackerTeams: createTeams(teams), defenderTeams: [], remnants: [], round: 1, militia: musterMilitia(provinceId, content),
   };
   if (playerSide === 'defender' && canDefend(state, provinceId, defenderFactionId, content)) {
     state.phase = 'choosing-defenders';

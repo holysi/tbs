@@ -5,6 +5,8 @@ import { arrayOf, record, rule } from './validation.ts';
 const nonnegativeNumber = rule((value): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0, '必須是大於或等於 0 的數字');
 
+const defenseShare = rule((value): value is number => Number.isFinite(value) && (value as number) >= 0 && (value as number) < 1, '必須大於或等於 0 且小於 1');
+
 export const strategySettings = record<StrategySettings>({
   baseActionPoints: positiveInteger,
   powerPerActionPoint: positiveInteger,
@@ -68,7 +70,10 @@ export const strategySettings = record<StrategySettings>({
   enemyMarchTroopShare: share,
   enemyPowerTargetShare: nonnegativeNumber,
   enemyWithdrawStrengthShare: nonnegativeNumber,
-  cityDefenseShare: rule((value): value is number => Number.isFinite(value) && (value as number) >= 0 && (value as number) < 1, '必須大於或等於 0 且小於 1'),
+  cityDefenseShare: defenseShare,
+  garrisonDefenseShare: defenseShare,
+  baseMilitia: nonnegativeInteger,
+  militiaPerPath: nonnegativeInteger,
 });
 
 const coordinate = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 100,

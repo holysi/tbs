@@ -61,7 +61,7 @@ function buildAttackCard(provinceId: string, options: StrategyScreenOptions): HT
       'div',
       'strength-compare-inline',
       officerIds.length === 0
-        ? '守軍：沒有武將，擊敗預備兵就能開城'
+        ? '守軍：沒有武將，擊敗守備隊就能開城'
         : `守軍：${officerIds.length} 名武將，戰力 ${intelligence === null ? '不明' : formatInteger(intelligence.strength)}`,
     ),
   );
