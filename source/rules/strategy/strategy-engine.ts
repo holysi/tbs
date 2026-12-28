@@ -11,7 +11,7 @@ import { checkCommand } from './commands.ts';
 import { conquer } from './conquest.ts';
 import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
-import { calculateActionPoints, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
+import { calculateActionPoints, calculateConstructionPower, calculateTroopLimit, calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
 import { continueEnemies } from './enemy-turn.ts';
 import { available, defenders, campaign, faction, officer, targets } from './forces.ts';
 import { invade } from './invasion.ts';
@@ -100,8 +100,7 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
           step.events.push({ kind: 'officer-trained', officerId, gold: settings.trainingGold });
           gainExperience(step, entry, settings.trainingExperience, content);
         } else if (command.kind === 'construct') {
-          const amount = settings.constructionBasePower +
-            Math.floor(entry.strategy.construction / settings.constructionAbilityDivisor);
+          const amount = calculateConstructionPower(entry, content);
           player.gold -= settings.constructionGold;
           player.power += amount;
           step.events.push({ kind: 'power-increased', factionId, officerId, amount });

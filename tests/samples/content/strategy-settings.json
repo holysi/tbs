@@ -38,5 +38,5 @@
   "enemyTroopBonusShare": 0,
   "enemyAttackStrengthShare": 0.8,
   "enemyFirstAttackTurn": 3,
-  "enemyConstructionPower": 2
+  "enemyMaximumOfficers": 8
 }

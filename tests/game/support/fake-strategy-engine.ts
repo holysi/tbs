@@ -1193,12 +1193,12 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
 
       for (const faction of next.factions) {
         if (faction.factionId === scenario.playerFactionId || faction.isDefeated) continue;
-        faction.power += settings.enemyConstructionPower;
+        faction.power += settings.constructionBasePower;
         events.push({
           kind: 'power-increased',
           factionId: faction.factionId,
           officerId: null,
-          amount: settings.enemyConstructionPower,
+          amount: settings.constructionBasePower,
         });
       }
       return finishEnemyPhaseAndStartNextTurn(next, events, content);
@@ -1615,12 +1615,12 @@ export function createFakeStrategyEngine(hooks: FakeStrategyHooks = {}): Strateg
         for (const waitingId of next.waitingEnemyFactionIds) {
           const faction = next.factions.find((entry) => entry.factionId === waitingId);
           if (faction !== undefined && !faction.isDefeated) {
-            faction.power += settings.enemyConstructionPower;
+            faction.power += settings.constructionBasePower;
             events.push({
               kind: 'power-increased',
               factionId: faction.factionId,
               officerId: null,
-              amount: settings.enemyConstructionPower,
+              amount: settings.constructionBasePower,
             });
           }
         }

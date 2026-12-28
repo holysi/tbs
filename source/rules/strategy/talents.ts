@@ -38,12 +38,8 @@ export function calculateTalentChance(entry: OfficerState, content: GameContent)
   return Math.min(1, talentBaseChance + entry.strategy.negotiation * talentChancePerNegotiation);
 }
 
-export function searchTalent(step: StrategyStep, provinceId: string, searcherId: string, content: GameContent) {
-  const { state, events } = step;
-  const searcher = officer(state, searcherId);
+export function recruitTalent(state: StrategyState, provinceId: string, searcher: OfficerState, content: GameContent) {
   const chance = calculateTalentChance(searcher, content);
-  state.actionPoints--;
-  searcher.hasActed = true;
   const entries = localTalents(state, provinceId);
   for (const isRoaming of [false, true]) {
     const candidates = entries.filter(entry => entry.isRoaming === isRoaming);
@@ -54,10 +50,22 @@ export function searchTalent(step: StrategyStep, provinceId: string, searcherId:
     recruit.locationProvinceId = '';
     recruit.isRoaming = false;
     recruit.troops = Math.floor(recruit.troopLimit * campaign(content).settings.recruitTroopShare);
-    recruit.hasActed = true;
-    events.push({ kind: 'talent-recruited', provinceId, searcherId, officerId: recruit.officerId, isRoaming });
-    triggerStory(step, content);
+    return { officerId: recruit.officerId, isRoaming };
+  }
+  return null;
+}
+
+export function searchTalent(step: StrategyStep, provinceId: string, searcherId: string, content: GameContent) {
+  const { state, events } = step;
+  const searcher = officer(state, searcherId);
+  state.actionPoints--;
+  searcher.hasActed = true;
+  const found = recruitTalent(state, provinceId, searcher, content);
+  if (!found) {
+    events.push({ kind: 'talent-not-recruited', provinceId, searcherId });
     return;
   }
-  events.push({ kind: 'talent-not-recruited', provinceId, searcherId });
+  officer(state, found.officerId).hasActed = true;
+  events.push({ kind: 'talent-recruited', provinceId, searcherId, ...found });
+  triggerStory(step, content);
 }

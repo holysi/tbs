@@ -5,7 +5,7 @@ import type { StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
 import { capture, conquer } from './conquest.ts';
 import { matchesRoster, roster } from './deployment.ts';
-import { reward } from './experience.ts';
+import { gainQuietly, reward } from './experience.ts';
 import { campaign, officer } from './forces.ts';
 
 export function resolve(step: StrategyStep, battle: BattleState, content: GameContent) {
@@ -48,6 +48,12 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
       entry.availableFromTurn = state.turn + 1 + settings.restTurns;
     }
     events.push({ kind: 'officer-resting', officerId, availableFromTurn: entry.availableFromTurn });
+  }
+  for (const side of ['attacker', 'defender'] as const) {
+    const factionId = side === 'attacker' ? attackerFactionId : defenderFactionId;
+    if (factionId === player) continue;
+    const amount = settings.sortieExperience + (winnerFactionId === factionId ? settings.victoryExperience : 0);
+    gainQuietly(state, roster(state, side), amount, content);
   }
   if (!isAutomatic) reward(step, roster(state, playerSide), winnerFactionId === player, content);
   if (winnerFactionId === attackerFactionId) conquer(step, content, false);

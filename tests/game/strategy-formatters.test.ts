@@ -202,7 +202,7 @@ test('格式化全部 18 種戰略事件文字', () => {
   assert.match(texts[6] ?? '', /織田.*佔領.*三河/);
   assert.match(texts[7] ?? '', /駿河.*無守軍|直接佔領/);
   assert.match(texts[8] ?? '', /木下秀吉.*國力.*\+4/);
-  assert.match(texts[9] ?? '', /今川.*國力.*\+2/);
+  assert.match(texts[9] ?? '', /今川.*內政建設.*國力提升/);
   assert.match(texts[10] ?? '', /織田信長.*100.*30/);
   assert.match(texts[11] ?? '', /今川.*補充.*400/);
   assert.match(texts[12] ?? '', /前田利家.*第 4 回合/);
