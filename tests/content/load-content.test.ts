@@ -177,7 +177,7 @@ test('逐欄驗證戰略數值', async () => {
   for (const field of Object.keys(settings)) {
     const invalid = ['captureChance', 'recruitTroopShare', 'incomeLossPerExcessCost', 'minimumIncomeShare',
       'talentBaseChance', 'talentChancePerNegotiation', 'roamingMoveChance', 'enemyMarchTroopShare',
-      'startingReserveShare', 'excessReserveLossShare', 'fleeingReserveShare', 'cityDefenseShare'].includes(field) ? [-1, 1.1] :
+      'startingReserveShare', 'excessReserveLossShare', 'fleeingReserveShare', 'cityDefenseShare', 'garrisonDefenseShare'].includes(field) ? [-1, 1.1] :
       field === 'garrisonTroopTypeId' ? ['missing', 3] :
       field === 'enemyAttackStrengthShare' ? [0] : ['enemyTroopBonusShare', 'enemyGoldReserveShare', 'enemyPowerTargetShare', 'reserveGrowthPerPower',
         'enemyWithdrawStrengthShare'].includes(field) ? [-0.1, '1'] : [positive.includes(field) ? 0 : -1, 0.5];

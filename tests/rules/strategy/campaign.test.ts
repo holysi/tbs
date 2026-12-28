@@ -108,7 +108,9 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
 });
 
 test('布陣與合戰名單、俘虜、休息後返回及滿級', () => {
-  const state = march(gather(start(), 'azai', 'mino'));
+  const initial = gather(start(), 'azai', 'mino');
+  initial.provinces.find(entry => entry.provinceId === 'mino')!.reserves = 0;
+  const state = march(initial);
   assert.throws(() => engine.createBattleSetup(state, [], content));
   const battle = battleFor(state);
   assert.deepEqual(battle, battleFor(JSON.parse(JSON.stringify(state))));

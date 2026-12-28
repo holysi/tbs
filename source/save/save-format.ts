@@ -1,6 +1,7 @@
 import { calculateTroopLimit } from '../rules/strategy/economy.ts';
 import { createOfficers } from '../rules/strategy/create-campaign.ts';
 import { adventureDefaults, officerDefaults } from '../rules/strategy/adventure-defaults.ts';
+import { musterMilitia } from '../rules/strategy/provinces.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { isRecord } from '../content/validation.ts';
@@ -102,6 +103,10 @@ export function decode(text: string, content: GameContent) {
     data.state = { ...data.state, scoutedProvinces: [] };
   }
   if (data.formatVersion < 7 && isRecord(data.state)) data.state = addStationFields(data.state);
+  if (isRecord(data.state) && isRecord(data.state.pendingBattle) && data.state.pendingBattle.militia === undefined) {
+    const { pendingBattle } = data.state;
+    data.state = { ...data.state, pendingBattle: { ...pendingBattle, militia: musterMilitia(String(pendingBattle.provinceId), content) } };
+  }
   let reason = '';
   const state = stateFields(content)(data.state, (field, message) => {
     reason ||= `存檔欄位 ${field} 錯誤，${message}`;

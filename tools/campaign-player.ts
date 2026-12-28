@@ -1,7 +1,8 @@
 import type { GameContent } from '../source/contracts/content.ts';
 import type { StrategyCommand, StrategyEngine, StrategyState } from '../source/contracts/strategy.ts';
 import { redeploy } from '../source/rules/strategy/enemy-stationing.ts';
-import { available, sumStrength } from '../source/rules/strategy/forces.ts';
+import { describeGarrison } from '../source/rules/strategy/garrison.ts';
+import { available, calculateStrength, sumStrength } from '../source/rules/strategy/forces.ts';
 
 export const playStyles = {
   eager: '一有勝算就進攻',
@@ -27,6 +28,9 @@ export function createCampaignPlayer(engine: StrategyEngine, content: GameConten
   const isAllowed = (state: StrategyState, command: StrategyCommand) => engine.checkCommand(state, command, content).isAllowed;
   const measure = (state: StrategyState, ids: string[]) =>
     sumStrength(state.officers.filter(entry => ids.includes(entry.officerId)), content);
+
+  const measureGarrison = (state: StrategyState, provinceId: string) =>
+    calculateStrength(describeGarrison(state, provinceId, content), content);
 
   function defend(state: StrategyState): StrategyCommand {
     const choices = engine.listDefenderChoices(state, content).map(entry => entry.officerId);
@@ -90,9 +94,8 @@ export function createCampaignPlayer(engine: StrategyEngine, content: GameConten
     if (unseen && state.actionPoints > 2 && isAllowed(state, { kind: 'scout', provinceId: unseen.provinceId })) {
       return { kind: 'scout', provinceId: unseen.provinceId };
     }
-    const garrisonStrength = measure(state, prospects[0]?.teams[0]?.slice(0, 1) ?? []);
-    const [best] = prospects.flatMap(({ report, ...entry }) => report ?
-      [{ ...entry, defence: (report.strength || (report.reserves ? garrisonStrength : 0)) / (1 - cityDefenseShare) }] : [])
+    const [best] = prospects.flatMap(({ report, provinceId, ...entry }) => report ?
+      [{ ...entry, provinceId, defence: (report.strength + measureGarrison(state, provinceId)) / (1 - cityDefenseShare) }] : [])
       .filter(entry => entry.strength >= entry.defence * enoughAdvantage)
       .sort((first, second) => first.defence / first.strength - second.defence / second.strength);
     if (!best) return undefined;

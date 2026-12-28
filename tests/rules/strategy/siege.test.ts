@@ -24,6 +24,11 @@ function crowdedMino() {
   return state;
 }
 
+function withoutReserves(state: StrategyState) {
+  at(state, 'mino').reserves = 0;
+  return state;
+}
+
 function attacked() {
   const state = start();
   Object.assign(at(state, 'mino'), { factionId: 'oda' });
@@ -74,7 +79,7 @@ test('領國越多，每回合能攻城的次數越多', () => {
 });
 
 test('能打的守將全部敗退才開城，勝方帶剩餘兵力續戰，敗方不能再上場', () => {
-  const siege = march(crowdedMino(), peaceful, twoTeams);
+  const siege = march(withoutReserves(crowdedMino()), peaceful, twoTeams);
   assert.deepEqual(siege.pendingBattle!.defenderTeams.map(team => team.officerIds.length), [4, 2]);
   const { state } = decide(siege, 'attacker');
   assert.deepEqual([state.phase, state.pendingBattle!.round, at(state, 'mino').factionId], ['choosing-team', 2, 'azai']);
@@ -125,11 +130,46 @@ test('沒有能打的武將時由預備兵守城，擊潰後開城並逃走一�
   assert.ok(events.some(event => event.kind === 'province-taken'));
 });
 
+test('守將全部敗退後守備隊才上場，城兵先承受損失，擊敗守備隊才開城', () => {
+  const data = structuredClone(peaceful);
+  Object.assign(data.campaign!.settings, { baseMilitia: 100, militiaPerPath: 50, garrisonDefenseShare: 0.5 });
+  const state = gather(start(), 'azai', 'mino');
+  at(state, 'mino').reserves = 300;
+  const { militia, garrisonTroops, pathCount } = engine.summarizeProvince(state, 'mino', data);
+  assert.deepEqual([militia, garrisonTroops], [100 + 50 * pathCount, 400 + 50 * pathCount]);
+  const siege = march(state, data, twoTeams);
+  assert.deepEqual(engine.viewSiege(siege, data).enemyTeams.map(team => [team.isGarrison, team.isNext]), [[false, true], [true, false]]);
+  const next = decide(siege, 'attacker', 0).state;
+  assert.deepEqual([next.phase, at(next, 'mino').factionId], ['choosing-team', 'azai']);
+  const battle = engine.applyCommand(next, send, data).state;
+  const setup = engine.createBattleSetup(battle, engine.suggestPlacements(battle, 'attacker', data), data);
+  assert.deepEqual(setup.defender.map(unit => [unit.troops, unit.damageReduction]), [[garrisonTroops, 0.5]]);
+  const fought = battleFor(battle, data);
+  fought.units.find(unit => unit.side === 'defender')!.troops -= militia + 20;
+  fought.outcome = { winner: 'defender', reason: 'remaining-troops' };
+  const held = engine.finishBattle(battle, fought, data).state;
+  assert.deepEqual([held.pendingBattle!.militia, at(held, 'mino').reserves], [0, at(battle, 'mino').reserves - 20]);
+  const home = engine.applyCommand(held, { kind: 'withdraw' }, data).state;
+  assert.equal(engine.summarizeProvince(home, 'mino', data).militia, militia);
+});
+
+test('玩家守城時，武將敗退前不能派守備隊上場', () => {
+  const { data, waiting } = attacked();
+  data.campaign!.settings.baseMilitia = 100;
+  waiting.pendingBattle!.militia = 100;
+  const able = engine.listDefenderChoices(waiting, data).map(entry => entry.officerId);
+  const siege = engine.applyCommand(waiting, { kind: 'choose-defenders', teams: engine.suggestTeams(waiting, able, data) }, data).state;
+  const teams = engine.viewSiege(siege, data).ownTeams;
+  assert.ok(teams.at(-1)!.isGarrison);
+  const check = engine.checkCommand(siege, { ...send, teamIndex: teams.length - 1 }, data);
+  assert.ok(!check.isAllowed && /守備隊/.test(check.reason));
+});
+
 test('丟城後敵將退到自己的城，主城失守時改由最近的城當主城', () => {
   const state = start();
   gather(state, 'azai', 'mino');
   state.factions.find(entry => entry.factionId === 'azai')!.capitalProvinceId = 'mino';
-  const { state: taken, events } = decide(march(state, peaceful), 'attacker', 30);
+  const { state: taken, events } = decide(march(withoutReserves(state), peaceful), 'attacker', 30);
   const retreated = taken.officers.filter(entry => entry.factionId === 'azai');
   assert.ok(retreated.length === 4 && retreated.every(entry => entry.locationProvinceId === 'omi'));
   assert.equal(taken.factions.find(entry => entry.factionId === 'azai')!.capitalProvinceId, 'omi');

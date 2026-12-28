@@ -116,6 +116,9 @@ export type StrategySettings = {
   enemyPowerTargetShare: number;
   enemyWithdrawStrengthShare: number;
   cityDefenseShare: number;
+  garrisonDefenseShare: number;
+  baseMilitia: number;
+  militiaPerPath: number;
 };
 
 export type EventCondition =
@@ -226,6 +229,7 @@ export type PendingBattle = {
   defenderTeams: SiegeTeam[];
   remnants: Remnant[];
   round: number;
+  militia: number;
 };
 
 export type PendingRetreat = {
@@ -415,6 +419,8 @@ export type ProvinceSummary = {
   reserves: number;
   reserveLimit: number;
   reserveGrowth: number;
+  militia: number;
+  garrisonTroops: number;
 };
 
 export type SiegeTeamView = {
