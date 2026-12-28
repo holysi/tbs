@@ -13,7 +13,12 @@ import type {
   DungeonEngine,
 } from '../contracts/duel.ts';
 import type { SoundCue } from '../contracts/sound.ts';
-import { findImpactMilliseconds, findLastImpact, scheduleHits } from './action-timing.ts';
+import {
+  findImpactMilliseconds,
+  findLastImpact,
+  findResultDelayMilliseconds,
+  scheduleHits,
+} from './action-timing.ts';
 import { createEffectItems, createSoundCues, describeDuelHits, type EffectItem } from './battle-effects.ts';
 import { feedbackDurationMilliseconds } from './battle-feedback.ts';
 import {
@@ -349,12 +354,49 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     emitChange();
   }
 
+  function showLastHit(nextState: DungeonRunState, events: DungeonEvent[]): boolean {
+    const { duel } = state;
+    if (duel === null) return false;
+    const duelEvents = listDuelEvents(events);
+    const hits = scheduleHits(describeDuelHits(duelEvents, duel.fighters, content), content.soundHits);
+    const delayMilliseconds = findResultDelayMilliseconds(hits);
+    if (delayMilliseconds === 0) return false;
+    const fighters = duel.fighters.map((fighter) => {
+      const damage = duelEvents.reduce(
+        (total, event) =>
+          event.kind === 'damage' && event.targetId === fighter.fighterId
+            ? total + event.amount
+            : total,
+        0,
+      );
+      return { ...fighter, health: Math.max(0, fighter.health - damage) };
+    });
+    state = { ...state, duel: { ...duel, fighters } };
+    scheduleDuelFeedback(events);
+    cancelEnemyTimer();
+    emitChange();
+    pendingEnemyTimer = scheduler.schedule(() => {
+      pendingEnemyTimer = null;
+      if (disposed) return;
+      state = nextState;
+      syncInteractionPhase();
+    }, delayMilliseconds);
+    return true;
+  }
+
   function executeCommand(command: DungeonCommand): void {
     const previousFighters = state.duel?.fighters;
     interaction = { phase: 'busy' };
     turnSequence += 1;
     try {
       const step = dungeonEngine.applyCommand(state, command, content);
+      if (step.state.duel === null && previousFighters !== undefined) {
+        recordEvents(step.events, previousFighters);
+        if (showLastHit(step.state, step.events)) return;
+        state = step.state;
+        syncInteractionPhase();
+        return;
+      }
       state = step.state;
       recordEvents(step.events, previousFighters);
       if (state.phase === 'duel' && state.duel !== null) {

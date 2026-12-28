@@ -8,7 +8,12 @@ import type {
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { SoundCue } from '../contracts/sound.ts';
-import { findImpactMilliseconds, findLastImpact, scheduleHits } from './action-timing.ts';
+import {
+  findImpactMilliseconds,
+  findLastImpact,
+  findResultDelayMilliseconds,
+  scheduleHits,
+} from './action-timing.ts';
 import { createEffectItems, createSoundCues, describeBattleHits, type EffectItem } from './battle-effects.ts';
 import {
   extractBattleFeedback,
@@ -359,15 +364,35 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     emitChange();
   }
 
+  function showResultAfter(delayMilliseconds: number): void {
+    cancelPendingTimer();
+    if (delayMilliseconds === 0) {
+      clearFeedback();
+      advanceTurnState();
+      return;
+    }
+    emitChange();
+    pendingTimerHandle = scheduler.schedule(() => {
+      pendingTimerHandle = null;
+      if (disposed) return;
+      clearFeedback();
+      advanceTurnState();
+    }, delayMilliseconds);
+  }
+
   function resolveCommand(command: BattleCommand): void {
     try {
       const step = battleEngine.applyCommand(state, command, content);
       state = step.state;
       recordEvents(step.events);
-      if (state.outcome === null) {
-        scheduleFeedback(step.events);
-      } else {
-        clearFeedback();
+      scheduleFeedback(step.events);
+      if (state.outcome !== null) {
+        const hits = scheduleHits(
+          describeBattleHits(step.events, state.units, content),
+          content.soundHits,
+        );
+        showResultAfter(findResultDelayMilliseconds(hits));
+        return;
       }
     } catch (error) {
       enterError(error);

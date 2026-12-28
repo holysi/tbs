@@ -3,6 +3,7 @@ import type { EffectHit } from './battle-effects.ts';
 
 const minimumImpactSeconds = 0.13;
 const followUpSeconds = 0.34;
+const lastHitTailMilliseconds = 750;
 
 export type TimedHit = EffectHit & {
   soundSeconds: number;
@@ -41,6 +42,10 @@ export function scheduleHits(hits: EffectHit[], soundHits: SoundHits = {}): Time
 
 export function findLastImpact(hits: TimedHit[]): number {
   return Math.max(0, ...hits.map((hit) => hit.impactSeconds));
+}
+
+export function findResultDelayMilliseconds(hits: TimedHit[]): number {
+  return hits.length === 0 ? 0 : Math.round(findLastImpact(hits) * 1000) + lastHitTailMilliseconds;
 }
 
 export function findImpactMilliseconds(hits: TimedHit[], targetId: string): number {
