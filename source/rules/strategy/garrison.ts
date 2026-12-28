@@ -2,12 +2,15 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { BattleOfficer, StrategyState } from '../../contracts/strategy.ts';
 import { campaign, officer } from './forces.ts';
 import { calculateAbilities } from './inventory.ts';
-import { province } from './provinces.ts';
+import { countGarrison, province } from './provinces.ts';
 
 export const garrisonId = 'garrison';
 
-export function countGarrison(state: StrategyState, provinceId: string, content: GameContent) {
-  return Math.min(province(state, provinceId).reserves, campaign(content).settings.garrisonMaximumTroops);
+export function loseGarrison(state: StrategyState, lost: number) {
+  const siege = state.pendingBattle!;
+  const fallenMilitia = Math.min(siege.militia, lost);
+  siege.militia -= fallenMilitia;
+  province(state, siege.provinceId).reserves -= lost - fallenMilitia;
 }
 
 export function describeGarrison(state: StrategyState, provinceId: string, content: GameContent): BattleOfficer {

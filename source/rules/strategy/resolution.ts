@@ -7,8 +7,8 @@ import { capture } from './conquest.ts';
 import { matchesRoster, roster } from './deployment.ts';
 import { gainQuietly, reward } from './experience.ts';
 import { campaign, officer } from './forces.ts';
-import { countGarrison, garrisonId } from './garrison.ts';
-import { province } from './provinces.ts';
+import { garrisonId, loseGarrison } from './garrison.ts';
+import { countGarrison, province } from './provinces.ts';
 
 export function resolve(step: StrategyStep, battle: BattleState, content: GameContent) {
   const { state, events } = step;
@@ -43,7 +43,7 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
       throw new Error('合戰武將或兵力與出戰資料不符。');
     }
     if (isGarrison) {
-      province(state, provinceId).reserves -= previous - troops;
+      loseGarrison(state, previous - troops);
       continue;
     }
     const entry = officer(state, unitId);

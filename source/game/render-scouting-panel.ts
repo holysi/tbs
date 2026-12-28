@@ -9,7 +9,7 @@ function findTroopName(content: GameContent, troopTypeId: string): string {
   return content.troopTypes.find((entry) => entry.id === troopTypeId)?.name ?? '';
 }
 
-function buildIntelligence(intelligence: ProvinceIntelligence, content: GameContent): HTMLElement {
+function buildIntelligence(intelligence: ProvinceIntelligence, garrisonTroops: number, content: GameContent): HTMLElement {
   const card = createElement('div', 'action-card scouting-card');
   card.append(
     createElement('h3', 'action-card-title', `敵情（有效至第 ${intelligence.untilTurn} 回合）`),
@@ -18,7 +18,7 @@ function buildIntelligence(intelligence: ProvinceIntelligence, content: GameCont
     createElement(
       'p',
       'action-cost-line',
-      `守軍戰力 ${formatInteger(intelligence.strength)}｜預備兵 ${formatInteger(intelligence.reserves)}`,
+      `守軍戰力 ${formatInteger(intelligence.strength)}｜預備兵 ${formatInteger(intelligence.reserves)}｜守備隊 ${formatInteger(garrisonTroops)}`,
     ),
   );
   const list = createElement('ul', 'scouted-officer-list');
@@ -62,7 +62,10 @@ export function buildScoutingSection(
 ): HTMLElement {
   const { content, state, strategyEngine, pendingConfirmation, onSetPendingConfirmation } = options;
   const intelligence = strategyEngine.inspectProvince(state, provinceId, content);
-  if (intelligence !== null) return buildIntelligence(intelligence, content);
+  if (intelligence !== null) {
+    const { garrisonTroops } = strategyEngine.summarizeProvince(state, provinceId, content);
+    return buildIntelligence(intelligence, garrisonTroops, content);
+  }
 
   const preview = summarizeScoutAction(state, provinceId, content, strategyEngine);
   const card = createElement('div', 'action-card scouting-card');
