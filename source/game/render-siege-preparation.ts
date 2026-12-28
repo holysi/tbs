@@ -222,7 +222,7 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
       'p',
       'modal-subtitle',
       isAttack
-        ? `最多編 ${settings.maximumSiegeTeams} 隊輪流上場，能守城的武將全部敗退才開城。每隊花 1 點行動，目前有 ${state.actionPoints} 點。`
+        ? `最多編 ${settings.maximumSiegeTeams} 隊輪流上場，能守城的武將全部敗退才開城。每隊花 1 點行動，目前有 ${state.actionPoints} 點。這回合還能攻城 ${strategyEngine.calculateSiegeLimit(state, content) - state.siegesThisTurn} 次。`
         : '城裡能打的武將都要編入隊伍，全部敗退才會失守。已經行動過的武將也能守城。',
     ),
     describeSituation(options),

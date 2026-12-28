@@ -27,6 +27,7 @@
   "garrisonMaximumTroops": 1000,
   "maximumSiegeTeams": 3,
   "siegesPerTurn": 1,
+  "provincesPerExtraSiege": 8,
   "emergencyReplenishPriceMultiplier": 1.5,
   "constructionGold": 200,
   "constructionBasePower": 2,

@@ -1406,7 +1406,7 @@
     "edits": "移除右下角的印章狀雜紋；依立繪標準對齊：縮放 0.961，位移 (24, -9)，邊緣以同模型和提示詞補繪，種子 253270714445569"
   },
   {
-    "file": "maps/fifteen-provinces.png",
+    "file": "maps/twenty-five-provinces.png",
     "model": "z_image_turbo_bf16.safetensors",
     "textEncoder": "qwen_3_4b.safetensors",
     "vae": "ae.safetensors",
@@ -1422,7 +1422,7 @@
     "height": 1216,
     "createdOn": "2026-12-28",
     "modelLicense": "Apache-2.0（模型頁面 https://huggingface.co/Tongyi-MAI/Z-Image-Turbo，2026-12-28 查閱）",
-    "edits": "以自繪的海岸線草圖為底稿重繪，重繪強度 0.75"
+    "edits": "以自繪的海岸線草圖為底稿重繪，重繪強度 0.75。再沿用該圖的紙張、海面、山與湖，以程式重新拼合成二十五國的海岸線與河流"
   },
   {
     "file": "characters/takeda-shingen/portrait-normal.png",
