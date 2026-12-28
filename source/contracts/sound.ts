@@ -15,3 +15,11 @@ type SoundLayerTiming = {
 export type SoundLayer =
   | (SoundLayerTiming & { kind: 'tone'; wave: 'sine' | 'triangle' | 'square' | 'sawtooth' })
   | (SoundLayerTiming & { kind: 'noise'; filter: 'lowpass' | 'bandpass' | 'highpass' });
+
+export type SoundRecording = {
+  sound: SoundName;
+  name: string;
+  file: string;
+  hitSeconds: number[];
+  volume: number;
+};
