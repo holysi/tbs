@@ -355,7 +355,7 @@ test('取消選擇目標後清空可選目標清單並回到待命狀態', () =>
   assert.equal(session.getSnapshot().targetOptions.size, 0);
 });
 
-test('受擊回饋於 900 毫秒後自動消失，且不阻擋下一次玩家操作', () => {
+test('受擊回饋在最後一擊命中 900 毫秒後自動消失，且不阻擋下一次玩家操作', () => {
   const { content, setup } = createStartingBattle();
   const baseEngine = createPracticeBattleEngine();
   const trackedEngine: BattleEngine = {
@@ -411,7 +411,9 @@ test('受擊回饋於 900 毫秒後自動消失，且不阻擋下一次玩家操
   assert.equal(session.submitWait(afterHit.turnSequence), true);
   assert.equal(session.getSnapshot().feedbackItems.length, afterHit.feedbackItems.length);
 
-  manual.advanceBy(feedbackDurationMilliseconds - 1);
+  const lastImpact = Math.max(...afterHit.feedbackItems.map((item) => item.delayMilliseconds ?? 0));
+  assert.ok(lastImpact > 0);
+  manual.advanceBy(lastImpact + feedbackDurationMilliseconds - 1);
   assert.equal(session.getSnapshot().feedbackItems.length, afterHit.feedbackItems.length);
 
   manual.advanceBy(1);

@@ -1,5 +1,5 @@
 import type { SaveStorage } from '../contracts/save.ts';
-import { loadContent } from '../content/load-content.ts';
+import { loadGameContent } from '../content/load-game-content.ts';
 import { battleEngine } from '../rules/battle/battle-engine.ts';
 import { duelEngine } from '../rules/duel/duel-engine.ts';
 import { createDungeonEngine } from '../rules/dungeon/dungeon-engine.ts';
@@ -45,7 +45,7 @@ if (gameArea !== null) {
     dungeonEngine: createDungeonEngine(duelEngine),
     strategyEngine: createStrategyEngine(battleEngine),
     saveStore: createSaveStore(browserStorage, () => new Date().toISOString()),
-    loadContent: () => loadContent(readText),
+    loadContent: () => loadGameContent(readText),
     createSeed,
     contentAddress,
     onSceneChange(scene) {

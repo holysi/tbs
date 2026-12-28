@@ -8,6 +8,7 @@ import type {
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { SoundCue } from '../contracts/sound.ts';
+import { findImpactMilliseconds, findLastImpact, scheduleHits } from './action-timing.ts';
 import { createEffectItems, createSoundCues, describeBattleHits, type EffectItem } from './battle-effects.ts';
 import {
   extractBattleFeedback,
@@ -245,8 +246,9 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   }
 
   function recordEvents(events: BattleEvent[]): void {
-    const hits = describeBattleHits(events, state.units, content);
-    onSounds?.(createSoundCues(hits, events.some((event) => event.kind === 'routed')));
+    const hits = scheduleHits(describeBattleHits(events, state.units, content), content.soundHits);
+    const hasFallen = events.some((event) => event.kind === 'routed');
+    onSounds?.(createSoundCues(hits, hasFallen, content.soundHits));
     for (const event of events) {
       const entry: BattleLogEntry = {
         id: nextLogId,
@@ -258,10 +260,13 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
   }
 
   function scheduleFeedback(events: BattleEvent[]): void {
-    const hits = describeBattleHits(events, state.units, content);
-    const created = extractBattleFeedback(events, nextFeedbackId);
+    const hits = scheduleHits(describeBattleHits(events, state.units, content), content.soundHits);
+    const created = extractBattleFeedback(events, nextFeedbackId).map((item) => ({
+      ...item,
+      delayMilliseconds: findImpactMilliseconds(hits, item.unitId),
+    }));
     const createdEffects = createEffectItems(hits, nextEffectId);
-    const createdMotions = describeUnitMotions(events, nextMotionId);
+    const createdMotions = describeUnitMotions(events, hits, nextMotionId);
     if (created.length + createdEffects.length + createdMotions.length === 0) return;
     nextMotionId += createdMotions.length;
     activeMotions = [...activeMotions, ...createdMotions];
@@ -280,7 +285,7 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
       activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
       activeMotions = activeMotions.filter((item) => !createdMotions.includes(item));
       onChange(buildSnapshot());
-    }, feedbackDurationMilliseconds);
+    }, feedbackDurationMilliseconds + Math.round(findLastImpact(hits) * 1000));
     if (!completed) {
       feedbackTimerHandles.add(timerHandle);
     }
