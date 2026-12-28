@@ -3370,3 +3370,25 @@ button:focus-visible {
   background: var(--attacker-accent);
   color: #ffffff;
 }
+
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.music-controls[hidden] {
+  display: none;
+}
+
+.music-volume-slider {
+  width: 80px;
+  accent-color: var(--gold-dark);
+}
+
+.music-mute-button {
+  padding: 2px 10px;
+  font-size: 12px;
+  min-height: 26px;
+}

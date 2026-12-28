@@ -1,6 +1,7 @@
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentLoadResult, ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
+import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import type { BattleScheduler } from './battle-session.ts';
@@ -18,6 +19,7 @@ export type GameServices = {
   loadContent: () => Promise<ContentLoadResult>;
   createSeed: () => number;
   contentAddress: string;
+  onSceneChange?: (scene: MusicScene) => void;
 };
 
 const activeCleanups = new WeakMap<HTMLElement, () => void>();
@@ -47,6 +49,7 @@ export async function startGame(
   let problems: ContentProblem[] = [];
   let activeFlow: TitleFlow | PracticeFlow | CampaignFlow | null = null;
   const scheduler = createBrowserScheduler();
+  const changeScene = (scene: MusicScene): void => services.onSceneChange?.(scene);
 
   function clearActiveFlow(): void {
     if (activeFlow !== null) {
@@ -74,6 +77,7 @@ export async function startGame(
       },
     });
     activeFlow = titleFlow;
+    changeScene('strategy-map');
     titleFlow.showTitle();
   }
 
@@ -94,6 +98,7 @@ export async function startGame(
       saveStore: services.saveStore,
       problems,
       scheduler,
+      onSceneChange: changeScene,
       onReturnToTitle() {
         showTitleFlow();
       },
@@ -122,6 +127,7 @@ export async function startGame(
       },
     });
     activeFlow = practiceFlow;
+    changeScene('battle');
     void practiceFlow.start();
   }
 

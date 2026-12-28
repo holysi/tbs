@@ -1,6 +1,7 @@
 import type { BattleEngine, BattleSide } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
+import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
@@ -52,6 +53,7 @@ export type CampaignFlowOptions = {
   saveStore: SaveStore;
   problems: ContentProblem[];
   scheduler: BattleScheduler;
+  onSceneChange: (scene: MusicScene) => void;
   onReturnToTitle: () => void;
 };
 
@@ -74,6 +76,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     saveStore,
     problems,
     scheduler,
+    onSceneChange,
     onReturnToTitle,
   } = options;
   const campaign = content.campaign!;
@@ -528,6 +531,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     let overlayElement: HTMLElement | null = null;
     let nextOverlayKind: string | null = null;
     let preferredDialogFocus: string | undefined;
+    let scene: MusicScene = 'strategy-map';
 
     const saveOverlay = saveDialogController.createOverlay(state);
     if (saveOverlay !== null) {
@@ -593,6 +597,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       const storyOverlay = adventureController.createStoryOverlayIfActive(snapshot);
       const modalOverlay = storyOverlay === null ? adventureController.createModalOverlay(snapshot) : null;
       const pickedOverlay = storyOverlay ?? modalOverlay;
+      if (storyOverlay !== null) scene = 'story';
       if (pickedOverlay !== null) {
         nextOverlayKind = pickedOverlay.overlayKind;
         overlayElement = pickedOverlay.element;
@@ -616,6 +621,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       }
     }
 
+    onSceneChange(scene);
     activeOverlayKind = nextOverlayKind;
     if (overlayElement !== null) shell.append(overlayElement);
     restoreScroll(gameArea, scrollPositions);
@@ -647,6 +653,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     const { state } = snapshot;
 
     if (state.phase === 'finished') {
+      onSceneChange('strategy-map');
       resetBattleSubState();
       adventureController.resetDungeonState();
       saveDialogController.clearSilent();
@@ -657,6 +664,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     }
 
     if (state.phase === 'dungeon' && state.pendingDungeon !== null) {
+      onSceneChange('dungeon');
       resetBattleSubState();
       saveDialogController.clearSilent();
       confirmingEndTurn = false;
@@ -668,6 +676,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     adventureController.resetDungeonState();
 
     if (state.phase === 'battle' && state.pendingBattle !== null) {
+      onSceneChange('battle');
       saveDialogController.clearSilent();
       confirmingEndTurn = false;
       activeOverlayKind = null;

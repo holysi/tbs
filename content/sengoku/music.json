@@ -1,0 +1,38 @@
+[
+  {
+    "scene": "strategy-map",
+    "name": "戰略地圖",
+    "file": "music/strategy-map.mp3",
+    "startSeconds": 1.6,
+    "loopSeconds": 112,
+    "tailSeconds": 0.2,
+    "volume": 1
+  },
+  {
+    "scene": "battle",
+    "name": "合戰",
+    "file": "music/battle.mp3",
+    "startSeconds": 0,
+    "loopSeconds": 107.368,
+    "tailSeconds": 5,
+    "volume": 1
+  },
+  {
+    "scene": "dungeon",
+    "name": "迷宮與個人戰",
+    "file": "music/dungeon.mp3",
+    "startSeconds": 1.2,
+    "loopSeconds": 114.783,
+    "tailSeconds": 2,
+    "volume": 1
+  },
+  {
+    "scene": "story",
+    "name": "劇情",
+    "file": "music/story.mp3",
+    "startSeconds": 0,
+    "loopSeconds": 118.154,
+    "tailSeconds": 2,
+    "volume": 0.8
+  }
+]

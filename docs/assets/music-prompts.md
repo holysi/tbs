@@ -5,14 +5,15 @@
 - 模型選 **Lyria 4**，格式選 WAV。它只在付費方案提供，每次生成 0.10 美元；[官方說明](https://aistudio.google.com/docs/music-generation)（2026-12-28 查閱）。只想先試聽可用 Lyria 3 Clip 生成 30 秒片段。
 - 每首建議生成 2 到 3 次，挑最好的一次。
 - 檔名和位置照下表。把 WAV 放進資料夾後，由 Claude 轉檔、調整音量和接好循環點。
+- 循環接點寫在 `content/sengoku/music.json`：`startSeconds` 是開始位置，`loopSeconds` 是一輪的長度，`tailSeconds` 是餘音淡出的時間。換音樂時要一起調整。
 - 請記下使用的模型和日期，Steam 上架時要揭露 AI 生成內容。
 
 | 用途 | 檔案 |
 | --- | --- |
-| 戰略地圖 | `content/sengoku/music/strategy-map.wav` |
-| 合戰 | `content/sengoku/music/battle.wav` |
-| 迷宮與個人戰 | `content/sengoku/music/dungeon.wav` |
-| 劇情 | `content/sengoku/music/story.wav` |
+| 戰略地圖 | `content/sengoku/music/strategy-map.mp3` |
+| 合戰 | `content/sengoku/music/battle.mp3` |
+| 迷宮與個人戰 | `content/sengoku/music/dungeon.mp3` |
+| 劇情 | `content/sengoku/music/story.mp3` |
 
 ## 戰略地圖
 
@@ -37,3 +38,7 @@ Create a 2-minute instrumental loop for exploring a haunted mine and an abandone
 ```text
 Create a 2-minute instrumental loop for quiet character conversations in a fictional Sengoku-era Japan, between a young warlord and a trusted strategist on a rainy night. No vocals, no humming, no choir. Mood: intimate, sincere, warm with a little loneliness, hopeful at the end of each phrase. Tempo 66 BPM, G major leaning to E minor. Solo koto and soft felt piano share a gentle melody, with a warm string quartet pad and a single shakuhachi phrase in the second half. Close, soft recording with very light room reverb. No percussion. Keep dynamics low and even under dialogue, no dramatic climax and no fade-out. End on the opening harmony so it loops seamlessly.
 ```
+
+## 生成紀錄
+
+四首都由使用者以 Lyria 4 生成，日期是 2026-12-28（台灣時間）。使用者已試聽並確認循環接點順暢。
