@@ -95,6 +95,17 @@ export function nearestOwned(state: StrategyState, factionId: string, provinceId
   return null;
 }
 
+export function musterMilitia(provinceId: string, content: GameContent) {
+  const { baseMilitia, militiaPerPath } = campaign(content).settings;
+  return baseMilitia + neighbors(provinceId, content).length * militiaPerPath;
+}
+
+export function countGarrison(state: StrategyState, provinceId: string, content: GameContent) {
+  const siege = state.pendingBattle;
+  const militia = siege?.provinceId === provinceId ? siege.militia : musterMilitia(provinceId, content);
+  return Math.min(province(state, provinceId).reserves + militia, campaign(content).settings.garrisonMaximumTroops);
+}
+
 export function summarizeProvince(state: StrategyState, provinceId: string, content: GameContent): ProvinceSummary {
   const { factionId, reserves } = province(state, provinceId);
   return {
@@ -108,5 +119,7 @@ export function summarizeProvince(state: StrategyState, provinceId: string, cont
     freeSeats: freeSeats(state, provinceId, content),
     reserveLimit: reserveLimit(provinceId, content),
     reserveGrowth: reserveGrowth(state, factionId, content),
+    militia: musterMilitia(provinceId, content),
+    garrisonTroops: countGarrison(state, provinceId, content),
   };
 }

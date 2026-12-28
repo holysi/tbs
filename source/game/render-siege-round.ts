@@ -30,7 +30,7 @@ function buildTeamCard(
   const status = team.isDefeated ? '已敗退' : isFighting ? '上場' : '待命';
   const className = `siege-card ${isFighting ? 'is-fighting' : ''} ${team.isDefeated ? 'is-defeated' : ''}`;
   const card =
-    isOwn && !team.isDefeated
+    isOwn && !team.isDefeated && !team.isGarrison
       ? createButton({
           className,
           focusKey: `siege-round-team-${index}`,
@@ -40,11 +40,13 @@ function buildTeamCard(
       : createElement('div', className);
   const header = createElement('span', 'siege-card-header');
   header.append(
-    createElement('strong', '', team.isGarrison ? '守城預備兵' : `第 ${index + 1} 隊`),
+    createElement('strong', '', team.isGarrison ? '守備隊' : `第 ${index + 1} 隊`),
     createElement('span', `roster-status-tag ${isFighting ? 'is-ready-tag' : 'is-busy-tag'}`, status),
   );
   const faces = createElement('span', 'siege-card-faces');
-  if (!team.isGarrison) {
+  if (team.isGarrison) {
+    faces.append(createElement('small', '', '城兵和預備兵，武將全部敗退後上場'));
+  } else {
     for (const officerId of team.officerIds) {
       const face = createElement('span', 'siege-card-face');
       const factionId = state.officers.find((entry) => entry.officerId === officerId)?.factionId ?? siege.enemyFactionId;

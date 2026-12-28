@@ -8,8 +8,7 @@ import { splitTeams } from './siege.ts';
 export type Assault = { target: ProvinceState; teams: string[][] };
 
 function measureDefence(state: StrategyState, provinceId: string, content: GameContent) {
-  const defenders = defendersOf(state, provinceId);
-  const strength = defenders.length ? sumStrength(defenders, content) :
+  const strength = sumStrength(defendersOf(state, provinceId), content) +
     calculateStrength(describeGarrison(state, provinceId, content), content);
   return strength / (1 - campaign(content).settings.cityDefenseShare);
 }

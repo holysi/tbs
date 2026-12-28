@@ -4,9 +4,9 @@ import type { PendingBattle, SiegeTeam, SiegeTeamView, SiegeView, StrategyState,
 import { conquer } from './conquest.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
 import { gainQuietly, reward } from './experience.ts';
-import { calculateOfficerStrength, campaign, defendersOf, officer, rank } from './forces.ts';
-import { countGarrison, describeFighter, garrisonId } from './garrison.ts';
-import { ownedProvinceIds, province } from './provinces.ts';
+import { calculateStrength, campaign, defendersOf, officer, rank } from './forces.ts';
+import { describeFighter, garrisonId } from './garrison.ts';
+import { countGarrison, ownedProvinceIds, province } from './provinces.ts';
 import { resolve } from './resolution.ts';
 import { activeReport } from './scouting.ts';
 
@@ -29,20 +29,24 @@ export function createTeams(teams: string[][]): SiegeTeam[] {
   return teams.map(officerIds => ({ officerIds: [...officerIds], isDefeated: false }));
 }
 
+export function isGarrison(team: SiegeTeam) {
+  return team.officerIds.includes(garrisonId);
+}
+
 export function fightersOf(state: StrategyState, team: SiegeTeam) {
   if (team.isDefeated) return [];
   return team.officerIds.filter(id => id === garrisonId || officer(state, id).troops > 0 && officer(state, id).status === 'serving');
 }
 
 function teamStrength(state: StrategyState, team: SiegeTeam, content: GameContent) {
-  return fightersOf(state, team).filter(id => id !== garrisonId)
-    .reduce((sum, id) => sum + calculateOfficerStrength(officer(state, id), content), 0);
+  return fightersOf(state, team).reduce((sum, id) => sum + calculateStrength(describeFighter(state, id, content), content), 0);
 }
 
 function chooseTeam(state: StrategyState, side: BattleSide, content: GameContent) {
   const teams = teamsOf(state.pendingBattle!, side);
   const standing = teams.map((team, index) => ({ index, isDefeated: team.isDefeated, strength: teamStrength(state, team, content) }))
-    .filter(entry => !entry.isDefeated).sort((first, second) => second.strength - first.strength);
+    .filter(entry => !entry.isDefeated).sort((first, second) =>
+      Number(isGarrison(teams[first.index]!)) - Number(isGarrison(teams[second.index]!)) || second.strength - first.strength);
   return standing[0]!.index;
 }
 
@@ -60,7 +64,7 @@ export function beginSiege(step: StrategyStep, defenderTeams: string[][], conten
   const { state } = step;
   const siege = state.pendingBattle!;
   const hasGarrison = countGarrison(state, siege.provinceId, content) > 0;
-  siege.defenderTeams = createTeams(defenderTeams.length || !hasGarrison ? defenderTeams : [[garrisonId]]);
+  siege.defenderTeams = createTeams(hasGarrison ? [...defenderTeams, [garrisonId]] : defenderTeams);
   if (!siege.defenderTeams.length) return undefended(step, content);
   state.phase = 'choosing-team';
 }
@@ -133,7 +137,7 @@ export function isPlayerFighting(state: StrategyState, content: GameContent) {
   const { playerFactionId } = campaign(content).scenario;
   const siege = state.pendingBattle!;
   if (siege.attackerFactionId === playerFactionId) return true;
-  return siege.defenderFactionId === playerFactionId && siege.defenderTeams.some(team => !team.officerIds.includes(garrisonId));
+  return siege.defenderFactionId === playerFactionId && siege.defenderTeams.some(team => !team.isDefeated && !isGarrison(team));
 }
 
 export function fightOut(step: StrategyStep, content: GameContent, engine: BattleEngine) {
@@ -153,7 +157,7 @@ export function viewSiege(state: StrategyState, content: GameContent): SiegeView
     const nextIndex = teamsOf(siege, side).some(team => !team.isDefeated) ? chooseTeam(state, side, content) : -1;
     return teamsOf(siege, side).map((team, index): SiegeTeamView => ({
       officerIds: team.isDefeated ? [...team.officerIds] : fightersOf(state, team), isDefeated: team.isDefeated,
-      isGarrison: team.officerIds.includes(garrisonId), isNext: index === nextIndex,
+      isGarrison: isGarrison(team), isNext: index === nextIndex,
       troops: isVisible ? fightersOf(state, team).reduce((sum, id) => sum + describeFighter(state, id, content).troops, 0) : null,
     }));
   };

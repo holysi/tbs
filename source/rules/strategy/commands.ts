@@ -7,7 +7,7 @@ import { calculatePersuasionGold } from './economy.ts';
 import { freeSeats, owns } from './provinces.ts';
 import { quoteReplenishment } from './replenishment.ts';
 import { retreatRejection } from './retreat.ts';
-import { calculateSiegeLimit, listAbleDefenders } from './siege.ts';
+import { calculateSiegeLimit, isGarrison, listAbleDefenders } from './siege.ts';
 import { listStationable } from './stationing.ts';
 
 const siegePhases = {
@@ -36,7 +36,9 @@ function siegeRejection(state: StrategyState, command: SiegeCommand, content: Ga
   if (command.kind === 'retreat') return retreatRejection(state, command.choices, content);
   if (command.kind === 'withdraw') return siege.attackerFactionId === player ? undefined : '守城方不能撤退。';
   if (command.kind === 'send-team') {
-    const team = (siege.playerSide === 'attacker' ? siege.attackerTeams : siege.defenderTeams)[command.teamIndex];
+    const teams = siege.playerSide === 'attacker' ? siege.attackerTeams : siege.defenderTeams;
+    const team = teams[command.teamIndex];
+    if (team && isGarrison(team) && teams.some(entry => !entry.isDefeated && entry !== team)) return '武將全部敗退後，守備隊才會上場。';
     return !team || team.isDefeated ? '這一隊不能上場。' : undefined;
   }
   if (command.kind === 'abandon-province') return;

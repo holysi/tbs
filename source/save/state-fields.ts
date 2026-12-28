@@ -69,7 +69,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     pendingBattle: nullable(record({
       provinceId, attackerFactionId: factionId, defenderFactionId: factionId,
       attackerIds: arrayOf(identifier), defenderIds: arrayOf(identifier), playerSide: choice('attacker', 'defender'),
-      attackerTeams: teams, defenderTeams: teams, remnants, round: positiveInteger,
+      attackerTeams: teams, defenderTeams: teams, remnants, round: positiveInteger, militia: nonnegativeInteger,
     })),
     siegesThisTurn: nonnegativeInteger,
     pendingRetreat: nullable(record({ provinceId, officerIds: arrayOf(identifier), remnants })),

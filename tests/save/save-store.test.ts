@@ -8,6 +8,7 @@ import type { StrategyCommand, StrategyState } from '../../source/contracts/stra
 import { createCampaign } from '../../source/rules/strategy/create-campaign.ts';
 import { distributeOfficers } from '../../source/rules/strategy/stationing.ts';
 import { reserveLimit } from '../../source/rules/strategy/provinces.ts';
+import { encode } from '../../source/save/save-format.ts';
 import { createSaveStore } from '../../source/save/save-store.ts';
 
 const { content } = await loadContent(path => readFile('content/sengoku/' + path, 'utf8'));
@@ -453,6 +454,18 @@ test('第六版存檔升級後補上駐地、預備兵和主城，進行中的�
   const result = store.load(slot, content!);
   assert.ok(result.isLoaded);
   assert.deepEqual(result.state, state);
+});
+
+test('攻城中的舊存檔補上城兵', () => {
+  const { store } = setup();
+  const command: StrategyCommand = { kind: 'attack', provinceId: 'mino', teams: [['oda-nobunaga']] };
+  const siege = engine.applyCommand(state, command, content!).state;
+  assert.ok(siege.pendingBattle!.militia > 0);
+  const { militia, ...pendingBattle } = siege.pendingBattle!;
+  assert.ok(store.importText(slot, encode({ ...siege, pendingBattle } as StrategyState, '', '2026-12-28T00:00:00.000Z', content!), content!).isSaved);
+  const loaded = store.load(slot, content!);
+  assert.ok(loaded.isLoaded);
+  assert.equal(loaded.state.pendingBattle!.militia, militia);
 });
 
 test('攻城各階段能完整讀回，缺少對應資料時拒絕', () => {

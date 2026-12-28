@@ -26,12 +26,17 @@ export function buildReserveCard(summary: ProvinceSummary): HTMLElement {
       'detail-hint',
       isOver
         ? '超過上限，每回合有部分超額的預備兵返鄉。'
-        : `每回合增加 ${formatInteger(summary.reserveGrowth)} 人。補兵時優先使用，花費較低。沒有能打的武將時由預備兵守城。`,
+        : `每回合增加 ${formatInteger(summary.reserveGrowth)} 人。補兵時優先使用，花費較低。`,
     ),
     createElement(
       'p',
       'detail-hint',
-      `連接 ${summary.pathCount} 條路。路越多，能駐守的武將和預備兵上限越高。`,
+      `連接 ${summary.pathCount} 條路。路越多，能駐守的武將、預備兵上限和城兵越多。`,
+    ),
+    createElement(
+      'p',
+      'detail-hint',
+      `守備隊 ${formatInteger(summary.garrisonTroops)} 人，由城兵 ${formatInteger(summary.militia)} 人和預備兵組成，武將全部敗退後上場。`,
     ),
   );
   return card;
