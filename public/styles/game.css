@@ -4258,3 +4258,126 @@ button:focus-visible {
   25% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+.tactic-show {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(24, 58, 84, 0.86), rgba(8, 10, 18, 0.95) 62%);
+  cursor: pointer;
+  animation: tactic-backdrop var(--tactic-duration) linear both;
+}
+
+.tactic-show-portrait {
+  height: min(66vh, 900px);
+  aspect-ratio: 832 / 1216;
+  isolation: isolate;
+  background: radial-gradient(circle at 52% 26%, #f4fdff 8%, #a5dbe8 34%, #3f8ca6 68%, #1d4f68);
+  mask: url('/images/torn-edge.svg') center / 100% 100% no-repeat;
+  animation: tactic-portrait var(--tactic-duration) both;
+}
+
+.tactic-show-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.tactic-show.is-player .tactic-show-portrait {
+  --tactic-entry: -34vw;
+}
+
+.tactic-show.is-enemy .tactic-show-portrait {
+  background: radial-gradient(circle at 52% 26%, #fffaf4 8%, #ecc0a8 34%, #a84f3f 68%, #5c211d);
+  --tactic-entry: 34vw;
+}
+
+.tactic-show-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.06em;
+  margin-top: -0.42em;
+  font-family: 'DFKai-SB', 'BiauKai', 'STKaiti', 'KaiTi', var(--font-serif);
+  font-size: min(21vh, 18vw);
+  font-weight: 700;
+  line-height: 1.1;
+  filter: drop-shadow(0 0 5px #ffd76a) drop-shadow(0 0 20px #ff9d1c);
+}
+
+.tactic-show-letter {
+  background: linear-gradient(180deg, #fffdf0 24%, #ffe08a 50%, #f0a51e 80%);
+  background-clip: text;
+  color: transparent;
+  animation: tactic-letter var(--tactic-duration) both;
+  animation-delay: calc(var(--letter-index) * 70ms);
+}
+
+@keyframes tactic-backdrop {
+  0% {
+    opacity: 0;
+  }
+  9% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tactic-portrait {
+  0% {
+    translate: var(--tactic-entry) 0;
+    scale: 1.16;
+    filter: brightness(2.2);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1);
+  }
+  24% {
+    translate: 0 0;
+    scale: 1;
+    filter: brightness(1);
+  }
+  100% {
+    translate: 0 0;
+    scale: 1.05;
+    filter: brightness(1.06);
+  }
+}
+
+@keyframes tactic-letter {
+  0%,
+  14% {
+    opacity: 0;
+    scale: 2.6;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  27% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  33%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactic-show,
+  .tactic-show * {
+    animation: none !important;
+  }
+}

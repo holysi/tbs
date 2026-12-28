@@ -6,6 +6,7 @@ import { createButton, createElement } from '../game/element-helpers.ts';
 import { createEffectElement } from '../game/render-effect.ts';
 import { startSound } from '../game/start-sound.ts';
 import { listEffects, type EffectEntry } from './effect-list.ts';
+import { createMotionSamples, createTacticSamples } from './tactic-samples.ts';
 
 const contentAddress = '/content/sengoku';
 const effectMilliseconds = 1100;
@@ -78,6 +79,10 @@ async function startPreview(area: HTMLElement): Promise<void> {
     area.append(createElement('p', '', `無法讀取內容：${problems.map((problem) => problem.message).join('、')}`));
     return;
   }
+  area.append(
+    createTacticSamples(area, content, contentAddress),
+    createMotionSamples(content, contentAddress),
+  );
   const grid = createElement('div', 'effect-preview-grid');
   listEffects(content).forEach((entry, index) => {
     grid.append(createEffectCard(entry, index + 1, (cues) => sound.play(cues)));
