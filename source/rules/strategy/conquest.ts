@@ -23,6 +23,7 @@ export function conquer(step: StrategyStep, content: GameContent, isUndefended: 
   const player = scenario.playerFactionId;
   const { provinceId, attackerFactionId: factionId, defenderFactionId: previousFactionId } = state.pendingBattle!;
   state.provinces.find(entry => entry.provinceId === provinceId)!.factionId = factionId;
+  if (factionId === player) state.scoutedProvinces = state.scoutedProvinces.filter(entry => entry.provinceId !== provinceId);
   const losing = faction(state, previousFactionId);
   losing.power = Math.max(0, losing.power - settings.powerPerProvince);
   faction(state, factionId).power += settings.powerPerProvince;

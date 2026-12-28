@@ -66,10 +66,10 @@ function chooseAction(state: StrategyState): StrategyCommand {
       if (engine.checkCommand(state, command, content).isAllowed) return command;
     }
   }
-  const weakest = engine.listAttackableProvinceIds(state, content).map(provinceId => {
-    const { factionId } = state.provinces.find(entry => entry.provinceId === provinceId)!;
-    return { provinceId, strength: engine.summarizeFaction(state, factionId, content).strength };
-  }).sort((first, second) => first.strength - second.strength)[0];
+  const targets = engine.listAttackableProvinceIds(state, content);
+  const observed = targets.map(provinceId => engine.inspectProvince(state, provinceId, content))
+    .filter(report => report !== null);
+  const weakest = observed.sort((first, second) => first.strength - second.strength)[0];
   const attackStrength = available.slice(0, content.battleSettings.maximumUnitsPerSide)
     .reduce((sum, entry) => sum + entry.strength, 0);
   if (weakest && attackStrength >= weakest.strength * enoughAdvantage) {
@@ -81,6 +81,10 @@ function chooseAction(state: StrategyState): StrategyCommand {
       strength += entry.strength;
     }
     return { kind: 'attack', provinceId: weakest.provinceId, officerIds: team };
+  }
+  for (const provinceId of targets) {
+    const command = { kind: 'scout', provinceId } as const;
+    if (engine.checkCommand(state, command, content).isAllowed) return command;
   }
   if (isSafe || available.length >= defendersToKeep + 3) {
     const party = available.slice(isSafe ? 0 : -3).slice(0, 3).map(entry => entry.officerId);
@@ -127,11 +131,14 @@ function countLost(events: StrategyEvent[]) {
 
 function play(seed: number) {
   let state = engine.createCampaign(content, seed).state;
+  let scouting = 0;
+  let actionPoints = state.actionPoints;
   let delegations = 0;
   let recruited = 0;
   let defended = 0;
   let provincesLost = 0;
   while (!state.outcome) {
+    const previousTurn = state.turn;
     if (state.phase === 'battle') {
       const placements = engine.suggestPlacements(state, state.pendingBattle!.playerSide, content);
       let battle = battleEngine.createBattle(engine.createBattleSetup(state, placements, content), content);
@@ -148,15 +155,17 @@ function play(seed: number) {
       state = engine.finishDungeon(state, run, content).state;
     } else {
       const step = engine.applyCommand(state, chooseAction(state), content);
+      if (step.events.some(event => event.kind === 'province-scouted')) scouting++;
       if (step.events.some(event => event.kind === 'talent-recruited')) recruited++;
       if (state.phase === 'choosing-defenders') defended++;
       provincesLost += countLost(step.events);
       state = step.state;
     }
+    if (state.turn !== previousTurn) actionPoints = state.actionPoints;
   }
   const serving = state.officers.filter(entry => entry.factionId === player && entry.status === 'serving');
   const levels = serving.reduce((sum, entry) => sum + entry.level, 0);
-  return { delegations, levels, officers: serving.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  return { scouting, actionPoints, delegations, levels, officers: serving.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -164,6 +173,8 @@ const started = performance.now();
 const games = 200;
 const initialSeed = 20261228;
 const counts = { unified: 0, 'no-provinces': 0, 'time-limit': 0 };
+let totalScouting = 0;
+let totalActionPoints = 0;
 let totalLevels = 0;
 let totalOfficers = 0;
 let totalDelegations = 0;
@@ -177,6 +188,8 @@ let pictures = 0;
 for (let index = 0; index < games; index++) {
   const result = play(initialSeed + index);
   counts[result.reason]++;
+  totalScouting += result.scouting;
+  totalActionPoints += result.actionPoints;
   totalLevels += result.levels;
   totalOfficers += result.officers;
   totalDelegations += result.delegations;
@@ -206,4 +219,6 @@ console.log('平均尋才登用人數：' + (recruits / games).toFixed(2) + ' �
 console.log('平均防守次數：' + (defences / games).toFixed(2) + ' 次');
 console.log('平均失去領國：' + (losses / games).toFixed(2) + ' 次');
 console.log('第 10 回合前失敗：' + percentage(earlyDefeats));
+console.log('平均偵查次數：' + (totalScouting / games).toFixed(2) + ' 次');
+console.log('結束時平均行動點（末回合配額）：' + (totalActionPoints / games).toFixed(2) + ' 點');
 console.log('耗時：' + ((performance.now() - started) / 1000).toFixed(3) + ' 秒');

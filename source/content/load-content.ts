@@ -139,8 +139,13 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     const data = await read('scenario.json');
     const report = reporter(problems, 'scenario.json', entryName(data, 0));
     const scenario = data === undefined ? undefined : scenarioFields(data, report, '');
+    const reportSettings = reporter(problems, 'strategy-settings.json', '第 1 筆');
     const settings = configuration === undefined ? undefined :
-      strategySettings(configuration, reporter(problems, 'strategy-settings.json', '第 1 筆'), '');
+      strategySettings(configuration, reportSettings, '');
+    if (settings && settings.maximumActionPoints < settings.baseActionPoints) {
+      reportSettings('maximumActionPoints', '行動點上限不能小於基礎行動點');
+      return null;
+    }
     const characterIds = new Set(characters.map(character => character.id));
     if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
     const provinces = new Set(scenario.provinces.map(province => province.id));

@@ -3,7 +3,13 @@ import { identifier, text, positiveInteger, nonnegativeInteger, score, share, im
 import { arrayOf, record, rule } from './validation.ts';
 
 export const strategySettings = record<StrategySettings>({
-  actionPointsPerTurn: positiveInteger,
+  baseActionPoints: positiveInteger,
+  powerPerActionPoint: positiveInteger,
+  maximumActionPoints: positiveInteger,
+  scoutingTurns: positiveInteger,
+  scoutingGold: nonnegativeInteger,
+  baseTroopLimit: positiveInteger,
+  troopLimitPerLeadership: nonnegativeInteger,
   finalTurn: positiveInteger,
   goldPerPower: positiveInteger,
   powerPerProvince: nonnegativeInteger,

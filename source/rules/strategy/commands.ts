@@ -1,3 +1,4 @@
+import { activeReport } from './scouting.ts';
 import { adventureRejection } from './adventure-commands.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyCheck, StrategyCommand, StrategyState } from '../../contracts/strategy.ts';
@@ -16,6 +17,15 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
     return '目前階段無法執行此指令。';
   }
   if (command.kind === 'end-turn') return;
+  if (command.kind === 'scout') {
+    const province = state.provinces.find(entry => entry.provinceId === command.provinceId);
+    if (!province) return '領國不存在。';
+    if (province.factionId === player) return '不能偵查我方領國。';
+    if (activeReport(state, command.provinceId)) return '此領國的情報仍然有效。';
+    if (state.actionPoints <= 0) return '行動點數不足。';
+    if (gold < settings.scoutingGold) return '金錢不足，無法偵查。';
+    return;
+  }
   if (command.kind === 'replenish') {
     const entry = state.officers.find(value => value.officerId === command.officerId);
     if (entry?.status !== 'serving' || entry.factionId !== player) return '只能為我方在役武將補兵。';

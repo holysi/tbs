@@ -1,3 +1,4 @@
+import { calculateActionPoints, calculateTroopLimit } from './economy.ts';
 import { adventureDefaults, officerDefaults } from './adventure-defaults.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyStep } from '../../contracts/strategy.ts';
@@ -11,10 +12,10 @@ export function createOfficers(content: GameContent, seed: number) {
   const { settled, roamingCharacterIds } = scenario.talentPools;
   const { startingFactions, anonymousOfficers } = scenario;
   const officers = [...content.characters, ...anonymousOfficers].map((entry): OfficerState => {
-    const named = 'startingTroopLimit' in entry;
+    const named = 'leadership' in entry;
     const factionId = named ? startingFactions.find(group => group.characterIds.includes(entry.id))?.factionId ?? ''
       : entry.factionId;
-    const troopLimit = named ? entry.startingTroopLimit : entry.troopLimit;
+    const troopLimit = named ? calculateTroopLimit(entry.leadership, 1, content) : entry.troopLimit;
     const isRoaming = roamingCharacterIds.includes(entry.id);
     const locationProvinceId = isRoaming ? pick(random, scenario.provinces).id :
       settled.find(group => group.characterIds.includes(entry.id))?.provinceId ?? '';
@@ -34,12 +35,14 @@ export function createOfficers(content: GameContent, seed: number) {
 }
 
 export function createCampaign(content: GameContent, seed: number): StrategyStep {
-  const { scenario, settings } = campaign(content);
+  const { scenario } = campaign(content);
   const { startingFactions } = scenario;
+  const player = startingFactions.find(entry => entry.factionId === scenario.playerFactionId)!;
   const step: StrategyStep = {
     state: {
       ...adventureDefaults(),
-      scenarioId: scenario.id, turn: 1, phase: 'player-actions', actionPoints: settings.actionPointsPerTurn,
+      scenarioId: scenario.id, turn: 1, phase: 'player-actions',
+      scoutedProvinces: [], actionPoints: calculateActionPoints(player.power, content).points,
       ...createOfficers(content, seed), finishedEventIds: [], waitingEnemyFactionIds: [], pendingBattle: null, outcome: null,
       factions: startingFactions.map(({ factionId, gold, power }) => ({ factionId, gold, power, isDefeated: false })),
       provinces: scenario.provinces.map(({ id }) => ({

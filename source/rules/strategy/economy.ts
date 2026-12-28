@@ -35,3 +35,15 @@ export function summarizeFaction(state: StrategyState, factionId: string, conten
   const strength = strongestDefenders(state, factionId, content).reduce((sum, entry) => sum + entry.strength, 0);
   return { factionId, power, gold, totalCost, expectedIncome, isCostExceeded, excessCost, incomeShare, provinceIds, strength };
 }
+
+export function calculateTroopLimit(leadership: number, level: number, content: GameContent) {
+  const { baseTroopLimit, troopLimitPerLeadership, troopLimitPerLevel } = campaign(content).settings;
+  return baseTroopLimit + leadership * troopLimitPerLeadership + (level - 1) * troopLimitPerLevel;
+}
+
+export function calculateActionPoints(power: number, content: GameContent) {
+  const { baseActionPoints, powerPerActionPoint, maximumActionPoints } = campaign(content).settings;
+  const additional = Math.floor(power / powerPerActionPoint);
+  const points = Math.min(maximumActionPoints, baseActionPoints + additional);
+  return { points, nextPower: points === maximumActionPoints ? null : (additional + 1) * powerPerActionPoint };
+}
