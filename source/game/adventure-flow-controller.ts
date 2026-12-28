@@ -1,7 +1,12 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
-import type { StrategyEngine } from '../contracts/strategy.ts';
+import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
 import { type BattleScheduler } from './battle-session.ts';
+import {
+  buildDungeonResultSummary,
+  formatDungeonEvent,
+  type DungeonResultSummary,
+} from './duel-formatters.ts';
 import {
   createDungeonSession,
   type DungeonSession,
@@ -23,6 +28,7 @@ import {
   createGalleryOverlay,
   createStoryOverlay,
 } from './render-story-gallery-overlays.ts';
+import { createDungeonSettlementOverlay } from './render-strategy-overlays.ts';
 import { getCurrentStoryView } from './story-queue.ts';
 import type { StrategySession, StrategySessionSnapshot } from './strategy-session.ts';
 
@@ -58,10 +64,12 @@ export type AdventureFlowController = {
   openModal(kind: AdventureModalKind, preselectedOfficerId?: string): void;
   closeModal(): void;
   hasActiveModal(): boolean;
+  createSettlementOverlayIfActive(): AdventureOverlayResult | null;
   createModalOverlay(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null;
   createStoryOverlayIfActive(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null;
   renderDungeonPhase(snapshot: StrategySessionSnapshot): void;
   resetDungeonState(): void;
+  clearDelegatedSettlement(): void;
   handleKeyDown(event: KeyboardEvent, snapshot: StrategySessionSnapshot): boolean;
   dispose(): void;
 };
@@ -100,6 +108,7 @@ export function createAdventureFlowController(
     selectedDungeonOfficerIds: [],
     confirmingExplore: false,
     confirmingDungeon: false,
+    confirmingDungeonMode: null,
   };
 
   let activeModal: AdventureModalKind | null = null;
@@ -118,12 +127,16 @@ export function createAdventureFlowController(
   let activeDungeonSession: DungeonSession | null = null;
   let activeDungeonSequence = 0;
   let dungeonSetupError: string | null = null;
+  let manualFinishPreview: { sequence: number; step: StrategyStep } | null = null;
+  let pendingDelegation = false;
+  let delegatedSettlement: { summary: DungeonResultSummary; logLines: string[] } | null = null;
 
   function disposeDungeonSession(): void {
     if (activeDungeonSession !== null) {
       activeDungeonSession.dispose();
       activeDungeonSession = null;
     }
+    manualFinishPreview = null;
   }
 
   function closeModalInternal(): void {
@@ -161,8 +174,8 @@ export function createAdventureFlowController(
         onSelectAttack() {
           activeDungeonSession?.selectDuelAttack();
         },
-        onSelectSkill(sequence) {
-          activeDungeonSession?.selectDuelSkill(sequence);
+        onSelectSkill(skillId, sequence) {
+          activeDungeonSession?.selectDuelSkill(skillId, sequence);
         },
         onSelectDefend(sequence) {
           activeDungeonSession?.submitDuelDefend(sequence);
@@ -188,10 +201,32 @@ export function createAdventureFlowController(
       return;
     }
 
+    let finishStep: StrategyStep | null = null;
+    if (dungeonSnapshot.state.phase === 'finished') {
+      if (manualFinishPreview?.sequence === strategySnapshot.dungeonSequence) {
+        finishStep = manualFinishPreview.step;
+      } else {
+        try {
+          finishStep = strategyEngine.finishDungeon(
+            strategySnapshot.state,
+            dungeonSnapshot.state,
+            content,
+          );
+          manualFinishPreview = {
+            sequence: strategySnapshot.dungeonSequence,
+            step: finishStep,
+          };
+        } catch {
+          finishStep = null;
+        }
+      }
+    }
+
     renderDungeonScreen(gameArea, {
       content,
       contentAddress,
       strategyState: strategySnapshot.state,
+      finishStep,
       snapshot: dungeonSnapshot,
       problems,
       problemsExpanded: getProblemsExpanded(),
@@ -279,12 +314,7 @@ export function createAdventureFlowController(
       duelTurnOrder: [],
       duelCommands: {
         canAttack: false,
-        canSkill: false,
-        skillNeedsTarget: false,
-        skillLabel: '個人技能',
-        skillDescription: '',
-        skillStatusText: '',
-        skillEstimateText: null,
+        skills: [],
         canDefend: false,
         canUseItem: false,
         usableHealingItems: [],
@@ -328,7 +358,12 @@ export function createAdventureFlowController(
       onRequestRender();
     },
     onRequestExplore() {
-      panelState = { ...panelState, confirmingExplore: true, confirmingDungeon: false };
+      panelState = {
+        ...panelState,
+        confirmingExplore: true,
+        confirmingDungeon: false,
+        confirmingDungeonMode: null,
+      };
       onRequestRender();
     },
     onCancelExplore() {
@@ -343,7 +378,12 @@ export function createAdventureFlowController(
       );
     },
     onSelectDungeon(dungeonId) {
-      panelState = { ...panelState, selectedDungeonId: dungeonId, confirmingDungeon: false };
+      panelState = {
+        ...panelState,
+        selectedDungeonId: dungeonId,
+        confirmingDungeon: false,
+        confirmingDungeonMode: null,
+      };
       onRequestRender();
     },
     onToggleDungeonOfficer(officerId) {
@@ -357,27 +397,95 @@ export function createAdventureFlowController(
         ...panelState,
         selectedDungeonOfficerIds: updated,
         confirmingDungeon: false,
+        confirmingDungeonMode: null,
       };
       onRequestRender();
     },
     onRequestEnterDungeon() {
-      panelState = { ...panelState, confirmingDungeon: true, confirmingExplore: false };
+      panelState = {
+        ...panelState,
+        confirmingDungeon: true,
+        confirmingDungeonMode: 'manual',
+        confirmingExplore: false,
+      };
+      onRequestRender();
+    },
+    onRequestDelegateDungeon() {
+      panelState = {
+        ...panelState,
+        confirmingDungeon: true,
+        confirmingDungeonMode: 'delegate',
+        confirmingExplore: false,
+      };
       onRequestRender();
     },
     onCancelEnterDungeon() {
-      panelState = { ...panelState, confirmingDungeon: false };
-      onRequestRender();
-    },
-    onConfirmEnterDungeon(dungeonId, officerIds) {
       panelState = {
         ...panelState,
         confirmingDungeon: false,
+        confirmingDungeonMode: null,
+      };
+      onRequestRender();
+    },
+    onConfirmEnterDungeon(dungeonId, officerIds) {
+      pendingDelegation = false;
+      panelState = {
+        ...panelState,
+        confirmingDungeon: false,
+        confirmingDungeonMode: null,
         selectedDungeonOfficerIds: [],
       };
       session.submitCommand(
         { kind: 'enter-dungeon', dungeonId, officerIds },
         session.getSnapshot().commandSequence,
       );
+    },
+    onConfirmDelegateDungeon(dungeonId, officerIds) {
+      pendingDelegation = true;
+      panelState = {
+        ...panelState,
+        confirmingDungeon: false,
+        confirmingDungeonMode: null,
+        selectedDungeonOfficerIds: [],
+      };
+      const submitted = session.submitCommand(
+        { kind: 'enter-dungeon', dungeonId, officerIds },
+        session.getSnapshot().commandSequence,
+      );
+      pendingDelegation = false;
+      if (!submitted) return;
+
+      const latestSnapshot = session.getSnapshot();
+      if (latestSnapshot.state.phase !== 'dungeon') return;
+      disposeDungeonSession();
+      dungeonSetupError = null;
+      try {
+        const beforeState = latestSnapshot.state;
+        const setup = strategyEngine.createDungeonSetup(beforeState, content);
+        const initialRun = dungeonEngine.startRun(setup, content);
+        const autoStep = dungeonEngine.runAutomatically(initialRun, content);
+        const logLines = autoStep.events.map((event) =>
+          formatDungeonEvent(event, autoStep.state, content),
+        );
+        const completed = session.completeDungeon(autoStep.state, latestSnapshot.dungeonSequence);
+        if (completed) {
+          const finishStep = session.getLastDungeonFinishStep();
+          delegatedSettlement = {
+            summary: buildDungeonResultSummary(
+              autoStep.state,
+              beforeState,
+              content,
+              finishStep,
+              true,
+            ),
+            logLines,
+          };
+          onRequestRender();
+        }
+      } catch (error) {
+        dungeonSetupError = `迷宮委任失敗：${describeError(error)}`;
+        renderDungeonErrorFallback(latestSnapshot);
+      }
     },
     onInteractOfficer(officerId) {
       session.submitCommand(
@@ -416,6 +524,7 @@ export function createAdventureFlowController(
         ...panelState,
         confirmingExplore: false,
         confirmingDungeon: false,
+        confirmingDungeonMode: null,
       };
     },
 
@@ -442,6 +551,24 @@ export function createAdventureFlowController(
 
     hasActiveModal(): boolean {
       return activeModal !== null;
+    },
+
+    createSettlementOverlayIfActive(): AdventureOverlayResult | null {
+      if (delegatedSettlement === null) return null;
+      const currentSettlement = delegatedSettlement;
+      const element = createDungeonSettlementOverlay({
+        summary: currentSettlement.summary,
+        logLines: currentSettlement.logLines,
+        onClose() {
+          delegatedSettlement = null;
+          onRequestRender();
+        },
+      });
+      return {
+        overlayKind: 'dungeon-settlement',
+        element,
+        preferredFocusKey: 'dungeon-settlement-close',
+      };
     },
 
     createModalOverlay(snapshot: StrategySessionSnapshot): AdventureOverlayResult | null {
@@ -641,11 +768,13 @@ export function createAdventureFlowController(
           ? 'dialogue-advance'
           : storyView.kind === 'picture'
             ? 'story-picture-continue'
-            : storyView.kind === 'reward'
-              ? 'story-reward-continue'
-              : storyView.choices[0] !== undefined
-                ? `story-choice-${storyView.choices[0].id}`
-                : undefined;
+            : storyView.kind === 'skill-unlocked'
+              ? 'story-skill-unlocked-continue'
+              : storyView.kind === 'reward'
+                ? 'story-reward-continue'
+                : storyView.choices[0] !== undefined
+                  ? `story-choice-${storyView.choices[0].id}`
+                  : undefined;
       return {
         overlayKind: `story-${storyView.kind}`,
         element,
@@ -656,6 +785,9 @@ export function createAdventureFlowController(
     renderDungeonPhase(snapshot: StrategySessionSnapshot): void {
       activeModal = null;
       galleryPreviewPictureId = null;
+      if (pendingDelegation) {
+        return;
+      }
       if (activeDungeonSession !== null && activeDungeonSequence === snapshot.dungeonSequence) {
         renderActiveDungeonSnapshot(activeDungeonSession.getSnapshot());
         return;
@@ -668,7 +800,21 @@ export function createAdventureFlowController(
       dungeonSetupError = null;
     },
 
+    clearDelegatedSettlement(): void {
+      delegatedSettlement = null;
+      pendingDelegation = false;
+    },
+
     handleKeyDown(event: KeyboardEvent, snapshot: StrategySessionSnapshot): boolean {
+      if (delegatedSettlement !== null) {
+        if (event.key === 'Escape' || event.key === 'Enter') {
+          event.preventDefault();
+          delegatedSettlement = null;
+          onRequestRender();
+        }
+        return true;
+      }
+
       if (activeModal !== null) {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -715,18 +861,37 @@ export function createAdventureFlowController(
       }
 
       if (snapshot.state.phase === 'dungeon') {
-        if (event.key === 'Escape' && activeDungeonSession !== null) {
-          const phase = activeDungeonSession.getSnapshot().interaction.phase;
-          if (phase === 'duel-selecting-target' || phase === 'duel-choosing-item') {
-            event.preventDefault();
-            activeDungeonSession.cancelDuelSelection();
+        if (activeDungeonSession !== null) {
+          const dungeonSnapshot = activeDungeonSession.getSnapshot();
+          const phase = dungeonSnapshot.interaction.phase;
+          if (event.key === 'Escape') {
+            if (phase === 'duel-selecting-target' || phase === 'duel-choosing-item') {
+              event.preventDefault();
+              activeDungeonSession.cancelDuelSelection();
+            }
+          } else if (
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey &&
+            /^[1-9]$/.test(event.key) &&
+            (phase === 'duel-player-idle' || phase === 'duel-selecting-target')
+          ) {
+            const shortcut = Number.parseInt(event.key, 10);
+            if (activeDungeonSession.selectDuelSkillByShortcut(shortcut, dungeonSnapshot.turnSequence)) {
+              event.preventDefault();
+            }
           }
         }
         return true;
       }
 
       if (event.key === 'Escape' && (panelState.confirmingExplore || panelState.confirmingDungeon)) {
-        panelState = { ...panelState, confirmingExplore: false, confirmingDungeon: false };
+        panelState = {
+          ...panelState,
+          confirmingExplore: false,
+          confirmingDungeon: false,
+          confirmingDungeonMode: null,
+        };
         onRequestRender();
         return true;
       }

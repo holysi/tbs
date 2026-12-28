@@ -48,6 +48,21 @@ export type ConstructionActionPreview = {
   actionPointCost: number;
   goldCost: number;
   powerGain: number;
+  civilExperience: number;
+  check: StrategyCheck;
+};
+
+export type TrainingActionPreview = {
+  officerId: string;
+  actionPointCost: number;
+  goldCost: number;
+  experienceGain: number;
+  currentLevel: number;
+  maximumLevel: number;
+  currentExperience: number;
+  experiencePerLevel: number;
+  remainingToNextLevel: number;
+  isMaximumLevel: boolean;
   check: StrategyCheck;
 };
 
@@ -318,6 +333,10 @@ export function formatStrategyEvent(
       const searcherName = findOfficerName(state, content, event.searcherId);
       return `${searcherName}在「${provinceName}」尋才未獲回應，未能登用人才。`;
     }
+    case 'officer-trained': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      return `${officerName}完成鍛鍊（花費 ${formatInteger(event.gold)} 金）。`;
+    }
     case 'experience-gained': {
       const officerName = findOfficerName(state, content, event.officerId);
       return `${officerName}獲得 ${formatInteger(event.amount)} 點經驗。`;
@@ -357,6 +376,11 @@ export function formatStrategyEvent(
       const officerName = findOfficerName(state, content, event.officerId);
       const skillName = findPersonalSkillName(content, event.personalSkillId);
       return `${officerName}習得個人技能「${skillName}」。`;
+    }
+    case 'skill-unlocked': {
+      const officerName = findOfficerName(state, content, event.officerId);
+      const skillName = findPersonalSkillName(content, event.personalSkillId);
+      return `${officerName}解鎖個人技能「${skillName}」！`;
     }
     case 'exploration-failed': {
       const provinceName = findProvinceName(content, event.provinceId);
@@ -514,6 +538,42 @@ export function summarizeConstructionAction(
     actionPointCost: 1,
     goldCost,
     powerGain,
+    civilExperience: settings?.civilExperience ?? 0,
+    check,
+  };
+}
+
+export function summarizeTrainingAction(
+  state: StrategyState,
+  officer: OfficerState,
+  content: GameContent,
+  strategyEngine: StrategyEngine,
+): TrainingActionPreview {
+  const settings = content.campaign?.settings;
+  const goldCost = settings?.trainingGold ?? 0;
+  const experienceGain = settings?.trainingExperience ?? 0;
+  const maximumLevel = settings?.maximumLevel ?? 10;
+  const experiencePerLevel = settings?.experiencePerLevel ?? 100;
+  const isMaximumLevel = officer.level >= maximumLevel;
+  const remainingToNextLevel = isMaximumLevel
+    ? 0
+    : Math.max(0, experiencePerLevel - officer.experience);
+  const check = strategyEngine.checkCommand(
+    state,
+    { kind: 'train', officerId: officer.officerId },
+    content,
+  );
+  return {
+    officerId: officer.officerId,
+    actionPointCost: 1,
+    goldCost,
+    experienceGain,
+    currentLevel: officer.level,
+    maximumLevel,
+    currentExperience: officer.experience,
+    experiencePerLevel,
+    remainingToNextLevel,
+    isMaximumLevel,
     check,
   };
 }

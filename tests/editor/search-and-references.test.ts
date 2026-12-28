@@ -44,6 +44,12 @@ test('刪除仍被引用的武將道具或技能時列出所有引用位置', ()
   const skillReferences = findReferences(state, 'personal-skills.json', 'triple-volley');
   assert.equal(skillReferences.some((entry) => entry.source === '武將'), true);
 
+  const secondSlotSkillReferences = findReferences(state, 'personal-skills.json', 'aimed-shot');
+  assert.equal(
+    secondSlotSkillReferences.some((entry) => entry.source === '武將' && entry.detail.includes('織田信長')),
+    true,
+  );
+
   const enemySkillReferences = findReferences(state, 'personal-skills.json', 'wild-swing');
   assert.equal(enemySkillReferences.some((entry) => entry.source === '迷宮敵人'), true);
 

@@ -134,11 +134,12 @@ export function buildCaptiveDetailPanel(
       : preview.resultingExcessCost > 0
         ? `預計收入：+${formatInteger(preview.resultingExpectedIncome)}（收入減少 ${formatSharePercentage(reductionShare)}）`
         : `預計收入維持 +${formatInteger(preview.resultingExpectedIncome)}`;
+  const civilExperience = campaign.settings.civilExperience;
   persuadeCard.append(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}｜效果：加入我方（起始兵力 ${formatInteger(preview.initialTroops)}）`,
+      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}｜效果：加入我方（起始兵力 ${formatInteger(preview.initialTroops)}），執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
     ),
     createElement(
       'p',

@@ -189,7 +189,11 @@ function collectPersonalSkillReferences(state: EditorState, skillId: string): Re
   const references: ReferenceLocation[] = [];
 
   for (const character of getCollectionEntries(state, 'characters.json')) {
-    if (character['personalSkillId'] === skillId) {
+    const personalSkills = character['personalSkills'];
+    const hasSkillInList =
+      Array.isArray(personalSkills) &&
+      personalSkills.some((entry) => isPlainObject(entry) && entry['personalSkillId'] === skillId);
+    if (hasSkillInList || character['personalSkillId'] === skillId) {
       references.push({
         source: '武將',
         detail: `${labelForEntry(character, '未命名武將')}的個人技能`,

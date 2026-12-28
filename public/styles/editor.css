@@ -818,16 +818,42 @@ textarea:focus-visible {
   font-family: var(--font-serif);
 }
 
-.growth-list-editor {
+.growth-list-editor,
+.personal-skill-list-editor {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.growth-item-row {
+.growth-item-row,
+.personal-skill-item-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.personal-skill-select {
+  width: auto;
+  min-width: 150px;
+}
+
+.personal-skill-familiarity-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.personal-skill-familiarity-input {
+  width: 72px;
+}
+
+.personal-skill-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .growth-order-badge {

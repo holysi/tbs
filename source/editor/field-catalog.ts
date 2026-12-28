@@ -593,6 +593,36 @@ export const strategySettingFields: readonly SettingFieldDefinition[] = [
     step: 5,
   },
   {
+    path: 'civilExperience',
+    label: '內政經驗',
+    unit: '經驗',
+    description: '執行建設、探索、尋才或勸誘後，執行武將獲得的經驗值。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 5,
+  },
+  {
+    path: 'trainingGold',
+    label: '鍛鍊費用',
+    unit: '金',
+    description: '對武將執行一次鍛鍊所需花費的金錢。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 10,
+  },
+  {
+    path: 'trainingExperience',
+    label: '鍛鍊經驗',
+    unit: '經驗',
+    description: '武將完成一次鍛鍊後可獲得的經驗值。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 10,
+  },
+  {
     path: 'experiencePerLevel',
     label: '每級所需經驗',
     unit: '經驗',
@@ -725,6 +755,47 @@ export const adventureSettingFields: readonly SettingFieldDefinition[] = [
     rangeText: '1 以上整數',
     kind: 'integer',
     minimum: 1,
+    step: 5,
+  },
+  {
+    path: 'dungeonClearExperience',
+    label: '迷宮通關經驗',
+    unit: '經驗',
+    description: '成功通關迷宮時，每名參戰武將可獲得的經驗值。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 5,
+  },
+  {
+    path: 'dungeonAttemptExperience',
+    label: '迷宮撤離與失敗經驗',
+    unit: '經驗',
+    description: '完成至少一個房間後撤離或戰敗時，參戰武將獲得的經驗值。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 5,
+  },
+  {
+    path: 'dungeonFamiliarity',
+    label: '迷宮通關熟悉度',
+    unit: '點',
+    description: '成功通關迷宮時，每名參戰武將提升的熟悉度數值。',
+    rangeText: '0 以上整數',
+    kind: 'integer',
+    minimum: 0,
+    step: 1,
+  },
+  {
+    path: 'delegationRetreatHealthShare',
+    label: '委任撤退體力比例',
+    unit: '%',
+    description: '委任攻略完成一層後，存活武將平均體力比例低於此值時自動撤退。',
+    rangeText: '0% 至 100%',
+    kind: 'percent',
+    minimum: 0,
+    maximum: 100,
     step: 5,
   },
   {
@@ -952,6 +1023,7 @@ const commonFieldLabels: Record<string, string> = {
   'strategy.negotiation': '交涉',
   'strategy.construction': '建設',
   growthAbilities: '成長能力順序',
+  personalSkills: '個人技能',
   personalSkillId: '個人技能',
   startingTroopLimit: '起始兵力上限',
   portrait: '立繪',
@@ -1018,6 +1090,10 @@ export function formatFieldLabel(file: string, fieldPath: string): string {
   if (fieldPath.startsWith('growthAbilities.')) {
     const position = fieldPath.slice('growthAbilities.'.length);
     return `成長能力順序（第 ${position} 項）`;
+  }
+
+  if (fieldPath.startsWith('personalSkills.')) {
+    return '個人技能';
   }
 
   if (fieldPath.startsWith('effect.abilities.')) {

@@ -22,7 +22,7 @@ export type DuelScreenOptions = {
   onToggleProblems: () => void;
   onToggleEnemySpeed: () => void;
   onSelectAttack: () => void;
-  onSelectSkill: (turnSequence: number) => void;
+  onSelectSkill: (skillId: string, turnSequence: number) => void;
   onSelectDefend: (turnSequence: number) => void;
   onSelectItem: (itemId?: string) => void;
   onCancelSelection: () => void;
@@ -123,14 +123,20 @@ function buildFighterCard(
   healthRow.append(barTrack, createElement('span', 'troops-value', display.healthText));
   details.append(healthRow);
 
-  const statsRow = createElement('div', 'unit-stats-row');
-  statsRow.append(
-    createElement(
-      'span',
-      `stat-chip ${display.cooldownLeft > 0 ? 'stat-chip-cooldown' : 'stat-chip-ready'}`,
-      display.skillCooldownText,
-    ),
-  );
+  const statsRow = createElement('div', 'unit-stats-row duel-skill-chips-row');
+  if (display.skills.length === 0) {
+    statsRow.append(createElement('span', 'stat-chip', '無個人技能'));
+  } else {
+    for (const skill of display.skills) {
+      statsRow.append(
+        createElement(
+          'span',
+          `stat-chip ${skill.cooldownTurnsLeft > 0 ? 'stat-chip-cooldown' : 'stat-chip-ready'}`,
+          skill.statusText,
+        ),
+      );
+    }
+  }
   details.append(statsRow);
 
   if (display.isDefending || display.isProtected) {
@@ -340,17 +346,20 @@ export function renderDuelScreen(
     const isSelectingAttack =
       snapshot.interaction.phase === 'duel-selecting-target' &&
       snapshot.interaction.selection.mode === 'attack';
-    const isSelectingSkill =
+    const selectedSkillId =
       snapshot.interaction.phase === 'duel-selecting-target' &&
-      snapshot.interaction.selection.mode === 'skill';
+      snapshot.interaction.selection.mode === 'skill'
+        ? snapshot.interaction.selection.skillId
+        : null;
     const isSelectingItem =
       snapshot.interaction.phase === 'duel-selecting-target' &&
       snapshot.interaction.selection.mode === 'use-item';
 
-    const grid = createElement('div', 'command-buttons-grid');
+    const commandStack = createElement('div', 'duel-commands-stack');
+    const basicGrid = createElement('div', 'command-buttons-grid is-three-columns duel-basic-commands-row');
 
     const attackButton = createButton({
-      className: `command-button ${isSelectingAttack ? 'is-command-selected' : ''}`,
+      className: `command-button duel-command-button ${isSelectingAttack ? 'is-command-selected' : ''}`,
       disabled: !isPlayerTurn || !summary.canAttack,
       focusKey: 'duel-command-attack',
       ariaPressed: isSelectingAttack,
@@ -358,40 +367,22 @@ export function renderDuelScreen(
     });
     attackButton.append(
       createElement('span', 'command-button-title', '攻擊'),
-      createElement('span', 'command-button-note', '選擇一名存活敵人發動普通攻擊'),
-    );
-
-    const skillButton = createButton({
-      className: `command-button ${isSelectingSkill ? 'is-command-selected' : ''}`,
-      disabled: !isPlayerTurn || !summary.canSkill,
-      focusKey: 'duel-command-skill',
-      ariaPressed: isSelectingSkill,
-      onClick: () => onSelectSkill(snapshot.turnSequence),
-    });
-    skillButton.append(
-      createElement('span', 'command-button-title', summary.skillLabel),
-      createElement(
-        'span',
-        'command-button-note',
-        summary.canSkill
-          ? (summary.skillEstimateText ?? summary.skillDescription)
-          : summary.skillStatusText,
-      ),
+      createElement('span', 'command-button-note', '選擇存活敵人普通攻擊'),
     );
 
     const defendButton = createButton({
-      className: 'command-button',
+      className: 'command-button duel-command-button',
       disabled: !isPlayerTurn || !summary.canDefend,
       focusKey: 'duel-command-defend',
       onClick: () => onSelectDefend(snapshot.turnSequence),
     });
     defendButton.append(
       createElement('span', 'command-button-title', '防禦'),
-      createElement('span', 'command-button-note', '使下一次受到的傷害減半並推進冷卻'),
+      createElement('span', 'command-button-note', '下次減傷一半並推進冷卻'),
     );
 
     const itemButton = createButton({
-      className: `command-button ${isSelectingItem ? 'is-command-selected' : ''}`,
+      className: `command-button duel-command-button ${isSelectingItem ? 'is-command-selected' : ''}`,
       disabled: !isPlayerTurn || !summary.canUseItem,
       focusKey: 'duel-command-item',
       ariaPressed: isSelectingItem,
@@ -402,8 +393,37 @@ export function renderDuelScreen(
       createElement('span', 'command-button-note', summary.itemStatusText),
     );
 
-    grid.append(attackButton, skillButton, defendButton, itemButton);
-    commandPanel.append(grid);
+    basicGrid.append(attackButton, defendButton, itemButton);
+    commandStack.append(basicGrid);
+
+    const skillRow = createElement('div', 'duel-skill-commands-row');
+    if (summary.skills.length === 0) {
+      skillRow.append(createElement('p', 'detail-hint duel-no-skill-hint', '此武將目前沒有可用的個人技能。'));
+    } else {
+      for (const skill of summary.skills) {
+        const isSelected = selectedSkillId === skill.skillId;
+        const skillButton = createButton({
+          className: `command-button duel-command-button duel-skill-button ${isSelected ? 'is-command-selected' : ''}`,
+          disabled: !isPlayerTurn || !skill.canUse,
+          focusKey: `duel-command-skill-${skill.skillId}`,
+          ariaPressed: isSelected,
+          onClick: () => onSelectSkill(skill.skillId, snapshot.turnSequence),
+        });
+        skillButton.dataset['skillId'] = skill.skillId;
+        skillButton.dataset['shortcut'] = String(skill.shortcutNumber);
+        skillButton.append(
+          createElement('span', 'command-button-title', `[${skill.shortcutNumber}] ${skill.name}`),
+          createElement(
+            'span',
+            'command-button-note',
+            skill.canUse ? (skill.estimateText ?? skill.description) : skill.statusText,
+          ),
+        );
+        skillRow.append(skillButton);
+      }
+    }
+    commandStack.append(skillRow);
+    commandPanel.append(commandStack);
   }
 
   const settings = content.adventure?.settings;
@@ -411,12 +431,16 @@ export function renderDuelScreen(
     settings === undefined
       ? ''
       : `每次攻擊有 ${Math.round(settings.duelMissChance * 100)}% 落空、${Math.round(settings.duelCriticalChance * 100)}% 爆擊（×${settings.duelCriticalMultiplier}）。`;
+  const shortcutNote =
+    snapshot.duelCommands.skills.length > 0
+      ? `按數字鍵 1–${snapshot.duelCommands.skills.length} 選技能，再選目標。`
+      : '';
   const hintText =
     snapshot.interaction.phase === 'duel-selecting-target'
       ? `請點選標示的合法目標，或按 Esc 取消。${chanceNote}`
       : snapshot.interaction.phase === 'duel-enemy-waiting'
         ? '敵方正在行動中…'
-        : `請選擇個人戰指令。${chanceNote}`;
+        : `請選擇個人戰指令。${shortcutNote}${chanceNote}`;
   commandPanel.append(createElement('p', 'command-hint', hintText));
 
   const logPanel = createElement('section', 'battle-log-panel');

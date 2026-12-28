@@ -1,6 +1,6 @@
 import type { DungeonRoom } from '../contracts/adventure.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
-import type { StrategyState } from '../contracts/strategy.ts';
+import type { StrategyState, StrategyStep } from '../contracts/strategy.ts';
 import {
   formatEnemySpeedButtonText,
   formatInteger,
@@ -10,6 +10,7 @@ import {
 import { fastEnemyDelayMilliseconds } from './battle-session.ts';
 import {
   buildDungeonResultSummary,
+  formatDungeonGrowthText,
   formatItemStackList,
   formatRoomKindLabel,
 } from './duel-formatters.ts';
@@ -21,6 +22,7 @@ export type DungeonScreenOptions = {
   content: GameContent;
   contentAddress: string;
   strategyState: StrategyState;
+  finishStep?: StrategyStep | null;
   snapshot: DungeonSessionSnapshot;
   problems: ContentProblem[];
   problemsExpanded: boolean;
@@ -79,6 +81,7 @@ export function renderDungeonScreen(
     content,
     contentAddress,
     strategyState,
+    finishStep,
     snapshot,
     problems,
     problemsExpanded,
@@ -167,7 +170,13 @@ export function renderDungeonScreen(
   }
 
   if (snapshot.state.phase === 'finished') {
-    const summary = buildDungeonResultSummary(snapshot.state, strategyState, content);
+    const summary = buildDungeonResultSummary(
+      snapshot.state,
+      strategyState,
+      content,
+      finishStep,
+      false,
+    );
     const resultSection = createElement('section', 'result-section dungeon-result-section');
     const bannerClass =
       summary.result === 'defeated'
@@ -210,25 +219,20 @@ export function renderDungeonScreen(
           ),
         );
       }
+    } else {
+      lootList.append(createElement('li', 'result-unit-item', '用掉的道具：無'));
     }
     lootCard.append(lootList);
 
     const partyCard = createElement('div', 'result-side-card');
-    partyCard.append(createElement('h3', 'result-side-title', '隊伍狀態與升級'));
+    partyCard.append(createElement('h3', 'result-side-title', '隊伍成長與狀態'));
     const partyList = createElement('ul', 'result-unit-list');
-    for (const fighter of snapshot.state.fighters) {
-      const levelUp = summary.levelUps.find((entry) => entry.officerId === fighter.fighterId);
-      const levelText =
-        levelUp === undefined
-          ? ''
-          : levelUp.isMaximumLevel
-            ? '｜已達等級上限'
-            : `｜首次通關升級：等級 ${levelUp.previousLevel} → ${levelUp.nextLevel}`;
+    for (const growth of summary.officerGrowths) {
       partyList.append(
         createElement(
           'li',
-          `result-unit-item ${fighter.health <= 0 ? 'is-routed' : ''}`,
-          `${fighter.name}：體力 ${formatInteger(fighter.health)} / ${formatInteger(fighter.maximumHealth)}${levelText}`,
+          `result-unit-item ${growth.health <= 0 ? 'is-routed' : ''}`,
+          formatDungeonGrowthText(growth),
         ),
       );
     }

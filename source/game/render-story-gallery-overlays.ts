@@ -119,6 +119,53 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
     return backdrop;
   }
 
+  if (view.kind === 'skill-unlocked') {
+    const backdrop = createElement('div', 'modal-backdrop');
+    const dialog = createElement('div', 'modal-dialog summary-dialog skill-unlocked-dialog');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', '解鎖新個人技能');
+
+    dialog.append(
+      createElement('div', 'skill-unlocked-badge', '個人技能解鎖'),
+      createElement(
+        'h2',
+        'modal-title',
+        view.title !== '' ? `${view.title}｜解鎖個人技能` : '解鎖新個人技能！',
+      ),
+      createElement('p', 'modal-subtitle', '武將熟悉度達成門檻，現在可在迷宮個人戰中使用下列技能：'),
+    );
+
+    const list = createElement('ul', 'skill-unlocked-list');
+    for (const skill of view.skills) {
+      const item = createElement('li', 'skill-unlocked-item');
+      const header = createElement('div', 'skill-unlocked-item-header');
+      header.append(
+        createElement('strong', 'skill-unlocked-name', `${skill.officerName}：「${skill.skillName}」`),
+        createElement('span', 'skill-cooldown-tag', `冷卻 ${skill.cooldown} 次行動`),
+      );
+      item.append(header);
+      if (skill.description !== '') {
+        item.append(createElement('p', 'skill-unlocked-description', skill.description));
+      }
+      list.append(item);
+    }
+    dialog.append(list);
+
+    const actions = createElement('div', 'modal-actions');
+    actions.append(
+      createButton({
+        className: 'primary-button',
+        text: '確認',
+        focusKey: 'story-skill-unlocked-continue',
+        onClick: onAdvance,
+      }),
+    );
+    dialog.append(actions);
+    backdrop.append(dialog);
+    return backdrop;
+  }
+
   if (view.kind === 'reward') {
     const backdrop = createElement('div', 'modal-backdrop');
     const dialog = createElement('div', 'modal-dialog summary-dialog');
