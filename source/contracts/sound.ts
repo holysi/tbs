@@ -1,6 +1,6 @@
 import type { EffectKind } from './content.ts';
 
-export type SoundName = EffectKind | 'critical' | 'missed' | 'fallen';
+export type SoundName = EffectKind | 'critical' | 'missed' | 'fallen' | 'tactic' | 'click';
 
 export type SoundCue = { sound: SoundName; delaySeconds: number };
 
