@@ -8,6 +8,8 @@ import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
 import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { createCollectionStore } from '../../source/save/collection-store.ts';
+import { createMemoryStorage } from './support/memory-storage.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { loadInvasionContent, loadSampleContent } from './support/sample-content.ts';
 
@@ -25,6 +27,7 @@ function createHarness(context: TestContext, content: GameContent) {
     dungeonEngine: createDungeonEngine(duelEngine),
     duelEngine,
     saveStore: createFakeSaveStore().store,
+    collectionStore: createCollectionStore(createMemoryStorage().storage),
     problems: [],
     scheduler: { schedule: () => 1, cancel() {} },
     onSceneChange(nextScene) {

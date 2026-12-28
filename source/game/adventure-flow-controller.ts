@@ -1,4 +1,5 @@
 import type { SoundCue } from '../contracts/sound.ts';
+import type { CollectionStore } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
@@ -15,6 +16,7 @@ import {
   type DungeonSessionSnapshot,
 } from './dungeon-session.ts';
 import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
+import { createGalleryView, galleryCloseKey, type GalleryView } from './gallery-view.ts';
 import type {
   AdventurePanelCallbacks,
   AdventurePanelState,
@@ -26,10 +28,7 @@ import {
   createShopOverlay,
   type ItemsOverlayState,
 } from './render-items-shop-overlays.ts';
-import {
-  createGalleryOverlay,
-  createStoryOverlay,
-} from './render-story-gallery-overlays.ts';
+import { createStoryOverlay } from './render-story-gallery-overlays.ts';
 import { createDungeonSettlementOverlay } from './render-strategy-overlays.ts';
 import type { ScreenOverlay } from './screen-overlay.ts';
 import { getCurrentStoryView } from './story-queue.ts';
@@ -46,6 +45,7 @@ export type AdventureFlowControllerOptions = {
   dungeonEngine: DungeonEngine;
   duelEngine: DuelEngine;
   session: StrategySession;
+  collectionStore: CollectionStore;
   scheduler: BattleScheduler;
   preferences: ViewPreferences;
   onRequestRender: () => void;
@@ -80,6 +80,7 @@ export function createAdventureFlowController(
     dungeonEngine,
     duelEngine,
     session,
+    collectionStore,
     scheduler,
     preferences,
     onRequestRender,
@@ -106,7 +107,7 @@ export function createAdventureFlowController(
     isErrorFeedback: false,
   };
   let shopFeedback: { message: string; isError: boolean } | null = null;
-  let galleryPreviewPictureId: string | null = null;
+  let galleryView: GalleryView | null = null;
   let returnFocusKey: string | null = null;
 
   let activeDungeonSession: DungeonSession | null = null;
@@ -130,7 +131,7 @@ export function createAdventureFlowController(
 
   function closeModalInternal(): void {
     activeModal = null;
-    galleryPreviewPictureId = null;
+    galleryView = null;
     itemsState = { ...itemsState, confirmingPermanentEquip: false, feedbackMessage: null };
     shopFeedback = null;
     onRequestRender();
@@ -522,7 +523,15 @@ export function createAdventureFlowController(
       if (content.adventure === null) return;
       returnFocusKey = captureFocusKey(gameArea);
       activeModal = kind;
-      galleryPreviewPictureId = null;
+      galleryView =
+        kind === 'gallery'
+          ? createGalleryView({
+              content,
+              contentAddress,
+              reading: collectionStore.read(content),
+              onClose: closeModalInternal,
+            })
+          : null;
       shopFeedback = null;
       itemsState = {
         ...itemsState,
@@ -713,26 +722,11 @@ export function createAdventureFlowController(
         };
       }
 
-      const element = createGalleryOverlay({
-        content,
-        contentAddress,
-        state: snapshot.state,
-        previewPictureId: galleryPreviewPictureId,
-        onOpenPreview(pictureId) {
-          galleryPreviewPictureId = pictureId;
-          onRequestRender();
-        },
-        onClosePreview() {
-          galleryPreviewPictureId = null;
-          onRequestRender();
-        },
-        onClose: closeModalInternal,
-      });
+      if (galleryView === null) return null;
       return {
-        overlayKind: galleryPreviewPictureId !== null ? 'adventure-gallery-preview' : 'adventure-gallery',
-        element,
-        preferredFocusKey:
-          galleryPreviewPictureId !== null ? 'gallery-preview-back' : 'gallery-dialog-close',
+        overlayKind: 'adventure-gallery',
+        element: galleryView.element,
+        preferredFocusKey: galleryCloseKey,
       };
     },
 
@@ -774,7 +768,7 @@ export function createAdventureFlowController(
 
     renderDungeonPhase(snapshot: StrategySessionSnapshot): void {
       activeModal = null;
-      galleryPreviewPictureId = null;
+      galleryView = null;
       if (pendingDelegation) {
         return;
       }
@@ -808,10 +802,8 @@ export function createAdventureFlowController(
       if (activeModal !== null) {
         if (event.key === 'Escape') {
           event.preventDefault();
-          if (activeModal === 'gallery' && galleryPreviewPictureId !== null) {
-            galleryPreviewPictureId = null;
-            onRequestRender();
-          } else if (activeModal === 'items' && itemsState.confirmingPermanentEquip) {
+          if (galleryView?.closePreview() === true) return true;
+          if (activeModal === 'items' && itemsState.confirmingPermanentEquip) {
             itemsState = { ...itemsState, confirmingPermanentEquip: false };
             onRequestRender();
           } else {

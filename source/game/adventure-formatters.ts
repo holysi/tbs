@@ -7,7 +7,7 @@ import type {
   StrategyEngine,
   StrategyState,
 } from '../contracts/strategy.ts';
-import { formatInteger, resolvePortraitAddress } from './battle-formatters.ts';
+import { formatInteger } from './battle-formatters.ts';
 
 export type FamiliarityStageDisplay = {
   value: number;
@@ -60,14 +60,6 @@ export type ShopOfferDisplay = {
   ownedCount: number;
   goldOffer: ShopCurrencyOffer | null;
   spiritStoneOffer: ShopCurrencyOffer | null;
-};
-
-export type GalleryEntryDisplay = {
-  pictureId: string;
-  isUnlocked: boolean;
-  displayName: string;
-  description: string;
-  imageAddress: string | null;
 };
 
 export type ProvinceDiscoverySummary = {
@@ -505,33 +497,4 @@ export function buildShopOffers(
     });
   }
   return offers;
-}
-
-export function buildGalleryEntries(
-  state: StrategyState,
-  content: GameContent,
-  contentAddress: string,
-): GalleryEntryDisplay[] {
-  const adventure = content.adventure;
-  if (adventure === null) return [];
-  const unlockedSet = new Set(state.unlockedPictureIds);
-  return adventure.pictures.map((picture) => {
-    const isUnlocked = unlockedSet.has(picture.id);
-    if (!isUnlocked) {
-      return {
-        pictureId: picture.id,
-        isUnlocked: false,
-        displayName: '尚未解鎖',
-        description: '',
-        imageAddress: null,
-      };
-    }
-    return {
-      pictureId: picture.id,
-      isUnlocked: true,
-      displayName: picture.name,
-      description: picture.description,
-      imageAddress: resolvePortraitAddress(contentAddress, picture.image),
-    };
-  });
 }
