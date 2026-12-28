@@ -7,6 +7,7 @@ import type { ContentCheck, ContentFile } from '../../source/contracts/editor.ts
 const imageFields = new Set(['portrait', 'icon', 'image', 'background', 'mapImage', 'battleBackground']);
 const references = new Map([
   ['characterId', 'characters.json'], ['characterIds', 'characters.json'],
+  ['roamingCharacterIds', 'characters.json'],
   ['factionId', 'factions.json'], ['playerFactionId', 'factions.json'],
   ['troopTypeId', 'troop-types.json'], ['strongAgainst', 'troop-types.json'],
   ['itemId', 'items.json'], ['personalSkillId', 'personal-skills.json'], ['enemyIds', 'duel-enemies.json'],

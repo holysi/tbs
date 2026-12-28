@@ -10,8 +10,9 @@ import { createCampaign } from './create-campaign.ts';
 import { createBattleSetup, suggestPlacements } from './deployment.ts';
 import { calculateOfficerCost, calculatePersuasionGold, calculateReplenishGold, summarizeFaction } from './economy.ts';
 import { continueEnemies } from './enemy-turn.ts';
-import { available, campaign, faction, officer, targets } from './forces.ts';
+import { available, defenders, campaign, faction, officer, targets } from './forces.ts';
 import { invade } from './invasion.ts';
+import { calculateTalentChance, countTalents, searchTalent } from './talents.ts';
 import { resolve } from './resolution.ts';
 
 export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine {
@@ -19,6 +20,11 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
     calculateAbilities, calculateExplorationChance, createDungeonSetup, finishDungeon,
     createCampaign, checkCommand, createBattleSetup, suggestPlacements, calculateOfficerCost,
     calculatePersuasionGold, calculateReplenishGold, summarizeFaction,
+    calculateTalentChance, countTalents,
+    listDefenderChoices(state, factionId) {
+      return defenders(state, factionId).map(entry => ({ officerId: entry.officerId, isTired: entry.hasActed }))
+        .sort((first, second) => Number(first.isTired) - Number(second.isTired));
+    },
     listAvailableOfficerIds(state, factionId) {
       return available(state, factionId).map(entry => entry.officerId);
     },
@@ -60,6 +66,8 @@ export function createStrategyEngine(battleEngine: BattleEngine): StrategyEngine
         player.gold -= gold;
         officer(state, officerId).troops += troops;
         step.events.push({ kind: 'troops-replenished', factionId, officerId, troops, gold });
+      } else if (command.kind === 'search-talent') {
+        searchTalent(step, command.provinceId, command.officerId, content);
       } else if (command.kind === 'attack') {
         state.actionPoints--;
         for (const id of command.officerIds) officer(state, id).hasActed = true;

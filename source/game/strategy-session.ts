@@ -27,6 +27,13 @@ export type StrategyLogEntry = {
   text: string;
 };
 
+export type RecruitedTalentNotice = {
+  provinceId: string;
+  searcherId: string;
+  officerId: string;
+  isRoaming: boolean;
+};
+
 export type StrategySessionSnapshot = {
   state: StrategyState;
   commandSequence: number;
@@ -36,6 +43,7 @@ export type StrategySessionSnapshot = {
   dialogueQueue: DialogueQueue;
   storyQueue: StoryQueue;
   enemySummaryLines: string[];
+  recruitedTalent: RecruitedTalentNotice | null;
   noticeMessage: string | null;
   errorMessage: string | null;
 };
@@ -64,6 +72,7 @@ export type StrategySession = {
   advanceDialogue(): void;
   skipDialogue(): void;
   dismissEnemySummary(): void;
+  dismissRecruitedTalent(): void;
   clearMessages(): void;
   setNotice(message: string | null): void;
   setError(message: string | null): void;
@@ -134,6 +143,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
   let collectingEnemySummary = false;
   let pendingEnemyLines: string[] = [];
   let enemySummaryLines: string[] = [];
+  let recruitedTalent: RecruitedTalentNotice | null = null;
   let noticeMessage: string | null = null;
   let errorMessage: string | null = null;
   let isSubmitting = false;
@@ -148,6 +158,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       dialogueQueue: projectDialogueQueue(storyQueue),
       storyQueue,
       enemySummaryLines: [...enemySummaryLines],
+      recruitedTalent: recruitedTalent === null ? null : { ...recruitedTalent },
       noticeMessage,
       errorMessage,
     };
@@ -174,6 +185,14 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
     storyQueue = appendStoryItems(storyQueue, storyItems);
 
     for (const event of events) {
+      if (event.kind === 'talent-recruited') {
+        recruitedTalent = {
+          provinceId: event.provinceId,
+          searcherId: event.searcherId,
+          officerId: event.officerId,
+          isRoaming: event.isRoaming,
+        };
+      }
       const text = formatStrategyEvent(event, state, content);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
       nextLogId += 1;
@@ -239,6 +258,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         collectingEnemySummary = false;
         pendingEnemyLines = [];
         enemySummaryLines = [];
+        recruitedTalent = null;
         applyStep(step, true);
         emitChange();
         return true;
@@ -269,6 +289,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       collectingEnemySummary = false;
       pendingEnemyLines = [];
       enemySummaryLines = [];
+      recruitedTalent = null;
       errorMessage = null;
       noticeMessage = loadNotice;
       emitChange();
@@ -471,6 +492,12 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
     dismissEnemySummary(): void {
       if (enemySummaryLines.length === 0) return;
       enemySummaryLines = [];
+      emitChange();
+    },
+
+    dismissRecruitedTalent(): void {
+      if (recruitedTalent === null) return;
+      recruitedTalent = null;
       emitChange();
     },
 

@@ -80,6 +80,10 @@ export type AdventureSettings = {
   interactionFamiliarity: number;
   victoryFamiliarity: number;
   maximumFamiliarity: number;
+  dungeonClearExperience: number;
+  dungeonAttemptExperience: number;
+  dungeonFamiliarity: number;
+  delegationRetreatHealthShare: number;
   permitMinimumTroops: number;
   permitEnemyLossShare: number;
   permitOwnLossShare: number;

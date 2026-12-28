@@ -19,7 +19,12 @@
       "attack",
       "intellect"
     ],
-    "personalSkillId": "triple-volley",
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/oda-nobunaga/portrait-normal.png"
   },
@@ -43,7 +48,20 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "quick-wit",
+    "personalSkills": [
+      {
+        "personalSkillId": "quick-wit",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 60
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/kinoshita-hideyoshi/portrait-normal.png"
   },
@@ -67,7 +85,12 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "spear-of-honor",
+    "personalSkills": [
+      {
+        "personalSkillId": "spear-of-honor",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/maeda-toshiie/portrait-normal.png"
   },
@@ -91,7 +114,12 @@
       "intellect",
       "speed"
     ],
-    "personalSkillId": "bellflower-barrier",
+    "personalSkills": [
+      {
+        "personalSkillId": "bellflower-barrier",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/akechi-mitsuhide/portrait-normal.png"
   },
@@ -115,7 +143,12 @@
       "defense",
       "intellect"
     ],
-    "personalSkillId": "patient-guard",
+    "personalSkills": [
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/matsudaira-motoyasu/portrait-normal.png"
   },
@@ -139,7 +172,12 @@
       "intellect",
       "defense"
     ],
-    "personalSkillId": "meditation",
+    "personalSkills": [
+      {
+        "personalSkillId": "meditation",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/taigen-sessai/portrait-normal.png"
   },
@@ -163,7 +201,12 @@
       "attack",
       "defense"
     ],
-    "personalSkillId": "hawk-charge",
+    "personalSkills": [
+      {
+        "personalSkillId": "hawk-charge",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/azai-nagamasa/portrait-normal.png"
   },
@@ -187,8 +230,129 @@
       "attack",
       "speed"
     ],
-    "personalSkillId": "crow-shot",
+    "personalSkills": [
+      {
+        "personalSkillId": "crow-shot",
+        "familiarity": 0
+      }
+    ],
     "startingTroopLimit": 1000,
     "portrait": "characters/saika-magoichi/portrait-normal.png"
+  },
+  {
+    "id": "settled-talent",
+    "name": "固定人才",
+    "factionId": "wandering",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      }
+    ],
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "second-settled-talent",
+    "name": "第二名固定人才",
+    "factionId": "wandering",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      }
+    ],
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "roaming-talent",
+    "name": "流動人才",
+    "factionId": "wandering",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      }
+    ],
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
+  },
+  {
+    "id": "second-roaming-talent",
+    "name": "第二名流動人才",
+    "factionId": "wandering",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 7,
+      "defense": 3,
+      "intellect": 6,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "triple-volley",
+        "familiarity": 0
+      }
+    ],
+    "startingTroopLimit": 1000,
+    "portrait": "characters/oda-nobunaga/portrait-normal.png"
   }
 ]

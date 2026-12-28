@@ -7,6 +7,7 @@ import { summarizeFaction } from './economy.ts';
 import { campaign, faction, strongest, targets } from './forces.ts';
 import { invade } from './invasion.ts';
 import { resolve } from './resolution.ts';
+import { moveTalents } from './talents.ts';
 import { triggerStory } from './story.ts';
 
 function nextTurn(step: StrategyStep, content: GameContent) {
@@ -15,6 +16,7 @@ function nextTurn(step: StrategyStep, content: GameContent) {
   const player = scenario.playerFactionId;
   if (state.turn >= settings.finalTurn) return finish(step, 'time-limit');
   state.turn++;
+  moveTalents(state, content);
   state.phase = 'player-actions';
   state.actionPoints = settings.actionPointsPerTurn;
   events.push({ kind: 'turn-started', turn: state.turn });

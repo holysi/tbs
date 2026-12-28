@@ -102,5 +102,93 @@
     "kind": "strike-all",
     "power": 0.9,
     "cooldown": 4
+  },
+  {
+    "id": "mountain-breaker",
+    "name": "破山",
+    "description": "使盡全力劈下，對一名敵人造成 1.7 倍傷害。",
+    "kind": "strike-one",
+    "power": 1.7,
+    "cooldown": 3
+  },
+  {
+    "id": "swift-thrust",
+    "name": "疾風突",
+    "description": "搶先刺出一槍，對一名敵人造成 1.4 倍傷害。",
+    "kind": "strike-one",
+    "power": 1.4,
+    "cooldown": 2
+  },
+  {
+    "id": "sweeping-spear",
+    "name": "薙拂",
+    "description": "長槍橫掃，對全部敵人造成 0.8 倍傷害。",
+    "kind": "strike-all",
+    "power": 0.8,
+    "cooldown": 3
+  },
+  {
+    "id": "hidden-blade",
+    "name": "暗器連擲",
+    "description": "撒出手裏劍，對全部敵人造成 0.7 倍傷害。",
+    "kind": "strike-all",
+    "power": 0.7,
+    "cooldown": 2
+  },
+  {
+    "id": "aimed-shot",
+    "name": "定心一射",
+    "description": "屏息瞄準，對一名敵人造成 1.8 倍傷害。",
+    "kind": "strike-one",
+    "power": 1.8,
+    "cooldown": 3
+  },
+  {
+    "id": "sword-saint",
+    "name": "無念之劍",
+    "description": "心無雜念的一刀，對一名敵人造成 2.2 倍傷害。",
+    "kind": "strike-one",
+    "power": 2.2,
+    "cooldown": 4
+  },
+  {
+    "id": "spirit-flame",
+    "name": "式神炎舞",
+    "description": "召來火焰式神，對全部敵人造成 1 倍傷害。",
+    "kind": "strike-all",
+    "power": 1.0,
+    "cooldown": 3
+  },
+  {
+    "id": "phantom-mist",
+    "name": "幻術迷霧",
+    "description": "迷惑敵人，讓全隊下一次受到的傷害減少 60%。",
+    "kind": "protect-all",
+    "power": 0.4,
+    "cooldown": 4
+  },
+  {
+    "id": "iron-wall",
+    "name": "鐵壁之構",
+    "description": "結陣固守，讓全隊下一次受到的傷害減半。",
+    "kind": "protect-all",
+    "power": 0.5,
+    "cooldown": 3
+  },
+  {
+    "id": "field-medicine",
+    "name": "陣中療傷",
+    "description": "包紮傷口，恢復一名隊友 35% 體力。",
+    "kind": "heal-one",
+    "power": 0.35,
+    "cooldown": 2
+  },
+  {
+    "id": "prayer-of-healing",
+    "name": "祈癒",
+    "description": "誠心祝禱，恢復一名隊友 50% 體力。",
+    "kind": "heal-one",
+    "power": 0.5,
+    "cooldown": 4
   }
 ]
