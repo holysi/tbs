@@ -6,6 +6,7 @@ import { createDungeonEngine } from '../rules/dungeon/dungeon-engine.ts';
 import { createStrategyEngine } from '../rules/strategy/strategy-engine.ts';
 import { createSaveStore } from '../save/save-store.ts';
 import { startGame } from './start-game.ts';
+import { startMusic } from './start-music.ts';
 
 const contentAddress = '/content/sengoku';
 
@@ -39,5 +40,6 @@ if (gameArea !== null) {
     loadContent: () => loadContent(readText),
     createSeed,
     contentAddress,
+    onSceneChange: startMusic({ gameArea, contentAddress, readText }),
   });
 }

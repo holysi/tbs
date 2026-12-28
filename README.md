@@ -44,4 +44,5 @@ npm run play
 | `dungeons.json`、`duel-enemies.json`、`discoveries.json` | 迷宮、迷宮敵人和探索發現 |
 | `story-events.json`、`pictures.json` | 劇情事件和獎勵圖片 |
 | `image-records.json` | 每張圖片的生成紀錄 |
+| `music.json` | 各場景的音樂、循環接點和音量 |
 | `practice-battle.json` | 試玩合戰的雙方名單和敵方兵力 |
