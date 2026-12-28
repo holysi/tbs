@@ -9,7 +9,7 @@ function peaceful() {
   const data = structuredClone(content);
   const { settings } = data.campaign!;
   Object.assign(settings, { enemyFirstAttackTurn: 99, enemyMaximumOfficers: 1, baseActionPoints: 2,
-    maximumActionPoints: 2, enemyTroopBonusShare: 0 });
+    maximumActionPoints: 2, enemyTroopBonusShare: 0, enemyGoldReserveShare: 0, enemyPowerTargetShare: 1 });
   return { data, settings };
 }
 
@@ -91,4 +91,39 @@ test('敵將參戰得到經驗值，被俘虜的不得', () => {
   const experience = (id: string) => lost.officers.find(entry => entry.officerId === id)!.experience;
   assert.equal(experience(defenderIds[0]!), 0);
   assert.equal(experience(defenderIds[1]!), 30);
+});
+
+test('敵方國力足夠但金錢低於補兵金時存錢，不鍛鍊', () => {
+  const { data, settings } = peaceful();
+  settings.enemyGoldReserveShare = 1;
+  const state = engine.createCampaign(data, 7).state;
+  Object.assign(treasury(state), { gold: settings.trainingGold * 2, power: 1000 });
+  const saved = engine.applyCommand(state, end, data).state;
+  assert.equal(treasury(saved).gold, settings.trainingGold * 2 + engine.summarizeFaction(saved, enemyId, data).expectedIncome);
+  assert.ok(serving(saved).every(entry => entry.level === 1 && entry.experience === 0));
+});
+
+test('敵方國力低於目標時先建設，不受補兵金限制', () => {
+  const { data, settings } = peaceful();
+  settings.enemyGoldReserveShare = 1;
+  settings.enemyPowerTargetShare = 100;
+  const state = engine.createCampaign(data, 7).state;
+  Object.assign(treasury(state), { gold: settings.constructionGold, power: 100 });
+  assert.ok(treasury(engine.applyCommand(state, end, data).state).power > 100);
+});
+
+test('敵方缺補兵金或主力兵力不足時不進攻，條件足夠時進攻', () => {
+  const { data, settings } = peaceful();
+  Object.assign(settings, { enemyFirstAttackTurn: 1, enemyAttackStrengthShare: 100, enemyGoldReserveShare: 1, enemyMarchTroopShare: 1 });
+  function isAttacking(gold: number, change: (state: StrategyState) => void = () => {}) {
+    const state = engine.createCampaign(data, 7).state;
+    treasury(state).gold = gold;
+    for (const entry of state.factions) if (entry.factionId !== enemyId) entry.gold = 0;
+    change(state);
+    return engine.applyCommand(state, end, data).events.some(event =>
+      event.kind === 'attack-declared' && event.attackerFactionId === enemyId);
+  }
+  assert.equal(isAttacking(100000), true);
+  assert.equal(isAttacking(0), false);
+  assert.equal(isAttacking(100000, state => { serving(state)[0]!.availableFromTurn = 5; }), false);
 });

@@ -778,6 +778,37 @@ export const strategySettingFields: readonly SettingFieldDefinition[] = [
     minimum: 1,
     step: 1,
   },
+  {
+    path: 'enemyGoldReserveShare',
+    label: '敵方補兵金比例',
+    unit: '%',
+    description: '敵方保留的金錢，占主力部隊全數緊急補兵費用的比例。不足時不進攻也不鍛鍊。',
+    rangeText: '0% 以上',
+    kind: 'percent',
+    minimum: 0,
+    step: 5,
+  },
+  {
+    path: 'enemyMarchTroopShare',
+    label: '敵方出兵兵力門檻',
+    unit: '%',
+    description: '敵方主力部隊的兵力低於滿編的此比例時，只防守不進攻。',
+    rangeText: '0% 至 100%',
+    kind: 'percent',
+    minimum: 0,
+    maximum: 100,
+    step: 5,
+  },
+  {
+    path: 'enemyPowerTargetShare',
+    label: '敵方國力目標',
+    unit: '%',
+    description: '敵方國力低於養兵負擔的此比例時優先建設，達到後才存錢和鍛鍊。',
+    rangeText: '0% 以上',
+    kind: 'percent',
+    minimum: 0,
+    step: 5,
+  },
 ];
 
 export const adventureSettingFields: readonly SettingFieldDefinition[] = [
