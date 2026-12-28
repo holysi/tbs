@@ -1,7 +1,7 @@
 import { adventureDefaults, officerDefaults } from './adventure-defaults.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, StrategyStep } from '../../contracts/strategy.ts';
-import { campaign } from './forces.ts';
+import { campaign, fullTroops } from './forces.ts';
 import { triggerStory } from './story.ts';
 import { pick } from './talents.ts';
 
@@ -18,7 +18,7 @@ export function createOfficers(content: GameContent, seed: number) {
     const isRoaming = roamingCharacterIds.includes(entry.id);
     const locationProvinceId = isRoaming ? pick(random, scenario.provinces).id :
       settled.find(group => group.characterIds.includes(entry.id))?.provinceId ?? '';
-    return {
+    const officer: OfficerState = {
       isRoaming, locationProvinceId,
       ...officerDefaults(),
       officerId: entry.id, name: entry.name, isAnonymous: !named, factionId, originalFactionId: factionId,
@@ -27,6 +27,8 @@ export function createOfficers(content: GameContent, seed: number) {
       growthAbilities: named ? [...entry.growthAbilities] : [], level: 1, experience: 0,
       troops: troopLimit, troopLimit, hasActed: false, availableFromTurn: 1,
     };
+    officer.troops = fullTroops(officer, content);
+    return officer;
   });
   return { officers, randomState: random.randomState };
 }

@@ -145,7 +145,7 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
   const { store } = setup();
   const original = store.exportText(slot, content!)!;
   for (const change of [
-    { formatVersion: 5 },
+    { formatVersion: 6 },
     { state: { ...state, pendingBattle: { playerSide: 'unknown' } } },
     { state: { ...state, outcome: { result: 'victory', reason: 0 } } },
     { state: { ...state, waitingEnemyFactionIds: ['missing'] } },
@@ -164,7 +164,7 @@ test('檢查碼正確仍拒絕不同格式版本與錯誤的巢狀狀態', () =>
 test('第一版存檔升級後取得新局預設值', () => {
   const { store } = setup();
   const data = JSON.parse(store.exportText(slot, content!)!);
-  assert.equal(data.formatVersion, 4);
+  assert.equal(data.formatVersion, 5);
   delete data.checksum;
   data.formatVersion = 1;
   for (const field of ['pendingDungeon','inventory','knownDungeonIds','clearedDungeonIds','discoveryProgress',
@@ -227,7 +227,7 @@ test('迷宮待處理名單與背包能完整讀回', () => {
   assert.deepEqual(loaded.state, pending);
 });
 
-test('第二版補齊在野人才，第四版拒絕錯誤所在地和所屬', () => {
+test('第二版補齊在野人才，目前版本拒絕錯誤所在地和所屬', () => {
   const { store } = setup();
   const data = JSON.parse(store.exportText(slot, content!)!);
   delete data.checksum;
@@ -274,4 +274,24 @@ test('第三版只保留內容以外的已學技能', () => {
     assert.ok(result.isLoaded);
     assert.deepEqual(result.state.officers[0]!.learnedSkillIds, personalSkillId === 'demon-king-command' ? [personalSkillId] : []);
   }
+});
+
+test('第四版的敵將兵力上限改用新設定，已登用的武將不變', () => {
+  const { store } = setup();
+  const data = JSON.parse(store.exportText(slot, content!)!);
+  delete data.checksum;
+  data.formatVersion = 4;
+  const find = (officers: StrategyState['officers'], id: string) => officers.find(entry => entry.officerId === id)!;
+  Object.assign(find(data.state.officers, 'azai-nagamasa'), { troopLimit: 1650, level: 2 });
+  Object.assign(find(data.state.officers, 'matsudaira-motoyasu'), { troopLimit: 1550, factionId: 'oda' });
+  Object.assign(find(data.state.officers, 'taigen-sessai'), { troopLimit: 1550, factionId: 'oda', status: 'captive' });
+  Object.assign(find(data.state.officers, 'oda-nobunaga'), { troopLimit: 1200 });
+  let hash = 2166136261;
+  for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+  assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+  const result = store.load(slot, content!);
+  assert.ok(result.isLoaded);
+  const limits = ['azai-nagamasa', 'matsudaira-motoyasu', 'taigen-sessai', 'oda-nobunaga']
+    .map(id => find(result.state.officers, id).troopLimit);
+  assert.deepEqual(limits, [1100, 1550, 1000, 1200]);
 });

@@ -653,6 +653,16 @@ export const strategySettingFields: readonly SettingFieldDefinition[] = [
     step: 10,
   },
   {
+    path: 'enemyTroopBonusShare',
+    label: '敵軍兵力加成',
+    unit: '%',
+    description: '敵對勢力的武將補滿時，比自身兵力上限多出的比例。登用到我方後不再有加成。',
+    rangeText: '0% 以上',
+    kind: 'percent',
+    minimum: 0,
+    step: 5,
+  },
+  {
     path: 'enemyAttackStrengthShare',
     label: '敵方進攻戰力門檻',
     unit: '%',

@@ -31,6 +31,8 @@ export const strategySettings = record<StrategySettings>({
   experiencePerLevel: positiveInteger,
   maximumLevel: positiveInteger,
   troopLimitPerLevel: nonnegativeInteger,
+  enemyTroopBonusShare: rule((value): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0, '必須是大於或等於 0 的數字'),
   enemyAttackStrengthShare: rule((value): value is number =>
     typeof value === 'number' && Number.isFinite(value) && value > 0, '必須是大於零的數字'),
   enemyFirstAttackTurn: positiveInteger,

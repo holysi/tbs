@@ -170,7 +170,7 @@ test('逐欄驗證戰略數值', async () => {
   for (const field of Object.keys(settings)) {
     const invalid = ['captureChance', 'recruitTroopShare', 'incomeLossPerExcessCost', 'minimumIncomeShare',
       'talentBaseChance', 'talentChancePerNegotiation', 'roamingMoveChance'].includes(field) ? [-1, 1.1] :
-      field === 'enemyAttackStrengthShare' ? [0] : [positive.includes(field) ? 0 : -1, 0.5];
+      field === 'enemyAttackStrengthShare' ? [0] : field === 'enemyTroopBonusShare' ? [-0.1, '1'] : [positive.includes(field) ? 0 : -1, 0.5];
     for (const value of invalid) {
       const result = await replace(file, JSON.stringify({ ...settings, [field]: value }));
       assert.equal(result.content?.campaign, null);
