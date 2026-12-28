@@ -190,5 +190,5 @@ test('低於六成體力優先休息，否則優先戰鬥，可從個人戰續�
   const battle = engine.runAutomatically(game.state, game.content);
   assert.deepEqual(battle.events[0], { kind: 'room-entered', floorIndex: 0, roomIndex: 1 });
   game.act({ kind: 'enter-room', roomIndex: 1 });
-  assert.deepEqual(engine.runAutomatically(game.state, game.content), { state: battle.state, events: battle.events.slice(1) });
+  assert.deepEqual(engine.runAutomatically(game.state, game.content), { state: battle.state, events: battle.events.slice(2) });
 });

@@ -131,7 +131,9 @@ export function formatRoomKindLabel(kind: DungeonRoom['kind']): string {
   return roomKindLabels[kind];
 }
 
-function findFighterName(fighters: DuelFighter[], fighterId: string): string {
+type NamedFighter = Pick<DuelFighter, 'fighterId' | 'name'>;
+
+function findFighterName(fighters: NamedFighter[], fighterId: string): string {
   return fighters.find((entry) => entry.fighterId === fighterId)?.name ?? fighterId;
 }
 
@@ -146,7 +148,7 @@ export function formatItemStackList(items: ItemStack[], content: GameContent): s
     .join('、');
 }
 
-export function formatDuelEvent(event: DuelEvent, fighters: DuelFighter[]): string {
+export function formatDuelEvent(event: DuelEvent, fighters: NamedFighter[]): string {
   switch (event.kind) {
     case 'damage': {
       const sourceName = findFighterName(fighters, event.sourceId);
@@ -196,7 +198,7 @@ export function formatDungeonEvent(
   event: DungeonEvent,
   runState: DungeonRunState,
   content: GameContent,
-  duelFighters?: DuelFighter[],
+  duelFighters?: NamedFighter[],
 ): string {
   const dungeon = content.adventure?.dungeons.find((entry) => entry.id === runState.dungeonId);
   switch (event.kind) {
@@ -204,6 +206,10 @@ export function formatDungeonEvent(
       const room = dungeon?.floors[event.floorIndex]?.rooms[event.roomIndex];
       const roomLabel = room === undefined ? '未知房間' : `${room.name}（${formatRoomKindLabel(room.kind)}）`;
       return `第 ${event.floorIndex + 1} 層：進入「${roomLabel}」。`;
+    }
+    case 'duel-started': {
+      const enemies = event.fighters.filter((entry) => entry.side === 'enemy');
+      return `遭遇${enemies.map((entry) => entry.name).join('、')}。`;
     }
     case 'duel': {
       const fighters = duelFighters ?? runState.duel?.fighters ?? [];
@@ -223,6 +229,18 @@ export function formatDungeonEvent(
       return '迷宮探索失敗，失去本次取得的全部戰利品。';
     }
   }
+}
+
+export function formatDungeonLog(
+  events: DungeonEvent[],
+  runState: DungeonRunState,
+  content: GameContent,
+): string[] {
+  let fighters: NamedFighter[] = [];
+  return events.map((event) => {
+    if (event.kind === 'duel-started') fighters = event.fighters;
+    return formatDungeonEvent(event, runState, content, fighters);
+  });
 }
 
 export function buildDuelFighterDisplay(

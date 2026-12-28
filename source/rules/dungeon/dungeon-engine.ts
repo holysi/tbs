@@ -137,6 +137,8 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
             seed: state.randomState, players: state.fighters.filter(entry => entry.health > 0),
             enemies: createEnemies(room.enemyIds, adventureContent(content)), healingItems: state.healingItems,
           }, content);
+          events.push({ kind: 'duel-started',
+            fighters: state.duel.fighters.map(({ fighterId, name, side }) => ({ fighterId, name, side })) });
         } else clearFloor();
       } else throw new Error('目前不能使用此迷宮指令。');
       return { state, events };

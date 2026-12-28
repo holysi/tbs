@@ -4,7 +4,7 @@ import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
 import { type BattleScheduler } from './battle-session.ts';
 import {
   buildDungeonResultSummary,
-  formatDungeonEvent,
+  formatDungeonLog,
   type DungeonResultSummary,
 } from './duel-formatters.ts';
 import {
@@ -464,9 +464,7 @@ export function createAdventureFlowController(
         const setup = strategyEngine.createDungeonSetup(beforeState, content);
         const initialRun = dungeonEngine.startRun(setup, content);
         const autoStep = dungeonEngine.runAutomatically(initialRun, content);
-        const logLines = autoStep.events.map((event) =>
-          formatDungeonEvent(event, autoStep.state, content),
-        );
+        const logLines = formatDungeonLog(autoStep.events, autoStep.state, content);
         const completed = session.completeDungeon(autoStep.state, latestSnapshot.dungeonSequence);
         if (completed) {
           const finishStep = session.getLastDungeonFinishStep();
