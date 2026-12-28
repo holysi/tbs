@@ -89,8 +89,17 @@ function chooseAction(state: StrategyState): StrategyCommand {
       const isReady = party.length === 3 && !state.clearedDungeonIds.includes(dungeon.id);
       if (isReady && engine.checkCommand(state, command, content).isAllowed) return command;
     }
+    const dungeonId = engine.listDelegableDungeonIds(state, content)[0];
+    if (dungeonId && party.length === 3) {
+      const command = { kind: 'enter-dungeon', dungeonId, officerIds: party } as const;
+      if (engine.checkCommand(state, command, content).isAllowed) return command;
+    }
     const explorer = spareAction(state, spare);
     if (explorer.kind === 'explore') return explorer;
+  }
+  if (spare && summary.incomeShare >= acceptableIncomeShare) {
+    const command = { kind: 'train', officerId: spare } as const;
+    if (engine.checkCommand(state, command, content).isAllowed) return command;
   }
   if (spare && summary.gold >= settings.constructionGold) return { kind: 'construct', officerId: spare };
   return spareAction(state, spare);
@@ -118,6 +127,7 @@ function countLost(events: StrategyEvent[]) {
 
 function play(seed: number) {
   let state = engine.createCampaign(content, seed).state;
+  let delegations = 0;
   let recruited = 0;
   let defended = 0;
   let provincesLost = 0;
@@ -132,12 +142,9 @@ function play(seed: number) {
       provincesLost += countLost(step.events);
       state = step.state;
     } else if (state.phase === 'dungeon') {
-      let run = dungeonEngine.startRun(engine.createDungeonSetup(state, content), content);
-      while (run.phase !== 'finished') {
-        const command = run.duel ? { kind: 'duel', command: duelEngine.chooseCommand(run.duel, content) } as const :
-          dungeonEngine.listCommands(run, content)[0]!;
-        run = dungeonEngine.applyCommand(run, command, content).state;
-      }
+      const setup = engine.createDungeonSetup(state, content);
+      if (engine.listDelegableDungeonIds(state, content).includes(setup.dungeonId)) delegations++;
+      const run = dungeonEngine.runAutomatically(dungeonEngine.startRun(setup, content), content).state;
       state = engine.finishDungeon(state, run, content).state;
     } else {
       const step = engine.applyCommand(state, chooseAction(state), content);
@@ -147,7 +154,9 @@ function play(seed: number) {
       state = step.state;
     }
   }
-  return { recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  const serving = state.officers.filter(entry => entry.factionId === player && entry.status === 'serving');
+  const levels = serving.reduce((sum, entry) => sum + entry.level, 0);
+  return { delegations, levels, officers: serving.length, recruited, defended, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -155,6 +164,9 @@ const started = performance.now();
 const games = 200;
 const initialSeed = 20261228;
 const counts = { unified: 0, 'no-provinces': 0, 'time-limit': 0 };
+let totalLevels = 0;
+let totalOfficers = 0;
+let totalDelegations = 0;
 let recruits = 0;
 let defences = 0;
 let losses = 0;
@@ -165,6 +177,9 @@ let pictures = 0;
 for (let index = 0; index < games; index++) {
   const result = play(initialSeed + index);
   counts[result.reason]++;
+  totalLevels += result.levels;
+  totalOfficers += result.officers;
+  totalDelegations += result.delegations;
   recruits += result.recruited;
   defences += result.defended;
   losses += result.provincesLost;
@@ -184,6 +199,8 @@ console.log('平均結束回合：' + (turns / games).toFixed(2));
 console.log('失去所有領國：' + percentage(counts['no-provinces']));
 console.log('超過回合限制：' + percentage(counts['time-limit']));
 console.log('平均通關迷宮：' + (cleared / games).toFixed(2) + ' 座');
+console.log('結束時我方在役武將平均等級：' + (totalLevels / totalOfficers).toFixed(2));
+console.log('平均委任次數：' + (totalDelegations / games).toFixed(2) + ' 次');
 console.log('平均解鎖圖片：' + (pictures / games).toFixed(2) + ' 張');
 console.log('平均尋才登用人數：' + (recruits / games).toFixed(2) + ' 人');
 console.log('平均防守次數：' + (defences / games).toFixed(2) + ' 次');

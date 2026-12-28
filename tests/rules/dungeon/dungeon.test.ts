@@ -159,3 +159,36 @@ test('第一戰用完傷藥後下一戰不能再用，戰敗仍累計消耗', ()
   assert.deepEqual(game.state.usedItems, [medicine]);
   assert.deepEqual(game.state.loot, []);
 });
+
+test('委任與手動通關相同，低體力撤退保留寶物', () => {
+  const game = run();
+  game.content.adventure.dungeons[0]!.floors.splice(1, 2);
+  game.state.fighters[0]!.attack = 10000;
+  const automatic = engine.runAutomatically(game.state, game.content);
+  assert.deepEqual(automatic, engine.runAutomatically(game.state, game.content));
+  game.act(enter);
+  game.state.fighters[0]!.health = 1;
+  const retreat = engine.runAutomatically(game.state, game.content);
+  assert.equal(retreat.state.result, 'left');
+  assert.deepEqual(retreat.state.loot, [medicine]);
+  game.state.fighters[0]!.health = 100;
+  game.act(deeper);
+  game.act(enter);
+  while (game.state.duel) game.act({ kind: 'duel', command: duelEngine.chooseCommand(game.state.duel, game.content) });
+  assert.equal(automatic.state.result, 'cleared');
+  assert.deepEqual(automatic.state, game.state);
+});
+
+test('低於六成體力優先休息，否則優先戰鬥，可從個人戰續跑', () => {
+  const game = run();
+  const dungeon = game.content.adventure.dungeons[0]!;
+  dungeon.floors = [{ rooms: dungeon.floors.flatMap(floor => floor.rooms) }];
+  game.state.fighters[0]!.health = 59;
+  const rest = engine.runAutomatically(game.state, game.content);
+  assert.deepEqual(rest.events[0], { kind: 'room-entered', floorIndex: 0, roomIndex: 2 });
+  game.state.fighters[0]!.health = 60;
+  const battle = engine.runAutomatically(game.state, game.content);
+  assert.deepEqual(battle.events[0], { kind: 'room-entered', floorIndex: 0, roomIndex: 1 });
+  game.act({ kind: 'enter-room', roomIndex: 1 });
+  assert.deepEqual(engine.runAutomatically(game.state, game.content), { state: battle.state, events: battle.events.slice(1) });
+});

@@ -258,7 +258,8 @@ test('冒險主檔損壞保留劇情，附屬檔錯誤只停用相關資料', as
 test('技能、兵種、戰利品與發現引用逐筆隔離', async () => {
   const loaded = await loadContent(async path => {
     const data = JSON.parse(await readText(path));
-    if (path === 'characters.json' || path === 'duel-enemies.json') data[0].personalSkillId = 'missing';
+    if (path === 'characters.json') data[0].personalSkills[0].personalSkillId = 'missing';
+    if (path === 'duel-enemies.json') data[0].personalSkillId = 'missing';
     if (path === 'items.json') {
       data.at(-1).effect.troopTypeId = 'missing';
       data[1].goldPrice = 0;
@@ -316,5 +317,27 @@ test('人才庫必填，無效及重複引用逐筆略過', async () => {
   for (const talentPools of [undefined, { settled: [] }, { roamingCharacterIds: [] }]) {
     const loaded = await replace('scenario.json', JSON.stringify({ ...scenario, talentPools }));
     assert.ok(!loaded.content?.campaign);
+  }
+});
+
+test('略過重複、錯誤門檻和第四個技能，保留武將與空清單', async () => {
+  const characters = JSON.parse(await readText('characters.json'));
+  const [first, second] = characters[0].personalSkills;
+  characters[0].personalSkills = [first, first, { ...second, familiarity: -1 }, second];
+  characters[1].personalSkills = [];
+  const { content, problems } = await replace('characters.json', JSON.stringify(characters));
+  assert.deepEqual(content?.characters[0]?.personalSkills, [first]);
+  assert.deepEqual(content?.characters[1]?.personalSkills, []);
+  assert.equal(problems.length, 3);
+});
+
+test('迷宮成長設定拒絕負值、小數經驗與超出範圍的撤退比例', async () => {
+  const file = 'adventure-settings.json';
+  const settings = JSON.parse(await readText(file));
+  for (const field of ['dungeonClearExperience', 'dungeonAttemptExperience', 'dungeonFamiliarity', 'delegationRetreatHealthShare']) {
+    for (const value of [-1, field === 'delegationRetreatHealthShare' ? 1.1 : 0.5]) {
+      const result = await replace(file, JSON.stringify({ ...settings, [field]: value }));
+      assert.ok(result.problems.some(problem => problem.field === field));
+    }
   }
 });

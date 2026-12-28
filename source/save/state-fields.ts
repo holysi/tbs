@@ -45,7 +45,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     provinces: arrayOf(record({ provinceId, factionId })),
     officers: arrayOf(record({
       familiarity: nonnegativeInteger, lastInteractionTurn: nonnegativeInteger, abilityItemUses: nonnegativeInteger,
-      personalSkillId: (value, report, field) => value === '' ? '' : skillId(value, report, field),
+      learnedSkillIds: arrayOf(skillId),
       equipment: record({ singleItemId: nullable(single), specialItemId: nullable(special), isPermitEnabled: boolean }),
       officerId: identifier, name: text, isAnonymous: boolean, factionId: optionalFaction,
       originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent', 'free'),
@@ -89,7 +89,8 @@ function invalidAdventureField(state: StrategyState, content: GameContent) {
     if (entry.familiarity > (adventure?.settings.maximumFamiliarity ?? 0)) return 'officers.familiarity';
     if (entry.lastInteractionTurn > state.turn) return 'officers.lastInteractionTurn';
     if (entry.abilityItemUses > maximumUses) return 'officers.abilityItemUses';
-    if (entry.isAnonymous && entry.personalSkillId) return 'officers.personalSkillId';
+    if ((entry.isAnonymous && entry.learnedSkillIds.length) ||
+        new Set(entry.learnedSkillIds).size !== entry.learnedSkillIds.length) return 'officers.learnedSkillIds';
     const effect = items.find(item => item.id === entry.equipment.specialItemId)?.effect;
     if (effect?.kind === 'battle-permit' && effect.troopTypeId !== entry.troopTypeId) return 'officers.equipment';
   }

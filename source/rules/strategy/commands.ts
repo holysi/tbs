@@ -25,7 +25,7 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
     return;
   }
   if (!defending && command.kind !== 'attack' && command.kind !== 'construct' && command.kind !== 'persuade' &&
-      command.kind !== 'search-talent') {
+      command.kind !== 'train' && command.kind !== 'search-talent') {
     return adventureRejection(state, command, content);
   }
   if (!defending && state.actionPoints <= 0) return '行動點數不足。';
@@ -43,6 +43,11 @@ function rejection(state: StrategyState, command: StrategyCommand, content: Game
   }
   const entry = choices.find(value => value.officerId === command.officerId);
   if (!entry) return '請指派可行動的我方武將。';
+  if (command.kind === 'train') {
+    if (entry.level >= settings.maximumLevel) return '武將已達等級上限。';
+    if (gold < settings.trainingGold) return '金錢不足，無法鍛鍊。';
+    return;
+  }
   if (command.kind === 'construct') {
     if (gold < settings.constructionGold) return '金錢不足，無法建設。';
     return;

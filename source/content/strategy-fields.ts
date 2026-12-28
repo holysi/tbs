@@ -26,6 +26,7 @@ export const strategySettings = record<StrategySettings>({
   returnDelayTurns: nonnegativeInteger,
   restTurns: nonnegativeInteger,
   sortieExperience: nonnegativeInteger,
+  civilExperience: nonnegativeInteger, trainingGold: nonnegativeInteger, trainingExperience: nonnegativeInteger,
   victoryExperience: nonnegativeInteger,
   experiencePerLevel: positiveInteger,
   maximumLevel: positiveInteger,
