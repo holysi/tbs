@@ -42,6 +42,7 @@ test('防守後第二個勢力仍進攻，無人可守立即失敗，放棄亦�
   const second = engine.applyCommand(tired, { kind: 'choose-defenders', officerIds }, content).state;
   finished(engine.finishBattle(second, battle, content).state, 'no-provinces');
   for (const officer of state.officers) if (officer.factionId === 'oda') officer.troops = 0;
+  state.factions.find(entry => entry.factionId === 'oda')!.gold = 0;
   finished(engine.applyCommand(state, end, content).state, 'no-provinces');
 });
 
@@ -81,6 +82,7 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
     { kind: 'character-in-service', characterId: 'akechi-mitsuhide' },
   ], results: [{ kind: 'character-joins', characterId: officerId }, { kind: 'gain-gold', amount: 7 }] });
   for (const officer of state.officers) if (officer.factionId !== 'oda') officer.troops = 0;
+  for (const entry of state.factions) if (entry.factionId !== 'oda') entry.gold = 0;
   const result = engine.applyCommand(state, attack, data).state;
   assert.equal(result.officers[0]!.experience, 50);
   assert.equal(result.factions[0]!.gold, 507);
@@ -90,6 +92,7 @@ test('無守軍只得出戰經驗，佔領觸發連鎖且不重複，統一時�
   assert.equal(next.factions[0]!.gold, 857);
   for (const province of next.provinces) if (province.provinceId !== 'omi') province.factionId = 'oda';
   for (const officer of next.officers) if (officer.factionId === 'azai') officer.troops = 0;
+  next.factions.find(entry => entry.factionId === 'azai')!.gold = 0;
   const final = engine.applyCommand(next, { ...attack, provinceId: 'omi' }, data).state;
   finished(final, 'unified');
   assert.equal(final.officers.filter(entry => entry.status === 'captive').length, 2);

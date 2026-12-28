@@ -1,5 +1,6 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelFighter } from '../contracts/duel.ts';
+import { assignHotkeys } from './battle-hotkeys.ts';
 import {
   formatEnemySpeedButtonText,
   resolvePortraitAddress,
@@ -336,16 +337,16 @@ export function renderDuelScreen(
 
   if (snapshot.interaction.phase === 'duel-choosing-item') {
     const itemPicker = createElement('div', 'duel-item-picker-row');
-    for (const item of snapshot.duelCommands.usableHealingItems) {
-      itemPicker.append(
+    const itemButtons = snapshot.duelCommands.usableHealingItems.map((item) =>
         createButton({
           className: 'secondary-button compact-button',
           text: `${item.name} ×${item.count}（恢復 ${Math.round(item.share * 100)}%）`,
           focusKey: `duel-pick-item-${item.itemId}`,
           onClick: () => onSelectItem(item.itemId),
         }),
-      );
-    }
+    );
+    assignHotkeys(itemButtons);
+    itemPicker.append(...itemButtons);
     commandPanel.append(itemPicker);
   } else {
     const summary = snapshot.duelCommands;
@@ -399,7 +400,8 @@ export function renderDuelScreen(
       createElement('span', 'command-button-note', summary.itemStatusText),
     );
 
-    basicGrid.append(attackButton, defendButton, itemButton);
+    const commandButtons = [attackButton, defendButton, itemButton];
+    basicGrid.append(...commandButtons);
     commandStack.append(basicGrid);
 
     const skillRow = createElement('div', 'duel-skill-commands-row');
@@ -418,16 +420,18 @@ export function renderDuelScreen(
         skillButton.dataset['skillId'] = skill.skillId;
         skillButton.dataset['shortcut'] = String(skill.shortcutNumber);
         skillButton.append(
-          createElement('span', 'command-button-title', `[${skill.shortcutNumber}] ${skill.name}`),
+          createElement('span', 'command-button-title', skill.name),
           createElement(
             'span',
             'command-button-note',
             skill.canUse ? (skill.estimateText ?? skill.description) : skill.statusText,
           ),
         );
+        commandButtons.push(skillButton);
         skillRow.append(skillButton);
       }
     }
+    assignHotkeys(commandButtons);
     commandStack.append(skillRow);
     commandPanel.append(commandStack);
   }
@@ -437,16 +441,12 @@ export function renderDuelScreen(
     settings === undefined
       ? ''
       : `每次攻擊有 ${Math.round(settings.duelMissChance * 100)}% 落空、${Math.round(settings.duelCriticalChance * 100)}% 爆擊（×${settings.duelCriticalMultiplier}）。`;
-  const shortcutNote =
-    snapshot.duelCommands.skills.length > 0
-      ? `按數字鍵 1–${snapshot.duelCommands.skills.length} 選技能，再選目標。`
-      : '';
   const hintText =
     snapshot.interaction.phase === 'duel-selecting-target'
       ? `請點選標示的合法目標，或按 Esc 取消。${chanceNote}`
       : snapshot.interaction.phase === 'duel-enemy-waiting'
         ? '敵方正在行動中…'
-        : `請選擇個人戰指令。${shortcutNote}${chanceNote}`;
+        : `請選擇個人戰指令，可按按鈕上標示的按鍵。${chanceNote}`;
   commandPanel.append(createElement('p', 'command-hint', hintText));
 
   const logPanel = createElement('section', 'battle-log-panel');

@@ -22,6 +22,8 @@ export const strategySettings = record<StrategySettings>({
   roamingMoveChance: share,
   replenishTroopsPerPurchase: positiveInteger,
   replenishGoldPerPurchase: nonnegativeInteger,
+  emergencyReplenishPriceMultiplier: rule((value): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 1, '必須是大於或等於 1 的數字'),
   constructionGold: nonnegativeInteger,
   constructionBasePower: nonnegativeInteger,
   constructionAbilityDivisor: positiveInteger,

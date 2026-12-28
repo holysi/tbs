@@ -96,6 +96,8 @@ export type StrategyScreenOptions = {
   onToggleOnlyAvailableOfficers?: (onlyAvailable: boolean) => void;
   onOpenSaveDialog: () => void;
   onOpenLoadDialog: () => void;
+  onQuickSave?: () => void;
+  onQuickLoad?: () => void;
   onRequestEndTurn: () => void;
   adventurePanelState?: AdventurePanelState;
   adventurePanelCallbacks?: AdventurePanelCallbacks;
@@ -1123,8 +1125,10 @@ export function renderStrategyScreen(
     );
   }
   bottomActions.append(
-    createButton({ className: 'secondary-button', text: '存檔', disabled: !canSave, focusKey: 'strategy-save', onClick: onOpenSaveDialog }),
-    createButton({ className: 'secondary-button', text: '讀檔', focusKey: 'strategy-load', onClick: onOpenLoadDialog }),
+    createButton({ className: 'secondary-button save-action', text: '存檔', disabled: !canSave, focusKey: 'strategy-save', onClick: onOpenSaveDialog }),
+    createButton({ className: 'secondary-button save-action', text: '讀檔', focusKey: 'strategy-load', onClick: onOpenLoadDialog }),
+    createButton({ className: 'secondary-button save-action', text: '快存 F5', ariaLabel: '快速存檔', focusKey: 'strategy-quick-save', onClick: () => options.onQuickSave?.() }),
+    createButton({ className: 'secondary-button save-action', text: '快讀 F6', ariaLabel: '快速讀檔', focusKey: 'strategy-quick-load', onClick: () => options.onQuickLoad?.() }),
     createButton({ className: 'primary-button end-turn-button', text: '結束回合', disabled: state.phase !== 'player-actions', focusKey: 'strategy-end-turn', onClick: onRequestEndTurn }),
   );
   bottomBar.append(logPanel, bottomActions);

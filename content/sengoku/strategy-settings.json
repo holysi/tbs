@@ -11,6 +11,7 @@
   "minimumIncomeShare": 0.3,
   "replenishTroopsPerPurchase": 10,
   "replenishGoldPerPurchase": 3,
+  "emergencyReplenishPriceMultiplier": 1.5,
   "constructionGold": 200,
   "constructionBasePower": 2,
   "constructionAbilityDivisor": 3,
