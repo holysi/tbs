@@ -3,6 +3,7 @@ import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
+import type { GalleryCounts } from './gallery-entries.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 import { formatCampaignOutcome } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
@@ -11,6 +12,7 @@ import type { TitleAvailability } from './title-availability.ts';
 export type TitleScreenOptions = {
   content: GameContent;
   availability: TitleAvailability;
+  galleryCounts: GalleryCounts;
   problems: ContentProblem[];
   problemsExpanded: boolean;
   errorMessage: string | null;
@@ -18,6 +20,7 @@ export type TitleScreenOptions = {
   onContinue: () => void;
   onStartNewCampaign: () => void;
   onOpenLoadDialog: () => void;
+  onOpenGallery: () => void;
   onStartPracticeBattle: () => void;
 };
 
@@ -42,6 +45,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
   const {
     content,
     availability,
+    galleryCounts,
     problems,
     problemsExpanded,
     errorMessage,
@@ -49,6 +53,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     onContinue,
     onStartNewCampaign,
     onOpenLoadDialog,
+    onOpenGallery,
     onStartPracticeBattle,
   } = options;
 
@@ -154,7 +159,22 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement('span', 'title-button-note', '直接調整布陣並進行四對四合戰練習'),
   );
 
-  menu.append(continueButton, newGameButton, loadButton, practiceButton);
+  const galleryButton = createButton({
+    className: 'title-menu-button secondary-button',
+    focusKey: 'title-gallery',
+    onClick: onOpenGallery,
+  });
+  const { unlockedPictures, totalPictures, unlockedOfficers, totalOfficers } = galleryCounts;
+  galleryButton.append(
+    createElement('span', 'title-button-label', '圖鑑'),
+    createElement(
+      'span',
+      'title-button-note',
+      `劇情圖 ${unlockedPictures} / ${totalPictures}｜武將 ${unlockedOfficers} / ${totalOfficers}，所有存檔共用`,
+    ),
+  );
+
+  menu.append(continueButton, newGameButton, loadButton, galleryButton, practiceButton);
   card.append(menu);
   stage.append(card);
   shell.append(stage);

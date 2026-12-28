@@ -1,5 +1,6 @@
 import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
+import type { CollectionStore } from '../contracts/collection.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
@@ -29,6 +30,7 @@ export type CampaignFlowOptions = {
   dungeonEngine: DungeonEngine;
   duelEngine: DuelEngine;
   saveStore: SaveStore;
+  collectionStore: CollectionStore;
   problems: ContentProblem[];
   scheduler: BattleScheduler;
   onSceneChange: (scene: MusicScene) => void;
@@ -55,6 +57,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     dungeonEngine,
     duelEngine,
     saveStore,
+    collectionStore,
     scheduler,
     onSceneChange,
     onSounds,
@@ -72,6 +75,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     content,
     onChange(snapshot) {
       if (disposed) return;
+      collectionStore.recordState(snapshot.state, content);
       defenderChoice.update(snapshot);
       renderCurrentView();
     },
@@ -85,6 +89,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     dungeonEngine,
     duelEngine,
     session,
+    collectionStore,
     scheduler,
     preferences,
     onSounds,
