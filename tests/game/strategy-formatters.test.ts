@@ -6,11 +6,11 @@ import {
   formatCampaignOutcome,
   formatOfficerStatusText,
   formatStrategyEvent,
-  summarizeAttackAction,
   summarizeConstructionAction,
   summarizePersuasionAction,
   summarizeReplenishAction,
 } from '../../source/game/strategy-formatters.ts';
+import { forecastSiege } from '../../source/game/siege-summary.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
 import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
@@ -70,14 +70,14 @@ test('武將狀態文字區分可行動、已行動、第 N 回合恢復與兵�
   const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga');
   assert.ok(nobunaga);
 
-  assert.equal(formatOfficerStatusText(nobunaga, 1), '可行動');
-  assert.equal(formatOfficerStatusText({ ...nobunaga, hasActed: true }, 1), '已行動');
+  assert.equal(formatOfficerStatusText(nobunaga, 1, content), '可行動');
+  assert.equal(formatOfficerStatusText({ ...nobunaga, hasActed: true }, 1, content), '已行動');
   assert.equal(
-    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 4 }, 2),
+    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 4 }, 2, content),
     '第 4 回合恢復',
   );
   assert.equal(
-    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 1 }, 2),
+    formatOfficerStatusText({ ...nobunaga, troops: 0, availableFromTurn: 1 }, 2, content),
     '兵力為 0（需補兵）',
   );
 });
@@ -99,6 +99,7 @@ test('格式化全部 18 種戰略事件文字', () => {
       defenderFactionId: 'imagawa',
       winnerFactionId: 'oda',
       isAutomatic: false,
+      round: 1,
     },
     {
       kind: 'battle-resolved',
@@ -107,6 +108,7 @@ test('格式化全部 18 種戰略事件文字', () => {
       defenderFactionId: 'azai',
       winnerFactionId: 'imagawa',
       isAutomatic: true,
+      round: 1,
     },
     {
       kind: 'province-taken',
@@ -124,8 +126,8 @@ test('格式化全部 18 種戰略事件文字', () => {
     },
     { kind: 'power-increased', factionId: 'oda', officerId: 'kinoshita-hideyoshi', amount: 4 },
     { kind: 'power-increased', factionId: 'imagawa', officerId: null, amount: 2 },
-    { kind: 'troops-replenished', factionId: 'oda', officerId: 'oda-nobunaga', troops: 100, gold: 30, isEmergency: false },
-    { kind: 'troops-replenished', factionId: 'imagawa', officerId: null, troops: 400, gold: 0, isEmergency: false },
+    { kind: 'troops-replenished', factionId: 'oda', officerId: 'oda-nobunaga', troops: 100, reserveTroops: 0, gold: 30, isEmergency: false },
+    { kind: 'troops-replenished', factionId: 'imagawa', officerId: null, troops: 400, reserveTroops: 0, gold: 0, isEmergency: false },
     { kind: 'officer-resting', officerId: 'maeda-toshiie', availableFromTurn: 4 },
     { kind: 'officer-captured', officerId: 'matsudaira-motoyasu' },
     { kind: 'officer-joined', officerId: 'akechi-mitsuhide', factionId: 'oda' },
@@ -256,15 +258,14 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
     }),
   };
 
-  const attackPreview = summarizeAttackAction(
+  const attackPreview = forecastSiege(
     state,
     'mikawa',
-    ['oda-nobunaga', 'kinoshita-hideyoshi'],
+    [['oda-nobunaga', 'kinoshita-hideyoshi']],
     content,
     engine,
   );
   assert.equal(attackPreview.actionPointCost, 1);
-  assert.equal(attackPreview.goldCost, 0);
   assert.ok(attackPreview.selectedStrength > 0);
   assert.equal(attackPreview.enemyStrength, null);
   assert.equal(attackPreview.check.isAllowed, true);
@@ -272,7 +273,8 @@ test('計算進攻、補兵、建設與勸誘花費與效果預覽', () => {
   const nobunaga = state.officers.find((entry) => entry.officerId === 'oda-nobunaga')!;
   const replenishPreview = summarizeReplenishAction(state, nobunaga, 100, content, engine);
   assert.equal(replenishPreview.troopsToAdd, 100);
-  assert.equal(replenishPreview.goldCost, 30);
+  assert.equal(replenishPreview.goldCost, 10);
+  assert.equal(replenishPreview.reserveTroops, 100);
   assert.equal(replenishPreview.resultingTroops, 850);
   assert.equal(replenishPreview.check.isAllowed, true);
 
@@ -317,15 +319,18 @@ test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
   };
 
   const plan = engine.planReplenishment(limitedGoldState, content);
-  assert.equal(plan.items.length, 2);
+  assert.equal(plan.items.length, 3);
   assert.equal(plan.items[0]?.officerId, 'oda-nobunaga');
   assert.equal(plan.items[0]?.troops, 200);
-  assert.equal(plan.items[0]?.gold, 60);
+  assert.equal(plan.items[0]?.gold, 20);
   assert.equal(plan.items[1]?.officerId, 'kinoshita-hideyoshi');
-  assert.equal(plan.items[1]?.troops, 130);
-  assert.equal(plan.items[1]?.gold, 39);
-  assert.equal(plan.totalTroops, 330);
-  assert.equal(plan.totalGold, 99);
+  assert.equal(plan.items[1]?.troops, 300);
+  assert.equal(plan.items[1]?.reserveTroops, 300);
+  assert.equal(plan.items[1]?.gold, 30);
+  assert.equal(plan.items[2]?.troops, 260);
+  assert.equal(plan.items[2]?.gold, 48);
+  assert.equal(plan.totalTroops, 760);
+  assert.equal(plan.totalGold, 98);
   assert.equal(plan.isPartial, true);
 });
 

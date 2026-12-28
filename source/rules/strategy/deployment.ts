@@ -1,9 +1,9 @@
-import { calculateAbilities } from './inventory.ts';
 import type { BattleSetup, BattleSide } from '../../contracts/battle.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerPlacement, StrategyState } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
-import { officer, troopType } from './forces.ts';
+import { campaign, troopType } from './forces.ts';
+import { describeFighter } from './garrison.ts';
 
 export function roster(state: StrategyState, side: BattleSide) {
   if (!state.pendingBattle) throw new Error('目前沒有待處理的合戰。');
@@ -17,7 +17,7 @@ export function matchesRoster(expected: string[], actual: string[]) {
 export function suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[] {
   const counts = { front: 0, back: 0 };
   return roster(state, side).map(officerId => {
-    const preferred = troopType(officer(state, officerId), content).attackReach === 'front' ? 'front' : 'back';
+    const preferred = troopType(describeFighter(state, officerId, content), content).attackReach === 'front' ? 'front' : 'back';
     const row = counts[preferred] < content.battleSettings.columnsPerRow ? preferred : preferred === 'front' ? 'back' : 'front';
     return { officerId, position: { row, column: counts[row]++ } };
   });
@@ -29,12 +29,13 @@ export function createBattleSetup(state: StrategyState, playerPlacements: Office
   if (!matchesRoster(roster(state, pending.playerSide), playerPlacements.map(entry => entry.officerId))) {
     throw new Error('布陣武將與出戰名單不符。');
   }
+  const { cityDefenseShare } = campaign(content).settings;
   function deploy(side: BattleSide) {
     const placements = pending!.playerSide === side ? playerPlacements : suggestPlacements(state, side, content);
     return placements.map(({ officerId, position }) => {
-      const { name, troopTypeId, troops } = officer(state, officerId);
-      return { unitId: officerId, characterId: officerId, name, troopTypeId, abilities: calculateAbilities(officer(state, officerId), content),
-        troops, position: { ...position } };
+      const { name, troopTypeId, troops, abilities } = describeFighter(state, officerId, content);
+      return { unitId: officerId, characterId: officerId, name, troopTypeId, abilities, troops, position: { ...position },
+        ...(side === 'defender' && cityDefenseShare ? { damageReduction: cityDefenseShare } : {}) };
     });
   }
   return { seed: nextRandom(state.randomState).nextState, attacker: deploy('attacker'), defender: deploy('defender') };

@@ -14,6 +14,13 @@ function buildIntelligence(intelligence: ProvinceIntelligence, content: GameCont
   card.append(
     createElement('h3', 'action-card-title', `敵情（有效至第 ${intelligence.untilTurn} 回合）`),
   );
+  card.append(
+    createElement(
+      'p',
+      'action-cost-line',
+      `守軍戰力 ${formatInteger(intelligence.strength)}｜預備兵 ${formatInteger(intelligence.reserves)}`,
+    ),
+  );
   const list = createElement('ul', 'scouted-officer-list');
   for (const officer of intelligence.officers) {
     const item = createElement('li', 'scouted-officer-item');

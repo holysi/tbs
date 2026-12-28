@@ -19,7 +19,7 @@ export function damage(source: BattleUnit, target: BattleUnit, content: GameCont
   const hasAdvantage = attacker.strongAgainst === defender.id;
   const base = attackPower(source, content) * settings.damageScale /
     (100 + settings.defenseWeight * defense * (1 - attacker.ignoredDefenseShare));
-  const scaled = base * multiplier * (hasAdvantage ? settings.advantageMultiplier : 1) * roll;
+  const scaled = base * (1 - (target.damageReduction ?? 0)) * multiplier * (hasAdvantage ? settings.advantageMultiplier : 1) * roll;
   return { amount: Math.min(target.troops, Math.max(1, Math.round(scaled))), hasAdvantage };
 }
 

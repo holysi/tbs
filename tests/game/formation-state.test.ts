@@ -59,9 +59,14 @@ test('戰略防守布陣可調整防守方位置並正確轉回 OfficerPlacement
   const engine = createStrategyEngine(battleEngine);
   const initial = engine.createCampaign(content, 21).state;
   const choosing = engine.applyCommand(initial, { kind: 'end-turn' }, content).state;
-  const battleReady = engine.applyCommand(
+  const siege = engine.applyCommand(
     choosing,
-    { kind: 'choose-defenders', officerIds: ['oda-nobunaga', 'kinoshita-hideyoshi'] },
+    { kind: 'choose-defenders', teams: [['oda-nobunaga', 'kinoshita-hideyoshi', 'maeda-toshiie']] },
+    content,
+  ).state;
+  const battleReady = engine.applyCommand(
+    siege,
+    { kind: 'send-team', teamIndex: 0, isDelegated: false },
     content,
   ).state;
 

@@ -3,6 +3,7 @@ import { gainItems, raiseAbility } from './inventory.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { EventCondition, StrategyStep } from '../../contracts/strategy.ts';
 import { campaign, faction } from './forces.ts';
+import { settle } from './stationing.ts';
 
 export function triggerStory({ state, events }: StrategyStep, content: GameContent) {
   if (state.outcome) return;
@@ -64,10 +65,10 @@ export function triggerStory({ state, events }: StrategyStep, content: GameConte
           continue;
         }
         if (entry.status !== 'absent' && entry.status !== 'free') continue;
-        entry.locationProvinceId = '';
         entry.isRoaming = false;
         entry.status = 'serving';
         entry.factionId = factionId;
+        settle(state, entry, [], content);
         entry.troops = entry.troopLimit;
         entry.hasActed = false;
         entry.availableFromTurn = state.turn;
