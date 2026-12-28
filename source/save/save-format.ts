@@ -37,6 +37,14 @@ function updateTroopLimits(state: StrategyState, content: GameContent) {
   }
 }
 
+function addMissingOfficers(state: StrategyState, content: GameContent) {
+  const existing = new Set(state.officers.map(entry => entry.officerId));
+  const defeated = new Set(state.factions.filter(entry => entry.isDefeated).map(entry => entry.factionId));
+  const { officers } = createOfficers(content, state.randomState);
+  state.officers.push(...officers.filter(entry =>
+    !entry.isAnonymous && !existing.has(entry.officerId) && !defeated.has(entry.factionId)));
+}
+
 export function decode(text: string, content: GameContent) {
   if (!content.campaign) return { reason: '缺少戰略內容，無法使用存檔' };
   let value: unknown;
@@ -64,12 +72,6 @@ export function decode(text: string, content: GameContent) {
         ...(data.formatVersion === 1 ? officerDefaults() : {}),
         learnedSkillIds: personalSkillId && !known ? [personalSkillId] : [] };
     });
-    if (data.formatVersion !== 3) {
-      const existing = new Set(officers.filter(isRecord).map(entry => entry.officerId));
-      if (typeof data.state.randomState !== 'number') return { reason: '存檔欄位 randomState 必須是數字' };
-      const initial = createOfficers(content, data.state.randomState);
-      officers.push(...initial.officers.filter(entry => !entry.isAnonymous && !existing.has(entry.officerId)));
-    }
     data.state = { ...data.state, ...(data.formatVersion === 1 ? adventureDefaults() : {}), officers };
   }
   if (data.formatVersion < 6 && isRecord(data.state)) {
@@ -80,6 +82,9 @@ export function decode(text: string, content: GameContent) {
     reason ||= `存檔欄位 ${field} 錯誤，${message}`;
   }, 'state');
   if (!state || reason) return { reason };
-  if (data.formatVersion < 6) updateTroopLimits(state, content);
+  if (data.formatVersion < 6) {
+    updateTroopLimits(state, content);
+    addMissingOfficers(state, content);
+  }
   return { state, savedAt, note };
 }

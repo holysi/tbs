@@ -349,3 +349,26 @@ test('第六版拒絕重複或不存在的偵查領國', () => {
     assert.equal(store.save(slot, { ...state, scoutedProvinces }, '', content!).isSaved, false);
   }
 });
+
+test('舊存檔補上新加入的武將，但不補回已滅亡勢力的武將', () => {
+  const { store } = setup();
+  for (const formatVersion of [4, 5]) {
+    const data = JSON.parse(store.exportText(slot, content!)!);
+    delete data.checksum;
+    data.formatVersion = formatVersion;
+    delete data.state.scoutedProvinces;
+    const { settled } = content!.campaign!.scenario.talentPools;
+    const free = settled.flatMap(group => group.characterIds)[0]!;
+    const defeated = data.state.factions.find((entry: { factionId: string }) => entry.factionId === 'azai');
+    defeated.isDefeated = true;
+    data.state.officers = data.state.officers.filter((entry: { officerId: string }) =>
+      ![free, 'azai-nagamasa'].includes(entry.officerId));
+    let hash = 2166136261;
+    for (const byte of Buffer.from(JSON.stringify(data))) hash = Math.imul(hash ^ byte, 16777619);
+    assert.ok(store.importText(slot, JSON.stringify({ ...data, checksum: hash >>> 0 }), content!).isSaved);
+    const result = store.load(slot, content!);
+    assert.ok(result.isLoaded);
+    assert.equal(result.state.officers.find(entry => entry.officerId === free)?.status, 'free');
+    assert.equal(result.state.officers.some(entry => entry.officerId === 'azai-nagamasa'), false);
+  }
+});
