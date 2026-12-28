@@ -12,6 +12,8 @@ import type {
   DuelFighter,
   DungeonEngine,
 } from '../contracts/duel.ts';
+import type { SoundCue } from '../contracts/sound.ts';
+import { createEffectItems, createSoundCues, describeDuelHits, type EffectItem } from './battle-effects.ts';
 import { feedbackDurationMilliseconds } from './battle-feedback.ts';
 import {
   fastEnemyDelayMilliseconds,
@@ -53,6 +55,7 @@ export type DungeonSessionSnapshot = {
   duelTargetOptions: Map<string, DuelTargetOption>;
   logEntries: DungeonLogEntry[];
   feedbackItems: DuelFeedbackItem[];
+  effectItems: EffectItem[];
   enemyDelayMilliseconds: number;
 };
 
@@ -64,6 +67,7 @@ export type DungeonSessionOptions = {
   scheduler: BattleScheduler;
   initialEnemyDelayMilliseconds?: number;
   onChange: (snapshot: DungeonSessionSnapshot) => void;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
 };
 
 export type DungeonSession = {
@@ -100,7 +104,7 @@ const emptyDuelCommandSummary: DuelCommandSummary = {
 };
 
 export function createDungeonSession(options: DungeonSessionOptions): DungeonSession {
-  const { dungeonEngine, duelEngine, content, setup, scheduler, onChange } = options;
+  const { dungeonEngine, duelEngine, content, setup, scheduler, onChange, onSounds } = options;
 
   let state: DungeonRunState = {
     dungeonId: setup.dungeonId,
@@ -120,8 +124,10 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   let turnSequence = 0;
   let nextLogId = 1;
   let nextFeedbackId = 1;
+  let nextEffectId = 1;
   let logEntries: DungeonLogEntry[] = [];
   let activeFeedback: DuelFeedbackItem[] = [];
+  let activeEffects: EffectItem[] = [];
   let enemyDelayMilliseconds =
     options.initialEnemyDelayMilliseconds === fastEnemyDelayMilliseconds
       ? fastEnemyDelayMilliseconds
@@ -153,6 +159,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     cancelEnemyTimer();
     cancelFeedbackTimers();
     activeFeedback = [];
+    activeEffects = [];
     interaction = {
       phase: 'error',
       message: `迷宮探索發生錯誤：${describeError(error)}`,
@@ -217,6 +224,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       duelTargetOptions: new Map(cachedTargetOptions),
       logEntries: [...logEntries],
       feedbackItems: [...activeFeedback],
+      effectItems: [...activeEffects],
       enemyDelayMilliseconds,
     };
   }
@@ -227,8 +235,15 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     onChange(buildSnapshot());
   }
 
+  function listDuelEvents(events: DungeonEvent[]): DuelEvent[] {
+    return events.flatMap((event) => (event.kind === 'duel' ? [event.event] : []));
+  }
+
   function recordEvents(events: DungeonEvent[], previousFighters?: DuelFighter[]): void {
     const fighters = state.duel?.fighters ?? previousFighters;
+    const duelEvents = listDuelEvents(events);
+    const hits = describeDuelHits(duelEvents, fighters ?? [], content);
+    onSounds?.(createSoundCues(hits, duelEvents.some((event) => event.kind === 'fell')));
     for (const event of events) {
       const text = formatDungeonEvent(event, state, content, fighters);
       logEntries = [{ id: nextLogId, text }, ...logEntries].slice(0, 80);
@@ -237,14 +252,13 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
   }
 
   function scheduleDuelFeedback(events: DungeonEvent[]): void {
-    const duelEvents: DuelEvent[] = [];
-    for (const event of events) {
-      if (event.kind === 'duel') {
-        duelEvents.push(event.event);
-      }
-    }
+    const duelEvents = listDuelEvents(events);
+    const hits = describeDuelHits(duelEvents, state.duel?.fighters ?? [], content);
     const created = extractDuelFeedback(duelEvents, nextFeedbackId);
-    if (created.length === 0) return;
+    const createdEffects = createEffectItems(hits, nextEffectId);
+    if (created.length === 0 && createdEffects.length === 0) return;
+    nextEffectId += createdEffects.length;
+    activeEffects = [...activeEffects, ...createdEffects];
     nextFeedbackId += created.length;
     activeFeedback = [...activeFeedback, ...created];
     const createdIds = new Set(created.map((item) => item.id));
@@ -255,6 +269,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       feedbackTimers.delete(handle);
       if (disposed) return;
       activeFeedback = activeFeedback.filter((item) => !createdIds.has(item.id));
+      activeEffects = activeEffects.filter((item) => !createdEffects.includes(item));
       onChange(buildSnapshot());
     }, feedbackDurationMilliseconds);
     if (!completed) {
@@ -280,6 +295,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       cancelEnemyTimer();
       cancelFeedbackTimers();
       activeFeedback = [];
+      activeEffects = [];
       interaction = { phase: 'finished' };
       emitChange();
       return;
@@ -288,6 +304,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       cancelEnemyTimer();
       cancelFeedbackTimers();
       activeFeedback = [];
+      activeEffects = [];
       interaction = { phase: 'choosing-room' };
       emitChange();
       return;
@@ -296,6 +313,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       cancelEnemyTimer();
       cancelFeedbackTimers();
       activeFeedback = [];
+      activeEffects = [];
       interaction = { phase: 'floor-cleared' };
       emitChange();
       return;
@@ -336,6 +354,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       } else {
         cancelFeedbackTimers();
         activeFeedback = [];
+        activeEffects = [];
       }
     } catch (error) {
       enterError(error);
@@ -378,6 +397,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
       cancelFeedbackTimers();
       logEntries = [];
       activeFeedback = [];
+      activeEffects = [];
       turnSequence = 0;
       try {
         state = dungeonEngine.startRun(setup, content);

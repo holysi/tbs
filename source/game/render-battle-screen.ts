@@ -14,6 +14,7 @@ import {
   type BattleSessionSnapshot,
 } from './battle-session.ts';
 import type { TargetCommandKind, TargetOption } from './battle-targeting.ts';
+import { createEffectElement } from './render-effect.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 
@@ -59,6 +60,7 @@ type UnitCardView = {
   advantagePill: HTMLSpanElement;
   feedbackLayer: HTMLDivElement;
   feedbackBadges: Map<number, HTMLSpanElement>;
+  effectElements: Map<number, HTMLElement>;
 };
 
 type ActiveBattleView = {
@@ -189,6 +191,7 @@ function createUnitCardView(
     advantagePill,
     feedbackLayer,
     feedbackBadges: new Map(),
+    effectElements: new Map(),
   };
 }
 
@@ -276,6 +279,19 @@ function updateUnitCardView(
     );
     cardView.feedbackLayer.append(badgeElement);
     cardView.feedbackBadges.set(item.id, badgeElement);
+  }
+
+  const unitEffects = snapshot.effectItems.filter((item) => item.targetId === unit.unitId);
+  for (const [effectId, element] of cardView.effectElements) {
+    if (unitEffects.some((item) => item.id === effectId)) continue;
+    element.remove();
+    cardView.effectElements.delete(effectId);
+  }
+  for (const item of unitEffects) {
+    if (cardView.effectElements.has(item.id)) continue;
+    const element = createEffectElement(item);
+    cardView.feedbackLayer.append(element);
+    cardView.effectElements.set(item.id, element);
   }
 }
 

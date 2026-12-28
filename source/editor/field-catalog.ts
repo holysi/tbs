@@ -1,3 +1,4 @@
+import type { EffectKind } from '../contracts/content.ts';
 import type { ItemCategory, ItemEffect, PersonalSkill } from '../contracts/adventure.ts';
 import type { AbilityName, AttackReach, TraitKind } from '../contracts/content.ts';
 import type { EditableFile, ReadableFile } from '../contracts/editor.ts';
@@ -151,6 +152,21 @@ export const personalSkillKindLabels: Record<PersonalSkill['kind'], string> = {
   'strike-all': '全體攻擊',
   'heal-one': '單體治療',
   'protect-all': '全體護盾',
+};
+
+export const battleEffectLabels: Record<EffectKind, string> = {
+  slash: '斬擊',
+  thrust: '突刺',
+  heavy: '重擊',
+  gunshot: '射擊',
+  volley: '齊射',
+  throw: '投擲',
+  charge: '突擊',
+  flame: '火焰',
+  spirit: '靈氣',
+  heal: '治療',
+  barrier: '結界',
+  guard: '護衛',
 };
 
 export const itemCategoryMetadata: Record<
@@ -1092,6 +1108,7 @@ const commonFieldLabels: Record<string, string> = {
   baseWait: '基本待機',
   attackReach: '普通攻擊範圍',
   attackAbility: '攻擊依據能力',
+  attackEffect: '普通攻擊特效',
   ignoredDefenseShare: '無視防禦比例',
   canCounter: '可反擊',
   provokesCounter: '會引發反擊',
@@ -1102,6 +1119,7 @@ const commonFieldLabels: Record<string, string> = {
   'trait.description': '特性說明',
   'trait.cooldown': '特性冷卻',
   'trait.damageMultiplier': '特性傷害倍率',
+  'trait.effect': '特性特效',
   category: '道具類別',
   icon: '道具圖示',
   effect: '道具效果',

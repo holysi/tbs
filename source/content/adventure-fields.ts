@@ -1,3 +1,4 @@
+import { effectKinds } from './effect-kinds.ts';
 import type { AdventureSettings, Discovery, DungeonRoom, Item, ItemEffect, PersonalSkill } from '../contracts/adventure.ts';
 import type { AbilityScores } from '../contracts/content.ts';
 import { boolean, choice, growthAbility, identifier, imagePath, multiplier, nonnegativeInteger, positiveInteger, score, share, text } from './content-fields.ts';
@@ -82,6 +83,7 @@ export const personalSkill: Rule<PersonalSkill> = (value, report, field) => reco
   id: identifier, name: text, description: text, kind: choice('strike-one','strike-all','heal-one','protect-all'),
   power: isRecord(value) && (value.kind === 'heal-one' || value.kind === 'protect-all') ? share : multiplier,
   cooldown: nonnegativeInteger,
+  effect: choice(...effectKinds),
 })(value, report, field);
 
 export const picture = record({ id: identifier, name: text, description: text, image: imagePath });

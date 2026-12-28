@@ -1,3 +1,4 @@
+import { effectKinds } from './effect-kinds.ts';
 import type { BattleSettings, Character, Faction, GameContent, TroopType } from '../contracts/content.ts';
 import { arrayOf, record, rule } from './validation.ts';
 
@@ -53,6 +54,7 @@ export const troopType = record<TroopType>({
   baseWait: positiveInteger,
   attackReach: choice('front', 'all'),
   attackAbility: choice('attack', 'intellect'),
+  attackEffect: choice(...effectKinds),
   ignoredDefenseShare: share,
   canCounter: boolean,
   provokesCounter: boolean,
@@ -63,6 +65,7 @@ export const troopType = record<TroopType>({
     description: text,
     cooldown: nonnegativeInteger,
     damageMultiplier: multiplier,
+    effect: choice(...effectKinds),
   }),
 });
 

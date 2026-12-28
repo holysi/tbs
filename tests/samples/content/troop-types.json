@@ -7,6 +7,7 @@
     "baseWait": 100,
     "attackReach": "front",
     "attackAbility": "attack",
+    "attackEffect": "thrust",
     "ignoredDefenseShare": 0,
     "canCounter": true,
     "provokesCounter": true,
@@ -16,7 +17,8 @@
       "name": "護衛",
       "description": "替一名友軍承受下一次攻擊",
       "cooldown": 2,
-      "damageMultiplier": 1
+      "damageMultiplier": 1,
+      "effect": "guard"
     }
   },
   {
@@ -27,6 +29,7 @@
     "baseWait": 95,
     "attackReach": "front",
     "attackAbility": "attack",
+    "attackEffect": "slash",
     "ignoredDefenseShare": 0,
     "canCounter": true,
     "provokesCounter": true,
@@ -36,7 +39,8 @@
       "name": "突擊",
       "description": "可攻擊任何敵軍，傷害 1.2 倍",
       "cooldown": 2,
-      "damageMultiplier": 1.2
+      "damageMultiplier": 1.2,
+      "effect": "charge"
     }
   },
   {
@@ -47,6 +51,7 @@
     "baseWait": 125,
     "attackReach": "all",
     "attackAbility": "attack",
+    "attackEffect": "gunshot",
     "ignoredDefenseShare": 0,
     "canCounter": false,
     "provokesCounter": false,
@@ -56,7 +61,8 @@
       "name": "齊射",
       "description": "可攻擊任何敵軍，傷害 1.5 倍",
       "cooldown": 3,
-      "damageMultiplier": 1.5
+      "damageMultiplier": 1.5,
+      "effect": "volley"
     }
   },
   {
@@ -67,6 +73,7 @@
     "baseWait": 100,
     "attackReach": "all",
     "attackAbility": "intellect",
+    "attackEffect": "spirit",
     "ignoredDefenseShare": 0.5,
     "canCounter": true,
     "provokesCounter": false,
@@ -76,7 +83,8 @@
       "name": "式神",
       "description": "替一名友軍抵擋下一次攻擊",
       "cooldown": 3,
-      "damageMultiplier": 1
+      "damageMultiplier": 1,
+      "effect": "barrier"
     }
   }
 ]

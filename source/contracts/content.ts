@@ -13,12 +13,27 @@ export type StrategyScores = {
 
 export type TraitKind = 'guard-ally' | 'charge' | 'volley' | 'shield-ally';
 
+export type EffectKind =
+  | 'slash'
+  | 'thrust'
+  | 'heavy'
+  | 'gunshot'
+  | 'volley'
+  | 'throw'
+  | 'charge'
+  | 'flame'
+  | 'spirit'
+  | 'heal'
+  | 'barrier'
+  | 'guard';
+
 export type TroopTrait = {
   kind: TraitKind;
   name: string;
   description: string;
   cooldown: number;
   damageMultiplier: number;
+  effect: EffectKind;
 };
 
 export type AttackReach = 'front' | 'all';
@@ -31,6 +46,7 @@ export type TroopType = {
   baseWait: number;
   attackReach: AttackReach;
   attackAbility: 'attack' | 'intellect';
+  attackEffect: EffectKind;
   ignoredDefenseShare: number;
   canCounter: boolean;
   provokesCounter: boolean;

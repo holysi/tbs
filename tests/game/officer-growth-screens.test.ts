@@ -697,6 +697,7 @@ test('委任電腦直接完成迷宮並顯示結算內容，手動攻略結算�
         duelTargetOptions: new Map(),
         logEntries: [],
         feedbackItems: [],
+        effectItems: [],
         enemyDelayMilliseconds: 600,
       },
       problems: [],

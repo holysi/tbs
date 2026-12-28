@@ -5,7 +5,8 @@
     "description": "輪番射擊，對一名敵人造成 1.8 倍傷害。",
     "kind": "strike-one",
     "power": 1.8,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "volley"
   },
   {
     "id": "demon-king-command",
@@ -13,7 +14,8 @@
     "description": "以霸氣壓制全場，對全部敵人造成 1.3 倍傷害。",
     "kind": "strike-all",
     "power": 1.3,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "spirit"
   },
   {
     "id": "quick-wit",
@@ -21,7 +23,8 @@
     "description": "靈機一動，恢復一名隊友 40% 體力。",
     "kind": "heal-one",
     "power": 0.4,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "heal"
   },
   {
     "id": "spear-of-honor",
@@ -29,7 +32,8 @@
     "description": "全力刺出長槍，對一名敵人造成 2 倍傷害。",
     "kind": "strike-one",
     "power": 2.0,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "thrust"
   },
   {
     "id": "bellflower-barrier",
@@ -37,7 +41,8 @@
     "description": "展開結界，讓全隊下一次受到的傷害減半。",
     "kind": "protect-all",
     "power": 0.5,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "barrier"
   },
   {
     "id": "patient-guard",
@@ -45,7 +50,8 @@
     "description": "穩住陣腳，讓全隊下一次受到的傷害減半。",
     "kind": "protect-all",
     "power": 0.5,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "guard"
   },
   {
     "id": "meditation",
@@ -53,7 +59,8 @@
     "description": "靜心調息，恢復一名隊友 45% 體力。",
     "kind": "heal-one",
     "power": 0.45,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "heal"
   },
   {
     "id": "hawk-charge",
@@ -61,7 +68,8 @@
     "description": "衝入敵陣，對全部敵人造成 0.9 倍傷害。",
     "kind": "strike-all",
     "power": 0.9,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "charge"
   },
   {
     "id": "crow-shot",
@@ -69,7 +77,8 @@
     "description": "精準狙擊，對一名敵人造成 2 倍傷害。",
     "kind": "strike-one",
     "power": 2.0,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "gunshot"
   },
   {
     "id": "wild-swing",
@@ -77,7 +86,8 @@
     "description": "對一名敵人造成 1.4 倍傷害。",
     "kind": "strike-one",
     "power": 1.4,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "heavy"
   },
   {
     "id": "iron-storm",
@@ -85,7 +95,8 @@
     "description": "揮舞鐵棒，對全部敵人造成 0.9 倍傷害。",
     "kind": "strike-all",
     "power": 0.9,
-    "cooldown": 4
+    "cooldown": 4,
+    "effect": "heavy"
   },
   {
     "id": "fox-fire",
@@ -93,7 +104,8 @@
     "description": "放出狐火，對一名敵人造成 1.4 倍傷害。",
     "kind": "strike-one",
     "power": 1.4,
-    "cooldown": 3
+    "cooldown": 3,
+    "effect": "flame"
   },
   {
     "id": "nine-tail-inferno",
@@ -101,6 +113,7 @@
     "description": "九尾齊燃，對全部敵人造成 0.9 倍傷害。",
     "kind": "strike-all",
     "power": 0.9,
-    "cooldown": 4
+    "cooldown": 4,
+    "effect": "flame"
   }
 ]

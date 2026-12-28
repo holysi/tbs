@@ -1,3 +1,4 @@
+import type { SoundCue } from '../contracts/sound.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
@@ -49,6 +50,7 @@ export type AdventureFlowControllerOptions = {
   getPreferredEnemyDelay: () => number;
   setPreferredEnemyDelay: (delayMilliseconds: number) => void;
   onRequestRender: () => void;
+  onSounds?: ((cues: SoundCue[]) => void) | undefined;
 };
 
 export type AdventureOverlayResult = {
@@ -99,6 +101,7 @@ export function createAdventureFlowController(
     getPreferredEnemyDelay,
     setPreferredEnemyDelay,
     onRequestRender,
+    onSounds,
   } = options;
 
   let disposed = false;
@@ -289,6 +292,7 @@ export function createAdventureFlowController(
       onChange(dungeonSnapshot) {
         renderActiveDungeonSnapshot(dungeonSnapshot);
       },
+      onSounds,
     });
     activeDungeonSession.start();
   }
@@ -324,6 +328,7 @@ export function createAdventureFlowController(
       duelTargetOptions: new Map(),
       logEntries: [],
       feedbackItems: [],
+      effectItems: [],
       enemyDelayMilliseconds: getPreferredEnemyDelay(),
     };
     renderDungeonScreen(gameArea, {

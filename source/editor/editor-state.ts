@@ -498,6 +498,7 @@ function createDefaultEntry(state: EditorState, file: EditableFile, newId: strin
         baseWait: 100,
         attackReach: 'front',
         attackAbility: 'attack',
+        attackEffect: 'slash',
         ignoredDefenseShare: 0,
         canCounter: true,
         provokesCounter: true,
@@ -508,6 +509,7 @@ function createDefaultEntry(state: EditorState, file: EditableFile, newId: strin
           description: '輸入特性說明。',
           cooldown: 2,
           damageMultiplier: 1.2,
+          effect: 'charge',
         },
       };
     case 'items.json':
@@ -532,6 +534,7 @@ function createDefaultEntry(state: EditorState, file: EditableFile, newId: strin
         kind: 'strike-one',
         power: 1.5,
         cooldown: 3,
+        effect: 'slash',
       };
     case 'duel-enemies.json':
       return {

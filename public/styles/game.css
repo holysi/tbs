@@ -3858,3 +3858,403 @@ button:focus-visible {
   font-size: 12px;
   min-height: 26px;
 }
+
+.unit-feedback-badge {
+  animation-delay: var(--elapsed, 0ms);
+}
+
+.battle-effect {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.effect-part {
+  --delay: 0ms;
+  position: absolute;
+  opacity: 0;
+  animation-duration: 700ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+  animation-delay: calc(var(--delay) + var(--elapsed, 0ms));
+}
+
+.effect-part:nth-child(2) {
+  --delay: 90ms;
+}
+
+.effect-part:nth-child(3) {
+  --delay: 170ms;
+}
+
+.effect-part:nth-child(4) {
+  --delay: 250ms;
+}
+
+.battle-effect.is-critical {
+  box-shadow: inset 0 0 0 4px rgba(190, 140, 30, 0.9), inset 0 0 34px rgba(190, 140, 30, 0.75);
+  animation: effect-flash 500ms ease-out both;
+  animation-delay: var(--elapsed, 0ms);
+}
+
+.effect-slash .effect-part {
+  left: -5%;
+  top: 46%;
+  width: 110%;
+  height: 16px;
+  background: linear-gradient(90deg, transparent, #1f1a17 18%, #f7f2e4 48%, #8f2d24 78%, transparent);
+  clip-path: polygon(0 50%, 60% 0, 100% 48%, 62% 100%);
+  animation-name: effect-cut;
+  --angle: -24deg;
+}
+
+.effect-slash .effect-part:nth-child(2) {
+  --angle: 18deg;
+}
+
+.effect-slash .effect-part:nth-child(3) {
+  --angle: -8deg;
+}
+
+.effect-slash .effect-part:nth-child(4) {
+  display: none;
+}
+
+.effect-thrust .effect-part {
+  left: 0;
+  top: 47%;
+  width: 72%;
+  height: 12px;
+  background: linear-gradient(90deg, transparent, #5b4a36 45%, #dfe6ea 88%, #ffffff);
+  clip-path: polygon(0 38%, 86% 38%, 88% 0, 100% 50%, 88% 100%, 86% 62%, 0 62%);
+  animation-name: effect-stab;
+}
+
+.effect-thrust .effect-part:nth-child(n + 2) {
+  left: 58%;
+  top: 50%;
+  width: 70px;
+  height: 70px;
+  background: none;
+  clip-path: none;
+  border: 4px solid #23496b;
+  border-radius: 50%;
+  animation-name: effect-ring;
+}
+
+.effect-thrust .effect-part:nth-child(4) {
+  display: none;
+}
+
+.effect-heavy .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, #fff3c9 0 14%, #b5672a 34%, #3a2418 70%);
+  clip-path: polygon(50% 0, 58% 32%, 85% 12%, 68% 42%, 100% 50%, 68% 58%, 85% 88%, 58% 68%, 50% 100%, 42% 68%, 15% 88%, 32% 58%, 0 50%, 32% 42%, 15% 12%, 42% 32%);
+  animation-name: effect-burst;
+}
+
+.effect-heavy .effect-part:nth-child(n + 2) {
+  background: none;
+  clip-path: none;
+  border: 6px solid rgba(90, 60, 38, 0.8);
+  border-radius: 50%;
+  animation-name: effect-ring;
+}
+
+.effect-heavy .effect-part:nth-child(4) {
+  display: none;
+}
+
+.effect-gunshot .effect-part,
+.effect-volley .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 76px;
+  height: 76px;
+  background: radial-gradient(circle, #ffffff 0 12%, #ffd35c 26%, #e0701c 48%, transparent 70%);
+  animation-name: effect-burst;
+  animation-duration: 420ms;
+}
+
+.effect-gunshot .effect-part:nth-child(n + 2) {
+  width: 110px;
+  height: 110px;
+  background: radial-gradient(circle, rgba(70, 66, 62, 0.75), rgba(110, 105, 98, 0.4) 45%, transparent 70%);
+  animation-name: effect-smoke;
+  animation-duration: 800ms;
+}
+
+.effect-volley .effect-part:nth-child(1) {
+  left: 28%;
+  top: 38%;
+}
+
+.effect-volley .effect-part:nth-child(2) {
+  left: 70%;
+  top: 58%;
+}
+
+.effect-volley .effect-part:nth-child(3) {
+  left: 48%;
+  top: 44%;
+}
+
+.effect-volley .effect-part:nth-child(4) {
+  width: 190px;
+  height: 120px;
+  background: radial-gradient(ellipse, rgba(70, 66, 62, 0.7), rgba(110, 105, 98, 0.35) 45%, transparent 70%);
+  animation-name: effect-smoke;
+  animation-duration: 600ms;
+}
+
+.effect-throw .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  background: #24201d;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation-name: effect-spin;
+  animation-duration: 460ms;
+}
+
+.effect-throw .effect-part:nth-child(2) {
+  top: 28%;
+}
+
+.effect-throw .effect-part:nth-child(3) {
+  top: 72%;
+}
+
+.effect-charge .effect-part {
+  left: 0;
+  top: 22%;
+  width: 100%;
+  height: 7px;
+  background: linear-gradient(90deg, transparent, rgba(135, 94, 16, 0.95), transparent);
+  animation-name: effect-rush;
+  animation-duration: 480ms;
+}
+
+.effect-charge .effect-part:nth-child(2) {
+  top: 48%;
+  height: 11px;
+}
+
+.effect-charge .effect-part:nth-child(3) {
+  top: 72%;
+}
+
+.effect-charge .effect-part:nth-child(4) {
+  left: 50%;
+  top: 70%;
+  width: 180px;
+  height: 90px;
+  background: radial-gradient(ellipse, rgba(168, 132, 84, 0.85), rgba(168, 132, 84, 0.35) 50%, transparent 72%);
+  animation-name: effect-smoke;
+  animation-duration: 600ms;
+}
+
+.effect-flame .effect-part {
+  left: 14%;
+  bottom: -8%;
+  width: 60px;
+  height: 100px;
+  background: radial-gradient(ellipse at 50% 78%, #fff2a8 0 16%, #f49b28 40%, #c4351d 66%, transparent 76%);
+  border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  animation-name: effect-blaze;
+}
+
+.effect-flame .effect-part:nth-child(2) {
+  left: 38%;
+  height: 130px;
+}
+
+.effect-flame .effect-part:nth-child(3) {
+  left: 62%;
+}
+
+.effect-flame .effect-part:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(0deg, rgba(220, 84, 30, 0.55), transparent 75%);
+  border-radius: 0;
+  animation-name: effect-flash;
+  --delay: 0ms;
+}
+
+.effect-spirit .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, rgba(91, 59, 117, 0.9), transparent 45%, rgba(40, 24, 58, 0.9), transparent 85%);
+  animation-name: effect-swirl;
+}
+
+.effect-spirit .effect-part:nth-child(n + 3) {
+  background: none;
+  border: 3px solid #7a52a0;
+  animation-name: effect-ring;
+}
+
+.effect-heal .effect-part {
+  left: 26%;
+  top: 60%;
+  width: 26px;
+  height: 26px;
+  background: #4c9a5e;
+  clip-path: polygon(36% 0, 64% 0, 64% 36%, 100% 36%, 100% 64%, 64% 64%, 64% 100%, 36% 100%, 36% 64%, 0 64%, 0 36%, 36% 36%);
+  animation-name: effect-float;
+}
+
+.effect-heal .effect-part:nth-child(2) {
+  left: 48%;
+  top: 72%;
+}
+
+.effect-heal .effect-part:nth-child(3) {
+  left: 70%;
+  top: 56%;
+}
+
+.effect-heal .effect-part:nth-child(4) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: none;
+  background: radial-gradient(ellipse, rgba(140, 214, 152, 0.65), transparent 72%);
+  animation-name: effect-flash;
+  --delay: 0ms;
+}
+
+.effect-barrier .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, rgba(122, 82, 160, 0.75), rgba(214, 196, 240, 0.5), rgba(35, 73, 107, 0.7));
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  animation-name: effect-appear;
+}
+
+.effect-barrier .effect-part:nth-child(n + 2) {
+  width: 140px;
+  height: 140px;
+  background: none;
+  clip-path: none;
+  border: 3px solid #7a52a0;
+  border-radius: 50%;
+  animation-name: effect-ring;
+}
+
+.effect-guard .effect-part {
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 100px;
+  background: linear-gradient(120deg, #23496b 0 48%, #35658f 52%);
+  clip-path: polygon(0 10%, 50% 0, 100% 10%, 92% 66%, 50% 100%, 8% 66%);
+  animation-name: effect-appear;
+}
+
+.effect-guard .effect-part:nth-child(2) {
+  width: 120px;
+  height: 120px;
+  background: none;
+  clip-path: none;
+  border: 4px solid #c9a24a;
+  border-radius: 50%;
+  animation-name: effect-ring;
+}
+
+.effect-throw .effect-part:nth-child(4),
+.effect-guard .effect-part:nth-child(n + 3),
+.effect-barrier .effect-part:nth-child(4) {
+  display: none;
+}
+
+@keyframes effect-cut {
+  0% { opacity: 0; transform: rotate(var(--angle)) scaleX(0); }
+  30% { opacity: 1; transform: rotate(var(--angle)) scaleX(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) scale(1.05, 0.1); }
+}
+
+@keyframes effect-stab {
+  0% { opacity: 0; transform: translateX(-70%); }
+  30% { opacity: 1; transform: translateX(0); }
+  60% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-20%); }
+}
+
+@keyframes effect-ring {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+@keyframes effect-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  60% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+@keyframes effect-smoke {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.4); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -75%) scale(1.6); }
+}
+
+@keyframes effect-spin {
+  0% { opacity: 0; transform: translate(-260px, -80%) rotate(0deg); }
+  20% { opacity: 1; }
+  75% { opacity: 1; transform: translate(-50%, -50%) rotate(900deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(900deg); }
+}
+
+@keyframes effect-rush {
+  0% { opacity: 0; transform: translateX(-100%); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+@keyframes effect-blaze {
+  0% { opacity: 0; transform: translateY(60%) scaleY(0.4); }
+  35% { opacity: 1; transform: translateY(0) scaleY(1); }
+  65% { opacity: 1; transform: translateY(-6%) scaleY(1.15) scaleX(0.9); }
+  100% { opacity: 0; transform: translateY(-34%) scaleY(1.2) scaleX(0.7); }
+}
+
+@keyframes effect-swirl {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) rotate(300deg); }
+}
+
+@keyframes effect-float {
+  0% { opacity: 0; transform: translateY(30%); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-190%); }
+}
+
+@keyframes effect-appear {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  30% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  70% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+}
+
+@keyframes effect-flash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
