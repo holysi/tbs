@@ -42,6 +42,7 @@ export function conquer(step: StrategyStep, content: GameContent, isUndefended: 
       }
     }
   }
+  if (previousFactionId === player) state.waitingEnemyFactionIds = [];
   if (state.provinces.every(entry => entry.factionId === player)) return finish(step, 'unified');
   if (factionId === player) triggerStory(step, content);
 }
