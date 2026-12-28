@@ -1,16 +1,16 @@
-import type { SoundRecording } from '../contracts/sound.ts';
+import type { SoundHits, SoundRecording } from '../contracts/sound.ts';
 import { effectKinds } from '../content/effect-kinds.ts';
 import { loadContent } from '../content/load-content.ts';
 import { loadSounds } from '../content/load-sounds.ts';
+import { scheduleHits } from '../game/action-timing.ts';
 import { createEffectItems, createSoundCues, type EffectHit } from '../game/battle-effects.ts';
 import { createButton, createElement } from '../game/element-helpers.ts';
-import { createEffectElement } from '../game/render-effect.ts';
+import { playEffect } from '../game/effect-stage.ts';
 import { startSound, type GameSound } from '../game/start-sound.ts';
 import { listEffects, type EffectEntry } from './effect-list.ts';
 import { createMotionSamples, createTacticSamples } from './tactic-samples.ts';
 
 const contentAddress = '/content/sengoku';
-const effectMilliseconds = 1100;
 
 async function readText(path: string): Promise<string> {
   const response = await fetch(`${contentAddress}/${path}`);
@@ -23,16 +23,14 @@ function createEffectCard(
   number: number,
   sound: GameSound,
   recordings: SoundRecording[],
+  soundHits: SoundHits,
 ): HTMLElement {
   const card = createElement('section', 'effect-preview-card');
   const stage = createElement('div', 'effect-preview-stage');
   const effect = effectKinds.find((kind) => kind === entry.sound);
-  let clearHandle = 0;
   const play: GameSound['play'] = (cues) => sound.play(cues);
 
   function show(isCritical: boolean): void {
-    window.clearTimeout(clearHandle);
-    stage.replaceChildren();
     const isCriticalSample = entry.sound === 'critical';
     if (effect === undefined && !isCriticalSample) {
       play([{ sound: entry.sound, delaySeconds: 0 }]);
@@ -43,10 +41,12 @@ function createEffectCard(
       effect: effect ?? 'slash',
       isCritical: isCritical || isCriticalSample,
       isMissed: false,
+      isCounter: false,
     };
-    for (const item of createEffectItems([hit], 1)) stage.append(createEffectElement(item));
-    play(isCriticalSample ? [{ sound: 'critical', delaySeconds: 0 }] : createSoundCues([hit], false));
-    clearHandle = window.setTimeout(() => stage.replaceChildren(), effectMilliseconds);
+    const hits = scheduleHits([hit], soundHits);
+    for (const item of createEffectItems(hits, 1)) playEffect(item, stage);
+    const cues = createSoundCues(hits, false, soundHits);
+    play(isCriticalSample ? cues.filter((cue) => cue.sound === 'critical') : cues);
   }
 
   const versions = createElement('div', 'effect-preview-versions');
@@ -54,6 +54,7 @@ function createEffectCard(
     const hits = recording.hitSeconds.map((seconds) => seconds.toFixed(2)).join('、');
     const versionButton = createButton({ className: 'primary-button', text: recording.name });
     versionButton.addEventListener('click', () => {
+      soundHits[entry.sound] = recording.hitSeconds;
       void sound.useRecording(entry.sound, recording).then(() => show(false));
     });
     versions.append(versionButton, createElement('span', '', `打擊點 ${hits} 秒`));
@@ -64,6 +65,7 @@ function createEffectCard(
     text: recordings.length === 0 ? '播放' : '原本的合成音',
   });
   playButton.addEventListener('click', () => {
+    delete soundHits[entry.sound];
     void sound.useRecording(entry.sound, null).then(() => show(false));
   });
   buttons.append(playButton);
@@ -107,13 +109,15 @@ async function startPreview(area: HTMLElement): Promise<void> {
   for (const problem of [...active.problems, ...candidates.problems]) {
     area.append(createElement('p', '', problem));
   }
+  const soundHits: SoundHits = {};
+  for (const recording of active.recordings) soundHits[recording.sound] = recording.hitSeconds;
   const versions = [
     ...active.recordings.map((entry) => ({ ...entry, name: `目前使用：${entry.name}` })),
     ...candidates.recordings,
   ];
   listEffects(content).forEach((entry, index) => {
     const recordings = versions.filter((recording) => recording.sound === entry.sound);
-    grid.append(createEffectCard(entry, index + 1, sound, recordings));
+    grid.append(createEffectCard(entry, index + 1, sound, recordings, soundHits));
   });
   area.append(grid);
 }

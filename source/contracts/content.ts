@@ -1,3 +1,4 @@
+import type { SoundHits } from './sound.ts';
 import type { AdventureContent } from './adventure.ts';
 import type { StrategyContent } from './strategy.ts';
 
@@ -102,6 +103,7 @@ export type GameContent = {
   characters: Character[];
   campaign: StrategyContent | null;
   adventure: AdventureContent | null;
+  soundHits?: SoundHits;
 };
 
 export type ContentProblem = {

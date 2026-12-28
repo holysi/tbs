@@ -4,7 +4,6 @@
     "name": "揮刀風聲加刀鋒",
     "file": "sounds/slash.wav",
     "hitSeconds": [
-      0.06,
       0.37
     ],
     "volume": 1,
@@ -29,7 +28,6 @@
     "name": "突刺風聲加擊中身體",
     "file": "sounds/thrust.wav",
     "hitSeconds": [
-      0.14,
       0.26
     ],
     "volume": 1,
@@ -60,7 +58,6 @@
     "name": "沉重的拳擊",
     "file": "sounds/heavy.wav",
     "hitSeconds": [
-      0.07,
       0.18,
       0.3
     ],
@@ -80,8 +77,7 @@
     "name": "短促風聲",
     "file": "sounds/missed.wav",
     "hitSeconds": [
-      0.05,
-      0.15
+      0.05
     ],
     "volume": 1,
     "sources": [
@@ -99,8 +95,7 @@
     "name": "爆響加重低音",
     "file": "sounds/gunshot.wav",
     "hitSeconds": [
-      0.09,
-      0.3
+      0.09
     ],
     "volume": 1,
     "sources": [
@@ -125,10 +120,8 @@
     "file": "sounds/volley.wav",
     "hitSeconds": [
       0.08,
-      0.18,
-      0.35,
-      0.45,
-      0.58
+      0.2,
+      0.35
     ],
     "volume": 1,
     "sources": [
@@ -190,8 +183,7 @@
     "name": "噴發聲",
     "file": "sounds/spirit.wav",
     "hitSeconds": [
-      0.36,
-      1.56
+      0.36
     ],
     "volume": 1,
     "sources": [
@@ -245,9 +237,7 @@
     "name": "金屬蓋打開聲",
     "file": "sounds/fallen.wav",
     "hitSeconds": [
-      0.12,
-      0.23,
-      0.32
+      0.12
     ],
     "volume": 1,
     "sources": [
@@ -265,9 +255,6 @@
     "name": "低沉衝刺後重擊",
     "file": "sounds/charge.wav",
     "hitSeconds": [
-      0.11,
-      0.25,
-      0.35,
       0.46
     ],
     "volume": 1,
@@ -316,8 +303,7 @@
     "name": "重擊加骨頭碎裂",
     "file": "sounds/critical.wav",
     "hitSeconds": [
-      0.04,
-      0.17
+      0.04
     ],
     "volume": 1,
     "sources": [

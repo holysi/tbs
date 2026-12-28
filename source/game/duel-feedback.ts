@@ -15,6 +15,7 @@ export type DuelFeedbackItem = {
   fighterId: string;
   kind: DuelFeedbackKind;
   text: string;
+  delayMilliseconds?: number;
 };
 
 export function extractDuelFeedback(

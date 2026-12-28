@@ -8,6 +8,7 @@ import {
   fastTacticShowMilliseconds,
   normalTacticShowMilliseconds,
 } from '../../source/game/tactic-show.ts';
+import { scheduleHits } from '../../source/game/action-timing.ts';
 import { describeUnitMotions } from '../../source/game/unit-motions.ts';
 import { createPracticeBattleEngine } from './support/practice-battle-engine.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
@@ -137,7 +138,13 @@ test('攻擊方前衝、受擊方抖動，全體攻擊只前衝一次，反擊�
     { kind: 'guard-prepared', sourceUnitId: '丁', targetUnitId: '甲' },
     { kind: 'waited', sourceUnitId: '甲' },
   ];
-  const motions = describeUnitMotions(events, 4);
+  const base = { effect: 'slash', isCritical: false, isMissed: false, isCounter: false } as const;
+  const hits = scheduleHits([
+    { ...base, targetId: '乙' },
+    { ...base, targetId: '丙' },
+    { ...base, targetId: '甲', isMissed: true, isCounter: true },
+  ], { slash: [0.37] });
+  const motions = describeUnitMotions(events, hits, 4);
   assert.deepEqual(
     motions.map((item) => [item.id, item.unitId, item.kind]),
     [
@@ -145,5 +152,7 @@ test('攻擊方前衝、受擊方抖動，全體攻擊只前衝一次，反擊�
       [7, '乙', 'lunge'], [8, '甲', 'dodge'], [9, '丁', 'empower'],
     ],
   );
+  assert.equal(motions[1]!.delayMilliseconds, 370);
+  assert.equal(motions[2]!.delayMilliseconds, 370);
   assert.ok(motions[3]!.delayMilliseconds > motions[1]!.delayMilliseconds);
 });
