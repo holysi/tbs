@@ -1770,5 +1770,967 @@
     ],
     "leadership": 6,
     "portrait": "characters/yamada-nagamasa/portrait-normal.png"
+  },
+  {
+    "id": "takeda-shingen",
+    "name": "武田信玄",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 7,
+      "intellect": 8,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 7,
+      "construction": 8
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 10,
+    "portrait": "characters/takeda-shingen/portrait-normal.png"
+  },
+  {
+    "id": "takeda-nobushige",
+    "name": "武田信繁",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 6,
+      "defense": 7,
+      "intellect": 7,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 8,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "defense",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 8,
+    "portrait": "characters/takeda-nobushige/portrait-normal.png"
+  },
+  {
+    "id": "takeda-nobukado",
+    "name": "武田信廉",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 4,
+      "defense": 5,
+      "intellect": 6,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 7,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/takeda-nobukado/portrait-normal.png"
+  },
+  {
+    "id": "takeda-katsuyori",
+    "name": "武田勝賴",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 8,
+      "defense": 4,
+      "intellect": 4,
+      "speed": 7
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 3,
+      "construction": 3
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/takeda-katsuyori/portrait-normal.png"
+  },
+  {
+    "id": "yamamoto-kansuke",
+    "name": "山本勘助",
+    "factionId": "takeda",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 3,
+      "defense": 4,
+      "intellect": 9,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 8,
+      "negotiation": 5,
+      "construction": 7
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 5,
+    "portrait": "characters/yamamoto-kansuke/portrait-normal.png"
+  },
+  {
+    "id": "baba-nobuharu",
+    "name": "馬場信春",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 7,
+      "defense": 8,
+      "intellect": 6,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 5,
+      "construction": 8
+    },
+    "growthAbilities": [
+      "defense",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 8,
+    "portrait": "characters/baba-nobuharu/portrait-normal.png"
+  },
+  {
+    "id": "yamagata-masakage",
+    "name": "山縣昌景",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 8,
+      "defense": 5,
+      "intellect": 5,
+      "speed": 7
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 5,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 8,
+    "portrait": "characters/yamagata-masakage/portrait-normal.png"
+  },
+  {
+    "id": "kosaka-masanobu",
+    "name": "高坂昌信",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 5,
+      "defense": 6,
+      "intellect": 7,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/kosaka-masanobu/portrait-normal.png"
+  },
+  {
+    "id": "naito-masatoyo",
+    "name": "內藤昌豐",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 6,
+      "defense": 6,
+      "intellect": 6,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 6,
+      "construction": 6
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/naito-masatoyo/portrait-normal.png"
+  },
+  {
+    "id": "sanada-yukitaka",
+    "name": "真田幸隆",
+    "factionId": "takeda",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 4,
+      "defense": 4,
+      "intellect": 8,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 9,
+      "negotiation": 7,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/sanada-yukitaka/portrait-normal.png"
+  },
+  {
+    "id": "sanada-nobutsuna",
+    "name": "真田信綱",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 5,
+      "intellect": 3,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 3,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/sanada-nobutsuna/portrait-normal.png"
+  },
+  {
+    "id": "sanada-masayuki",
+    "name": "真田昌幸",
+    "factionId": "takeda",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 4,
+      "defense": 5,
+      "intellect": 8,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 7,
+      "negotiation": 6,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/sanada-masayuki/portrait-normal.png"
+  },
+  {
+    "id": "akiyama-torashige",
+    "name": "秋山虎繁",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 7,
+      "defense": 5,
+      "intellect": 5,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 6,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/akiyama-torashige/portrait-normal.png"
+  },
+  {
+    "id": "oyamada-nobushige",
+    "name": "小山田信茂",
+    "factionId": "takeda",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 4,
+      "intellect": 6,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 7,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/oyamada-nobushige/portrait-normal.png"
+  },
+  {
+    "id": "anayama-nobukimi",
+    "name": "穴山信君",
+    "factionId": "takeda",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 4,
+      "defense": 4,
+      "intellect": 6,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 6,
+      "construction": 7
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/anayama-nobukimi/portrait-normal.png"
+  },
+  {
+    "id": "hara-toratane",
+    "name": "原虎胤",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 8,
+      "defense": 6,
+      "intellect": 3,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 3,
+      "negotiation": 2,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/hara-toratane/portrait-normal.png"
+  },
+  {
+    "id": "amari-torayasu",
+    "name": "甘利虎泰",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 6,
+      "defense": 6,
+      "intellect": 5,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 3,
+      "negotiation": 5,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "defense",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/amari-torayasu/portrait-normal.png"
+  },
+  {
+    "id": "itagaki-nobukata",
+    "name": "板垣信方",
+    "factionId": "takeda",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 6,
+      "defense": 6,
+      "intellect": 6,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 6,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "defense",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/itagaki-nobukata/portrait-normal.png"
+  },
+  {
+    "id": "kiso-yoshimasa",
+    "name": "木曾義昌",
+    "factionId": "takeda",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 5,
+      "intellect": 4,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 4,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "defense",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 5,
+    "portrait": "characters/kiso-yoshimasa/portrait-normal.png"
+  },
+  {
+    "id": "tsuchiya-masatsugu",
+    "name": "土屋昌續",
+    "factionId": "takeda",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 6,
+      "defense": 5,
+      "intellect": 5,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 5,
+      "construction": 4
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 5,
+    "portrait": "characters/tsuchiya-masatsugu/portrait-normal.png"
+  },
+  {
+    "id": "miyoshi-nagayoshi",
+    "name": "三好長慶",
+    "factionId": "miyoshi",
+    "troopTypeId": "onmyoji",
+    "abilities": {
+      "attack": 4,
+      "defense": 5,
+      "intellect": 8,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 5,
+      "negotiation": 8,
+      "construction": 7
+    },
+    "growthAbilities": [
+      "intellect",
+      "defense"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "spirit-flame",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 9,
+    "portrait": "characters/miyoshi-nagayoshi/portrait-normal.png"
+  },
+  {
+    "id": "matsunaga-hisahide",
+    "name": "松永久秀",
+    "factionId": "miyoshi",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 5,
+      "intellect": 9,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 7,
+      "negotiation": 7,
+      "construction": 8
+    },
+    "growthAbilities": [
+      "intellect",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "phantom-mist",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/matsunaga-hisahide/portrait-normal.png"
+  },
+  {
+    "id": "miyoshi-yoshikata",
+    "name": "三好義賢",
+    "factionId": "miyoshi",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 6,
+      "defense": 6,
+      "intellect": 6,
+      "speed": 4
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 6,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "defense",
+      "intellect"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/miyoshi-yoshikata/portrait-normal.png"
+  },
+  {
+    "id": "sogo-kazumasa",
+    "name": "十河一存",
+    "factionId": "miyoshi",
+    "troopTypeId": "cavalry",
+    "abilities": {
+      "attack": 8,
+      "defense": 5,
+      "intellect": 3,
+      "speed": 6
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 3,
+      "construction": 3
+    },
+    "growthAbilities": [
+      "attack",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "mountain-breaker",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "sweeping-spear",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 7,
+    "portrait": "characters/sogo-kazumasa/portrait-normal.png"
+  },
+  {
+    "id": "atagi-fuyuyasu",
+    "name": "安宅冬康",
+    "factionId": "miyoshi",
+    "troopTypeId": "gunner",
+    "abilities": {
+      "attack": 5,
+      "defense": 5,
+      "intellect": 6,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 6,
+      "negotiation": 8,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "intellect",
+      "speed"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "aimed-shot",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "field-medicine",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "patient-guard",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/atagi-fuyuyasu/portrait-normal.png"
+  },
+  {
+    "id": "iwanari-tomomichi",
+    "name": "岩成友通",
+    "factionId": "miyoshi",
+    "troopTypeId": "ashigaru",
+    "abilities": {
+      "attack": 6,
+      "defense": 5,
+      "intellect": 5,
+      "speed": 5
+    },
+    "strategy": {
+      "exploration": 4,
+      "negotiation": 4,
+      "construction": 5
+    },
+    "growthAbilities": [
+      "defense",
+      "attack"
+    ],
+    "personalSkills": [
+      {
+        "personalSkillId": "swift-thrust",
+        "familiarity": 0
+      },
+      {
+        "personalSkillId": "iron-wall",
+        "familiarity": 30
+      },
+      {
+        "personalSkillId": "hidden-blade",
+        "familiarity": 60
+      }
+    ],
+    "leadership": 6,
+    "portrait": "characters/iwanari-tomomichi/portrait-normal.png"
   }
 ]

@@ -92,5 +92,195 @@
         "count": 1
       }
     ]
+  },
+  {
+    "provinceId": "echizen",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "fine-sword",
+        "count": 1
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "yamashiro",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 400
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "settsu",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 500
+      },
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "provinceId": "yamato",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      }
+    ]
+  },
+  {
+    "provinceId": "totomi",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "ration-pills",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "kai",
+    "discoveries": [
+      {
+        "kind": "gold",
+        "amount": 500
+      },
+      {
+        "kind": "item",
+        "itemId": "war-fan",
+        "count": 1
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "provinceId": "south-shinano",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "north-shinano",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 3
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "strategy-book",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "kozuke",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "swift-horse",
+        "count": 1
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      },
+      {
+        "kind": "item",
+        "itemId": "banquet",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "provinceId": "hida",
+    "discoveries": [
+      {
+        "kind": "item",
+        "itemId": "healing-salve",
+        "count": 2
+      },
+      {
+        "kind": "item",
+        "itemId": "spirit-stone",
+        "count": 2
+      },
+      {
+        "kind": "gold",
+        "amount": 300
+      }
+    ]
   }
 ]

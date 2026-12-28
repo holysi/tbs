@@ -372,3 +372,45 @@ test('舊存檔補上新加入的武將，但不補回已滅亡勢力的武將',
     assert.equal(result.state.officers.some(entry => entry.officerId === 'azai-nagamasa'), false);
   }
 });
+
+test('五國地圖的存檔升級到十五國，已征服勢力的新領國歸征服者', () => {
+  const oldProvinces = ['owari', 'mino', 'mikawa', 'omi', 'suruga'];
+  const oldFactions = ['oda', 'imagawa', 'azai'];
+  function upgrade(change: (state: StrategyState) => void) {
+    const { store } = setup();
+    const previous = structuredClone(state);
+    previous.provinces = previous.provinces.filter(entry => oldProvinces.includes(entry.provinceId));
+    previous.factions = previous.factions.filter(entry => oldFactions.includes(entry.factionId));
+    previous.officers = previous.officers.filter(entry => !['takeda', 'miyoshi'].includes(entry.factionId));
+    change(previous);
+    assert.ok(store.save(slot, previous, '', content!).isSaved);
+    const result = store.load(slot, content!);
+    assert.ok(result.isLoaded);
+    return result.state;
+  }
+  function owner(current: StrategyState, provinceId: string) {
+    return current.provinces.find(entry => entry.provinceId === provinceId)?.factionId;
+  }
+
+  const upgraded = upgrade(() => {});
+  assert.equal(upgraded.provinces.length, 15);
+  assert.equal(owner(upgraded, 'kai'), 'takeda');
+  assert.equal(owner(upgraded, 'totomi'), 'imagawa');
+  assert.equal(upgraded.factions.length, 5);
+  assert.equal(upgraded.officers.filter(entry => entry.factionId === 'takeda').length, 20);
+  assert.ok(!engine.applyCommand(upgraded, { kind: 'end-turn' }, content!).state.outcome);
+
+  const conquered = upgrade(previous => {
+    previous.factions.find(entry => entry.factionId === 'imagawa')!.isDefeated = true;
+    for (const entry of previous.provinces) if (entry.factionId === 'imagawa') entry.factionId = 'oda';
+    for (const entry of previous.officers) if (entry.factionId === 'imagawa') entry.factionId = 'oda';
+  });
+  assert.equal(owner(conquered, 'totomi'), 'oda');
+  assert.equal(conquered.factions.find(entry => entry.factionId === 'imagawa')?.isDefeated, true);
+
+  const finished = upgrade(previous => {
+    previous.phase = 'finished';
+    previous.outcome = { result: 'victory', reason: 'unified' };
+  });
+  assert.equal(finished.provinces.length, 5);
+});

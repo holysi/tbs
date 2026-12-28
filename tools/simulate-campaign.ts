@@ -132,8 +132,8 @@ function spareAction(state: StrategyState, spare: string | null = null): Strateg
   return { kind: 'end-turn' };
 }
 
-function countLost(events: StrategyEvent[]) {
-  return events.filter(event => event.kind === 'province-taken' && event.previousFactionId === player).length;
+function findConquerors(events: StrategyEvent[]) {
+  return events.flatMap(event => event.kind === 'province-taken' && event.previousFactionId === player ? [event.factionId] : []);
 }
 
 function play(seed: number) {
@@ -145,6 +145,7 @@ function play(seed: number) {
   let defended = 0;
   let rallies = 0;
   let provincesLost = 0;
+  const conquerors: string[] = [];
   while (!state.outcome) {
     const previousTurn = state.turn;
     if (state.phase === 'battle') {
@@ -154,7 +155,9 @@ function play(seed: number) {
         battle = battleEngine.applyCommand(battle, battleEngine.chooseCommand(battle, content), content).state;
       }
       const step = engine.finishBattle(state, battle, content);
-      provincesLost += countLost(step.events);
+      const taken = findConquerors(step.events);
+      provincesLost += taken.length;
+      conquerors.push(...taken);
       state = step.state;
     } else if (state.phase === 'dungeon') {
       const setup = engine.createDungeonSetup(state, content);
@@ -167,7 +170,9 @@ function play(seed: number) {
       if (step.events.some(event => event.kind === 'talent-recruited')) recruited++;
       if (state.phase === 'choosing-defenders' && step.state.phase !== 'choosing-defenders') defended++;
       if (step.events.some(event => event.kind === 'troops-replenished' && event.factionId === player && event.isEmergency)) rallies++;
-      provincesLost += countLost(step.events);
+      const taken = findConquerors(step.events);
+      provincesLost += taken.length;
+      conquerors.push(...taken);
       state = step.state;
     }
     if (state.turn !== previousTurn) actionPoints = state.actionPoints;
@@ -176,7 +181,8 @@ function play(seed: number) {
   const rivals = state.officers.filter(entry => entry.factionId !== player && entry.status === 'serving');
   const rivalLevels = rivals.reduce((sum, entry) => sum + entry.level, 0);
   const levels = serving.reduce((sum, entry) => sum + entry.level, 0);
-  return { scouting, actionPoints, delegations, levels, officers: serving.length, rivalLevels, rivals: rivals.length, recruited, defended, rallies, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
+  const provinces = state.provinces.filter(entry => entry.factionId === player).length;
+  return { provinces, conquerors, scouting, actionPoints, delegations, levels, officers: serving.length, rivalLevels, rivals: rivals.length, recruited, defended, rallies, provincesLost, turn: state.turn, reason: state.outcome.reason, cleared: state.clearedDungeonIds.length,
     pictures: state.unlockedPictureIds.length };
 }
 
@@ -195,6 +201,10 @@ let recruits = 0;
 let defences = 0;
 let rallies = 0;
 let losses = 0;
+let provinces = 0;
+let provincesAtTimeLimit = 0;
+let unifiedTurns = 0;
+const fatalAttackers = new Map<string, number>();
 let earlyDefeats = 0;
 let turns = 0;
 let cleared = 0;
@@ -213,6 +223,11 @@ for (let index = 0; index < games; index++) {
   defences += result.defended;
   rallies += result.rallies;
   losses += result.provincesLost;
+  provinces += result.provinces;
+  if (result.reason === 'time-limit') provincesAtTimeLimit += result.provinces;
+  if (result.reason === 'unified') unifiedTurns += result.turn;
+  const fatal = result.reason === 'no-provinces' ? result.conquerors.at(-1) : undefined;
+  if (fatal) fatalAttackers.set(fatal, (fatalAttackers.get(fatal) ?? 0) + 1);
   if (result.turn < 10 && result.reason !== 'unified') earlyDefeats++;
   turns += result.turn;
   cleared += result.cleared;
@@ -228,6 +243,12 @@ console.log('勝率：' + percentage(counts.unified));
 console.log('平均結束回合：' + (turns / games).toFixed(2));
 console.log('失去所有領國：' + percentage(counts['no-provinces']));
 console.log('超過回合限制：' + percentage(counts['time-limit']));
+console.log('獲勝時平均回合：' + (counts.unified ? unifiedTurns / counts.unified : 0).toFixed(2));
+console.log('結束時平均領國：' + (provinces / games).toFixed(2) + ' 國');
+console.log('超過回合限制時平均領國：' + (counts['time-limit'] ? provincesAtTimeLimit / counts['time-limit'] : 0).toFixed(2) + ' 國');
+for (const [id, count] of [...fatalAttackers].sort((first, second) => second[1] - first[1])) {
+  console.log('最後被' + (content.factions.find(entry => entry.id === id)?.name ?? id) + '消滅：' + percentage(count));
+}
 console.log('平均通關迷宮：' + (cleared / games).toFixed(2) + ' 座');
 console.log('結束時我方在役武將平均等級：' + (totalLevels / totalOfficers).toFixed(2));
 console.log('結束時敵方在役武將平均等級：' + (totalRivals ? totalRivalLevels / totalRivals : 0).toFixed(2));
