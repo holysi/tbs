@@ -1,8 +1,8 @@
 import type { BattleCommand, BattleSide, BattleState } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
 
-export const normalTacticShowMilliseconds = 1500;
-export const fastTacticShowMilliseconds = 1000;
+export const normalTacticShowMilliseconds = 1000;
+export const fastTacticShowMilliseconds = 650;
 
 export type TacticShow = {
   id: number;

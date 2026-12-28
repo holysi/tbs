@@ -115,10 +115,9 @@ test('加速時演出縮短，演出途中離開合戰不會再結算', () => {
   assert.equal(battle.countApplied(), 0);
 });
 
-test('演出長度維持在一到兩秒', () => {
-  for (const duration of [normalTacticShowMilliseconds, fastTacticShowMilliseconds]) {
-    assert.ok(duration >= 1000 && duration <= 2000);
-  }
+test('標準演出為一秒，加速時更短', () => {
+  assert.equal(normalTacticShowMilliseconds, 1000);
+  assert.ok(fastTacticShowMilliseconds < normalTacticShowMilliseconds);
 });
 
 test('攻擊方前衝、受擊方抖動，全體攻擊只前衝一次，反擊接在後面', () => {
