@@ -3,7 +3,8 @@ import { adventureSettings, discoveryFields, dungeonFields, enemyFields, itemFie
 import { checkScenario } from './scenario.ts';
 import { scenarioFields, strategySettings } from './strategy-fields.ts';
 import { eventFields, resolveEvents } from './story-events.ts';
-import type { ContentLoadResult, ContentProblem } from '../contracts/content.ts';
+import type { ContentLoadResult, ContentProblem, GameContent, PlayableScenario } from '../contracts/content.ts';
+import type { Scenario } from '../contracts/strategy.ts';
 import { character, faction, manifest, settings, troopType } from './content-fields.ts';
 import { isRecord, reporter, type Report } from './validation.ts';
 import { checkWording } from './check-wording.ts';
@@ -108,7 +109,6 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
       entry.personalSkills = [];
     }
   }
-  let adventure: AdventureContent | null = null;
   async function loadAdventure(provinces: { id: string }[]): Promise<AdventureContent | null> {
     const file = 'adventure-settings.json';
     const report = createReport(file, '整份檔案');
@@ -148,42 +148,84 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     const province = reference(provinces, worded('check-missing-land'));
     const item = reference(items, '道具不存在');
     const dungeons = await list('dungeons.json', dungeonFields(province, reference(duelEnemies, '敵人不存在'), item));
-    const parse = discoveryFields(province, reference(dungeons, worded('check-missing-dungeon')), item);
-    const groups = await list('discoveries.json', (value, notify, field) => {
+    const pictures = await list('pictures.json', picture);
+    return { settings, items, personalSkills, duelEnemies, dungeons, discoveries: [], pictures };
+  }
+
+  async function loadDiscoveries(folder: string, scenario: Scenario, shared: AdventureContent): Promise<AdventureContent> {
+    const owned = new Set(scenario.provinces.map(({ id }) => id));
+    const dungeons = shared.dungeons.filter(({ provinceId }) => owned.has(provinceId));
+    const parse = discoveryFields(reference(scenario.provinces, worded('check-missing-land')),
+      reference(dungeons, worded('check-missing-dungeon')), reference(shared.items, '道具不存在'));
+    const groups = await list(folder + 'discoveries.json', (value, notify, field) => {
       const group = parse(value, notify, field);
       return group && { id: group.provinceId, group };
     });
-    const discoveries = groups.map(entry => entry.group);
-    const pictures = await list('pictures.json', picture);
-    return { settings, items, personalSkills, duelEnemies, dungeons, discoveries, pictures };
+    return { ...shared, dungeons, discoveries: groups.map(entry => entry.group) };
   }
 
-  async function loadCampaign() {
+  function listFolders(names: string[]) {
+    const report = createReport('content.json', description?.id ?? '整份檔案');
+    return names.filter((name, index) => {
+      if (names.indexOf(name) === index) return true;
+      report(`scenarios.${index + 1}`, '劇本重複，已略過');
+      return false;
+    });
+  }
+
+  async function loadScenarios(names: string[]): Promise<PlayableScenario[]> {
     const configuration = await read('strategy-settings.json');
-    const data = await read('scenario.json');
-    const report = createReport('scenario.json', entryName(data, 0));
-    const scenario = data === undefined ? undefined : scenarioFields(data, report, '');
+    const drafts = [];
+    for (const name of ['', ...listFolders(names)]) {
+      const folder = name && `scenarios/${name}/`;
+      const data = await read(folder + 'scenario.json');
+      const report = createReport(folder + 'scenario.json', entryName(data, 0));
+      const scenario = data === undefined ? undefined : scenarioFields(data, report, '');
+      if (scenario && name && scenario.id !== name) report('id', '劇本代號必須和資料夾名稱相同');
+      else if (scenario) drafts.push({ folder, scenario, report });
+    }
     const reportSettings = createReport('strategy-settings.json', '第 1 筆');
     const settings = configuration === undefined ? undefined :
       strategySettings(configuration, reportSettings, '');
     if (settings && settings.maximumActionPoints < settings.baseActionPoints) {
       reportSettings('maximumActionPoints', '行動點上限不能小於基礎行動點');
-      return null;
+      return [];
     }
     if (settings && !troopIds.has(settings.garrisonTroopTypeId)) {
       reportSettings('garrisonTroopTypeId', '守備隊兵種不存在');
-      return null;
+      return [];
     }
     const characterIds = new Set(characters.map(character => character.id));
-    if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
-    const provinces = new Set(scenario.provinces.map(province => province.id));
-    if (usesAdventure) adventure = await loadAdventure(scenario.provinces);
-    const events = await list('story-events.json', eventFields(provinces, characterIds, adventure, usesAdventure));
-    return { settings, scenario, events: resolveEvents(events, problems) };
+    const known = new Set<string>();
+    const playable = drafts.filter(({ scenario, report }) => {
+      if (!checkScenario(scenario, factionIds, characterIds, troopIds, report)) return false;
+      if (known.has(scenario.id)) {
+        report('id', '劇本代號重複，已略過');
+        return false;
+      }
+      known.add(scenario.id);
+      return true;
+    });
+    if (!settings || !playable.length) return [];
+    const shared = usesAdventure ? await loadAdventure(drafts.flatMap(({ scenario }) => scenario.provinces)) : null;
+    const scenarios = [];
+    for (const { folder, scenario } of playable) {
+      const provinces = new Set(scenario.provinces.map(province => province.id));
+      const adventure = shared && await loadDiscoveries(folder, scenario, shared);
+      const file = folder + 'story-events.json';
+      const events = await list(file, eventFields(provinces, characterIds, adventure, usesAdventure));
+      scenarios.push({ campaign: { settings, scenario, events: resolveEvents(events, problems, file) }, adventure });
+    }
+    return scenarios;
   }
 
-  const content = description && battleSettings && troopTypes.length && characters.length
-    ? { id: description.id, name: description.name, formatVersion: description.formatVersion, revision: description.revision, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure, wording }
-    : null;
+  if (!description || !battleSettings || !troopTypes.length || !characters.length) return { content: null, problems };
+  const scenarios = await loadScenarios(description.scenarios);
+  const content: GameContent = {
+    id: description.id, name: description.name, formatVersion: description.formatVersion, revision: description.revision,
+    battleSettings, factions, troopTypes, characters,
+    campaign: scenarios[0]?.campaign ?? null, adventure: scenarios[0]?.adventure ?? null, wording,
+  };
+  if (description.scenarios.length) content.scenarios = scenarios;
   return { content, problems };
 }

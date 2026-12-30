@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { SaveResult, SaveSlotId, SaveStorage, SaveStore, SaveSummary } from '../contracts/save.ts';
+import { hasScenarioChoice } from '../content/select-scenario.ts';
 import { belongsTo, decode, encode, isIntact } from './save-format.ts';
 
 const slots: SaveSlotId[] = ['automatic', 'quick'];
@@ -9,14 +10,15 @@ function ownName(slotId: SaveSlotId, content: GameContent) {
   return content.id + ':' + slotId;
 }
 
-function inspect(slotId: SaveSlotId, text: string, content: GameContent) {
-  const decoded = decode(text, content);
+function inspect(slotId: SaveSlotId, text: string, work: GameContent) {
+  const decoded = decode(text, work);
   if (!decoded.state) return { reason: decoded.reason };
-  const { state, savedAt, note } = decoded;
-  const player = content.campaign!.scenario.playerFactionId;
+  const { state, savedAt, note, content } = decoded;
+  const { name, playerFactionId: player } = content.campaign!.scenario;
   const summary: SaveSummary = {
     slotId, savedAt, note, turn: state.turn,
     provinceCount: state.provinces.filter(province => province.factionId === player).length,
+    ...(hasScenarioChoice(work) ? { scenarioName: name } : {}),
   };
   return { state, summary, text };
 }

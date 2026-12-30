@@ -13,7 +13,7 @@ export type TitleAvailability = {
 
 function summarizeCampaignProblem(problems: ContentProblem[], content: GameContent): string {
   const strategyFiles = new Set(['strategy-settings.json', 'scenario.json', 'story-events.json']);
-  const relevant = problems.filter((problem) => strategyFiles.has(problem.file));
+  const relevant = problems.filter((problem) => strategyFiles.has(problem.file.split('/').at(-1)!));
   if (relevant.length === 0) {
     return formatWording(content, 'title-campaign-missing');
   }
@@ -48,7 +48,8 @@ export function buildTitleAvailability(
     if (automaticSlot !== undefined) {
       if (automaticSlot.status === 'ready') {
         canContinue = true;
-        automaticHint = formatWording(content, 'title-continue-summary', {
+        const { scenarioName } = automaticSlot.summary;
+        automaticHint = (scenarioName === undefined ? '' : `${scenarioName}｜`) + formatWording(content, 'title-continue-summary', {
           turn: String(automaticSlot.summary.turn),
           count: String(automaticSlot.summary.provinceCount),
         });

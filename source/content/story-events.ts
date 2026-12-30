@@ -99,7 +99,7 @@ export function eventFields(provinces: Set<string>, characters: Set<string>, adv
   };
 }
 
-export function resolveEvents(events: StoryEvent[], problems: ContentProblem[]) {
+export function resolveEvents(events: StoryEvent[], problems: ContentProblem[], file = 'story-events.json') {
   const remaining = new Set(events.map(event => event.id));
   let previousSize;
   do {
@@ -111,7 +111,7 @@ export function resolveEvents(events: StoryEvent[], problems: ContentProblem[]) 
           !events.find(entry => entry.id === condition.eventId)?.results.some(result =>
             result.kind === 'offer-choice' && result.choices.some(option => option.id === condition.choiceId))));
       if (index < 0) return true;
-      reporter(problems, 'story-events.json', event.id)(`conditions.${index + 1}.eventId`, '指定事件或選項不存在');
+      reporter(problems, file, event.id)(`conditions.${index + 1}.eventId`, '指定事件或選項不存在');
       remaining.delete(event.id);
       return false;
     });

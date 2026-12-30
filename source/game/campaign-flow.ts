@@ -39,6 +39,7 @@ export type CampaignFlowOptions = {
   onSceneChange: (scene: MusicScene) => void;
   onSounds?: ((cues: SoundCue[]) => void) | undefined;
   onQuickLoad: () => void;
+  onLoadOtherScenario: (state: StrategyState, noticeMessage: string) => void;
   onReturnToTitle: () => void;
 };
 
@@ -65,6 +66,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onSceneChange,
     onSounds,
     onQuickLoad,
+    onLoadOtherScenario,
     onReturnToTitle,
   } = options;
   const { scenario } = content.campaign!;
@@ -124,6 +126,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       adventureController.clearDelegatedSettlement();
       adventureController.closeModal();
     },
+    onLoadOtherScenario,
     onRequestRender: renderCurrentView,
   });
 

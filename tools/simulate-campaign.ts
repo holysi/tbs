@@ -1,4 +1,5 @@
 import { loadContent } from '../source/content/load-content.ts';
+import { selectScenario } from '../source/content/select-scenario.ts';
 import type { PlayStyle } from '../source/contracts/simulation.ts';
 import { playStyles } from '../source/rules/simulation/campaign-player.ts';
 import { simulateCampaigns } from '../source/rules/simulation/campaign-simulation.ts';
@@ -6,7 +7,10 @@ import { finishSimulation } from '../source/rules/simulation/finish-simulation.t
 import { findContentFolder, readContentText } from './content-folder.ts';
 
 const { folder } = findContentFolder(process.env['TBS_CONTENT']);
-const { content, problems } = await loadContent(path => readContentText(folder, path));
+const { content: work, problems } = await loadContent(path => readContentText(folder, path));
+const scenarioId = process.env['TBS_SCENARIO'];
+const content = work && scenarioId ? selectScenario(work, scenarioId) : work;
+if (work && !content) throw new Error('劇本不存在：' + scenarioId);
 if (!content?.campaign || problems.length) throw new Error('內容包錯誤：' + JSON.stringify(problems));
 const { settings } = content.campaign;
 

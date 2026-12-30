@@ -1,10 +1,14 @@
 import { loadContent } from '../source/content/load-content.ts';
+import { selectScenario } from '../source/content/select-scenario.ts';
 import { simulateDungeons } from '../source/rules/simulation/dungeon-simulation.ts';
 import { finishSimulation } from '../source/rules/simulation/finish-simulation.ts';
 import { findContentFolder, readContentText } from './content-folder.ts';
 
 const { folder } = findContentFolder(process.env['TBS_CONTENT']);
-const { content, problems } = await loadContent(path => readContentText(folder, path));
+const { content: work, problems } = await loadContent(path => readContentText(folder, path));
+const scenarioId = process.env['TBS_SCENARIO'];
+const content = work && scenarioId ? selectScenario(work, scenarioId) : work;
+if (work && !content) throw new Error('劇本不存在：' + scenarioId);
 if (!content?.adventure || problems.length) throw new Error('內容包錯誤：' + JSON.stringify(problems));
 const { partyIds, healingItemId, runsPerGroup, initialSeed, results } = finishSimulation(simulateDungeons(content));
 const findName = (entries: { id: string; name: string }[], id: string) => entries.find(entry => entry.id === id)?.name ?? id;

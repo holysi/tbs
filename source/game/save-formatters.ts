@@ -60,7 +60,7 @@ export function formatSaveSlotDisplay(slot: SaveSlot, content: Wording): SaveSlo
     title,
     status: 'ready',
     statusLabel: '可讀取',
-    detailText: formatWording(content, 'save-slot-summary', {
+    detailText: (summary.scenarioName === undefined ? '' : `${summary.scenarioName}｜`) + formatWording(content, 'save-slot-summary', {
       turn: String(summary.turn),
       count: String(summary.provinceCount),
       time: formatSavedTime(summary.savedAt),
