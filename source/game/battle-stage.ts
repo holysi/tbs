@@ -1,5 +1,6 @@
 import type { BattleEngine, BattleSetup, BattleSide, BattleState } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleScheduler } from './action-playback.ts';
 import {
@@ -155,7 +156,10 @@ export function createBattleStage(options: BattleStageOptions): BattleStage {
     try {
       setup = stagedBattle.createSetup(formation);
     } catch (error) {
-      formationErrorMessage = describeError(error, '無法建立合戰設定，請確認布陣。');
+      formationErrorMessage = describeError(
+        error,
+        formatWording(content, 'formation-setup-error', {}),
+      );
       renderFormation();
       return;
     }

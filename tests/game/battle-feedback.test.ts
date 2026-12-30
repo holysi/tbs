@@ -5,6 +5,9 @@ import {
   extractBattleFeedback,
   feedbackDurationMilliseconds,
 } from '../../source/game/battle-feedback.ts';
+import { loadSampleContent } from './support/sample-content.ts';
+
+const sampleContent = loadSampleContent();
 
 test('從一般攻擊與反擊事件計算受擊數字回饋', () => {
   const events: BattleEvent[] = [
@@ -30,7 +33,7 @@ test('從一般攻擊與反擊事件計算受擊數字回饋', () => {
     },
   ];
 
-  const items = extractBattleFeedback(events);
+  const items = extractBattleFeedback(events, sampleContent);
   assert.equal(feedbackDurationMilliseconds, 900);
   assert.equal(items.length, 2);
   assert.deepEqual(items[0], {
@@ -66,7 +69,7 @@ test('護衛承受與式神抵擋時於承受部隊顯示護衛與抵擋文字',
     },
   ];
 
-  const guardItems = extractBattleFeedback(guardWithDamage, 10);
+  const guardItems = extractBattleFeedback(guardWithDamage, sampleContent, 10);
   assert.deepEqual(guardItems, [
     {
       id: 10,
@@ -94,7 +97,7 @@ test('護衛承受與式神抵擋時於承受部隊顯示護衛與抵擋文字',
     },
   ];
 
-  const shieldItems = extractBattleFeedback(guardWithShield, 20);
+  const shieldItems = extractBattleFeedback(guardWithShield, sampleContent, 20);
   assert.deepEqual(shieldItems, [
     {
       id: 20,
@@ -120,5 +123,5 @@ test('非受擊類事件不會產生受擊回饋', () => {
     { kind: 'battle-ended', outcome: { winner: 'attacker', reason: 'all-routed' } },
   ];
 
-  assert.deepEqual(extractBattleFeedback(events), []);
+  assert.deepEqual(extractBattleFeedback(events, sampleContent), []);
 });

@@ -1,5 +1,6 @@
-import type { BattleEvent } from '../contracts/battle.ts';
-import { formatInteger } from './battle-formatters.ts';
+import type { BattleEvent, BattleUnit } from '../contracts/battle.ts';
+import type { GameContent } from '../contracts/content.ts';
+import { formatInteger, resolveGuardTraitName } from './battle-formatters.ts';
 
 export const feedbackDurationMilliseconds = 900;
 
@@ -15,7 +16,9 @@ export type UnitFeedbackItem = {
 
 export function extractBattleFeedback(
   events: BattleEvent[],
+  content: GameContent,
   startingId: number = 1,
+  units: BattleUnit[] = [],
 ): UnitFeedbackItem[] {
   const items: UnitFeedbackItem[] = [];
   let nextId = startingId;
@@ -25,7 +28,7 @@ export function extractBattleFeedback(
         id: nextId,
         unitId: event.sourceUnitId,
         kind: 'guard',
-        text: '護衛',
+        text: resolveGuardTraitName(content, units, event.sourceUnitId),
       });
       nextId += 1;
     } else if (event.kind === 'shield-triggered') {

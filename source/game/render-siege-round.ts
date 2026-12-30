@@ -54,7 +54,7 @@ function buildTeamCard(
       const { portraitAddress, factionColor } = resolveOfficerAppearance(content, contentAddress, officerId, factionId);
       face.append(
         isVisible
-          ? createPortraitBox(portraitAddress, getSurnameInitial(name), factionColor)
+          ? createPortraitBox(portraitAddress, getSurnameInitial(name, content), factionColor)
           : createPortraitBox(null, '？', factionColor),
         createElement('small', '', isVisible ? name : '？'),
       );

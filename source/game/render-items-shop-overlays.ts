@@ -61,10 +61,11 @@ export function createItemIconBox(
   iconAddress: string | null,
   itemName: string,
   category: ItemCategory,
+  content: Pick<GameContent, 'wording'>,
 ): HTMLElement {
   const categoryDisplay = formatItemCategory(category);
   const box = createElement('div', `item-icon-box ${categoryDisplay.colorClass}`);
-  const initial = createElement('span', 'item-icon-fallback', getSurnameInitial(itemName));
+  const initial = createElement('span', 'item-icon-fallback', getSurnameInitial(itemName, content));
   initial.setAttribute('aria-hidden', 'true');
   box.append(initial);
 
@@ -194,7 +195,12 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
         onClick: () => onSelectItem(item.id),
       });
       card.append(
-        createItemIconBox(resolvePortraitAddress(contentAddress, item.icon), item.name, item.category),
+        createItemIconBox(
+          resolvePortraitAddress(contentAddress, item.icon),
+          item.name,
+          item.category,
+          content,
+        ),
       );
       const details = createElement('div', 'item-row-details');
       const titleRow = createElement('div', 'item-row-header');
@@ -220,7 +226,12 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
     const categoryDisplay = formatItemCategory(item.category);
     const detailHeader = createElement('div', `item-detail-banner ${categoryDisplay.colorClass}`);
     detailHeader.append(
-      createItemIconBox(resolvePortraitAddress(contentAddress, item.icon), item.name, item.category),
+      createItemIconBox(
+        resolvePortraitAddress(contentAddress, item.icon),
+        item.name,
+        item.category,
+        content,
+      ),
     );
     const detailText = createElement('div', 'item-detail-text');
     detailText.append(
@@ -539,6 +550,7 @@ export function createShopOverlay(options: ShopOverlayOptions): HTMLElement {
         resolvePortraitAddress(contentAddress, offer.item.icon),
         offer.item.name,
         offer.item.category,
+        content,
       ),
     );
     const details = createElement('div', 'item-row-details');

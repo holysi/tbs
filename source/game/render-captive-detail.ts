@@ -45,7 +45,7 @@ export function buildCaptiveDetailPanel(
   profileRow.append(
     createPortraitBox(
       portraitAddress,
-      getSurnameInitial(captive.name),
+      getSurnameInitial(captive.name, content),
       originalFaction?.color ?? '#6b6b6b',
     ),
   );

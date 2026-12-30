@@ -318,7 +318,7 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
         onClick: () => onSelectOfficer(officer.officerId),
       });
       card.append(
-        createPortraitBox(portraitAddress, getSurnameInitial(officer.name), factionColor),
+        createPortraitBox(portraitAddress, getSurnameInitial(officer.name, content), factionColor),
       );
       const info = createElement('div', 'roster-card-info');
       const header = createElement('div', 'roster-card-header');
@@ -380,7 +380,7 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
         card.append(
           createPortraitBox(
             portraitAddress,
-            getSurnameInitial(captive.name),
+            getSurnameInitial(captive.name, content),
             originalFaction?.color ?? '#6b6b6b',
           ),
         );
@@ -444,7 +444,7 @@ function buildOfficerDetailPanel(
 
   const profileRow = createElement('div', 'detail-officer-profile');
   profileRow.append(
-    createPortraitBox(portraitAddress, getSurnameInitial(officer.name), factionColor),
+    createPortraitBox(portraitAddress, getSurnameInitial(officer.name, content), factionColor),
   );
   const profileInfo = createElement('div', 'detail-officer-summary');
   profileInfo.append(

@@ -1,6 +1,7 @@
 import type { DungeonRoom } from '../contracts/adventure.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyState, StrategyStep } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   formatEnemySpeedButtonText,
   formatInteger,
@@ -14,6 +15,7 @@ import {
   formatDungeonGrowthText,
   formatItemStackList,
   formatRoomKindLabel,
+  resolveHealingItemName,
 } from './duel-formatters.ts';
 import type { DungeonSessionSnapshot } from './dungeon-session.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
@@ -233,7 +235,7 @@ export function renderDungeonScreen(
       createElement(
         'li',
         'result-unit-item',
-        describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience),
+        describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience, content),
       ),
     );
     for (const growth of summary.officerGrowths) {
@@ -293,7 +295,7 @@ export function renderDungeonScreen(
     card.append(
       createPortraitBox(
         resolvePortraitAddress(contentAddress, fighter.portrait),
-        getSurnameInitial(fighter.name),
+        getSurnameInitial(fighter.name, content),
         '#23496b',
       ),
     );
@@ -343,12 +345,18 @@ export function renderDungeonScreen(
         ? '尚未取得戰利品。'
         : formatItemStackList(snapshot.state.loot, content),
     ),
-    createElement('h3', 'section-subheading', '攜帶傷藥'),
+    createElement(
+      'h3',
+      'section-subheading',
+      formatWording(content, 'dungeon-carried-healing-items', {
+        item: resolveHealingItemName(content, snapshot.state.healingItems),
+      }),
+    ),
     createElement(
       'p',
       'detail-hint',
       snapshot.state.healingItems.length === 0
-        ? '無剩餘傷藥。'
+        ? formatWording(content, 'dungeon-no-healing-item', { item: resolveHealingItemName(content) })
         : formatItemStackList(snapshot.state.healingItems, content),
     ),
   );
@@ -391,12 +399,18 @@ export function renderDungeonScreen(
     );
     stagePanel.append(leaveRow);
   } else if (snapshot.state.phase === 'floor-cleared') {
+    const warningHealingItemName = resolveHealingItemName(
+      content,
+      snapshot.state.usedItems.length > 0
+        ? snapshot.state.usedItems
+        : snapshot.state.healingItems,
+    );
     stagePanel.append(
       createElement('h2', 'dungeon-stage-title', `已通過第 ${currentFloorNumber} 層`),
       createElement(
         'div',
         'confirm-warning-box',
-        '提醒：若在後續戰鬥中全滅戰敗，將會失去本次迷宮取得的全部戰利品（已使用的傷藥仍會扣除）。',
+        formatWording(content, 'dungeon-floor-cleared-warning', { item: warningHealingItemName }),
       ),
     );
     const actionsRow = createElement('div', 'dungeon-stage-actions');

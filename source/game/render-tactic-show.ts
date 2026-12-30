@@ -1,3 +1,5 @@
+import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { resolvePortraitAddress } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { TacticShow } from './tactic-show.ts';
@@ -7,10 +9,14 @@ export function createTacticShowElement(
   contentAddress: string,
   isPlayer: boolean,
   onSkip: () => void,
+  content: Pick<GameContent, 'wording'>,
 ): HTMLElement {
   const element = createButton({
     className: `tactic-show ${isPlayer ? 'is-player' : 'is-enemy'}`,
-    ariaLabel: `${show.unitName}發動戰法「${show.tacticName}」，按下可略過`,
+    ariaLabel: formatWording(content, 'battle-tactic-show-label', {
+      unit: show.unitName,
+      tactic: show.tacticName,
+    }),
     onClick: onSkip,
   });
   element.style.setProperty('--tactic-duration', `${show.durationMilliseconds}ms`);

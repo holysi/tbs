@@ -68,7 +68,7 @@ test('格式化全部個人戰事件文字與受擊回饋', () => {
     { kind: 'duel-ended', outcome: 'victory' },
   ];
 
-  const texts = events.map((event) => formatDuelEvent(event, duel.fighters));
+  const texts = events.map((event) => formatDuelEvent(event, duel.fighters, content));
   assert.match(texts[0] ?? '', /三段擊.*32.*爆擊/);
   assert.match(texts[1] ?? '', /8.*減傷/);
   assert.match(texts[2] ?? '', /落空/);
@@ -78,7 +78,7 @@ test('格式化全部個人戰事件文字與受擊回饋', () => {
   assert.match(texts[6] ?? '', /倒下|退場/);
   assert.match(texts[7] ?? '', /勝利/);
 
-  const feedback = extractDuelFeedback(events);
+  const feedback = extractDuelFeedback(events, content);
   assert.ok(feedback.some((item) => item.kind === 'critical' && item.text.includes('32')));
   assert.ok(feedback.some((item) => item.kind === 'reduced' && item.text.includes('8')));
   assert.ok(feedback.some((item) => item.kind === 'missed' && item.text === '落空'));

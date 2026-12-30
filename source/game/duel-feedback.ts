@@ -1,4 +1,6 @@
+import type { GameContent } from '../contracts/content.ts';
 import type { DuelEvent } from '../contracts/duel.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 
 export type DuelFeedbackKind =
@@ -20,6 +22,7 @@ export type DuelFeedbackItem = {
 
 export function extractDuelFeedback(
   events: DuelEvent[],
+  content: Pick<GameContent, 'wording'>,
   startingId: number = 1,
 ): DuelFeedbackItem[] {
   const items: DuelFeedbackItem[] = [];
@@ -68,7 +71,7 @@ export function extractDuelFeedback(
         id: nextId,
         fighterId: event.sourceId,
         kind: 'protect',
-        text: '結界',
+        text: formatWording(content, 'duel-protect-feedback', {}),
       });
       nextId += 1;
     }

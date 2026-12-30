@@ -45,6 +45,7 @@ export type TalentRecruitedOverlayOptions = {
 };
 
 export type DungeonSettlementOverlayOptions = {
+  content: GameContent;
   summary: DungeonResultSummary;
   logLines: string[];
   onClose: () => void;
@@ -82,7 +83,7 @@ export function createDialogueOverlay(options: DialogueOverlayOptions): HTMLElem
     body.append(
       createPortraitBox(
         portraitAddress,
-        getSurnameInitial(speakerLabel),
+        getSurnameInitial(speakerLabel, content),
         faction?.color ?? '#6b6b6b',
       ),
     );
@@ -229,7 +230,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
   profileRow.append(
     createPortraitBox(
       portraitAddress,
-      getSurnameInitial(officerName),
+      getSurnameInitial(officerName, content),
       faction?.color ?? '#6b6b6b',
     ),
   );
@@ -297,7 +298,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
 export function createDungeonSettlementOverlay(
   options: DungeonSettlementOverlayOptions,
 ): HTMLElement {
-  const { summary, logLines, onClose } = options;
+  const { content, summary, logLines, onClose } = options;
   const backdrop = createElement('div', 'modal-backdrop');
   const dialog = createElement('div', 'modal-dialog dungeon-settlement-dialog');
   dialog.setAttribute('role', 'dialog');
@@ -362,7 +363,7 @@ export function createDungeonSettlementOverlay(
     createElement(
       'li',
       'result-unit-item',
-      describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience),
+      describeDefeatedEnemies(summary.defeatedEnemyCount, summary.defeatExperience, content),
     ),
   );
   for (const growth of summary.officerGrowths) {

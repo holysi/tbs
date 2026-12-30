@@ -1,5 +1,6 @@
 import type { BattleSide, BattleUnit } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { attachBattlefieldBackground } from './battlefield-background.ts';
 import {
   buildBattleSummary,
@@ -371,9 +372,12 @@ function renderTurnOrderItems(
 function renderBattleLogItems(
   list: HTMLOListElement,
   snapshot: BattleSessionSnapshot,
+  content: Pick<GameContent, 'wording'>,
 ): void {
   if (snapshot.logEntries.length === 0) {
-    list.replaceChildren(createElement('li', 'battle-log-empty', '合戰開始，等待部隊行動。'));
+    list.replaceChildren(
+      createElement('li', 'battle-log-empty', formatWording(content, 'battle-log-empty', {})),
+    );
     return;
   }
   const elements: HTMLLIElement[] = [];
@@ -391,14 +395,17 @@ function renderBattleLogItems(
   list.replaceChildren(...elements);
 }
 
-function buildBattleLogPanel(snapshot: BattleSessionSnapshot): HTMLElement {
+function buildBattleLogPanel(
+  snapshot: BattleSessionSnapshot,
+  content: Pick<GameContent, 'wording'>,
+): HTMLElement {
   const panel = createElement('section', 'battle-log-panel');
   panel.setAttribute('aria-label', '戰況紀錄');
   panel.append(createElement('h2', 'panel-heading', '戰況紀錄'));
 
   const list = createElement('ol', 'battle-log-list');
   list.setAttribute('aria-live', 'polite');
-  renderBattleLogItems(list, snapshot);
+  renderBattleLogItems(list, snapshot, content);
   panel.append(list);
   return panel;
 }
@@ -431,7 +438,7 @@ function buildCommandPanel(options: BattleScreenOptions): HTMLElement {
     snapshot.interaction.phase === 'selecting-target' ||
     snapshot.interaction.phase === 'confirming-retreat';
 
-  let headingText = '等待合戰更新';
+  let headingText = formatWording(content, 'battle-waiting-update', {});
   if (snapshot.interaction.phase === 'enemy-waiting' && activeUnit !== undefined) {
     headingText = `敵方行動中：${activeUnit.name}（${activeTroop?.name ?? ''}）`;
   } else if (isPlayerTurn && activeUnit !== undefined) {
@@ -584,7 +591,9 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
 
   const resultSection = createElement('section', 'result-section');
   if (summary === null) {
-    resultSection.append(createElement('p', 'status-message', '合戰已結束。'));
+    resultSection.append(
+      createElement('p', 'status-message', formatWording(content, 'battle-finished-notice', {})),
+    );
     return resultSection;
   }
 
@@ -641,7 +650,7 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
   }
   enemyCard.append(enemyList);
 
-  columns.append(playerCard, enemyCard, buildBattleLogPanel(snapshot));
+  columns.append(playerCard, enemyCard, buildBattleLogPanel(snapshot, content));
   resultSection.append(columns);
 
   const actions = createElement('div', 'result-actions');
@@ -668,7 +677,7 @@ function renderResultBody(options: BattleScreenOptions): HTMLElement {
       }),
       createButton({
         className: 'secondary-button',
-        text: '調整布陣',
+        text: formatWording(content, 'battle-adjust-formation', {}),
         focusKey: 'return-formation',
         onClick: () => {
           onReturnToFormation?.();
@@ -686,18 +695,21 @@ function renderErrorBody(options: BattleScreenOptions): HTMLElement {
   const message =
     options.snapshot.interaction.phase === 'error'
       ? options.snapshot.interaction.message
-      : '合戰發生未知錯誤';
+      : formatWording(options.content, 'battle-unknown-error', {});
   const section = createElement('section', 'battle-error-section');
   const card = createElement('div', 'status-card status-card-error');
   card.append(
-    createElement('h2', 'status-title', '合戰無法繼續'),
+    createElement('h2', 'status-title', formatWording(options.content, 'battle-cannot-continue', {})),
     createElement('p', 'status-message', message),
   );
   const actions = createElement('div', 'status-actions');
   actions.append(
     createButton({
       className: 'primary-button',
-      text: mode === 'campaign' ? '返回布陣重新開始' : '返回布陣畫面',
+      text:
+        mode === 'campaign'
+          ? formatWording(options.content, 'battle-return-formation-restart', {})
+          : formatWording(options.content, 'battle-return-formation-screen', {}),
       focusKey: 'return-formation-error',
       onClick: () => {
         if (options.onReturnToFormation !== undefined) {
@@ -729,7 +741,11 @@ function createTopBarForStaticScreen(options: BattleScreenOptions): HTMLElement 
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
     createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', options.screenTitle ?? `${content.name}｜合戰`),
+    createElement(
+      'h1',
+      'screen-title',
+      options.screenTitle ?? formatWording(content, 'battle-screen-title', { title: content.name }),
+    ),
   );
   topBar.append(headingGroup);
 
@@ -752,7 +768,7 @@ function createTopBarForStaticScreen(options: BattleScreenOptions): HTMLElement 
     topControls.append(
       createButton({
         className: 'secondary-button',
-        text: '返回布陣',
+        text: formatWording(content, 'battle-return-formation', {}),
         focusKey: 'leave-battle',
         onClick: onReturnToFormation,
       }),
@@ -773,7 +789,12 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
     createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', options.screenTitle ?? `${options.content.name}｜合戰`),
+    createElement(
+      'h1',
+      'screen-title',
+      options.screenTitle ??
+        formatWording(options.content, 'battle-screen-title', { title: options.content.name }),
+    ),
   );
   topBar.append(headingGroup);
 
@@ -788,7 +809,7 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
   if (mode === 'practice') {
     const leaveButton = createButton({
       className: 'secondary-button',
-      text: '返回布陣',
+      text: formatWording(options.content, 'battle-return-formation', {}),
       focusKey: 'leave-battle',
       onClick: () => view.latestOptions.onReturnToFormation?.(),
     });
@@ -805,7 +826,7 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
   shell.append(turnOrderBar);
 
   const battlefield = createElement('section', 'battlefield-board');
-  battlefield.setAttribute('aria-label', '合戰戰場');
+  battlefield.setAttribute('aria-label', formatWording(options.content, 'battle-board-label', {}));
   attachBattlefieldBackground(battlefield, options.contentAddress, options.content);
   const columnsPerRow = options.content.battleSettings.columnsPerRow;
   const unitCards = new Map<string, UnitCardView>();
@@ -821,7 +842,9 @@ function createActiveBattleView(options: BattleScreenOptions): ActiveBattleView 
 
   const centerDivider = createElement('div', 'battlefield-divider');
   centerDivider.setAttribute('aria-hidden', 'true');
-  centerDivider.append(createElement('span', 'divider-crest', '合'));
+  centerDivider.append(
+    createElement('span', 'divider-crest', formatWording(options.content, 'battle-divider-crest', {})),
+  );
 
   const enemyGroup = createElement('div', 'side-group side-group-defender');
   const enemyColumns = createElement('div', 'side-columns');
@@ -879,6 +902,7 @@ function updateTacticShow(view: ActiveBattleView, options: BattleScreenOptions):
     options.contentAddress,
     tacticShow.side === playerSide,
     () => view.latestOptions.onSkipTacticShow(),
+    options.content,
   );
   view.shell.append(view.tacticShowElement);
 }
@@ -951,7 +975,7 @@ function updateActiveBattleView(view: ActiveBattleView, options: BattleScreenOpt
   const logKey = `${snapshot.logEntries.length}:${latestLogId}`;
   if (logKey !== view.lastLogKey) {
     view.lastLogKey = logKey;
-    renderBattleLogItems(view.battleLogList, snapshot);
+    renderBattleLogItems(view.battleLogList, snapshot, content);
   }
 }
 
