@@ -276,6 +276,11 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
           }
           executeImport(slotId, text);
         },
+        onImportError(message) {
+          if (loadDialog === null) return;
+          loadDialog = { feedbackMessage: message, isErrorFeedback: true, pendingConfirmation: null };
+          renderTitle();
+        },
         onConfirmPending() {
           if (loadDialog === null || loadDialog.pendingConfirmation === null) return;
           const pending = loadDialog.pendingConfirmation;

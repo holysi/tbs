@@ -264,6 +264,16 @@ export function createSaveDialogController(
           }
           executeImportSlot(slotId, text);
         },
+        onImportError(message) {
+          if (saveDialog === null) return;
+          saveDialog = {
+            ...saveDialog,
+            feedbackMessage: message,
+            isErrorFeedback: true,
+            pendingConfirmation: null,
+          };
+          onRequestRender();
+        },
         onConfirmPending() {
           if (saveDialog === null || saveDialog.pendingConfirmation === null) return;
           const pending = saveDialog.pendingConfirmation;
