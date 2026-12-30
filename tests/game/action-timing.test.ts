@@ -4,6 +4,7 @@ import { findImpactMilliseconds, findLastImpact, scheduleHits } from '../../sour
 import { createEffectItems, createSoundCues, type EffectHit } from '../../source/game/battle-effects.ts';
 import { loadGameContent } from '../../source/content/load-game-content.ts';
 import { effectKinds } from '../../source/content/effect-kinds.ts';
+import { synthesizedHits } from '../../source/content/synthesized-hits.ts';
 import { readFile } from 'node:fs/promises';
 
 const base: EffectHit = {
@@ -39,13 +40,18 @@ test('沒有錄音資料時仍有固定的命中時間，沒有攻擊時為零',
   assert.equal(findLastImpact([]), 0);
 });
 
-test('遊戲內容帶有每種錄音的打擊點，音效清單壞掉時內容仍可讀取', async () => {
+test('沒有錄音時使用合成音效的打擊點，有錄音時以錄音為準', async () => {
   const read = (path: string) => readFile(`content/sengoku/${path}`, 'utf8');
   const { content } = await loadGameContent(read);
   for (const effect of effectKinds.filter((kind) => kind !== 'heal')) {
     assert.ok((content?.soundHits?.[effect]?.length ?? 0) > 0, effect);
   }
+  assert.deepEqual(content?.soundHits, synthesizedHits);
+  const recorded = [{ sound: 'slash', name: '測試', file: 'sounds/slash.wav', hitSeconds: [0.37], volume: 1 }];
+  const withRecording = await loadGameContent((path) =>
+    path === 'sounds.json' ? Promise.resolve(JSON.stringify(recorded)) : read(path));
+  assert.deepEqual(withRecording.content?.soundHits, { ...synthesizedHits, slash: [0.37] });
   const broken = await loadGameContent((path) => path === 'sounds.json' ? Promise.reject(new Error()) : read(path));
   assert.ok(broken.content);
-  assert.deepEqual(broken.content.soundHits, {});
+  assert.deepEqual(broken.content.soundHits, synthesizedHits);
 });
