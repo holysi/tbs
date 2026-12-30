@@ -42,7 +42,7 @@ export const ruleWording = {
   'rule-emergency-defender': '只能為防守的角色緊急補兵。',
   'rule-explore-own-land': '只能探索我方領地。',
   'rule-explore-stationed-land': '角色只能探索駐守的領地。',
-  'rule-formation-mismatch': '布陣角色與出戰名單不符。',
+  'rule-formation-mismatch': '編隊角色與出戰名單不符。',
   'rule-garrison-name': '{province}守備隊',
   'rule-garrison-waits': '角色全部敗退後，守備隊才會上場。',
   'rule-healing-item-unusable': '無法使用此回復道具。',

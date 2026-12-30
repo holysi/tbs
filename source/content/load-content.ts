@@ -75,7 +75,7 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
   }
 
   if (battleSettings && battleSettings.maximumUnitsPerSide > battleSettings.columnsPerRow * 2) {
-    reportSettings('maximumUnitsPerSide', `每方最多 ${battleSettings.columnsPerRow * 2} 隊，超過前後兩排的布陣格數`);
+    reportSettings('maximumUnitsPerSide', `每方最多 ${battleSettings.columnsPerRow * 2} 隊，超過前後兩排的站位格數`);
     battleSettings = undefined;
   }
 
