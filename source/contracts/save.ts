@@ -32,7 +32,7 @@ export type SaveStore = {
   listSlots(content: GameContent): SaveSlot[];
   save(slotId: SaveSlotId, state: StrategyState, note: string, content: GameContent): SaveResult;
   load(slotId: SaveSlotId, content: GameContent): LoadResult;
-  remove(slotId: SaveSlotId): void;
+  remove(slotId: SaveSlotId, content: GameContent): void;
   exportText(slotId: SaveSlotId, content: GameContent): string | null;
   importText(slotId: SaveSlotId, text: string, content: GameContent): SaveResult;
 };

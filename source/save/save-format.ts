@@ -19,9 +19,29 @@ function checksum(data: object) {
 export function encode(state: StrategyState, note: string, savedAt: string, content: GameContent) {
   const data = {
     formatVersion: 7, contentId: content.id, contentVersion: content.formatVersion,
-    savedAt, note: Array.from(note.trim()).slice(0, 60).join('').trimEnd(), state,
+    contentRevision: content.revision, savedAt, note: Array.from(note.trim()).slice(0, 60).join('').trimEnd(), state,
   };
   return JSON.stringify({ ...data, checksum: checksum(data) });
+}
+
+export function isIntact(text: string) {
+  try {
+    const value: unknown = JSON.parse(text);
+    if (!isRecord(value)) return false;
+    const { checksum: stored, ...data } = value;
+    return checksum(data) === stored;
+  } catch {
+    return false;
+  }
+}
+
+export function belongsTo(text: string, contentId: string) {
+  return new RegExp('"contentId"\\s*:\\s*"' + contentId + '"').test(text);
+}
+
+function describeRevision(revision: unknown, content: GameContent) {
+  if (typeof revision !== 'number' || revision === content.revision) return '';
+  return `。此存檔建立於內容第 ${revision} 版，目前是第 ${content.revision} 版`;
 }
 
 function updateTroopLimits(state: StrategyState, content: GameContent) {
@@ -111,7 +131,12 @@ export function decode(text: string, content: GameContent) {
   const state = stateFields(content)(data.state, (field, message) => {
     reason ||= `存檔欄位 ${field} 錯誤，${message}`;
   }, 'state');
-  if (!state || reason) return { reason };
+  if (!state || reason) return { reason: reason + describeRevision(data.contentRevision, content) };
+  const names = new Map(content.characters.map(entry => [entry.id, entry.name]));
+  const removed = state.officers.find(entry => !entry.isAnonymous && entry.status !== 'absent' && !names.has(entry.officerId));
+  if (removed) return { reason: `存檔使用的武將「${removed.name}」已不在內容包中${describeRevision(data.contentRevision, content)}` };
+  state.officers = state.officers.filter(entry => entry.isAnonymous || names.has(entry.officerId))
+    .map(entry => entry.isAnonymous ? entry : { ...entry, name: names.get(entry.officerId)! });
   if (data.formatVersion < 6) {
     updateTroopLimits(state, content);
   }

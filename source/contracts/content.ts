@@ -97,6 +97,7 @@ export type GameContent = {
   id: string;
   name: string;
   formatVersion: number;
+  revision: number;
   battleSettings: BattleSettings;
   factions: Faction[];
   troopTypes: TroopType[];
