@@ -9,7 +9,7 @@ export function renderLoadingScreen(container: HTMLElement): void {
   const panel = createElement('section', 'status-screen');
   const card = createElement('div', 'status-card');
   card.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h1', 'status-title', '正在載入遊戲內容'),
     createElement('p', 'status-message', '請稍候，正在讀取角色、兵種與戰鬥設定。'),
   );
@@ -25,7 +25,7 @@ export function renderLoadErrorScreen(
   const panel = createElement('section', 'status-screen');
   const card = createElement('div', 'status-card status-card-error');
   card.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h1', 'status-title', '無法載入遊戲內容'),
     createElement('p', 'status-message', '請確認內容包檔案是否完整，修正後可重新載入。'),
   );

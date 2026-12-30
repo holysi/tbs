@@ -65,7 +65,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', content.name),
   );
   topBar.append(headingGroup);
@@ -83,7 +83,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
 
   const header = createElement('div', 'title-card-header');
   header.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h2', 'title-main-heading', content.name),
     createElement(
       'p',
@@ -233,7 +233,7 @@ export function renderScenarioIntroScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', `${content.name}｜新局介紹`),
   );
   topBar.append(headingGroup);
@@ -249,7 +249,7 @@ export function renderScenarioIntroScreen(
   const stage = createElement('section', 'title-stage');
   const card = createElement('div', 'intro-card');
   card.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h2', 'intro-heading', scenario.name),
     createElement('p', 'intro-body', scenario.introduction),
   );
@@ -334,7 +334,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', `${content.name}｜結局`),
   );
   topBar.append(headingGroup);

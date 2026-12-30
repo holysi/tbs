@@ -245,7 +245,7 @@ export function renderFormationScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement(
       'h1',
       'screen-title',

@@ -100,7 +100,7 @@ function buildFighterCard(
     createPortraitBox(
       display.portraitAddress,
       display.surnameInitial,
-      display.side === 'player' ? '#23496b' : '#8f2d24',
+      display.side === 'player' ? 'var(--ally)' : 'var(--enemy)',
     ),
   );
 
@@ -235,7 +235,7 @@ export function renderDuelScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', titleText),
   );
   topBar.append(headingGroup);
