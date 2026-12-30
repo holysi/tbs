@@ -335,15 +335,16 @@ test('全部補滿在金錢不夠時依名單順序補到用完為止', () => {
 });
 
 test('結局文字區分統一勝利、無領國戰敗與回合到期戰敗', () => {
-  const victory = formatCampaignOutcome({ result: 'victory', reason: 'unified' }, 14);
+  const content = loadSampleContent();
+  const victory = formatCampaignOutcome({ result: 'victory', reason: 'unified' }, 14, content);
   assert.match(victory.headline, /統一/);
   assert.match(victory.turnSummary, /14/);
 
-  const lostAll = formatCampaignOutcome({ result: 'defeat', reason: 'no-provinces' }, 9);
+  const lostAll = formatCampaignOutcome({ result: 'defeat', reason: 'no-provinces' }, 9, content);
   assert.match(lostAll.headline, /戰敗/);
   assert.match(lostAll.reasonText, /領國/);
 
-  const timeLimit = formatCampaignOutcome({ result: 'defeat', reason: 'time-limit' }, 30);
+  const timeLimit = formatCampaignOutcome({ result: 'defeat', reason: 'time-limit' }, 30, content);
   assert.match(timeLimit.headline, /戰敗/);
   assert.match(timeLimit.reasonText, /30/);
 });

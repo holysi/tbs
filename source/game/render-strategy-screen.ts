@@ -1,5 +1,6 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { OfficerState, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -143,12 +144,23 @@ function createProvinceGroupHeader(provinceId: string, options: StrategyScreenOp
     ariaPressed: isSelected,
     onClick: () => onSelectProvince(provinceId),
   });
+  const provinceName = findProvinceName(content, provinceId);
   header.append(
-    createElement('strong', '', `${findProvinceName(content, provinceId)}${summary.isCapital ? '（主城）' : ''}`),
+    createElement(
+      'strong',
+      '',
+      summary.isCapital
+        ? formatWording(content, 'province-heading-capital', { name: provinceName })
+        : provinceName,
+    ),
     createElement(
       'span',
       '',
-      `武將 ${summary.officerIds.length}／${summary.officerSeats}｜預備 ${formatInteger(summary.reserves)}`,
+      formatWording(content, 'strategy-group-summary', {
+        count: String(summary.officerIds.length),
+        seats: String(summary.officerSeats),
+        reserves: formatInteger(summary.reserves),
+      }),
     ),
   );
   return header;
@@ -181,14 +193,16 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
   );
 
   const panel = createElement('aside', 'strategy-left-panel');
-  panel.setAttribute('aria-label', '武將與俘虜清單');
+  panel.setAttribute('aria-label', formatWording(content, 'strategy-roster-panel-label'));
 
   const tabBar = createElement('div', 'roster-tabs');
   tabBar.setAttribute('role', 'tablist');
   tabBar.append(
     createButton({
       className: `tab-button ${leftTab === 'officers' ? 'is-active-tab' : ''}`,
-      text: `我方武將（${playerOfficers.length}）`,
+      text: formatWording(content, 'strategy-officers-tab', {
+        count: String(playerOfficers.length),
+      }),
       focusKey: 'tab-officers',
       ariaPressed: leftTab === 'officers',
       onClick: () => onSelectLeftTab('officers'),
@@ -261,8 +275,16 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
     if (pendingConfirmation?.kind === 'replenish-all') {
       const confirmBox = createElement('div', 'inline-confirm-box');
       const description = replenishPlan.isPartial
-        ? `金錢有限，將依名單順序為 ${replenishPlan.items.length} 名武將補充 ${formatInteger(replenishPlan.totalTroops)} 人（花費 ${formatInteger(replenishPlan.totalGold)} 金）。`
-        : `將為 ${replenishPlan.items.length} 名武將補滿 ${formatInteger(replenishPlan.totalTroops)} 人（花費 ${formatInteger(replenishPlan.totalGold)} 金）。`;
+        ? formatWording(content, 'strategy-replenish-all-partial-confirm', {
+            count: String(replenishPlan.items.length),
+            troops: formatInteger(replenishPlan.totalTroops),
+            gold: formatInteger(replenishPlan.totalGold),
+          })
+        : formatWording(content, 'strategy-replenish-all-confirm', {
+            count: String(replenishPlan.items.length),
+            troops: formatInteger(replenishPlan.totalTroops),
+            gold: formatInteger(replenishPlan.totalGold),
+          });
       confirmBox.append(createElement('p', 'inline-confirm-text', description));
       const confirmButtons = createElement('div', 'inline-confirm-actions');
       confirmButtons.append(
@@ -302,7 +324,13 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
 
     const list = createElement('div', 'roster-scroll-list');
     if (displayedOfficers.length === 0) {
-      list.append(createElement('p', 'roster-empty-message', '目前沒有可行動的武將。'));
+      list.append(
+        createElement(
+          'p',
+          'roster-empty-message',
+          formatWording(content, 'strategy-no-actionable-officers'),
+        ),
+      );
     }
     const buildOfficerCard = (officer: OfficerState): HTMLElement => {
       const isSelected = selection.kind === 'officer' && selection.officerId === officer.officerId;
@@ -429,7 +457,9 @@ function buildOfficerDetailPanel(
   const officer = state.officers.find((entry) => entry.officerId === officerId);
   const container = createElement('div', 'detail-content');
   if (officer === undefined) {
-    container.append(createElement('p', 'detail-empty', '找不到此武將資料。'));
+    container.append(
+      createElement('p', 'detail-empty', formatWording(content, 'strategy-officer-not-found')),
+    );
     return container;
   }
 
@@ -472,7 +502,10 @@ function buildOfficerDetailPanel(
     ['防', formatAbilityValue(officer.abilities.defense, effective.defense)],
     ['知', formatAbilityValue(officer.abilities.intellect, effective.intellect)],
     ['速', formatAbilityValue(officer.abilities.speed, effective.speed)],
-    ['統御', String(findLeadership(content, officer.officerId) ?? '－')],
+    [
+      formatWording(content, 'strategy-stat-leadership'),
+      String(findLeadership(content, officer.officerId) ?? '－'),
+    ],
     ['探索', String(officer.strategy.exploration)],
     ['交涉', String(officer.strategy.negotiation)],
     ['建設', String(officer.strategy.construction)],
@@ -491,7 +524,9 @@ function buildOfficerDetailPanel(
   replenishCard.append(createElement('h3', 'action-card-title', '補充兵力（不消耗行動點）'));
   const missing = Math.max(0, officer.troopLimit - officer.troops);
   if (missing === 0) {
-    replenishCard.append(createElement('p', 'detail-hint', '此武將兵力已滿，無需補充。'));
+    replenishCard.append(
+      createElement('p', 'detail-hint', formatWording(content, 'strategy-officer-troops-full')),
+    );
   } else {
     const currentAmount = Math.max(1, Math.min(missing, replenishAmount > 0 ? replenishAmount : Math.min(100, missing)));
     const preview = summarizeReplenishAction(state, officer, currentAmount, content, strategyEngine);
@@ -623,7 +658,12 @@ function buildOfficerDetailPanel(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${constructionPreview.actionPointCost} 點行動、金錢 ${formatInteger(constructionPreview.goldCost)}｜效果：國力 +${constructionPreview.powerGain}，執行武將得到 ${formatInteger(constructionPreview.civilExperience)} 經驗值`,
+      formatWording(content, 'strategy-construct-cost', {
+        actionPoints: String(constructionPreview.actionPointCost),
+        gold: formatInteger(constructionPreview.goldCost),
+        power: String(constructionPreview.powerGain),
+        experience: formatInteger(constructionPreview.civilExperience),
+      }),
     ),
   );
   if (!constructionPreview.check.isAllowed) {
@@ -639,7 +679,11 @@ function buildOfficerDetailPanel(
       createElement(
         'p',
         'inline-confirm-text',
-        `確定指派 ${officer.name} 進行建設？（花費 1 點行動、${formatInteger(constructionPreview.goldCost)} 金，國力 +${constructionPreview.powerGain}）`,
+        formatWording(content, 'strategy-construct-confirm', {
+          name: officer.name,
+          gold: formatInteger(constructionPreview.goldCost),
+          power: String(constructionPreview.powerGain),
+        }),
       ),
     );
     const buttons = createElement('div', 'inline-confirm-actions');

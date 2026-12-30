@@ -11,7 +11,7 @@ export function renderLoadingScreen(container: HTMLElement): void {
   card.append(
     createElement('div', 'kamon-emblem'),
     createElement('h1', 'status-title', '正在載入遊戲內容'),
-    createElement('p', 'status-message', '請稍候，正在讀取武將、兵種與合戰設定。'),
+    createElement('p', 'status-message', '請稍候，正在讀取角色、兵種與戰鬥設定。'),
   );
   panel.append(card);
   container.replaceChildren(panel);

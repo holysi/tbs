@@ -1,11 +1,13 @@
 import type { EquipmentSlot, Item, ItemCategory } from '../contracts/adventure.ts';
 import type { AbilityName, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   buildShopOffers,
   countSpiritStones,
   evaluatePermitStatus,
   formatItemCategory,
+  resolveCurrencyItemName,
   summarizeEquipmentForOfficer,
   summarizeItemUseForOfficer,
 } from './adventure-formatters.ts';
@@ -244,11 +246,19 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
 
     if (item.effect.kind === 'currency') {
       actionSection.append(
-        createElement('p', 'detail-hint', '靈石為特殊兌換道具，請前往「商店」換取稀有裝備與作戰許可證。'),
+        createElement(
+          'p',
+          'detail-hint',
+          formatWording(content, 'shop-currency-item-hint', { item: item.name }),
+        ),
       );
     } else if (item.effect.kind === 'heal-in-duel') {
       actionSection.append(
-        createElement('p', 'detail-hint', '傷藥會在進入迷宮時自動攜帶，僅可在個人戰中恢復隊友體力。'),
+        createElement(
+          'p',
+          'detail-hint',
+          formatWording(content, 'shop-healing-item-hint', { item: item.name }),
+        ),
       );
     } else if (item.effect.kind === 'raise-all-familiarity') {
       const preview = summarizeItemUseForOfficer(state, item, null, null, content, strategyEngine);
@@ -270,7 +280,9 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
         }),
       );
     } else if (selectedOfficer !== null) {
-      actionSection.append(createElement('p', 'persuader-label', '選擇對象武將'));
+      actionSection.append(
+        createElement('p', 'persuader-label', formatWording(content, 'shop-select-officer')),
+      );
       const officerPicker = createElement('div', 'compact-officer-picker');
       for (const officer of playerOfficers) {
         const isSelected = officer.officerId === selectedOfficer.officerId;
@@ -409,7 +421,9 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
     (entry) => entry.equipment.singleItemId !== null || entry.equipment.specialItemId !== null,
   );
   if (equippedOfficers.length === 0) {
-    equippedSection.append(createElement('p', 'detail-hint', '目前沒有武將穿戴裝備或作戰許可證。'));
+    equippedSection.append(
+      createElement('p', 'detail-hint', formatWording(content, 'shop-no-equipped-officers')),
+    );
   } else {
     for (const officer of equippedOfficers) {
       const row = createElement('div', 'equipped-officer-card');
@@ -525,7 +539,10 @@ export function createShopOverlay(options: ShopOverlayOptions): HTMLElement {
     createElement(
       'span',
       'metric-pill',
-      `持有${spiritStoneInfo?.label ?? '靈石'} ${formatInteger(spiritStoneInfo?.count ?? 0)} 顆`,
+      formatWording(content, 'shop-currency-balance', {
+        item: spiritStoneInfo?.label ?? resolveCurrencyItemName(content),
+        count: formatInteger(spiritStoneInfo?.count ?? 0),
+      }),
     ),
   );
   dialog.append(walletRow);

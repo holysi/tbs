@@ -1,6 +1,7 @@
 import { calculateActionPoints } from '../rules/strategy/economy.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { GalleryCounts } from './gallery-entries.ts';
@@ -85,7 +86,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement(
       'p',
       'title-subtitle',
-      content.campaign?.scenario.name ?? '練習合戰模式',
+      content.campaign?.scenario.name ?? formatWording(content, 'title-practice-subtitle'),
     ),
   );
   card.append(header);
@@ -155,8 +156,8 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     onClick: onStartPracticeBattle,
   });
   practiceButton.append(
-    createElement('span', 'title-button-label', '練習合戰'),
-    createElement('span', 'title-button-note', '直接調整布陣並進行四對四合戰練習'),
+    createElement('span', 'title-button-label', formatWording(content, 'title-practice-label')),
+    createElement('span', 'title-button-note', formatWording(content, 'title-practice-note')),
   );
 
   const galleryButton = createButton({
@@ -170,7 +171,12 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement(
       'span',
       'title-button-note',
-      `劇情圖 ${unlockedPictures} / ${totalPictures}｜武將 ${unlockedOfficers} / ${totalOfficers}，所有存檔共用`,
+      formatWording(content, 'title-gallery-note', {
+        unlockedPictures: String(unlockedPictures),
+        totalPictures: String(totalPictures),
+        unlockedOfficers: String(unlockedOfficers),
+        totalOfficers: String(totalOfficers),
+      }),
     ),
   );
 
@@ -185,7 +191,11 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
 function describeActionPoints(power: number, content: GameContent): string {
   const { maximumActionPoints, powerPerActionPoint } = content.campaign!.settings;
   const { points } = calculateActionPoints(power, content);
-  return `${points} 點，國力每 ${powerPerActionPoint} 增加 1 點，最多 ${maximumActionPoints} 點`;
+  return formatWording(content, 'title-intro-action-points', {
+    points: String(points),
+    step: String(powerPerActionPoint),
+    maximum: String(maximumActionPoints),
+  });
 }
 
 export function renderScenarioIntroScreen(
@@ -239,14 +249,29 @@ export function renderScenarioIntroScreen(
 
   const statsList = createElement('dl', 'intro-stats-grid');
   const entries: Array<[string, string]> = [
-    ['輔佐勢力', playerFaction?.name ?? scenario.playerFactionId],
-    ['領國目標', `於第 ${settings.finalTurn} 回合前統一全部 ${scenario.provinces.length} 國`],
+    [
+      formatWording(content, 'title-intro-faction-label'),
+      playerFaction?.name ?? scenario.playerFactionId,
+    ],
+    [
+      formatWording(content, 'title-intro-goal-label'),
+      formatWording(content, 'title-intro-goal-value', {
+        turns: String(settings.finalTurn),
+        count: String(scenario.provinces.length),
+      }),
+    ],
     ['每回合行動', describeActionPoints(startingFaction?.power ?? 0, content)],
     [
       '起始局勢',
       startingFaction !== undefined
-        ? `${startingFaction.provinceIds.length} 國｜國力 ${startingFaction.power}｜金錢 ${formatInteger(startingFaction.gold)}`
-        : `${scenario.provinces.length} 國`,
+        ? formatWording(content, 'title-intro-situation', {
+            provinces: String(startingFaction.provinceIds.length),
+            power: String(startingFaction.power),
+            gold: formatInteger(startingFaction.gold),
+          })
+        : formatWording(content, 'title-intro-provinces-only', {
+            count: String(scenario.provinces.length),
+          }),
     ],
   ];
   for (const [label, value] of entries) {
@@ -260,7 +285,7 @@ export function renderScenarioIntroScreen(
   actions.append(
     createButton({
       className: 'primary-button',
-      text: '出陣開始',
+      text: formatWording(content, 'title-intro-start-button'),
       focusKey: 'intro-start-campaign',
       onClick: onConfirmStart,
     }),
@@ -282,7 +307,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const { content, state, strategyEngine, logEntries, onReturnToTitle } = options;
   const campaign = content.campaign;
   const outcome = state.outcome ?? { result: 'defeat', reason: 'no-provinces' };
-  const display = formatCampaignOutcome(outcome, state.turn);
+  const display = formatCampaignOutcome(outcome, state.turn, content);
   const playerFactionId = campaign?.scenario.playerFactionId ?? '';
   const summary =
     campaign !== null ? strategyEngine.summarizeFaction(state, playerFactionId, content) : null;
@@ -312,10 +337,19 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const statsList = createElement('dl', 'intro-stats-grid');
   const items: Array<[string, string]> = [
     ['經過回合', `第 ${state.turn} 回合`],
-    ['佔領領國', `${summary?.provinceIds.length ?? 0} / ${totalProvinces} 國`],
-    ['最終國力', formatInteger(summary?.power ?? 0)],
+    [
+      formatWording(content, 'outcome-provinces-label'),
+      formatWording(content, 'outcome-provinces-value', {
+        owned: String(summary?.provinceIds.length ?? 0),
+        total: String(totalProvinces),
+      }),
+    ],
+    [formatWording(content, 'outcome-power-label'), formatInteger(summary?.power ?? 0)],
     ['最終金錢', formatInteger(summary?.gold ?? 0)],
-    ['麾下武將', `${officerCount} 名`],
+    [
+      formatWording(content, 'outcome-officers-label'),
+      formatWording(content, 'outcome-officers-value', { count: String(officerCount) }),
+    ],
   ];
   for (const [label, value] of items) {
     const item = createElement('div', 'intro-stat-item');
@@ -326,7 +360,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
 
   if (logEntries.length > 0) {
     const logBox = createElement('div', 'ending-log-box');
-    logBox.append(createElement('h3', 'ending-log-title', '最終戰史紀錄'));
+    logBox.append(createElement('h3', 'ending-log-title', formatWording(content, 'outcome-log-title')));
     const list = createElement('ol', 'ending-log-list');
     for (const entry of logEntries.slice(0, 6)) {
       list.append(createElement('li', 'ending-log-item', entry.text));

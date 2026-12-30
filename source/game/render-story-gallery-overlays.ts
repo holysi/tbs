@@ -1,4 +1,5 @@
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { getSurnameInitial, resolvePortraitAddress } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import type { ActiveStoryView } from './story-queue.ts';
@@ -122,7 +123,11 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
         'modal-title',
         view.title !== '' ? `${view.title}｜解鎖個人技能` : '解鎖新個人技能！',
       ),
-      createElement('p', 'modal-subtitle', '武將熟悉度達成門檻，現在可在迷宮個人戰中使用下列技能：'),
+      createElement(
+        'p',
+        'modal-subtitle',
+        formatWording(content, 'story-skill-unlocked-subtitle'),
+      ),
     );
 
     const list = createElement('ul', 'skill-unlocked-list');

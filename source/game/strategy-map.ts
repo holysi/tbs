@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyCommand, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import type { AdventureFlowController } from './adventure-flow-controller.ts';
 import type { OfficerSortMode } from './officer-list.ts';
 import {
@@ -178,7 +179,12 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
           submit({ kind: 'station', provinceId, officerIds: pickedOfficerIds });
         } else {
           const { freeSeats } = strategyEngine.summarizeProvince(state, provinceId, content);
-          session.setNotice(`這座城只剩 ${freeSeats} 個空位，已選 ${pickedOfficerIds.length} 人。`);
+          session.setNotice(
+            formatWording(content, 'station-seats-short-notice', {
+              free: String(freeSeats),
+              picked: String(pickedOfficerIds.length),
+            }),
+          );
         }
       },
       onOpenSiege: (provinceId) => onOpenSiege(provinceId, []),

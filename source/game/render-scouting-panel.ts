@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { ProvinceIntelligence } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
@@ -42,14 +43,22 @@ function buildIntelligence(intelligence: ProvinceIntelligence, garrisonTroops: n
     const character = content.characters.find((entry) => entry.id === officerId);
     return character === undefined
       ? []
-      : [`${character.name}（${findTroopName(content, character.troopTypeId)}，統御 ${character.leadership}）`];
+      : [
+          formatWording(content, 'scouting-talent-entry', {
+            name: character.name,
+            troop: findTroopName(content, character.troopTypeId),
+            leadership: String(character.leadership),
+          }),
+        ];
   });
   card.append(
     list,
     createElement(
       'p',
       'scouted-talents',
-      talents.length === 0 ? '目前沒有在野武將' : `在野武將：${talents.join('、')}`,
+      talents.length === 0
+        ? formatWording(content, 'scouting-no-talents')
+        : formatWording(content, 'scouting-talents-list', { talents: talents.join('、') }),
     ),
   );
   return card;
@@ -74,7 +83,13 @@ export function buildScoutingSection(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}（剩餘 ${preview.remainingActionPoints} 點、${formatInteger(preview.remainingGold)} 金）｜效果：查看敵將、戰力、國力和在野武將，維持 ${preview.turns} 回合`,
+      formatWording(content, 'scouting-cost-line', {
+        actionPoints: String(preview.actionPointCost),
+        gold: formatInteger(preview.goldCost),
+        remainingActionPoints: String(preview.remainingActionPoints),
+        remainingGold: formatInteger(preview.remainingGold),
+        turns: String(preview.turns),
+      }),
     ),
   );
   if (!preview.check.isAllowed) {

@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -9,6 +10,7 @@ import type { ActiveDialogueView } from './dialogue-state.ts';
 import {
   describeDefeatedEnemies,
   formatDungeonGrowthText,
+  resolveHealingItemName,
   type DungeonResultSummary,
 } from './duel-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
@@ -199,7 +201,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
   const dialog = createElement('div', 'modal-dialog talent-recruited-dialog');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', '尋才登用成功');
+  dialog.setAttribute('aria-label', formatWording(content, 'talent-recruited-dialog-label'));
 
   const provinceName =
     content.campaign?.scenario.provinces.find((entry) => entry.id === provinceId)?.name ??
@@ -218,11 +220,15 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
   const poolLabel = isRoaming ? '流動人才' : '固定人才';
 
   dialog.append(
-    createElement('h2', 'modal-title', '尋才登用成功！'),
+    createElement('h2', 'modal-title', formatWording(content, 'talent-recruited-title')),
     createElement(
       'p',
       'modal-subtitle',
-      `${searcher?.name ?? searcherId}在「${provinceName}」成功登用${poolLabel}。`,
+      formatWording(content, 'talent-recruited-subtitle', {
+        searcher: searcher?.name ?? searcherId,
+        province: provinceName,
+        pool: poolLabel,
+      }),
     ),
   );
 
@@ -245,13 +251,16 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
     createElement('p', 'detail-subtitle', `兵種：${troopType?.name ?? troopTypeId}`),
   );
   if (officer !== undefined) {
-    summary.append(
-      createElement(
-        'p',
-        'detail-meta',
-        `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}${leadership === undefined ? '' : `（統御 ${leadership}，等級 ${officer.level}）`}`,
-      ),
-    );
+    const troopsText =
+      leadership === undefined
+        ? `兵力 ${formatInteger(officer.troops)} / ${formatInteger(officer.troopLimit)}`
+        : formatWording(content, 'talent-recruited-troops-with-leadership', {
+            troops: formatInteger(officer.troops),
+            limit: formatInteger(officer.troopLimit),
+            leadership: String(leadership),
+            level: String(officer.level),
+          });
+    summary.append(createElement('p', 'detail-meta', troopsText));
   }
   profileRow.append(summary);
   dialog.append(profileRow);
@@ -265,7 +274,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
       ['防', abilities.defense],
       ['知', abilities.intellect],
       ['速', abilities.speed],
-      ['統御', leadership ?? '－'],
+      [formatWording(content, 'strategy-stat-leadership'), leadership ?? '－'],
       ['探索', strategy.exploration],
       ['交涉', strategy.negotiation],
       ['建設', strategy.construction],
@@ -321,7 +330,9 @@ export function createDungeonSettlementOverlay(
     createElement(
       'p',
       'detail-hint',
-      '委任會自動使用傷藥，體力太低時會自動撤退。',
+      formatWording(content, 'province-dungeon-delegate-note', {
+        item: resolveHealingItemName(content),
+      }),
     ),
   );
 
@@ -357,7 +368,13 @@ export function createDungeonSettlementOverlay(
   lootBox.append(lootList);
 
   const growthBox = createElement('div', 'settlement-card');
-  growthBox.append(createElement('h3', 'section-subheading', '武將經驗、升級與熟悉度'));
+  growthBox.append(
+    createElement(
+      'h3',
+      'section-subheading',
+      formatWording(content, 'strategy-dungeon-growth-heading'),
+    ),
+  );
   const growthList = createElement('ul', 'result-unit-list');
   growthList.append(
     createElement(

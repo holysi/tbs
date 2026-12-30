@@ -223,6 +223,7 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
     if (loadDialog !== null && content.campaign !== null) {
       const slots = saveStore.listSlots(content);
       const overlay = createSaveDialogOverlay({
+        content,
         mode: 'load',
         canSave: false,
         slots,

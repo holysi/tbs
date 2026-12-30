@@ -15,6 +15,7 @@ function openImport() {
   const imported: string[] = [];
   const ignore = () => {};
   const overlay = createSaveDialogOverlay({
+    content: loadSampleContent(),
     mode: 'load',
     canSave: true,
     slots: [{ slotId: 'manual-1', status: 'empty' }],

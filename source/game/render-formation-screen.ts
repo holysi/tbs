@@ -101,13 +101,15 @@ function buildFormationUnitBody(
   details.append(header);
 
   if (abilities !== undefined) {
-    const leadershipText = character === undefined ? '' : `｜統御${character.leadership}`;
+    const troopsLine =
+      character === undefined
+        ? `兵力 ${formatInteger(unit.troops)}`
+        : formatWording(lookup.content, 'formation-troops-leadership', {
+            troops: formatInteger(unit.troops),
+            leadership: String(character.leadership),
+          });
     details.append(
-      createElement(
-        'div',
-        'formation-meta-line',
-        `兵力 ${formatInteger(unit.troops)}${leadershipText}`,
-      ),
+      createElement('div', 'formation-meta-line', troopsLine),
       createElement(
         'div',
         'formation-meta-line',

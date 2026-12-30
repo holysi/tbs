@@ -1,4 +1,5 @@
 import type { SaveSlot, SaveSlotId } from '../contracts/save.ts';
+import { formatWording, type Wording } from '../content/wording.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { formatSaveSlotDisplay, formatSaveSlotTitle } from './save-formatters.ts';
 
@@ -12,6 +13,7 @@ export type PendingSaveConfirmation =
   | { kind: 'import-overwrite'; slotId: SaveSlotId; text: string };
 
 export type SaveDialogOptions = {
+  content: Wording;
   mode: SaveDialogMode;
   canSave: boolean;
   slots: SaveSlot[];
@@ -33,6 +35,7 @@ export type SaveDialogOptions = {
 
 export function createSaveDialogOverlay(options: SaveDialogOptions): HTMLElement {
   const {
+    content,
     mode,
     canSave,
     slots,
@@ -101,7 +104,7 @@ export function createSaveDialogOverlay(options: SaveDialogOptions): HTMLElement
     noteField.className = 'text-input save-note-input';
     noteField.maxLength = 60;
     noteField.value = noteInput;
-    noteField.placeholder = '例如：攻打三河前';
+    noteField.placeholder = formatWording(content, 'save-note-placeholder');
     noteField.dataset['focusKey'] = 'save-note-input';
     noteField.addEventListener('input', () => {
       onChangeNote(noteField.value);
@@ -157,7 +160,7 @@ export function createSaveDialogOverlay(options: SaveDialogOptions): HTMLElement
 
   const slotList = createElement('div', 'save-slot-list');
   for (const slot of slots) {
-    const display = formatSaveSlotDisplay(slot);
+    const display = formatSaveSlotDisplay(slot, content);
     const row = createElement(
       'div',
       `save-slot-row save-slot-${display.status} ${display.isAutomatic ? 'is-automatic-slot' : ''}`,

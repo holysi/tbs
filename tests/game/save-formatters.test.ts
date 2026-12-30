@@ -7,13 +7,15 @@ import {
   formatSaveSlotTitle,
   formatSavedTime,
 } from '../../source/game/save-formatters.ts';
+import { loadSampleContent } from './support/sample-content.ts';
 
 test('格式化自動存檔與手動存檔欄位的空白、正常與損壞文字', () => {
+  const content = loadSampleContent();
   assert.equal(formatSaveSlotTitle('automatic'), '自動存檔');
   assert.equal(formatSaveSlotTitle('manual-3'), '欄位 3');
 
   const emptySlot: SaveSlot = { slotId: 'manual-1', status: 'empty' };
-  const emptyDisplay = formatSaveSlotDisplay(emptySlot);
+  const emptyDisplay = formatSaveSlotDisplay(emptySlot, content);
   assert.equal(emptyDisplay.title, '欄位 1');
   assert.equal(emptyDisplay.statusLabel, '空白');
   assert.match(emptyDisplay.detailText, /尚無存檔/);
@@ -29,7 +31,7 @@ test('格式化自動存檔與手動存檔欄位的空白、正常與損壞文�
       provinceCount: 2,
     },
   };
-  const readyDisplay = formatSaveSlotDisplay(readySlot);
+  const readyDisplay = formatSaveSlotDisplay(readySlot, content);
   assert.equal(readyDisplay.title, '自動存檔');
   assert.equal(readyDisplay.statusLabel, '可讀取');
   assert.match(readyDisplay.detailText, /第 5 回合/);
@@ -42,7 +44,7 @@ test('格式化自動存檔與手動存檔欄位的空白、正常與損壞文�
     status: 'damaged',
     reason: '檢查碼不相符，存檔內容已損毀',
   };
-  const damagedDisplay = formatSaveSlotDisplay(damagedSlot);
+  const damagedDisplay = formatSaveSlotDisplay(damagedSlot, content);
   assert.equal(damagedDisplay.title, '欄位 2');
   assert.equal(damagedDisplay.statusLabel, '損壞');
   assert.match(damagedDisplay.detailText, /檢查碼不相符/);

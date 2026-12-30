@@ -1,5 +1,6 @@
 import type { Collection } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { resolvePortraitAddress } from './battle-formatters.ts';
 
 export type PictureEntry = {
@@ -117,7 +118,7 @@ export function buildOfficerProfile(
       ['防', abilities.defense],
       ['知', abilities.intellect],
       ['速', abilities.speed],
-      ['統御', character.leadership],
+      [formatWording(content, 'strategy-stat-leadership'), character.leadership],
       ['探索', strategy.exploration],
       ['交涉', strategy.negotiation],
       ['建設', strategy.construction],

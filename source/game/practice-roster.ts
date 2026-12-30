@@ -1,6 +1,7 @@
 import { calculateTroopLimit } from '../rules/strategy/economy.ts';
 import type { BattlePosition, BattleSide } from '../contracts/battle.ts';
 import type { Character, ContentProblem, GameContent, TroopType } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import type { FormationState, FormationUnit } from './formation-state.ts';
 
 export type PracticeRosterResult = {
@@ -146,6 +147,7 @@ function resolveSideList(
   charactersById: Map<string, Character>,
   capacity: number,
   problems: ContentProblem[],
+  content: GameContent,
 ): Character[] {
   const selected: Character[] = [];
   const usedIds = new Set<string>();
@@ -156,7 +158,7 @@ function resolveSideList(
         file: rosterFileName,
         entry: `第 ${index + 1} 筆`,
         field: fieldName,
-        message: '武將代號必須是非空文字，已略過',
+        message: formatWording(content, 'practice-roster-empty-id'),
       });
       continue;
     }
@@ -165,7 +167,7 @@ function resolveSideList(
         file: rosterFileName,
         entry,
         field: fieldName,
-        message: '同一陣營重複列出相同武將，已略過',
+        message: formatWording(content, 'practice-roster-duplicate'),
       });
       continue;
     }
@@ -175,7 +177,7 @@ function resolveSideList(
         file: rosterFileName,
         entry,
         field: fieldName,
-        message: '找不到此武將，已略過',
+        message: formatWording(content, 'practice-roster-missing-officer'),
       });
       continue;
     }
@@ -184,7 +186,9 @@ function resolveSideList(
         file: rosterFileName,
         entry,
         field: fieldName,
-        message: `超出每方出戰上限 ${capacity} 名，已略過`,
+        message: formatWording(content, 'practice-roster-over-capacity', {
+          capacity: String(capacity),
+        }),
       });
       continue;
     }
@@ -194,14 +198,18 @@ function resolveSideList(
   return selected;
 }
 
-function resolveDefenderTroops(value: unknown, problems: ContentProblem[]): number | null {
+function resolveDefenderTroops(
+  value: unknown,
+  problems: ContentProblem[],
+  content: GameContent,
+): number | null {
   if (value === undefined) return null;
   if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) return value;
   problems.push({
     file: rosterFileName,
     entry: '全部',
     field: 'defenderTroops',
-    message: '敵方兵力必須是正整數，已改用各武將的兵力上限',
+    message: formatWording(content, 'practice-roster-invalid-troops'),
   });
   return null;
 }
@@ -211,18 +219,18 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    return createFallbackFormation(content, '練習合戰名單不是合法的 JSON，已改依內容順序配置雙方武將');
+    return createFallbackFormation(content, formatWording(content, 'practice-roster-invalid-json'));
   }
 
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return createFallbackFormation(content, '練習合戰名單格式錯誤，已改依內容順序配置雙方武將');
+    return createFallbackFormation(content, formatWording(content, 'practice-roster-invalid-format'));
   }
 
   const record = parsed as Record<string, unknown>;
   if (!Array.isArray(record['attacker']) || !Array.isArray(record['defender'])) {
     return createFallbackFormation(
       content,
-      '練習合戰名單缺少進攻方或防守方名單陣列，已改依內容順序配置雙方武將',
+      formatWording(content, 'practice-roster-missing-sides'),
     );
   }
 
@@ -236,6 +244,7 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
     charactersById,
     capacity,
     problems,
+    content,
   );
   const defenderCharacters = resolveSideList(
     record['defender'],
@@ -243,6 +252,7 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
     charactersById,
     capacity,
     problems,
+    content,
   );
 
   if (attackerCharacters.length === 0 || defenderCharacters.length === 0) {
@@ -251,7 +261,7 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
       file: rosterFileName,
       entry: '全部',
       field: 'roster',
-      message: '練習名單中至少有一方沒有可用武將，已改依內容順序配置雙方武將',
+      message: formatWording(content, 'practice-roster-empty-side'),
     });
     const columnsPerRow = content.battleSettings.columnsPerRow;
     return {
@@ -274,7 +284,7 @@ export function resolvePracticeRoster(rawText: string, content: GameContent): Pr
         'defender',
         troopTypesById,
         columnsPerRow,
-        resolveDefenderTroops(record['defenderTroops'], problems),
+        resolveDefenderTroops(record['defenderTroops'], problems, content),
       ),
       selectedUnitId: null,
     },

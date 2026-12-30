@@ -8,7 +8,8 @@ import type {
   StrategyEvent,
   StrategyState,
 } from '../contracts/strategy.ts';
-import { countSpiritStones } from './adventure-formatters.ts';
+import { formatWording, type Wording } from '../content/wording.ts';
+import { countSpiritStones, resolveCurrencyItemName } from './adventure-formatters.ts';
 import { formatInteger } from './battle-formatters.ts';
 
 export type TopBarDisplay = {
@@ -175,8 +176,17 @@ export function describeTroopLimitSource(
   if (leadership === null) return '';
   const extra =
     officer.troopLimit - strategyEngine.calculateTroopLimit(leadership, officer.level, content);
-  const extraText = extra > 0 ? `，其他加成 +${formatInteger(extra)}` : '';
-  return `（統御 ${leadership}，等級 ${officer.level}${extraText}）`;
+  if (extra > 0) {
+    return formatWording(content, 'strategy-troop-limit-source-extra', {
+      leadership: String(leadership),
+      level: String(officer.level),
+      extra: formatInteger(extra),
+    });
+  }
+  return formatWording(content, 'strategy-troop-limit-source', {
+    leadership: String(leadership),
+    level: String(officer.level),
+  });
 }
 
 export function findFactionIntelligence(
@@ -201,7 +211,11 @@ export function describeActionPointGrowth(
   const { points, nextPower } = strategyEngine.calculateActionPoints(power, content);
   if (nextPower === null) return `下回合有 ${points} 點行動，已達上限。`;
   const next = strategyEngine.calculateActionPoints(nextPower, content).points;
-  return `下回合有 ${points} 點行動。國力 ${nextPower} 時增加為 ${next} 點。`;
+  return formatWording(content, 'strategy-action-points-next', {
+    points: String(points),
+    power: String(nextPower),
+    next: String(next),
+  });
 }
 
 export function buildTopBarDisplay(
@@ -223,9 +237,9 @@ export function buildTopBarDisplay(
       actionPointsHintText: '',
       goldText: '金錢 0',
       spiritStoneText,
-      powerText: '國力 0',
-      costText: '養兵負擔 0／國力 0',
-      costTooltipText: '武將越多、越強，負擔越高。超過國力時會減少回合收入。建設和佔領可以提高國力。',
+      powerText: formatWording(content, 'strategy-power-metric', { power: '0' }),
+      costText: formatWording(content, 'strategy-upkeep-metric', { cost: '0', power: '0' }),
+      costTooltipText: formatWording(content, 'strategy-upkeep-tooltip-empty'),
       incomeText: '預計收入 +0',
       isCostExceeded: false,
       costWarningText: null,
@@ -243,13 +257,23 @@ export function buildTopBarDisplay(
     actionPointsHintText: describeActionPointGrowth(summary.power, content, strategyEngine),
     goldText: `金錢 ${formatInteger(summary.gold)}`,
     spiritStoneText,
-    powerText: `國力 ${formatInteger(summary.power)}`,
-    costText: `養兵負擔 ${formatInteger(summary.totalCost)}／國力 ${formatInteger(summary.power)}`,
-    costTooltipText: `武將越多、越強，負擔越高。超過國力時，每超過 1 點，收入就減少 ${lossPerExcessText}。建設和佔領可以提高國力。`,
+    powerText: formatWording(content, 'strategy-power-metric', {
+      power: formatInteger(summary.power),
+    }),
+    costText: formatWording(content, 'strategy-upkeep-metric', {
+      cost: formatInteger(summary.totalCost),
+      power: formatInteger(summary.power),
+    }),
+    costTooltipText: formatWording(content, 'strategy-upkeep-tooltip', {
+      loss: lossPerExcessText,
+    }),
     incomeText: `預計收入 +${formatInteger(summary.expectedIncome)}`,
     isCostExceeded: summary.isCostExceeded,
     costWarningText: summary.isCostExceeded
-      ? `養兵負擔超過國力 ${formatInteger(summary.excessCost)} 點，收入減少 ${formatSharePercentage(reductionShare)}`
+      ? formatWording(content, 'strategy-upkeep-warning', {
+          excess: formatInteger(summary.excessCost),
+          reduction: formatSharePercentage(reductionShare),
+        })
       : null,
   };
 }
@@ -284,7 +308,9 @@ export function formatStrategyEvent(
       return `進入第 ${event.turn} 回合。`;
     case 'income-received':
       return event.isReduced
-        ? `取得回合收入 ${formatInteger(event.gold)} 金（因養兵負擔超過國力，收入減少）。`
+        ? formatWording(content, 'strategy-event-income-reduced', {
+            gold: formatInteger(event.gold),
+          })
         : `取得回合收入 ${formatInteger(event.gold)} 金。`;
     case 'attack-declared': {
       const attackerName = findFactionName(content, event.attackerFactionId);
@@ -295,15 +321,28 @@ export function formatStrategyEvent(
     case 'battle-resolved': {
       const provinceName = findProvinceName(content, event.provinceId);
       const winnerName = findFactionName(content, event.winnerFactionId);
-      const modeSuffix = event.isAutomatic ? '（自動交戰）' : '';
-      return `「${provinceName}」第 ${event.round} 輪合戰，由${winnerName}獲勝${modeSuffix}。`;
+      return formatWording(
+        content,
+        event.isAutomatic
+          ? 'strategy-event-battle-resolved-auto'
+          : 'strategy-event-battle-resolved',
+        {
+          province: provinceName,
+          round: String(event.round),
+          winner: winnerName,
+        },
+      );
     }
     case 'province-held': {
       const provinceName = findProvinceName(content, event.provinceId);
       const attackerName = findFactionName(content, event.attackerFactionId);
       const defenderName = findFactionName(content, event.factionId);
       return event.isWithdrawal
-        ? `${attackerName}從「${provinceName}」撤退，${defenderName}守住了城。`
+        ? formatWording(content, 'strategy-event-province-held-withdrawal', {
+            attacker: attackerName,
+            province: provinceName,
+            defender: defenderName,
+          })
         : `${defenderName}擊退${attackerName}，守住「${provinceName}」。`;
     }
     case 'officers-stationed': {
@@ -314,7 +353,11 @@ export function formatStrategyEvent(
       return `${findOfficerName(state, content, event.officerId)}抵達「${findProvinceName(content, event.provinceId)}」。`;
     case 'officer-retreated': {
       const officerName = findOfficerName(state, content, event.officerId);
-      if (event.provinceId === '') return `${officerName}沒有可去的城，到後方待命。`;
+      if (event.provinceId === '') {
+        return formatWording(content, 'strategy-event-officer-retreated-rear', {
+          officer: officerName,
+        });
+      }
       const remnantText =
         event.troops > 0 ? `，殘兵 ${formatInteger(event.troops)} 人編入預備兵` : '';
       return `${officerName}撤退到「${findProvinceName(content, event.provinceId)}」${remnantText}。`;
@@ -324,13 +367,20 @@ export function formatStrategyEvent(
     case 'reserves-dismissed':
       return `超過上限的預備兵返鄉 ${formatInteger(event.troops)} 人。`;
     case 'capital-moved':
-      return `${findFactionName(content, event.factionId)}的主城遷到「${findProvinceName(content, event.provinceId)}」。`;
+      return formatWording(content, 'strategy-event-capital-moved', {
+        faction: findFactionName(content, event.factionId),
+        province: findProvinceName(content, event.provinceId),
+      });
     case 'province-taken': {
       const provinceName = findProvinceName(content, event.provinceId);
       const winnerName = findFactionName(content, event.factionId);
       const previousName = findFactionName(content, event.previousFactionId);
       if (event.isUndefended) {
-        return `「${provinceName}」無守軍，${winnerName}直接佔領原屬${previousName}的領國。`;
+        return formatWording(content, 'strategy-event-province-taken-undefended', {
+          province: provinceName,
+          winner: winnerName,
+          previous: previousName,
+        });
       }
       return `${winnerName}攻陷並佔領${previousName}的「${provinceName}」。`;
     }
@@ -338,9 +388,15 @@ export function formatStrategyEvent(
       const factionName = findFactionName(content, event.factionId);
       if (event.officerId !== null) {
         const officerName = findOfficerName(state, content, event.officerId);
-        return `${officerName}完成建設，${factionName}國力 +${formatInteger(event.amount)}。`;
+        return formatWording(content, 'strategy-event-power-increased-officer', {
+          officer: officerName,
+          faction: factionName,
+          amount: formatInteger(event.amount),
+        });
       }
-      return `${factionName}進行內政建設，國力提升。`;
+      return formatWording(content, 'strategy-event-power-increased-faction', {
+        faction: factionName,
+      });
     }
     case 'troops-replenished': {
       const factionName = findFactionName(content, event.factionId);
@@ -364,7 +420,10 @@ export function formatStrategyEvent(
     case 'officer-joined': {
       const officerName = findOfficerName(state, content, event.officerId);
       const factionName = findFactionName(content, event.factionId);
-      return `${officerName}加入${factionName}麾下。`;
+      return formatWording(content, 'strategy-event-officer-joined', {
+        officer: officerName,
+        faction: factionName,
+      });
     }
     case 'officer-returned': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -376,12 +435,20 @@ export function formatStrategyEvent(
       const searcherName = findOfficerName(state, content, event.searcherId);
       const officerName = findOfficerName(state, content, event.officerId);
       const poolLabel = event.isRoaming ? '流動人才' : '固定人才';
-      return `${searcherName}在「${provinceName}」尋才成功，登用${poolLabel}「${officerName}」。`;
+      return formatWording(content, 'strategy-event-talent-recruited', {
+        searcher: searcherName,
+        province: provinceName,
+        pool: poolLabel,
+        officer: officerName,
+      });
     }
     case 'talent-not-recruited': {
       const provinceName = findProvinceName(content, event.provinceId);
       const searcherName = findOfficerName(state, content, event.searcherId);
-      return `${searcherName}在「${provinceName}」尋才未獲回應，未能登用人才。`;
+      return formatWording(content, 'strategy-event-talent-not-recruited', {
+        searcher: searcherName,
+        province: provinceName,
+      });
     }
     case 'province-scouted': {
       const provinceName = findProvinceName(content, event.provinceId);
@@ -404,7 +471,7 @@ export function formatStrategyEvent(
     }
     case 'faction-defeated': {
       const factionName = findFactionName(content, event.factionId);
-      return `${factionName}失去所有領國，勢力滅亡。`;
+      return formatWording(content, 'strategy-event-faction-defeated', { faction: factionName });
     }
     case 'story-started':
       return `觸發事件：「${event.name}」。`;
@@ -472,8 +539,14 @@ export function formatStrategyEvent(
     }
     case 'item-bought': {
       const itemName = findItemName(content, event.itemId);
-      const currencyUnit = event.currency === 'gold' ? '金' : '顆靈石';
-      return `購入「${itemName}」（花費 ${formatInteger(event.price)} ${currencyUnit}）。`;
+      if (event.currency === 'gold') {
+        return `購入「${itemName}」（花費 ${formatInteger(event.price)} 金）。`;
+      }
+      return formatWording(content, 'shop-bought-currency', {
+        name: itemName,
+        price: formatInteger(event.price),
+        item: resolveCurrencyItemName(content),
+      });
     }
     case 'familiarity-raised': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -488,7 +561,7 @@ export function formatStrategyEvent(
       const dungeonName = findDungeonName(content, event.dungeonId);
       if (event.result === 'cleared') {
         return event.isFirstClear
-          ? `迷宮「${dungeonName}」首次通關，參戰武將等級提升！`
+          ? formatWording(content, 'strategy-event-dungeon-first-clear', { dungeon: dungeonName })
           : `迷宮「${dungeonName}」再次通關。`;
       }
       if (event.result === 'left') {
@@ -499,7 +572,7 @@ export function formatStrategyEvent(
     case 'gold-gained':
       return `獲得額外資金 ${formatInteger(event.amount)} 金。`;
     case 'campaign-ended': {
-      const outcomeDisplay = formatCampaignOutcome(event.outcome, state.turn);
+      const outcomeDisplay = formatCampaignOutcome(event.outcome, state.turn, content);
       return `戰局結束：${outcomeDisplay.headline}（${outcomeDisplay.reasonText}）。`;
     }
   }
@@ -673,14 +746,15 @@ export function summarizePersuasionAction(
 export function formatCampaignOutcome(
   outcome: CampaignOutcome,
   turn: number,
+  content: Wording,
 ): CampaignOutcomeDisplay {
   const isVictory = outcome.result === 'victory';
-  const headline = isVictory ? '天下統一' : '戰敗';
+  const headline = isVictory ? formatWording(content, 'outcome-victory-headline') : '戰敗';
   let reasonText = '';
   if (outcome.reason === 'unified') {
-    reasonText = '已佔領全部領國，完成統一大業。';
+    reasonText = formatWording(content, 'outcome-victory-reason');
   } else if (outcome.reason === 'no-provinces') {
-    reasonText = '已失去所有領國，勢力滅亡。';
+    reasonText = formatWording(content, 'outcome-defeat-no-provinces');
   } else {
     reasonText = `第 ${turn} 回合結束時仍未完成統一。`;
   }

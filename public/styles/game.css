@@ -140,6 +140,8 @@ button:focus-visible {
   font-weight: 700;
   letter-spacing: 0.08em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-controls {
@@ -1979,6 +1981,7 @@ button:focus-visible {
   transform: translate(-50%, -50%);
   z-index: 2;
   min-width: 74px;
+  max-width: 152px;
   padding: 3px 6px;
   background: rgba(251, 248, 240, 0.95);
   border: 2.5px solid var(--ink-border);
@@ -2010,6 +2013,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 5px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .province-faction-dot {
@@ -2024,11 +2029,19 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-size: 15px;
   font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .province-node-faction {
   font-size: 11px;
   color: var(--ink-medium);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .province-attackable-badge {
@@ -2069,10 +2082,13 @@ button:focus-visible {
 
 .scouted-officer-name {
   font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .scouted-officer-meta {
   white-space: nowrap;
+  flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2098,6 +2114,7 @@ button:focus-visible {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 18px;
+  overflow-wrap: anywhere;
 }
 
 .detail-subtitle,
@@ -2185,6 +2202,7 @@ button:focus-visible {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .action-cost-line,
@@ -2229,9 +2247,19 @@ button:focus-visible {
   font-weight: 700;
 }
 
+.compact-picker-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
 .compact-picker-meta {
   font-size: 11px;
   color: var(--ink-medium);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .replenish-controls {
@@ -2365,6 +2393,7 @@ button:focus-visible {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 19px;
+  overflow-wrap: anywhere;
 }
 
 .modal-subtitle {
@@ -2376,6 +2405,7 @@ button:focus-visible {
 .modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
 }
@@ -2656,6 +2686,7 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -2691,6 +2722,7 @@ button:focus-visible {
   border: 1.5px solid var(--gold-dark);
   background: var(--warning-bg);
   flex-shrink: 0;
+  overflow-wrap: anywhere;
 }
 
 .save-feedback.is-error {
@@ -2736,6 +2768,8 @@ button:focus-visible {
 .save-slot-title-line {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 6px;
 }
 
@@ -2743,6 +2777,7 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-size: 14px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .save-status-badge {
@@ -2773,6 +2808,7 @@ button:focus-visible {
   font-size: 12px;
   color: var(--ink-medium);
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .save-slot-actions {
@@ -3147,6 +3183,7 @@ button:focus-visible {
 .equipped-officer-name {
   font-family: var(--font-serif);
   font-size: 13.5px;
+  overflow-wrap: anywhere;
 }
 
 .shop-wallet-bar {

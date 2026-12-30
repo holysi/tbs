@@ -186,6 +186,7 @@ export function createSaveDialogController(
       if (saveDialog === null) return null;
       const slots = saveStore.listSlots(content);
       const element = createSaveDialogOverlay({
+        content,
         mode: saveDialog.mode,
         canSave: state.phase === 'player-actions',
         slots,

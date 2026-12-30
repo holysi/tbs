@@ -1,8 +1,10 @@
 import type { GameContent } from '../contracts/content.ts';
 import { ruleWording } from './rule-wording.ts';
+import { screenWording } from './screen-wording.ts';
 
 export const neutralWording = {
   ...ruleWording,
+  ...screenWording,
   'battle-ended': '戰鬥結束：{result}（{reason}）。',
   'battle-shield-prepared': '{source} 為 {target} 展開保護，將抵擋下一次攻擊。',
   'battle-shield-triggered': '{target} 的保護完全抵擋了這次攻擊。',
