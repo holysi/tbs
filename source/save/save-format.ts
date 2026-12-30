@@ -7,6 +7,7 @@ import type { StrategyState } from '../contracts/strategy.ts';
 import { isRecord } from '../content/validation.ts';
 import { addStationFields, assignStations, calculateStartingReserves } from './station-upgrade.ts';
 import { stateFields } from './state-fields.ts';
+import { formatWording } from '../content/wording.ts';
 
 function checksum(data: object) {
   let hash = 2166136261;
@@ -134,7 +135,7 @@ export function decode(text: string, content: GameContent) {
   if (!state || reason) return { reason: reason + describeRevision(data.contentRevision, content) };
   const names = new Map(content.characters.map(entry => [entry.id, entry.name]));
   const removed = state.officers.find(entry => !entry.isAnonymous && entry.status !== 'absent' && !names.has(entry.officerId));
-  if (removed) return { reason: `存檔使用的武將「${removed.name}」已不在內容包中${describeRevision(data.contentRevision, content)}` };
+  if (removed) return { reason: formatWording(content, 'save-officer-removed', { name: removed.name }) + describeRevision(data.contentRevision, content) };
   state.officers = state.officers.filter(entry => entry.isAnonymous || names.has(entry.officerId))
     .map(entry => entry.isAnonymous ? entry : { ...entry, name: names.get(entry.officerId)! });
   if (data.formatVersion < 6) {

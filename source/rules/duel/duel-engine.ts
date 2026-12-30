@@ -3,6 +3,7 @@ import { nextRandom } from '../shared/random.ts';
 import { adventureContent, addItems } from './adventure.ts';
 import { chooseCommand, estimateDamage, listCommands, participants, validate } from './commands.ts';
 import { damage, type ProtectedFighter } from './damage.ts';
+import { formatWording } from '../../content/wording.ts';
 
 function nextFighter(fighters: DuelFighter[]) {
   return fighters.filter(entry => entry.health > 0).sort((first, second) =>
@@ -84,7 +85,7 @@ export const duelEngine: DuelEngine = {
       events.push({ kind: 'defending', fighterId: sourceId });
     } else if (command.kind === 'use-item') {
       const item = items.find(entry => entry.id === command.itemId);
-      if (item?.effect.kind !== 'heal-in-duel') throw new Error('無法使用此傷藥。');
+      if (item?.effect.kind !== 'heal-in-duel') throw new Error(formatWording(content, 'rule-healing-item-unusable'));
       heal(command.targetId, item.effect.share, item.name);
       const stack = state.healingItems.find(entry => entry.itemId === item.id && entry.count > 0)!;
       stack.count--;

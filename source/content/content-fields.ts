@@ -2,6 +2,7 @@ import { effectKinds } from './effect-kinds.ts';
 import type { BattleSettings, Character, Faction, GameContent, TroopType } from '../contracts/content.ts';
 import { arrayOf, record, rule } from './validation.ts';
 import { contentFormatVersion } from './format-version.ts';
+import { worded } from './wording.ts';
 
 const identifier = rule((value): value is string => typeof value === 'string' && /^[a-z0-9-]+$/.test(value),
   '代號只能使用小寫英文、數字和連字號');
@@ -105,7 +106,7 @@ export const character = record<Character>({
     return arrayOf(parse, true)(value, report, field) ?? [];
   },
   leadership: rule((value): value is number => typeof value === 'number' && Number.isInteger(value) &&
-    value >= 1 && value <= 10, '統御必須是 1 到 10 的整數'),
+    value >= 1 && value <= 10, worded('check-leadership-range')),
   portrait: imagePath,
 });
 

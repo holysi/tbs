@@ -4,16 +4,17 @@ import type { ContentProblem } from '../contracts/content.ts';
 import type { EventCondition, EventResult, StoryEvent } from '../contracts/strategy.ts';
 import { choice, positiveInteger, growthAbility, imagePath, identifier, nonnegativeInteger, text } from './content-fields.ts';
 import { arrayOf, isRecord, record, reporter, type Rule } from './validation.ts';
+import { worded, type Message } from './wording.ts';
 
 export function eventFields(provinces: Set<string>, characters: Set<string>, adventure: AdventureContent | null): Rule<StoryEvent> {
-  function reference(entries: Set<string>, name: string): Rule<string> {
+  function reference(entries: Set<string>, message: Message): Rule<string> {
     return (value, report, field) => {
       if (typeof value === 'string' && entries.has(value)) return value;
-      report(field, name + '不存在');
+      report(field, message);
       return undefined;
     };
   }
-  const characterId = reference(characters, '武將');
+  const characterId = reference(characters, worded('check-missing-officer'));
   const condition: Rule<EventCondition> = (value, report, field) => {
     const kind = isRecord(value) && value.kind;
     switch (kind) {
@@ -22,7 +23,7 @@ export function eventFields(provinces: Set<string>, characters: Set<string>, adv
       case 'province-count-at-least':
         return record({ kind: choice(kind), count: nonnegativeInteger })(value, report, field);
       case 'province-owned':
-        return record({ kind: choice(kind), provinceId: reference(provinces, '領國') })(value, report, field);
+        return record({ kind: choice(kind), provinceId: reference(provinces, worded('check-missing-land')) })(value, report, field);
       case 'character-in-service':
         return record({ kind: choice(kind), characterId })(value, report, field);
       case 'choice-made':
@@ -38,9 +39,9 @@ export function eventFields(provinces: Set<string>, characters: Set<string>, adv
   const optional = (parse: Rule<string>): Rule<string> =>
     (value, report, field) => value === '' ? '' : parse(value, report, field);
   const lines = arrayOf(record({ characterId: optional(characterId), speakerName: optional(text), text }));
-  const itemId = adventureReference(adventure?.items ?? [], '道具');
-  const pictureId = adventureReference(adventure?.pictures ?? [], '圖片');
-  const personalSkillId = adventureReference(adventure?.personalSkills ?? [], '技能');
+  const itemId = adventureReference(adventure?.items ?? [], '道具不存在');
+  const pictureId = adventureReference(adventure?.pictures ?? [], '圖片不存在');
+  const personalSkillId = adventureReference(adventure?.personalSkills ?? [], '技能不存在');
   const result: Rule<EventResult> = (value, report, field) => {
     const kind = isRecord(value) && value.kind;
     switch (kind) {

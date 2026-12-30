@@ -3,16 +3,17 @@ import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { boolean, choice, growthAbility, identifier, nonnegativeInteger, positiveInteger, score, text } from '../content/content-fields.ts';
 import { arrayOf, record, rule, type Rule } from '../content/validation.ts';
+import { worded, type Message } from '../content/wording.ts';
 
 function nullable<Value>(parse: Rule<Value>): Rule<Value | null> {
   return (value, report, field) => value === null ? null : parse(value, report, field);
 }
 
-function reference(entries: { id: string }[], name: string): Rule<string> {
+function reference(entries: { id: string }[], describe: (id: string) => Message): Rule<string> {
   const identifiers = new Set(entries.map(entry => entry.id));
   return (value, report, field) => {
     if (typeof value === 'string' && identifiers.has(value)) return value;
-    report(field, name + (typeof value === 'string' ? `「${value}」` : '') + '不存在');
+    report(field, describe(String(value)));
     return undefined;
   };
 }
@@ -20,22 +21,22 @@ function reference(entries: { id: string }[], name: string): Rule<string> {
 export function stateFields(content: GameContent): Rule<StrategyState> {
   const scenario = content.campaign!.scenario;
   const starting = new Set(scenario.startingFactions.map(faction => faction.factionId));
-  const factionId = reference(content.factions.filter(faction => starting.has(faction.id)), '勢力');
-  const provinceId = reference(scenario.provinces, '領國');
+  const factionId = reference(content.factions.filter(faction => starting.has(faction.id)), id => `勢力「${id}」不存在`);
+  const provinceId = reference(scenario.provinces, id => worded('save-missing-land', { id }));
   const optionalProvince: Rule<string> = (value, report, field) => value === '' ? '' : provinceId(value, report, field);
   const optionalFaction: Rule<string> = (value, report, field) => value === '' ? '' : factionId(value, report, field);
 
   const adventure = content.adventure;
   const items = adventure?.items ?? [];
-  const dungeonId = reference(adventure?.dungeons ?? [], '迷宮');
-  const pictureId = reference(adventure?.pictures ?? [], '圖片');
-  const skillId = reference(adventure?.personalSkills ?? [], '個人技能');
-  const single = reference(items.filter(item => item.category === 'equipment'), '單體裝備');
-  const special = reference(items.filter(item => item.category === 'army-equipment' || item.category === 'permit'), '特殊裝備');
+  const dungeonId = reference(adventure?.dungeons ?? [], id => worded('save-missing-dungeon', { id }));
+  const pictureId = reference(adventure?.pictures ?? [], id => `圖片「${id}」不存在`);
+  const skillId = reference(adventure?.personalSkills ?? [], id => `個人技能「${id}」不存在`);
+  const single = reference(items.filter(item => item.category === 'equipment'), id => `單體裝備「${id}」不存在`);
+  const special = reference(items.filter(item => item.category === 'army-equipment' || item.category === 'permit'), id => `特殊裝備「${id}」不存在`);
   const remnants = arrayOf(record({ officerId: identifier, troops: positiveInteger }));
   const teams = arrayOf(record({ officerIds: arrayOf(identifier), isDefeated: boolean }));
   const parse = record<StrategyState>({
-    inventory: arrayOf(record({ itemId: reference(items, '道具'), count: positiveInteger })),
+    inventory: arrayOf(record({ itemId: reference(items, id => `道具「${id}」不存在`), count: positiveInteger })),
     discoveryProgress: arrayOf(record({ provinceId, foundCount: nonnegativeInteger })),
     knownDungeonIds: arrayOf(dungeonId), clearedDungeonIds: arrayOf(dungeonId),
     pendingDungeon: nullable(record({ dungeonId, officerIds: arrayOf(identifier) })),
@@ -60,7 +61,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
       originalFactionId: optionalFaction, status: choice('serving', 'captive', 'absent', 'free'),
       locationProvinceId: optionalProvince, destinationProvinceId: optionalProvince,
       isRoaming: boolean,
-      troopTypeId: reference(content.troopTypes, '兵種'),
+      troopTypeId: reference(content.troopTypes, id => `兵種「${id}」不存在`),
       abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
       strategy: record({ exploration: score, negotiation: score, construction: score }),
       growthAbilities: arrayOf(growthAbility),

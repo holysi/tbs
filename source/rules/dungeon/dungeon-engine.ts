@@ -4,10 +4,11 @@ import type { DuelEngine, DungeonEngine } from '../../contracts/duel.ts';
 import { adventureContent, addItems } from '../duel/adventure.ts';
 import { nextRandom } from '../shared/random.ts';
 import { createEnemies, createEnemyFighterId } from './enemies.ts';
+import { formatWording } from '../../content/wording.ts';
 
 function findDungeon(content: GameContent, dungeonId: string) {
   const dungeon = adventureContent(content).dungeons.find(entry => entry.id === dungeonId);
-  if (!dungeon?.floors.length) throw new Error('找不到可探索的迷宮：' + dungeonId);
+  if (!dungeon?.floors.length) throw new Error(formatWording(content, 'rule-dungeon-missing', { id: dungeonId }));
   return dungeon;
 }
 
@@ -59,7 +60,7 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
       const { fighters, healingItems } = structuredClone(setup);
       if (!fighters.some(entry => entry.health > 0) || fighters.length > 3 ||
         new Set(fighters.map(entry => entry.fighterId)).size !== fighters.length) {
-        throw new Error('迷宮需選擇一到三名不同武將，且至少一人仍能戰鬥。');
+        throw new Error(formatWording(content, 'rule-dungeon-party-size'));
       }
       return { dungeonId: setup.dungeonId, phase: 'choosing-room', floorIndex: 0, roomIndex: null,
         fighters, healingItems, usedItems: [], loot: [], defeatedEnemyIds: [], duel: null, result: null, randomState: setup.seed >>> 0 };
@@ -140,12 +141,12 @@ export function createDungeonEngine(duelEngine: DuelEngine): DungeonEngine {
           state.phase = 'duel';
           state.duel = duelEngine.createDuel({
             seed: state.randomState, players: state.fighters.filter(entry => entry.health > 0),
-            enemies: createEnemies(room.enemyIds, adventureContent(content)), healingItems: state.healingItems,
+            enemies: createEnemies(room.enemyIds, adventureContent(content), content), healingItems: state.healingItems,
           }, content);
           events.push({ kind: 'duel-started',
             fighters: state.duel.fighters.map(({ fighterId, name, side }) => ({ fighterId, name, side })) });
         } else clearFloor();
-      } else throw new Error('目前不能使用此迷宮指令。');
+      } else throw new Error(formatWording(content, 'rule-dungeon-command-unusable'));
       return { state, events };
     },
   };
