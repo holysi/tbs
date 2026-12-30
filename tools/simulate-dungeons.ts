@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { AdventureContent, Dungeon } from '../source/contracts/adventure.ts';
 import type { GameContent } from '../source/contracts/content.ts';
 import type { Scenario } from '../source/contracts/strategy.ts';
 import { duelEngine } from '../source/rules/duel/duel-engine.ts';
 import { createDungeonEngine } from '../source/rules/dungeon/dungeon-engine.ts';
+import { findContentFolder } from './content-folder.ts';
+
+const { folder } = findContentFolder(process.env['TBS_CONTENT']);
 
 function read(name: string) {
-  const file = new URL('../content/sengoku/' + name + '.json', import.meta.url);
-  return JSON.parse(readFileSync(file, 'utf8'));
+  return JSON.parse(readFileSync(join(folder, name + '.json'), 'utf8'));
 }
 
 const adventure: AdventureContent = {

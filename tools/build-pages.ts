@@ -1,9 +1,11 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findContentFolder } from './content-folder.ts';
 
 const projectFolder = fileURLToPath(new URL('..', import.meta.url));
 const outputFolder = join(projectFolder, 'dist');
+const work = findContentFolder(process.env['TBS_CONTENT']);
 const excludedBuildFolders = new Set(['editor', 'preview']);
 const excludedContentFiles = new Set(['image-records.json', 'sound-candidates.json']);
 const gameStylesheets = ['game.css', 'stationing.css', 'gallery.css'];
@@ -11,7 +13,8 @@ const gameStylesheets = ['game.css', 'stationing.css', 'gallery.css'];
 rmSync(outputFolder, { recursive: true, force: true });
 mkdirSync(join(outputFolder, 'styles'), { recursive: true });
 
-cpSync(join(projectFolder, 'public', 'index.html'), join(outputFolder, 'index.html'));
+const page = readFileSync(join(projectFolder, 'public', 'index.html'), 'utf8');
+writeFileSync(join(outputFolder, 'index.html'), page.replace('data-content="sengoku"', `data-content="${work.name}"`));
 cpSync(join(projectFolder, 'public', 'images'), join(outputFolder, 'images'), { recursive: true });
 
 for (const stylesheet of gameStylesheets) {
@@ -32,15 +35,9 @@ cpSync(join(projectFolder, 'build'), join(outputFolder, 'build'), {
   },
 });
 
-cpSync(join(projectFolder, 'content', 'sengoku'), join(outputFolder, 'content', 'sengoku'), {
+cpSync(work.folder, join(outputFolder, 'content', work.name), {
   recursive: true,
-  filter(source) {
-    const normalized = source.replaceAll('\\', '/');
-    for (const file of excludedContentFiles) {
-      if (normalized.endsWith(`/content/sengoku/${file}`)) return false;
-    }
-    return true;
-  },
+  filter: (source) => dirname(source) !== work.folder || !excludedContentFiles.has(basename(source)),
 });
 
 writeFileSync(join(outputFolder, '.nojekyll'), '');
