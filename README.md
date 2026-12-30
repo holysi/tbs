@@ -38,7 +38,7 @@ npm run play
 | `characters.json` | 武將能力、兵種和兵力 |
 | `troop-types.json` | 兵種數值、相剋和特性 |
 | `battle-settings.json` | 傷害公式的係數和行動次數 |
-| `scenario.json` | 地圖、勢力起始配置和無名武將 |
+| `scenario.json` | 地圖、勢力起始配置、無名武將和勝敗條件 |
 | `strategy-settings.json` | 行動點數、收入、經驗和敵軍進攻條件 |
 | `adventure-settings.json` | 探索、熟悉度、許可證和個人戰的係數 |
 | `items.json`、`personal-skills.json` | 道具和個人技能 |

@@ -44,6 +44,7 @@
   "check-officer-id-skipped": "武將 {id} 不存在，已略過",
   "check-officer-repeated": "武將代號重複",
   "check-officer-skipped": "武將不存在，已略過",
+  "check-protected-officer": "武將 {id} 不是我方開局武將",
   "duel-no-healing-item": "沒有剩餘{item}",
   "duel-no-skills-hint": "此武將目前沒有可用的個人技能。",
   "duel-party-protected": "{source} 發動「{skill}」，為全隊展開減傷結界。",

@@ -50,8 +50,8 @@ function playCampaign(content: GameContent, style: PlayStyle, seed: number) {
       middle.push({ rivals: rivals.length, gold: rivals.reduce((sum, entry) => sum + entry.gold, 0) / rivals.length });
     }
   }
-  const { reason } = state.outcome;
-  return { ...counts, middle, reason, turn: state.turn, conqueror: reason === 'no-provinces' ? lastConqueror : '',
+  const { reason, result } = state.outcome;
+  return { ...counts, middle, reason, result, turn: state.turn, conqueror: reason === 'no-provinces' ? lastConqueror : '',
     provinces: state.provinces.filter(entry => entry.factionId === player).length,
     officers: state.officers.filter(entry => entry.factionId === player && entry.status === 'serving').length };
 }
@@ -81,12 +81,13 @@ export function* simulateCampaigns(
   const collect = (key: 'sieges' | 'conquests' | 'undefended' | 'rounds' | 'attacked' | 'held' | 'lost' | 'rivalSieges' | 'rivalConquests' | 'officers') =>
     results.map(entry => entry[key]);
   const ended = (reason: string) => results.filter(entry => entry.reason === reason);
+  const won = results.filter(entry => entry.result === 'victory');
   const middle = results.flatMap(entry => entry.middle);
   const sieges = sum(collect('sieges'));
   const conquests = sum(collect('conquests'));
   return {
     style, gameCount, initialSeed, scale: measureScale(content),
-    victory: { share: share(ended('unified').length, gameCount), averageTurn: average(ended('unified').map(entry => entry.turn)) },
+    victory: { share: share(won.length, gameCount), averageTurn: average(won.map(entry => entry.turn)) },
     elimination: {
       share: share(ended('no-provinces').length, gameCount),
       averageTurn: average(ended('no-provinces').map(entry => entry.turn)),
@@ -97,6 +98,10 @@ export function* simulateCampaigns(
     timeLimit: {
       share: share(ended('time-limit').length, gameCount),
       averageProvinceCount: average(ended('time-limit').map(entry => entry.provinces)),
+    },
+    capture: {
+      share: share(ended('officer-captured').length, gameCount),
+      averageTurn: average(ended('officer-captured').map(entry => entry.turn)),
     },
     attacks: {
       successShare: share(conquests, sieges), undefendedShare: share(sum(collect('undefended')), conquests),

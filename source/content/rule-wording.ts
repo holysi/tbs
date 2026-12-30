@@ -15,6 +15,7 @@ export const ruleWording = {
   'check-no-officers': '沒有可用角色',
   'check-officer-assigned-skipped': '角色已分配，已略過',
   'check-officer-assigned-twice': '角色重複分配',
+  'check-protected-officer': '角色 {id} 不是我方開局角色',
   'check-officer-id-skipped': '角色 {id} 不存在，已略過',
   'check-officer-repeated': '角色代號重複',
   'check-officer-skipped': '角色不存在，已略過',

@@ -21,6 +21,7 @@ export type CampaignSimulation = {
   victory: { share: number; averageTurn: number };
   elimination: { share: number; averageTurn: number; conquerors: { factionId: string; share: number }[] };
   timeLimit: { share: number; averageProvinceCount: number };
+  capture: { share: number; averageTurn: number };
   attacks: { successShare: number; undefendedShare: number; averageRounds: number; averagePerGame: number };
   defenses: { successShare: number; averagePerGame: number; averageLost: number };
   rivals: { averageAttacks: number; averageConquests: number };

@@ -130,6 +130,7 @@ export function fightAutomatically(step: StrategyStep, content: GameContent, eng
 
 export function finishRound(step: StrategyStep, battle: Parameters<typeof resolve>[1], content: GameContent) {
   resolve(step, battle, content);
+  if (step.state.outcome) return;
   continueSiege(step, content);
   reconsiderAttack(step, content);
 }

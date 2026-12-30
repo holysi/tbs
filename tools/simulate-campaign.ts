@@ -22,7 +22,7 @@ for (const option of options) {
 }
 
 const started = performance.now();
-const { scale, victory, elimination, timeLimit, attacks, defenses, rivals, middle, averageOfficers, initialSeed } =
+const { scale, victory, elimination, timeLimit, capture, attacks, defenses, rivals, middle, averageOfficers, initialSeed } =
   finishSimulation(simulateCampaigns(content, { style, gameCount }));
 const percentage = (share: number) => (100 * share).toFixed(1) + '%';
 const decimal = (value: number) => value.toFixed(2);
@@ -33,6 +33,9 @@ console.log('規模：' + scale.provinceCount + ' 領國、' + scale.factionCoun
 console.log('勝率：' + percentage(victory.share) + '，統一平均在第 ' + decimal(victory.averageTurn) + ' 回合');
 console.log('失去所有領國：' + percentage(elimination.share) + '，平均在第 ' + decimal(elimination.averageTurn) + ' 回合');
 console.log('超過回合限制：' + percentage(timeLimit.share) + '，平均握有 ' + decimal(timeLimit.averageProvinceCount) + ' 國');
+if (content.campaign.scenario.goals?.protectedOfficerIds.length) {
+  console.log('指定武將被俘：' + percentage(capture.share) + '，平均在第 ' + decimal(capture.averageTurn) + ' 回合');
+}
 for (const { factionId, share } of elimination.conquerors) {
   console.log('最後被' + content.factions.find(entry => entry.id === factionId)!.name + '消滅：' + percentage(share));
 }

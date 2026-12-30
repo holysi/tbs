@@ -6,6 +6,7 @@ import {
   getSurnameInitial,
   resolvePortraitAddress,
 } from './battle-formatters.ts';
+import { describeCampaignGoals } from './campaign-goals.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { buildMapPanel } from './render-province-map.ts';
 import { buildProvinceDetailPanel, buildRearPanel } from './render-province-panel.ts';
@@ -809,6 +810,10 @@ export function renderStrategyScreen(
     const warning = createElement('span', 'cost-warning-pill', topDisplay.costWarningText);
     warning.setAttribute('role', 'status');
     metricsBar.append(warning);
+  }
+  const goals = describeCampaignGoals(content, state);
+  for (const goalText of [goals.progressText, goals.protectionText]) {
+    if (goalText !== null) metricsBar.append(createElement('span', 'metric-pill metric-goal', goalText));
   }
   topBar.append(metricsBar);
 

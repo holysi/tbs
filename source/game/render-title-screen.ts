@@ -6,6 +6,7 @@ import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { GalleryCounts } from './gallery-entries.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
+import { describeCampaignGoals } from './campaign-goals.ts';
 import { formatCampaignOutcome } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
 import type { TitleAvailability } from './title-availability.ts';
@@ -247,6 +248,7 @@ export function renderScenarioIntroScreen(
     createElement('p', 'intro-body', scenario.introduction),
   );
 
+  const goals = describeCampaignGoals(content, null);
   const statsList = createElement('dl', 'intro-stats-grid');
   const entries: Array<[string, string]> = [
     [
@@ -255,10 +257,12 @@ export function renderScenarioIntroScreen(
     ],
     [
       formatWording(content, 'title-intro-goal-label'),
-      formatWording(content, 'title-intro-goal-value', {
-        turns: String(settings.finalTurn),
-        count: String(scenario.provinces.length),
-      }),
+      goals.provinceNames.length > 0
+        ? `於第 ${settings.finalTurn} 回合前佔領${goals.provinceNames.join('、')}`
+        : formatWording(content, 'title-intro-goal-value', {
+            turns: String(settings.finalTurn),
+            count: String(scenario.provinces.length),
+          }),
     ],
     ['每回合行動', describeActionPoints(startingFaction?.power ?? 0, content)],
     [
@@ -274,6 +278,10 @@ export function renderScenarioIntroScreen(
           }),
     ],
   ];
+  if (goals.protectedNames.length > 0) {
+    const separator = goals.protectedNames.length > 1 ? '任何一人' : '';
+    entries.push(['失敗條件', `${goals.protectedNames.join('、')}${separator}被俘`]);
+  }
   for (const [label, value] of entries) {
     const item = createElement('div', 'intro-stat-item');
     item.append(createElement('dt', 'intro-stat-label', label), createElement('dd', 'intro-stat-value', value));
@@ -307,7 +315,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const { content, state, strategyEngine, logEntries, onReturnToTitle } = options;
   const campaign = content.campaign;
   const outcome = state.outcome ?? { result: 'defeat', reason: 'no-provinces' };
-  const display = formatCampaignOutcome(outcome, state.turn, content);
+  const display = formatCampaignOutcome(outcome, state, content);
   const playerFactionId = campaign?.scenario.playerFactionId ?? '';
   const summary =
     campaign !== null ? strategyEngine.summarizeFaction(state, playerFactionId, content) : null;

@@ -39,6 +39,11 @@ export type TalentPools = {
   roamingCharacterIds: string[];
 };
 
+export type ScenarioGoals = {
+  provinceIds: string[];
+  protectedOfficerIds: string[];
+};
+
 export type Scenario = {
   id: string;
   name: string;
@@ -50,6 +55,7 @@ export type Scenario = {
   startingFactions: StartingFaction[];
   anonymousOfficers: AnonymousOfficer[];
   talentPools: TalentPools;
+  goals?: ScenarioGoals;
 };
 
 export type StrategySettings = {
@@ -249,7 +255,7 @@ export type DiscoveryProgress = { provinceId: string; foundCount: number };
 
 export type CampaignOutcome = {
   result: 'victory' | 'defeat';
-  reason: 'unified' | 'no-provinces' | 'time-limit';
+  reason: 'unified' | 'goal-reached' | 'no-provinces' | 'time-limit' | 'officer-captured';
 };
 
 export type StrategyPhase =

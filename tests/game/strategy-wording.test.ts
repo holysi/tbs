@@ -1040,7 +1040,7 @@ test('原句改寫或合併片段後，戰國版顯示文字與原句完全相�
     assert.equal(noCampaignTop.costText, '養兵負擔 0／國力 0');
 
     assert.equal(
-      formatCampaignOutcome({ result: 'victory', reason: 'unified' }, 10, content).headline,
+      formatCampaignOutcome({ result: 'victory', reason: 'unified' }, campaignState, content).headline,
       '天下統一',
     );
 
