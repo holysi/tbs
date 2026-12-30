@@ -68,6 +68,11 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     battleSettings = undefined;
   }
 
+  if (battleSettings && battleSettings.maximumUnitsPerSide > battleSettings.columnsPerRow * 2) {
+    reportSettings('maximumUnitsPerSide', `每方最多 ${battleSettings.columnsPerRow * 2} 隊，超過前後兩排的布陣格數`);
+    battleSettings = undefined;
+  }
+
   const factions = await list('factions.json', faction);
   const troopTypes = await list('troop-types.json', troopType);
   const factionIds = new Set(factions.map(entry => entry.id));

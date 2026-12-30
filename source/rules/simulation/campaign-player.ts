@@ -1,16 +1,15 @@
-import type { GameContent } from '../source/contracts/content.ts';
-import type { StrategyCommand, StrategyEngine, StrategyState } from '../source/contracts/strategy.ts';
-import { redeploy } from '../source/rules/strategy/enemy-stationing.ts';
-import { describeGarrison } from '../source/rules/strategy/garrison.ts';
-import { available, calculateStrength, sumStrength } from '../source/rules/strategy/forces.ts';
+import type { GameContent } from '../../contracts/content.ts';
+import type { PlayStyle } from '../../contracts/simulation.ts';
+import type { StrategyCommand, StrategyEngine, StrategyState } from '../../contracts/strategy.ts';
+import { redeploy } from '../strategy/enemy-stationing.ts';
+import { describeGarrison } from '../strategy/garrison.ts';
+import { available, calculateStrength, sumStrength } from '../strategy/forces.ts';
 
 export const playStyles = {
   eager: '一有勝算就進攻',
   patient: '先內政後收割',
   massed: '全軍集中在一座城進攻',
-} as const;
-
-export type PlayStyle = keyof typeof playStyles;
+} satisfies Record<PlayStyle, string>;
 
 const acceptableIncomeShare = 0.8;
 const enoughAdvantage = 1.05;
