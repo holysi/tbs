@@ -10,7 +10,7 @@ import {
 } from '../../source/game/render-strategy-screen.ts';
 import { buildProvinceTalentSection } from '../../source/game/render-talent-panel.ts';
 import { createStrategySession } from '../../source/game/strategy-session.ts';
-import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';

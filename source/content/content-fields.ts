@@ -1,6 +1,7 @@
 import { effectKinds } from './effect-kinds.ts';
 import type { BattleSettings, Character, Faction, GameContent, TroopType } from '../contracts/content.ts';
 import { arrayOf, record, rule } from './validation.ts';
+import { contentFormatVersion } from './format-version.ts';
 
 const identifier = rule((value): value is string => typeof value === 'string' && /^[a-z0-9-]+$/.test(value),
   '代號只能使用小寫英文、數字和連字號');
@@ -24,7 +25,8 @@ function choice<const Value extends string>(...values: Value[]) {
 export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion'>>({
   id: identifier,
   name: text,
-  formatVersion: rule((value): value is number => value === 1, '只支援格式版本 1'),
+  formatVersion: rule((value): value is number => value === contentFormatVersion,
+    `只支援格式版本 ${contentFormatVersion}`),
 });
 
 export const settings = record<BattleSettings>({

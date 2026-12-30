@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assignHotkeys, findHotkey, pressHotkey } from '../../source/game/battle-hotkeys.ts';
-import { installFakeDom } from '../editor/support/fake-dom.ts';
+import { installFakeDom } from '../support/fake-dom.ts';
 
 function keyEvent(code: string, changes = {}) {
   return { code, repeat: false, ctrlKey: false, metaKey: false, altKey: false, target: null,

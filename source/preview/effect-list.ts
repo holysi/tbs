@@ -1,7 +1,7 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { SoundName } from '../contracts/sound.ts';
 import { effectKinds } from '../content/effect-kinds.ts';
-import { battleEffectLabels } from '../editor/field-catalog.ts';
+import { effectLabels } from '../content/effect-labels.ts';
 
 export type EffectEntry = { sound: SoundName; name: string; uses: string[] };
 
@@ -16,7 +16,7 @@ export function listEffects(content: GameContent): EffectEntry[] {
     const fixedUse = fixedUses[sound];
     return {
       sound,
-      name: battleEffectLabels[sound],
+      name: effectLabels[sound],
       uses: [
         ...content.troopTypes
           .filter((troopType) => troopType.attackEffect === sound)

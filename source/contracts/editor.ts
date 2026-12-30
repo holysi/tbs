@@ -1,3 +1,4 @@
+import type { BattleSimulation } from './battle-simulation.ts';
 import type { ContentProblem } from './content.ts';
 
 export type EditableFile =
@@ -41,21 +42,6 @@ export type ContentCheck = {
 export type ContentSaveResult =
   | { isSaved: true; pack: ContentPack }
   | { isSaved: false; reason: string; problems: ContentProblem[] };
-
-export type MatchupResult = {
-  attackerTroopTypeId: string;
-  defenderTroopTypeId: string;
-  attackerWinShare: number;
-  averageRemainingShare: number;
-};
-
-export type BattleSimulation = {
-  battleCount: number;
-  attackerWinShare: number;
-  averageRemainingShare: number;
-  averageActionCount: number;
-  matchups: MatchupResult[];
-};
 
 export type SimulationResult =
   | { isFinished: true; before: BattleSimulation; after: BattleSimulation }

@@ -11,7 +11,7 @@ import { createTitleFlow } from '../../source/game/title-flow.ts';
 import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
 import { createCollectionStore } from '../../source/save/collection-store.ts';
-import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { FakeEvent, installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { createMemoryStorage } from './support/memory-storage.ts';
 import { loadSampleContent } from './support/sample-content.ts';

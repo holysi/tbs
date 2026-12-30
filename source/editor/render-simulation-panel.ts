@@ -1,5 +1,6 @@
 import type { ContentProblem } from '../contracts/content.ts';
-import type { BattleSimulation, MatchupResult, SimulationResult } from '../contracts/editor.ts';
+import type { BattleSimulation, MatchupResult } from '../contracts/battle-simulation.ts';
+import type { SimulationResult } from '../contracts/editor.ts';
 import { type EditorState, getCollectionEntries } from './editor-state.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { formatPercent, roundDecimal, shareToPercent } from './percentage.ts';
