@@ -1,6 +1,7 @@
 import type { Collection } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
 import { formatWording } from '../content/wording.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import { resolvePortraitAddress } from './battle-formatters.ts';
 
 export type PictureEntry = {
@@ -119,7 +120,7 @@ export function buildOfficerProfile(
       ['知', abilities.intellect],
       ['速', abilities.speed],
       [formatWording(content, 'strategy-stat-leadership'), character.leadership],
-      ['探索', strategy.exploration],
+      ...(isAdventureAvailable(content) ? [['探索', strategy.exploration] as [string, number]] : []),
       ['交涉', strategy.negotiation],
       ['建設', strategy.construction],
     ],

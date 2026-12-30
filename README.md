@@ -31,6 +31,8 @@ npm run play
 
 角色和數值可以用編輯器修改，執行 `npm run edit` 後開啟 <http://localhost:5171>。編輯器會先檢查內容才存檔，並把原檔備份到 `.editor-backups/`（保留最近 20 份）。
 
+`content.json` 的 `usesAdventure` 設為 `false` 時，遊戲不使用探索、迷宮、道具、商店、熟悉度、個人技能和劇情圖。沒有寫這個欄位時照常使用。
+
 所有內容都在 `content/sengoku/`，也可以直接修改檔案。改完重新整理頁面就會生效，不需要重新建置。
 
 | 檔案 | 內容 |

@@ -6,6 +6,7 @@ import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { GalleryCounts } from './gallery-entries.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import { describeCampaignGoals } from './campaign-goals.ts';
 import { formatCampaignOutcome } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
@@ -172,12 +173,17 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement(
       'span',
       'title-button-note',
-      formatWording(content, 'title-gallery-note', {
-        unlockedPictures: String(unlockedPictures),
-        totalPictures: String(totalPictures),
-        unlockedOfficers: String(unlockedOfficers),
-        totalOfficers: String(totalOfficers),
-      }),
+      isAdventureAvailable(content)
+        ? formatWording(content, 'title-gallery-note', {
+            unlockedPictures: String(unlockedPictures),
+            totalPictures: String(totalPictures),
+            unlockedOfficers: String(unlockedOfficers),
+            totalOfficers: String(totalOfficers),
+          })
+        : formatWording(content, 'title-gallery-officers-note', {
+            unlocked: String(unlockedOfficers),
+            total: String(totalOfficers),
+          }),
     ),
   );
 
