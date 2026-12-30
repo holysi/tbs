@@ -2,6 +2,7 @@ import type { SoundHits, SoundRecording } from '../contracts/sound.ts';
 import { effectKinds } from '../content/effect-kinds.ts';
 import { loadContent } from '../content/load-content.ts';
 import { loadSounds } from '../content/load-sounds.ts';
+import { synthesizedHits } from '../content/synthesized-hits.ts';
 import { scheduleHits } from '../game/action-timing.ts';
 import { createEffectItems, createSoundCues, type EffectHit } from '../game/battle-effects.ts';
 import { createButton, createElement } from '../game/element-helpers.ts';
@@ -65,7 +66,7 @@ function createEffectCard(
     text: recordings.length === 0 ? '播放' : '原本的合成音',
   });
   playButton.addEventListener('click', () => {
-    delete soundHits[entry.sound];
+    soundHits[entry.sound] = synthesizedHits[entry.sound] ?? [];
     void sound.useRecording(entry.sound, null).then(() => show(false));
   });
   buttons.append(playButton);
@@ -109,7 +110,7 @@ async function startPreview(area: HTMLElement): Promise<void> {
   for (const problem of [...active.problems, ...candidates.problems]) {
     area.append(createElement('p', '', problem));
   }
-  const soundHits: SoundHits = {};
+  const soundHits: SoundHits = { ...synthesizedHits };
   for (const recording of active.recordings) soundHits[recording.sound] = recording.hitSeconds;
   const versions = [
     ...active.recordings.map((entry) => ({ ...entry, name: `目前使用：${entry.name}` })),
