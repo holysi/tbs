@@ -19,6 +19,7 @@ import { playEffect } from './effect-stage.ts';
 import { createTacticShowElement } from './render-tactic-show.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
+import { listUnitAbilityTexts } from './unit-abilities.ts';
 
 export type BattleScreenMode = 'practice' | 'campaign';
 
@@ -158,6 +159,10 @@ function createUnitCardView(
   const cooldownChip = createElement('span', 'stat-chip', display.cooldownText);
   metricsRow.append(actionsChip, cooldownChip);
   details.append(metricsRow);
+
+  const abilityRow = createElement('div', 'unit-ability-row');
+  abilityRow.append(...listUnitAbilityTexts(unit).map((text) => createElement('span', 'unit-ability', text)));
+  details.append(abilityRow);
 
   const statusRow = createElement('div', 'unit-status-row');
   const guardPill = createElement('span', 'status-pill status-pill-guard');

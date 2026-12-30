@@ -59,6 +59,31 @@ function createHarness(context: TestContext, content: GameContent) {
   };
 }
 
+test('點名單上的後方待命武將後，可以直接點地圖上的城派駐', (context) => {
+  const { flow, strategyEngine, content, find, click } = createHarness(context, loadSampleContent());
+  const initial = strategyEngine.createCampaign(content, 11).state;
+  const { playerFactionId } = content.campaign!.scenario;
+  const waiting = initial.officers.find(
+    (entry) => entry.factionId === playerFactionId && entry.status === 'serving',
+  )!;
+  const homeProvinceId = waiting.locationProvinceId;
+  flow.startLoadedCampaign(
+    {
+      ...initial,
+      officers: initial.officers.map((entry) =>
+        entry === waiting ? { ...entry, locationProvinceId: '' } : entry,
+      ),
+    },
+    null,
+  );
+
+  click(`roster-officer-${waiting.officerId}`);
+  assert.match(find(`province-${homeProvinceId}`)!.className, /is-destination-station/);
+  click(`province-${homeProvinceId}`);
+  assert.match(find(`province-${homeProvinceId}`)!.textContent, /1 人前來/);
+  assert.doesNotMatch(find('map-rear')!.textContent, /點此派駐/);
+});
+
 test('還有行動點時結束回合會先確認，Escape 只關閉確認視窗', (context) => {
   const { flow, strategyEngine, content, find, click, pressEscape } = createHarness(
     context,

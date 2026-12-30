@@ -227,7 +227,68 @@ button.siege-card:hover {
   align-items: center;
 }
 
+.roster-group-row {
+  display: flex;
+  flex-shrink: 0;
+  background: var(--washi-deep);
+}
+
+.roster-group-row.is-selected {
+  background: var(--gold-soft);
+}
+
+.roster-fold-button {
+  flex-shrink: 0;
+  width: 26px;
+  padding: 0;
+  font-size: 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.roster-fold-button:hover {
+  background: var(--gold-soft);
+}
+
+.roster-fold-all-button {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+}
+
+.rear-sign {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  z-index: 4;
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  padding: 6px 12px;
+  color: var(--ink-strong);
+  background: var(--washi-card);
+  border: 2.5px solid var(--gold-dark);
+  border-radius: 3px;
+  box-shadow: 0 3px 10px rgba(30, 27, 24, 0.28);
+}
+
+.rear-sign:hover,
+.rear-sign.is-selected {
+  background: var(--gold-soft);
+}
+
+.rear-sign-name {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.rear-sign-count {
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .roster-group-header {
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   gap: 6px;
@@ -240,6 +301,15 @@ button.siege-card:hover {
   background: var(--washi-deep);
   border: 0;
   border-left: 3px solid var(--ink-border);
+}
+
+.roster-group-header strong,
+.roster-group-header span {
+  white-space: nowrap;
+}
+
+.roster-group-header span {
+  font-size: 12px;
 }
 
 .roster-group-header.is-selected {

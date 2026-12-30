@@ -1,6 +1,9 @@
 import type { GameContent } from '../contracts/content.ts';
+import type { OfficerState } from '../contracts/strategy.ts';
 import { formatInteger, resolvePortraitAddress } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
+import { enableMapDragging } from './map-panning.ts';
+import { canPickOfficer, listRearOfficers } from './officer-list.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
 import { destinationLabels, listDestinations, type DestinationKind } from './station-targets.ts';
 
@@ -135,11 +138,31 @@ function createProvinceNode(
   return node;
 }
 
+function buildRearSign(waiting: OfficerState[], options: StrategyScreenOptions): HTMLElement {
+  const count = waiting.length;
+  const canStation = waiting.some((entry) => canPickOfficer(entry, options.state.turn));
+  const hint = canStation ? '點此派駐' : '本回合已行動';
+  const isSelected = options.selection.kind === 'rear';
+  const sign = createButton({
+    className: `rear-sign ${isSelected ? 'is-selected' : ''}`,
+    focusKey: 'map-rear',
+    ariaPressed: isSelected,
+    ariaLabel: `後方待命 ${count} 人，${hint}`,
+    onClick: options.onSelectRear,
+  });
+  sign.append(
+    createElement('strong', 'rear-sign-name', '後方待命'),
+    createElement('span', 'rear-sign-count', `${count} 人・${hint}`),
+  );
+  return sign;
+}
+
 export function buildMapPanel(options: StrategyScreenOptions): HTMLElement {
   const { content, contentAddress, state, strategyEngine, pickedOfficerIds } = options;
   const { scenario } = content.campaign!;
   const panel = createElement('section', 'strategy-map-panel');
   panel.setAttribute('aria-label', '戰略地圖');
+  const viewport = createElement('div', 'strategy-map-viewport');
   const canvas = createElement('div', 'strategy-map-canvas');
   appendMapImage(canvas, resolvePortraitAddress(contentAddress, scenario.mapImage));
   canvas.append(createRoads(content));
@@ -148,6 +171,10 @@ export function buildMapPanel(options: StrategyScreenOptions): HTMLElement {
   for (const { id } of scenario.provinces) {
     canvas.append(createProvinceNode(id, options, destinations, attackableIds));
   }
-  panel.append(canvas);
+  viewport.append(canvas);
+  enableMapDragging(viewport);
+  panel.append(viewport);
+  const waiting = listRearOfficers(state, content);
+  if (waiting.length > 0) panel.append(buildRearSign(waiting, options));
   return panel;
 }

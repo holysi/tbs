@@ -84,6 +84,17 @@ export function sortAndFilterPlayerOfficers(
   return decorated.map((entry) => entry.officer);
 }
 
+export function canPickOfficer(officer: OfficerState, currentTurn: number): boolean {
+  return isOfficerActionable({ ...officer, troops: 1 }, currentTurn);
+}
+
+export function listRearOfficers(state: StrategyState, content: GameContent): OfficerState[] {
+  const { playerFactionId } = content.campaign!.scenario;
+  return state.officers.filter(
+    (entry) => entry.status === 'serving' && entry.factionId === playerFactionId && entry.locationProvinceId === '',
+  );
+}
+
 export type OfficerGroup = { provinceId: string; officers: OfficerState[] };
 
 export function groupOfficersByProvince(

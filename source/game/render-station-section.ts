@@ -1,7 +1,7 @@
 import type { ProvinceSummary } from '../contracts/strategy.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
-import { isOfficerActionable } from './officer-list.ts';
+import { canPickOfficer } from './officer-list.ts';
 import { createOfficerTile } from './officer-tile.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
 import { findOfficerName, formatOfficerStatusText } from './strategy-formatters.ts';
@@ -102,13 +102,8 @@ export function buildStationSection(
 ): HTMLElement {
   const { content, state, pickedOfficerIds, onPickOfficers } = options;
   const officers = state.officers.filter((entry) => officerIds.includes(entry.officerId));
-  const readyIds = officers.filter((entry) => canPick(entry.officerId)).map((entry) => entry.officerId);
+  const readyIds = officers.filter((entry) => canPickOfficer(entry, state.turn)).map((entry) => entry.officerId);
   const picked = pickedOfficerIds.filter((id) => readyIds.includes(id));
-
-  function canPick(officerId: string): boolean {
-    const officer = officers.find((entry) => entry.officerId === officerId)!;
-    return isOfficerActionable({ ...officer, troops: 1 }, state.turn);
-  }
 
   const section = createElement('div', 'station-section');
   const toolbar = createElement('div', 'station-toolbar');
@@ -143,7 +138,7 @@ export function buildStationSection(
         officerId: officer.officerId,
         note: formatOfficerStatusText(officer, state.turn, content),
         isSelected: isPicked,
-        isDisabled: !canPick(officer.officerId),
+        isDisabled: !canPickOfficer(officer, state.turn),
         focusKey: `station-officer-${officer.officerId}`,
         onClick: () =>
           onPickOfficers(

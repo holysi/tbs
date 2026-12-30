@@ -360,3 +360,81 @@ test('武將清單支援依可行動、兵種、戰力排序，並可只看可�
     dom.restore();
   }
 });
+
+function createRearState(content: ReturnType<typeof loadSampleContent>) {
+  const engine = createStrategyEngine(battleEngine);
+  const initial = engine.createCampaign(content, 11).state;
+  const playerFactionId = content.campaign!.scenario.playerFactionId;
+  const waiting = initial.officers.find(
+    (entry) => entry.factionId === playerFactionId && entry.status === 'serving',
+  )!;
+  const state = {
+    ...initial,
+    officers: initial.officers.map((entry) =>
+      entry === waiting ? { ...entry, locationProvinceId: '' } : entry,
+    ),
+  };
+  return { state, waiting, playerFactionId };
+}
+
+test('有人在後方待命時地圖上有可以直接點的牌子', () => {
+  const dom = installFakeDom();
+  try {
+    const content = loadSampleContent();
+    const { state } = createRearState(content);
+    let selectedCount = 0;
+    const options = buildStrategyScreenOptions({ content, state, onSelectRear: () => { selectedCount += 1; } });
+    const shell = renderStrategyScreen(dom.root as unknown as HTMLElement, options) as unknown as FakeElement;
+    const sign = shell.querySelector('.strategy-map-panel .rear-sign');
+    assert.ok(sign !== null);
+    assert.match(sign.textContent, /後方待命.*1 人/);
+    sign.click();
+    assert.equal(selectedCount, 1);
+
+    const withoutWaiting = buildStrategyScreenOptions({ content });
+    const plainShell = renderStrategyScreen(dom.root as unknown as HTMLElement, withoutWaiting) as unknown as FakeElement;
+    assert.ok(plainShell.querySelector('.rear-sign') === null);
+  } finally {
+    dom.restore();
+  }
+});
+
+test('名單可以逐城收合，收合後仍看得到人數與可行動人數', () => {
+  const dom = installFakeDom();
+  try {
+    const content = loadSampleContent();
+    const { state, waiting } = createRearState(content);
+    const changes: string[][] = [];
+    const render = (collapsedProvinceIds: string[]): FakeElement =>
+      renderStrategyScreen(
+        dom.root as unknown as HTMLElement,
+        buildStrategyScreenOptions({
+          content,
+          state,
+          collapsedProvinceIds,
+          onChangeCollapsedProvinces: (ids) => { changes.push(ids); },
+        }),
+      ) as unknown as FakeElement;
+
+    const opened = render([]);
+    const cardSelector = `[data-focus-key="roster-officer-${waiting.officerId}"]`;
+    assert.ok(opened.querySelector(cardSelector) !== null);
+    opened.querySelector('[data-focus-key="roster-fold-rear"]')!.click();
+    assert.deepEqual(changes.at(-1), ['']);
+    opened.querySelector('[data-focus-key="roster-fold-all"]')!.click();
+    assert.ok(changes.at(-1)!.length > 1);
+
+    const closed = render(['']);
+    assert.ok(closed.querySelector(cardSelector) === null);
+    assert.match(closed.querySelector('[data-focus-key="roster-group-rear"]')!.textContent, /1 人.*可行動 1/);
+    closed.querySelector('[data-focus-key="roster-fold-rear"]')!.click();
+    assert.deepEqual(changes.at(-1), []);
+
+    const allClosed = render(changes[1]!);
+    assert.equal(allClosed.querySelector('[data-focus-key="roster-fold-all"]')!.textContent, '全部展開');
+    allClosed.querySelector('[data-focus-key="roster-fold-all"]')!.click();
+    assert.deepEqual(changes.at(-1), []);
+  } finally {
+    dom.restore();
+  }
+});

@@ -21,6 +21,7 @@ import {
   type AdventurePanelState,
 } from './render-adventure-panels.ts';
 import { buildCaptiveDetailPanel } from './render-captive-detail.ts';
+import { buildFoldAllButton, buildRosterGroupHeader } from './render-roster-group.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
 import type {
   TalentPanelCallbacks,
@@ -30,7 +31,6 @@ import {
   buildTopBarDisplay,
   describeTroopLimitSource,
   findLeadership,
-  findProvinceName,
   formatOfficerStatusText,
   summarizeConstructionAction,
   summarizeReplenishAction,
@@ -72,6 +72,7 @@ export type StrategyScreenOptions = {
   pendingConfirmation: PendingStrategyConfirmation;
   officerSortMode?: OfficerSortMode;
   showOnlyAvailableOfficers?: boolean;
+  collapsedProvinceIds?: string[];
   onToggleProblems: () => void;
   onReturnToTitle: () => void;
   onDismissMessages: () => void;
@@ -96,6 +97,7 @@ export type StrategyScreenOptions = {
   onConfirmScout?: (provinceId: string) => void;
   onChangeOfficerSortMode?: (mode: OfficerSortMode) => void;
   onToggleOnlyAvailableOfficers?: (onlyAvailable: boolean) => void;
+  onChangeCollapsedProvinces?: (provinceIds: string[]) => void;
   onOpenSaveDialog: () => void;
   onOpenLoadDialog: () => void;
   onQuickSave?: () => void;
@@ -122,36 +124,6 @@ function resolveOfficerPortrait(
       character === undefined ? null : resolvePortraitAddress(contentAddress, character.portrait),
     factionColor: faction?.color ?? '#6b6b6b',
   };
-}
-
-function createProvinceGroupHeader(provinceId: string, options: StrategyScreenOptions): HTMLElement {
-  const { content, state, strategyEngine, selection, onSelectProvince, onSelectRear } = options;
-  if (provinceId === '') {
-    return createButton({
-      className: `roster-group-header ${selection.kind === 'rear' ? 'is-selected' : ''}`,
-      text: '後方待命',
-      focusKey: 'roster-group-rear',
-      ariaPressed: selection.kind === 'rear',
-      onClick: onSelectRear,
-    });
-  }
-  const summary = strategyEngine.summarizeProvince(state, provinceId, content);
-  const isSelected = selection.kind === 'province' && selection.provinceId === provinceId;
-  const header = createButton({
-    className: `roster-group-header ${isSelected ? 'is-selected' : ''}`,
-    focusKey: `roster-group-${provinceId}`,
-    ariaPressed: isSelected,
-    onClick: () => onSelectProvince(provinceId),
-  });
-  header.append(
-    createElement('strong', '', `${findProvinceName(content, provinceId)}${summary.isCapital ? '（主城）' : ''}`),
-    createElement(
-      'span',
-      '',
-      `武將 ${summary.officerIds.length}／${summary.officerSeats}｜預備 ${formatInteger(summary.reserves)}`,
-    ),
-  );
-  return header;
 }
 
 function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
@@ -250,7 +222,10 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
       filterCheckbox,
       createElement('span', 'roster-filter-text', `只看可行動（${actionableCount}）`),
     );
-    controlsBar.append(sortRow, filterLabel);
+    const groups = groupOfficersByProvince(displayedOfficers, state, content, strategyEngine);
+    const filterRow = createElement('div', 'roster-filter-row');
+    filterRow.append(filterLabel, buildFoldAllButton(groups.map((group) => group.provinceId), options));
+    controlsBar.append(sortRow, filterRow);
     panel.append(controlsBar);
 
     const replenishPlan = strategyEngine.planReplenishment(state, content);
@@ -347,11 +322,11 @@ function buildLeftRosterPanel(options: StrategyScreenOptions): HTMLElement {
       card.append(info);
       return card;
     };
-    const groups = groupOfficersByProvince(displayedOfficers, state, content, strategyEngine);
     for (const { provinceId, officers } of groups) {
+      const isCollapsed = options.collapsedProvinceIds?.includes(provinceId) ?? false;
       list.append(
-        createProvinceGroupHeader(provinceId, options),
-        ...officers.map(buildOfficerCard),
+        buildRosterGroupHeader(provinceId, officers, options),
+        ...(isCollapsed ? [] : officers.map(buildOfficerCard)),
       );
     }
     panel.append(list);
@@ -462,6 +437,14 @@ function buildOfficerDetailPanel(
   );
   profileRow.append(profileInfo);
   container.append(profileRow);
+  if (options.pickedOfficerIds.includes(officerId)) {
+    const stationCard = createElement('div', 'action-card');
+    stationCard.append(
+      createElement('h3', 'action-card-title', '派駐'),
+      createElement('p', 'detail-hint', '在地圖點綠框的城派駐，下回合抵達。'),
+    );
+    container.append(stationCard);
+  }
 
   const effective = strategyEngine.calculateAbilities(officer, content);
   const formatAbilityValue = (base: number, total: number): string =>

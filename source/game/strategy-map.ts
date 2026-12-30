@@ -1,7 +1,8 @@
 import type { GameContent } from '../contracts/content.ts';
-import type { StrategyCommand, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import type { OfficerState, StrategyCommand, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import type { AdventureFlowController } from './adventure-flow-controller.ts';
-import type { OfficerSortMode } from './officer-list.ts';
+import { placeMap, type MapPosition } from './map-panning.ts';
+import { canPickOfficer, type OfficerSortMode } from './officer-list.ts';
 import {
   renderStrategyScreen,
   type PendingStrategyConfirmation,
@@ -64,25 +65,35 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
   let pendingConfirmation: PendingStrategyConfirmation = null;
   let officerSortMode: OfficerSortMode = 'availability';
   let showOnlyAvailableOfficers = false;
+  let collapsedProvinceIds: string[] = [];
+  let mapPosition: MapPosition | null = null;
+  let revealedProvinceId: string | null = null;
   let talentPanelState: TalentPanelState = { selectedSearcherId: null, confirmingSearch: false };
 
   function selectProvince(provinceId: string | undefined): StrategySelection {
     return { kind: 'province', provinceId: provinceId ?? scenario.provinces[0]?.id ?? '' };
   }
 
+  function findCapitalProvinceId(state: StrategyState): string | null {
+    return (
+      state.factions.find((entry) => entry.factionId === scenario.playerFactionId)?.capitalProvinceId ?? null
+    );
+  }
+
   function submit(command: StrategyCommand): void {
     session.submitCommand(command, session.getSnapshot().commandSequence);
   }
 
-  function isAtSelection(provinceId: string): boolean {
-    if (selection.kind === 'rear') return provinceId === '';
-    return selection.kind === 'province' && selection.provinceId === provinceId;
+  function isAtSelection({ officerId, locationProvinceId }: OfficerState): boolean {
+    if (selection.kind === 'rear') return locationProvinceId === '';
+    if (selection.kind === 'officer') return selection.officerId === officerId && locationProvinceId === '';
+    return selection.kind === 'province' && selection.provinceId === locationProvinceId;
   }
 
   function ensureSelectionValid(state: StrategyState): void {
     pickedOfficerIds = pickedOfficerIds.filter((id) =>
       state.officers.some(
-        (entry) => entry.officerId === id && !entry.hasActed && isAtSelection(entry.locationProvinceId),
+        (entry) => entry.officerId === id && !entry.hasActed && isAtSelection(entry),
       ),
     );
     if (selection.kind === 'province' || selection.kind === 'rear') return;
@@ -104,7 +115,7 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
   function render(snapshot: StrategySessionSnapshot): HTMLElement {
     const { state } = snapshot;
     ensureSelectionValid(state);
-    return renderStrategyScreen(gameArea, {
+    const shell = renderStrategyScreen(gameArea, {
       content,
       contentAddress,
       state,
@@ -122,6 +133,7 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       pendingConfirmation,
       officerSortMode,
       showOnlyAvailableOfficers,
+      collapsedProvinceIds,
       onToggleProblems() {
         preferences.areProblemsExpanded = !preferences.areProblemsExpanded;
         onRequestRender();
@@ -143,6 +155,7 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       },
       onSelectProvince(provinceId) {
         selection = { kind: 'province', provinceId };
+        revealedProvinceId = provinceId;
         pickedOfficerIds = [];
         pendingConfirmation = null;
         talentPanelState = { ...talentPanelState, confirmingSearch: false };
@@ -156,6 +169,9 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
         talentPanelState = { ...talentPanelState, confirmingSearch: false };
         adventureController.resetPanelState();
         const officer = state.officers.find((entry) => entry.officerId === officerId);
+        const isWaiting =
+          officer !== undefined && officer.locationProvinceId === '' && canPickOfficer(officer, state.turn);
+        pickedOfficerIds = isWaiting ? [officerId] : [];
         if (officer !== undefined) {
           const missing = Math.max(0, officer.troopLimit - officer.troops);
           replenishAmount = Math.min(100, missing);
@@ -236,6 +252,10 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
         showOnlyAvailableOfficers = onlyAvailable;
         onRequestRender();
       },
+      onChangeCollapsedProvinces(provinceIds) {
+        collapsedProvinceIds = provinceIds;
+        onRequestRender();
+      },
       onOpenSaveDialog,
       onOpenLoadDialog,
       onQuickSave,
@@ -267,6 +287,18 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       } satisfies TalentPanelCallbacks,
       onRequestEndTurn,
     });
+    mapPosition =
+      placeMap(shell, {
+        position: mapPosition,
+        centeredProvinceId:
+          selection.kind === 'province' ? selection.provinceId : findCapitalProvinceId(state),
+        revealedProvinceId,
+        onMove(position) {
+          mapPosition = position;
+        },
+      }) ?? mapPosition;
+    revealedProvinceId = null;
+    return shell;
   }
 
   return {
@@ -277,6 +309,9 @@ export function createStrategyMap(options: StrategyMapOptions): StrategyMap {
       leftTab = 'officers';
       officerSortMode = 'availability';
       showOnlyAvailableOfficers = false;
+      collapsedProvinceIds = [];
+      mapPosition = null;
+      revealedProvinceId = null;
       talentPanelState = { selectedSearcherId: null, confirmingSearch: false };
       pickedOfficerIds = [];
       pendingConfirmation = null;
