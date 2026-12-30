@@ -2,6 +2,7 @@ import type { ContentLoadResult } from '../contracts/content.ts';
 import type { SoundHits } from '../contracts/sound.ts';
 import { loadContent } from './load-content.ts';
 import { loadSounds } from './load-sounds.ts';
+import { synthesizedHits } from './synthesized-hits.ts';
 
 export async function loadGameContent(
   readText: (path: string) => Promise<string>,
@@ -11,7 +12,7 @@ export async function loadGameContent(
     loadSounds('sounds.json', readText),
   ]);
   if (result.content === null) return result;
-  const soundHits: SoundHits = {};
+  const soundHits: SoundHits = { ...synthesizedHits };
   for (const recording of sounds.recordings) soundHits[recording.sound] = recording.hitSeconds;
   return { ...result, content: { ...result.content, soundHits } };
 }
