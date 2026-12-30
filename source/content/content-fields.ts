@@ -44,7 +44,10 @@ export const settings = record<BattleSettings>({
   columnsPerRow: positiveInteger,
 });
 
-export const faction = record<Faction>({ id: identifier, name: text, color: text });
+const hexColor = rule((value): value is string => typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value),
+  '顏色必須是六碼十六進位色碼，例如 #b8860b');
+
+export const faction = record<Faction>({ id: identifier, name: text, color: hexColor });
 
 export const troopType = record<TroopType>({
   id: identifier,

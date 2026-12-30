@@ -12,6 +12,7 @@ function reject(reason: string) {
 
 export function createEditor(root: string, name: string, replace = renameSync): EditorService {
   let saving = false;
+  let simulating = false;
   function read() {
     return snapshot(packFolder(root, name));
   }
@@ -74,13 +75,19 @@ export function createEditor(root: string, name: string, replace = renameSync): 
       }
     },
     async simulateBattles(changes) {
-      const result = await prepare(changes);
-      if ('reason' in result) return { isFinished: false, ...result };
-      const problems = result.check.newProblems;
-      if (problems.length || !result.before || !result.after) {
-        return { isFinished: false, reason: '請先修正內容包問題', problems: problems.length ? problems : result.check.existingProblems };
+      if (simulating) return { isFinished: false, ...reject('正在執行合戰模擬，請稍後再試') };
+      simulating = true;
+      try {
+        const result = await prepare(changes);
+        if ('reason' in result) return { isFinished: false, ...result };
+        const problems = result.check.newProblems;
+        if (problems.length || !result.before || !result.after) {
+          return { isFinished: false, reason: '請先修正內容包問題', problems: problems.length ? problems : result.check.existingProblems };
+        }
+        return await runSimulation(result.before, result.after);
+      } finally {
+        simulating = false;
       }
-      return runSimulation(result.before, result.after);
     },
   };
 }

@@ -2,6 +2,8 @@ import type { SaveSlot, SaveSlotId } from '../contracts/save.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { formatSaveSlotDisplay, formatSaveSlotTitle } from './save-formatters.ts';
 
+const maximumImportBytes = 1024 * 1024;
+
 export type SaveDialogMode = 'save' | 'load';
 
 export type PendingSaveConfirmation =
@@ -23,6 +25,7 @@ export type SaveDialogOptions = {
   onRequestLoad: (slotId: SaveSlotId) => void;
   onExportSlot: (slotId: SaveSlotId) => void;
   onImportTextSelected: (slotId: SaveSlotId, text: string) => void;
+  onImportError: (message: string) => void;
   onConfirmPending: () => void;
   onCancelPending: () => void;
   onClose: () => void;
@@ -43,6 +46,7 @@ export function createSaveDialogOverlay(options: SaveDialogOptions): HTMLElement
     onRequestLoad,
     onExportSlot,
     onImportTextSelected,
+    onImportError,
     onConfirmPending,
     onCancelPending,
     onClose,
@@ -216,6 +220,10 @@ export function createSaveDialogOverlay(options: SaveDialogOptions): HTMLElement
         const selectedFile = fileInput.files?.[0];
         fileInput.value = '';
         if (selectedFile === undefined) return;
+        if (selectedFile.size > maximumImportBytes) {
+          onImportError('匯入失敗：存檔檔案不可超過 1 MB。');
+          return;
+        }
         void selectedFile.text().then((text) => {
           onImportTextSelected(display.slotId, text);
         });

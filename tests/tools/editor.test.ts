@@ -142,6 +142,15 @@ test('模擬重播一致，套用修改會改變統計', async context => {
   assert.deepEqual(await service.simulateBattles([settings]), result);
 });
 
+test('同時要求模擬時只執行一次，結束後可以再次模擬', async context => {
+  const { service } = fixture(context);
+  const [first, second] = await Promise.all([service.simulateBattles([]), service.simulateBattles([])]);
+  assert.equal(first.isFinished, true);
+  assert.ok(!second.isFinished);
+  assert.match(second.reason, /正在執行合戰模擬/);
+  assert.equal((await service.simulateBattles([])).isFinished, true);
+});
+
 test('本機服務拒絕不符的主機、來源、格式、大小和寫入路徑', async context => {
   const { root } = fixture(context);
   const server = startServer(root, 'sample', 0);

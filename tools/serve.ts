@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isRegularPublicFile } from './is-regular-public-file.ts';
 import { resolvePublicFile } from './resolve-public-file.ts';
 
 const projectFolder = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
@@ -36,6 +37,10 @@ const server = createServer(async (request, response) => {
     return;
   }
   try {
+    if (!isRegularPublicFile(projectFolder, filePath)) {
+      response.writeHead(404).end();
+      return;
+    }
     const body = await readFile(filePath);
     response.writeHead(200, {
       'Content-Type': contentType,

@@ -38,6 +38,15 @@ for (const file of ['content.json', 'battle-settings.json', 'characters.json', '
   });
 }
 
+test('勢力顏色只接受六碼十六進位色碼', async () => {
+  for (const color of ['red', '#fff', '#12345g', 'url(https://example.com/a.png)', '#b8860b;']) {
+    const factions = JSON.parse(await readText('factions.json'));
+    factions[0].color = color;
+    const { problems } = await replace('factions.json', JSON.stringify(factions));
+    assert.ok(problems.some(problem => problem.file === 'factions.json' && problem.message.includes('色碼')), color);
+  }
+});
+
 test('必要檔案逐欄檢查版本、範圍和亂數順序', async () => {
   for (const [file, changes] of [
     ['content.json', { formatVersion: 2, id: 'Bad', name: '' }],
