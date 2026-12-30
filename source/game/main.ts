@@ -10,7 +10,7 @@ import { startGame } from './start-game.ts';
 import { startMusic } from './start-music.ts';
 import { startSound } from './start-sound.ts';
 
-const contentAddress = '/content/sengoku';
+const contentAddress = './content/sengoku';
 
 async function readText(path: string): Promise<string> {
   const response = await fetch(`${contentAddress}/${path}`);

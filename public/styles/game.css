@@ -3828,7 +3828,7 @@ button:focus-visible {
   aspect-ratio: 832 / 1216;
   isolation: isolate;
   background: radial-gradient(circle at 52% 26%, #f4fdff 8%, #a5dbe8 34%, #3f8ca6 68%, #1d4f68);
-  mask: url('/images/torn-edge.svg') center / 100% 100% no-repeat;
+  mask: url('../images/torn-edge.svg') center / 100% 100% no-repeat;
   animation: tactic-portrait var(--tactic-duration) both;
 }
 
