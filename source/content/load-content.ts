@@ -6,6 +6,7 @@ import { eventFields, resolveEvents } from './story-events.ts';
 import type { ContentLoadResult, ContentProblem } from '../contracts/content.ts';
 import { character, faction, manifest, settings, troopType } from './content-fields.ts';
 import { isRecord, reporter, type Report } from './validation.ts';
+import { checkWording } from './wording.ts';
 
 export type ReadText = (path: string) => Promise<string>;
 
@@ -163,8 +164,14 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     return { settings, scenario, events: resolveEvents(events, problems) };
   }
 
+  async function loadWording() {
+    const data = await read('wording.json');
+    return data === undefined ? {} : checkWording(data, problems);
+  }
+
   const content = header && battleSettings && troopTypes.length && characters.length
-    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure }
+    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure,
+      wording: await loadWording() }
     : null;
   return { content, problems };
 }
