@@ -20,6 +20,8 @@ export type EffectKind =
   | 'heavy'
   | 'gunshot'
   | 'volley'
+  | 'arrow'
+  | 'arrow-volley'
   | 'throw'
   | 'charge'
   | 'flame'

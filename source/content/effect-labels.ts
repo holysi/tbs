@@ -6,6 +6,8 @@ export const effectLabels: Record<EffectKind, string> = {
   heavy: '重擊',
   gunshot: '射擊',
   volley: '齊射',
+  arrow: '弓箭',
+  'arrow-volley': '弓箭齊射',
   throw: '投擲',
   charge: '突擊',
   flame: '火焰',

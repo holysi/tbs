@@ -220,6 +220,56 @@ function drawVolley(brush: EffectBrush, { time, strikes, isCritical }: EffectMom
   drawDebris(brush, time, { count: countFragments(isCritical, 26), push: 1.4, colors: [ink, ember] });
 }
 
+function drawArrow(brush: EffectBrush, time: number, target: Point, size: number): void {
+  const flight = progress(time, -0.18, 0);
+  const alpha = 1 - progress(time, 0.3, 0.6);
+  if (time < -0.18 || alpha <= 0) return;
+  const height = (share: number): number => target[1] + (1 - share) * 0.5 + Math.sin(share * Math.PI) * 0.9;
+  const locate = (share: number): Point => [
+    -4.6 + (target[0] + 4.6) * share,
+    height(share),
+    2.6 + (target[2] - 2.6) * share,
+  ];
+  const tip = locate(flight);
+  const slope = flight < 1 ? height(Math.min(1, flight + 0.02)) - height(flight) : height(1) - height(0.98);
+  const quiver = time > 0 ? Math.sin(time * 70) * 0.09 * (1 - progress(time, 0, 0.28)) : 0;
+  const length = 1.7 * size;
+  const tail: Point = [tip[0] - length, tip[1] - slope * 4 + quiver, tip[2] + 0.35];
+  const drawShaft = (width: number, color: string): void => brush.polygon([
+    [tail[0], tail[1] + width, tail[2]], [tip[0], tip[1] + width, tip[2]],
+    [tip[0], tip[1] - width, tip[2]], [tail[0], tail[1] - width, tail[2]],
+  ], color, alpha);
+  drawShaft(0.045 * size, ink);
+  drawShaft(0.022 * size, wood);
+  const head = 0.17 * size;
+  brush.polygon([[tip[0] + head * 1.6, tip[1], tip[2]], [tip[0] - head, tip[1] + head * 0.7, tip[2]],
+    [tip[0] - head * 0.5, tip[1], tip[2]], [tip[0] - head, tip[1] - head * 0.7, tip[2]]], ink, alpha);
+  for (const side of [1, -1]) {
+    const drawFeather = (scale: number, color: string): void => {
+      const width = 0.13 * size * side * scale;
+      brush.polygon([tail, [tail[0] - 0.2 * size * scale, tail[1] + width, tail[2]],
+        [tail[0] + 0.25 * size * scale, tail[1] + width, tail[2]],
+        [tail[0] + 0.45 * size * scale, tail[1], tail[2]]], color, alpha);
+    };
+    drawFeather(1.2, ink);
+    drawFeather(0.85, crimson);
+  }
+  drawFlash(brush, time, target, 0.8 * size);
+}
+
+function drawSingleArrow(brush: EffectBrush, { time, isCritical }: EffectMoment): void {
+  drawArrow(brush, time, [0, 0.1, 0.2], 1.15);
+  drawDebris(brush, time, { count: countFragments(isCritical, 12), push: 1.2, colors: [ink, darkWood], reach: 0.7 });
+}
+
+function drawArrowVolley(brush: EffectBrush, { time, strikes, isCritical }: EffectMoment): void {
+  strikes.forEach((strike, index) => {
+    drawArrow(brush, time - strike, spreadTargets[(index * 2) % spreadTargets.length] ?? [0, 0, 0], 0.9);
+    drawArrow(brush, time - strike - 0.04, spreadTargets[(index * 2 + 1) % spreadTargets.length] ?? [0, 0, 0], 0.8);
+  });
+  drawDebris(brush, time, { count: countFragments(isCritical, 16), push: 1.2, colors: [ink, darkWood], reach: 0.8 });
+}
+
 function drawThrow(brush: EffectBrush, { time, strikes, isCritical }: EffectMoment): void {
   strikes.forEach((strike, index) => {
     const local = time - strike;
@@ -426,6 +476,8 @@ const painters: Record<EffectKind, EffectPainter> = {
   heavy: drawHeavy,
   gunshot: drawGunshot,
   volley: drawVolley,
+  arrow: drawSingleArrow,
+  'arrow-volley': drawArrowVolley,
   throw: drawThrow,
   charge: drawCharge,
   flame: drawFlame,
