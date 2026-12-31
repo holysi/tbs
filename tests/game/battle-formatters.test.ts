@@ -201,7 +201,7 @@ test('建立部隊顯示內容包含兵力、冷卻、護衛、式神與姓氏�
   assert.equal(display.isRouted, false);
   assert.equal(display.portraitAddress, '/content/sengoku/characters/oda-nobunaga/portrait-normal.png');
 
-  assert.equal(getSurnameInitial('前田利家'), '前');
+  assert.equal(getSurnameInitial('前田利家', content), '前');
   assert.equal(resolvePortraitAddress('/content/sengoku/', 'characters/oda/p.png'), '/content/sengoku/characters/oda/p.png');
   assert.equal(resolvePortraitAddress('/content/sengoku', ''), null);
 });

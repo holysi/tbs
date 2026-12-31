@@ -14,6 +14,7 @@ import type {
   DuelState,
 } from '../contracts/duel.ts';
 import type { StrategyState, StrategyStep } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -144,6 +145,23 @@ function findItemName(content: GameContent, itemId: string): string {
   return content.adventure?.items.find((entry) => entry.id === itemId)?.name ?? itemId;
 }
 
+export function resolveHealingItemName(
+  content: GameContent,
+  stacks: ItemStack[] = [],
+): string {
+  const stackIds = [
+    ...new Set(stacks.filter((entry) => entry.count > 0).map((entry) => entry.itemId)),
+  ];
+  if (stackIds.length === 1) {
+    return findItemName(content, stackIds[0]!);
+  }
+  if (stackIds.length > 1) return formatWording(content, 'healing-item-name');
+  const healingItems = (content.adventure?.items ?? []).filter(
+    (entry) => entry.effect.kind === 'heal-in-duel',
+  );
+  return healingItems.length === 1 ? healingItems[0]!.name : formatWording(content, 'healing-item-name');
+}
+
 export function formatItemStackList(items: ItemStack[], content: GameContent): string {
   if (items.length === 0) return '無';
   return items
@@ -151,7 +169,11 @@ export function formatItemStackList(items: ItemStack[], content: GameContent): s
     .join('、');
 }
 
-export function formatDuelEvent(event: DuelEvent, fighters: NamedFighter[]): string {
+export function formatDuelEvent(
+  event: DuelEvent,
+  fighters: NamedFighter[],
+  content: Pick<GameContent, 'wording'>,
+): string {
   switch (event.kind) {
     case 'damage': {
       const sourceName = findFighterName(fighters, event.sourceId);
@@ -185,7 +207,10 @@ export function formatDuelEvent(event: DuelEvent, fighters: NamedFighter[]): str
     }
     case 'party-protected': {
       const sourceName = findFighterName(fighters, event.sourceId);
-      return `${sourceName} 發動「${event.skillName}」，為全隊展開減傷結界。`;
+      return formatWording(content, 'duel-party-protected', {
+        source: sourceName,
+        skill: event.skillName,
+      });
     }
     case 'fell': {
       const fighterName = findFighterName(fighters, event.fighterId);
@@ -216,13 +241,13 @@ export function formatDungeonEvent(
     }
     case 'duel': {
       const fighters = duelFighters ?? runState.duel?.fighters ?? [];
-      return formatDuelEvent(event.event, fighters);
+      return formatDuelEvent(event.event, fighters, content);
     }
     case 'loot-found':
       return `取得戰利品：${formatItemStackList(event.items, content)}。`;
     case 'party-rested': {
       const percent = Math.round(event.healShare * 100);
-      return `隊伍休息整頓，存活武將恢復 ${percent}% 最大體力。`;
+      return formatWording(content, 'dungeon-party-rested', { percent: String(percent) });
     }
     case 'floor-cleared':
       return `通過第 ${event.floorIndex + 1} 層。`;
@@ -250,6 +275,7 @@ export function buildDuelFighterDisplay(
   fighter: DuelFighter,
   activeFighterId: string | null,
   contentAddress: string,
+  content: Pick<GameContent, 'wording'>,
 ): DuelFighterDisplay {
   const healthPercentage =
     fighter.maximumHealth > 0
@@ -273,7 +299,7 @@ export function buildDuelFighterDisplay(
     fighterId: fighter.fighterId,
     side: fighter.side,
     name: fighter.name,
-    surnameInitial: getSurnameInitial(fighter.name),
+    surnameInitial: getSurnameInitial(fighter.name, content),
     portraitAddress: resolvePortraitAddress(contentAddress, fighter.portrait),
     health: fighter.health,
     maximumHealth: fighter.maximumHealth,
@@ -388,7 +414,7 @@ export function summarizeDuelCommands(
     ? usableHealingItems.map((entry) => `${entry.name} ×${entry.count}`).join('、')
     : hasAnyHealingItem
       ? '全隊體力已滿'
-      : '沒有剩餘傷藥';
+      : formatWording(content, 'duel-no-healing-item', { item: resolveHealingItemName(content) });
 
   return {
     canAttack,
@@ -502,9 +528,16 @@ export function formatDungeonGrowthText(growth: DungeonOfficerGrowthSummary): st
   return `${growth.officerName}：${parts.join('｜')}`;
 }
 
-export function describeDefeatedEnemies(count: number, experience: number): string {
+export function describeDefeatedEnemies(
+  count: number,
+  experience: number,
+  content: Pick<GameContent, 'wording'>,
+): string {
   if (count === 0) return '沒有打敗敵人，未獲得經驗值。';
-  return `打敗 ${formatInteger(count)} 名敵人，每名武將獲得 ${formatInteger(experience)} 經驗值。`;
+  return formatWording(content, 'dungeon-defeated-enemies', {
+    count: formatInteger(count),
+    experience: formatInteger(experience),
+  });
 }
 
 export function buildDungeonResultSummary(
@@ -537,11 +570,13 @@ export function buildDungeonResultSummary(
   const subtitle =
     result === 'cleared'
       ? isFirstClear
-        ? '首次擊敗頭目！參戰武將提升 1 級並獲得經驗值、熟悉度與戰利品。'
+        ? formatWording(content, 'dungeon-first-clear-summary', {})
         : '再次擊敗頭目，帶回本次取得的全部戰利品並獲得經驗值與熟悉度。'
       : result === 'left'
         ? '已安全帶著目前取得的戰利品返回戰略地圖。'
-        : '全隊體力歸零，失去本次取得的戰利品（已使用的傷藥仍會扣除）。';
+        : formatWording(content, 'dungeon-defeated-summary', {
+            item: resolveHealingItemName(content, runState.usedItems),
+          });
 
   const loot = runState.loot.map((entry) => ({
     itemId: entry.itemId,
