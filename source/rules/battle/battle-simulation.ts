@@ -1,6 +1,6 @@
 import type { BattleUnitSetup } from '../../contracts/battle.ts';
+import type { BattleSimulation } from '../../contracts/battle-simulation.ts';
 import type { GameContent, TroopType } from '../../contracts/content.ts';
-import type { BattleSimulation } from '../../contracts/editor.ts';
 import { nextRandom } from '../shared/random.ts';
 import { battleEngine } from './battle-engine.ts';
 

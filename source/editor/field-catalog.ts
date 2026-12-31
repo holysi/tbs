@@ -1,4 +1,3 @@
-import type { EffectKind } from '../contracts/content.ts';
 import type { ItemCategory, ItemEffect, PersonalSkill } from '../contracts/adventure.ts';
 import type { AbilityName, AttackReach, TraitKind } from '../contracts/content.ts';
 import type { EditableFile, ReadableFile } from '../contracts/editor.ts';
@@ -152,21 +151,6 @@ export const personalSkillKindLabels: Record<PersonalSkill['kind'], string> = {
   'strike-all': '全體攻擊',
   'heal-one': '單體治療',
   'protect-all': '全體護盾',
-};
-
-export const battleEffectLabels: Record<EffectKind, string> = {
-  slash: '斬擊',
-  thrust: '突刺',
-  heavy: '重擊',
-  gunshot: '射擊',
-  volley: '齊射',
-  throw: '投擲',
-  charge: '突擊',
-  flame: '火焰',
-  spirit: '靈氣',
-  heal: '治療',
-  barrier: '結界',
-  guard: '護衛',
 };
 
 export const itemCategoryMetadata: Record<

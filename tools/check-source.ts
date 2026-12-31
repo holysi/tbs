@@ -2,12 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findMarkedComments, findScriptComments } from './find-comments.ts';
+import { findForbiddenImports } from './find-forbidden-imports.ts';
 
 const projectFolder = fileURLToPath(new URL('..', import.meta.url));
 const checkedFolders = ['source', 'tools', 'tests', 'public', 'content'];
 const readableName = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$/;
 const readableFolder = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const importedPath = /\bfrom\s+['"]([^'"]+)['"]|\bimport\s*\(?\s*['"]([^'"]+)['"]/g;
 
 function findCommentLines(path: string, text: string): number[] {
   const extension = extname(path);
@@ -15,16 +15,6 @@ function findCommentLines(path: string, text: string): number[] {
   if (extension === '.css') return findMarkedComments(text, '/*');
   if (extension === '.html' || extension === '.svg') return findMarkedComments(text, '<!--');
   return [];
-}
-
-function findForbiddenImports(path: string, text: string): string[] {
-  const location = relative(projectFolder, path).replaceAll('\\', '/');
-  if (!location.startsWith('source/')) return [];
-  const paths = [...text.matchAll(importedPath)].map((match) => match[1] ?? match[2] ?? '');
-  return paths.filter((imported) => {
-    if (!imported.startsWith('.')) return true;
-    return location.startsWith('source/rules/') && /\/(game|editor)\//.test(imported);
-  });
 }
 
 const problems: string[] = [];
@@ -38,7 +28,7 @@ for (const folder of checkedFolders) {
     if (!entry.isFile()) continue;
     const text = readFileSync(path, 'utf8');
     for (const line of findCommentLines(path, text)) problems.push(`${location}:${line}：不可使用註解`);
-    for (const imported of findForbiddenImports(path, text)) problems.push(`${location}：不可引用 ${imported}`);
+    for (const imported of findForbiddenImports(location, text)) problems.push(`${location}：不可引用 ${imported}`);
   }
 }
 
