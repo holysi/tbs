@@ -114,6 +114,17 @@ test('尋才區塊顯示固定與流動人數但不顯示名字，顯示各武�
     assert.equal(talentCard.textContent.includes('丹羽長秀'), false);
     assert.equal(talentCard.textContent.includes('前田慶次'), false);
 
+    const renamedCard = buildProvinceTalentSection(
+      'owari',
+      stateWithBothPools,
+      { ...content, wording: { ...content.wording, 'talent-search-title': '招募騎士', 'talent-search-button': '由 {name} 招募' } },
+      engine,
+      { selectedSearcherId: 'kinoshita-hideyoshi', confirmingSearch: false },
+      { onSelectSearcher() {}, onRequestSearch() {}, onCancelSearch() {}, onConfirmSearch() {} },
+    ) as unknown as FakeElement;
+    assert.equal(renamedCard.querySelector('h3')?.textContent, '招募騎士');
+    assert.equal(renamedCard.querySelector('button[data-focus-key="request-search-talent"]')?.textContent, '由 木下秀吉 招募');
+
     const hideyoshiButton = talentCard.querySelector('button[data-focus-key="talent-officer-kinoshita-hideyoshi"]');
     assert.ok(hideyoshiButton !== null);
     assert.equal(hideyoshiButton.textContent.includes('75%'), true);

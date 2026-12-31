@@ -38,7 +38,7 @@ export function buildProvinceTalentSection(
   const civilExperience = campaign.settings.civilExperience;
   const talentCard = createElement('div', 'action-card talent-search-card');
   talentCard.append(
-    createElement('h3', 'action-card-title', '尋才'),
+    createElement('h3', 'action-card-title', formatWording(content, 'talent-search-title')),
     createElement(
       'p',
       'action-cost-line',
@@ -119,7 +119,7 @@ export function buildProvinceTalentSection(
       buttons.append(
         createButton({
           className: 'primary-button compact-button',
-          text: '確認尋才',
+          text: formatWording(content, 'talent-search-confirm-button'),
           focusKey: 'confirm-search-talent',
           onClick: () => callbacks.onConfirmSearch(provinceId, selectedSearcher.officerId),
         }),
@@ -136,7 +136,7 @@ export function buildProvinceTalentSection(
       talentCard.append(
         createButton({
           className: 'primary-button compact-button',
-          text: `派遣 ${selectedSearcher.name} 尋才`,
+          text: formatWording(content, 'talent-search-button', { name: selectedSearcher.name }),
           disabled: !check.isAllowed,
           focusKey: 'request-search-talent',
           onClick: callbacks.onRequestSearch,
@@ -152,7 +152,7 @@ export function buildProvinceTalentSection(
       createElement('p', 'inline-error', disabledReason),
       createButton({
         className: 'primary-button compact-button',
-        text: '執行尋才',
+        text: formatWording(content, 'talent-search-unavailable-button'),
         disabled: true,
         focusKey: 'request-search-talent',
       }),

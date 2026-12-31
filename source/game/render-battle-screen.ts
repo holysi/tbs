@@ -359,9 +359,11 @@ function renderTurnOrderItems(
     if (item.isCurrent) {
       chip.setAttribute('aria-current', 'step');
     }
+    const name = createElement('span', 'turn-chip-name', item.name);
+    name.title = item.name;
     chip.append(
       createElement('span', 'turn-chip-side', item.isCurrent ? '目前' : item.sideLabel),
-      createElement('span', 'turn-chip-name', item.name),
+      name,
       createElement('span', 'turn-chip-troop', item.troopTypeName),
     );
     elements.push(chip);
