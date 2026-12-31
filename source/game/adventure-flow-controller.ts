@@ -3,6 +3,7 @@ import type { CollectionStore } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { StrategyEngine, StrategyStep } from '../contracts/strategy.ts';
+import { listDungeonEligibleOfficers } from './adventure-formatters.ts';
 import { describeError } from './describe-error.ts';
 import { type BattleScheduler } from './action-playback.ts';
 import {
@@ -380,7 +381,12 @@ export function createAdventureFlowController(
       onRequestRender();
     },
     onToggleDungeonOfficer(officerId) {
-      const current = panelState.selectedDungeonOfficerIds;
+      const eligibleIds = new Set(
+        listDungeonEligibleOfficers(session.getSnapshot().state, content).map(
+          (officer) => officer.officerId,
+        ),
+      );
+      const current = panelState.selectedDungeonOfficerIds.filter((id) => eligibleIds.has(id));
       const updated = current.includes(officerId)
         ? current.filter((id) => id !== officerId)
         : current.length < 3
