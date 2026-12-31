@@ -1,4 +1,5 @@
 import type { SaveSlot, SaveSlotId } from '../contracts/save.ts';
+import { formatWording, type Wording } from '../content/wording.ts';
 
 export type SaveSlotDisplay = {
   slotId: SaveSlotId;
@@ -25,7 +26,7 @@ export function formatSaveSlotTitle(slotId: SaveSlotId): string {
   return `欄位 ${numberPart}`;
 }
 
-export function formatSaveSlotDisplay(slot: SaveSlot): SaveSlotDisplay {
+export function formatSaveSlotDisplay(slot: SaveSlot, content: Wording): SaveSlotDisplay {
   const title = formatSaveSlotTitle(slot.slotId);
   const isAutomatic = slot.slotId === 'automatic';
 
@@ -59,7 +60,11 @@ export function formatSaveSlotDisplay(slot: SaveSlot): SaveSlotDisplay {
     title,
     status: 'ready',
     statusLabel: '可讀取',
-    detailText: `第 ${summary.turn} 回合｜領國 ${summary.provinceCount} 國｜${formatSavedTime(summary.savedAt)}`,
+    detailText: formatWording(content, 'save-slot-summary', {
+      turn: String(summary.turn),
+      count: String(summary.provinceCount),
+      time: formatSavedTime(summary.savedAt),
+    }),
     noteText: summary.note,
     isAutomatic,
   };

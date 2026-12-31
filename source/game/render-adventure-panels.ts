@@ -1,6 +1,7 @@
 import type { EquipmentSlot } from '../contracts/adventure.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { OfficerState, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   describeFamiliarityStage,
   evaluatePermitStatus,
@@ -10,6 +11,7 @@ import {
   summarizeProvinceDiscoveries,
 } from './adventure-formatters.ts';
 import { formatInteger } from './battle-formatters.ts';
+import { resolveHealingItemName } from './duel-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 
 export type AdventurePanelState = {
@@ -62,17 +64,21 @@ export function buildProvinceAdventureSection(
   const civilExperience = campaign.settings.civilExperience;
   const exploreCard = createElement('div', 'action-card');
   exploreCard.append(
-    createElement('h3', 'action-card-title', '探索領國'),
+    createElement('h3', 'action-card-title', formatWording(content, 'province-explore-title')),
     createElement(
       'p',
       'action-cost-line',
-      `花費：1 點行動、金錢 0｜尋找迷宮、道具或金錢，執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+      formatWording(content, 'province-explore-cost', {
+        experience: formatInteger(civilExperience),
+      }),
     ),
     createElement('p', 'detail-hint', discoverySummary.summaryText),
   );
 
   if (availableIds.length === 0) {
-    exploreCard.append(createElement('p', 'inline-error', '這座城沒有可派遣探索的武將。'));
+    exploreCard.append(
+      createElement('p', 'inline-error', formatWording(content, 'province-explore-no-officers')),
+    );
   } else {
     const selectedExplorerId =
       panelState.selectedExplorerId !== null && availableIds.includes(panelState.selectedExplorerId)
@@ -120,7 +126,10 @@ export function buildProvinceAdventureSection(
         createElement(
           'p',
           'inline-confirm-text',
-          `確定指派 ${selectedExplorer.name} 探索此領國？（消耗 1 點行動，成功率 ${formatExplorationChancePercentage(chance)}）`,
+          formatWording(content, 'province-explore-confirm', {
+            name: selectedExplorer.name,
+            chance: formatExplorationChancePercentage(chance),
+          }),
         ),
       );
       const buttons = createElement('div', 'inline-confirm-actions');
@@ -203,7 +212,9 @@ export function buildProvinceAdventureSection(
       createElement(
         'p',
         'action-cost-line',
-        `共 ${activeDungeon.floors.length} 層｜花費：1 點行動、金錢 0｜指派 1 到 3 名武將（與兵力無關）`,
+        formatWording(content, 'province-dungeon-cost', {
+          floors: String(activeDungeon.floors.length),
+        }),
       ),
     );
 
@@ -214,7 +225,9 @@ export function buildProvinceAdventureSection(
     );
 
     if (eligibleOfficers.length === 0) {
-      dungeonCard.append(createElement('p', 'inline-error', '目前沒有可進入迷宮的我方武將。'));
+      dungeonCard.append(
+        createElement('p', 'inline-error', formatWording(content, 'province-dungeon-no-officers')),
+      );
     } else {
       const picker = createElement('div', 'compact-officer-picker');
       for (const officer of eligibleOfficers) {
@@ -263,7 +276,11 @@ export function buildProvinceAdventureSection(
           createElement(
             'p',
             'inline-confirm-text',
-            `確定委任電腦帶領 ${names} 攻略「${activeDungeon.name}」？（消耗 1 點行動；委任會自動使用傷藥，體力太低時會自動撤退。）`,
+            formatWording(content, 'province-dungeon-delegate-confirm', {
+              names,
+              dungeon: activeDungeon.name,
+              item: resolveHealingItemName(content),
+            }),
           ),
         );
         const buttons = createElement('div', 'inline-confirm-actions');
@@ -341,7 +358,9 @@ export function buildProvinceAdventureSection(
             'p',
             'detail-hint dungeon-delegation-note',
             canDelegate
-              ? '委任會自動使用傷藥，體力太低時會自動撤退。'
+              ? formatWording(content, 'province-dungeon-delegate-note', {
+                  item: resolveHealingItemName(content),
+                })
               : '通關一次後可以委任',
           ),
         );
@@ -390,7 +409,9 @@ export function buildOfficerAdventureSection(
     createElement(
       'p',
       'action-cost-line',
-      `花費：1 點行動、金錢 0｜效果：熟悉度 +${adventure.settings.interactionFamiliarity}（不消耗武將行動）`,
+      formatWording(content, 'strategy-interact-cost', {
+        amount: String(adventure.settings.interactionFamiliarity),
+      }),
     ),
   );
 

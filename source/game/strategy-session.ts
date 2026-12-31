@@ -9,6 +9,7 @@ import type {
   StrategyState,
   StrategyStep,
 } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { describeError } from './describe-error.ts';
 import { type DialogueQueue } from './dialogue-state.ts';
 import {
@@ -386,7 +387,7 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
       if (expectedCommandSequence !== commandSequence) return false;
       const plan = strategyEngine.planReplenishment(state, content, officerIds);
       if (plan.items.length === 0) {
-        errorMessage = '目前沒有可補充兵力的武將或金錢不足';
+        errorMessage = formatWording(content, 'strategy-replenish-all-unavailable');
         emitChange();
         return false;
       }
@@ -412,8 +413,16 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
           totalGold += item.gold;
         }
         noticeMessage = plan.isPartial
-          ? `金錢有限，已依序為 ${replenishedCount} 名武將補充 ${totalTroops} 人（花費 ${totalGold} 金）。`
-          : `已為 ${replenishedCount} 名武將補滿 ${totalTroops} 人（花費 ${totalGold} 金）。`;
+          ? formatWording(content, 'strategy-replenish-all-partial-done', {
+              count: String(replenishedCount),
+              troops: String(totalTroops),
+              gold: String(totalGold),
+            })
+          : formatWording(content, 'strategy-replenish-all-done', {
+              count: String(replenishedCount),
+              troops: String(totalTroops),
+              gold: String(totalGold),
+            });
         emitChange();
         return true;
       } catch (error) {
@@ -444,7 +453,9 @@ export function createStrategySession(options: StrategySessionOptions): Strategy
         return true;
       } catch (error) {
         completedBattleSequence = expectedBattleSequence - 1;
-        errorMessage = `合戰結算失敗：${describeError(error, '發生未預期的戰略規則錯誤')}`;
+        errorMessage = formatWording(content, 'strategy-battle-settle-failed', {
+          message: describeError(error, '發生未預期的戰略規則錯誤'),
+        });
         emitChange();
         return false;
       } finally {

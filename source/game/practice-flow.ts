@@ -1,6 +1,7 @@
 import type { SoundCue } from '../contracts/sound.ts';
 import type { BattleEngine } from '../contracts/battle.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import type { BattleScheduler } from './action-playback.ts';
 import { createBattleStage } from './battle-stage.ts';
 import { buildBattleSetup } from './formation-state.ts';
@@ -40,7 +41,7 @@ async function fetchPracticeRoster(
     if (!response.ok) {
       return createFallbackFormation(
         content,
-        `讀取 practice-battle.json 失敗（HTTP ${response.status}），已改依內容順序配置雙方武將`,
+        formatWording(content, 'practice-roster-http-error', { status: String(response.status) }),
       );
     }
     const rawText = await response.text();
@@ -48,7 +49,7 @@ async function fetchPracticeRoster(
   } catch {
     return createFallbackFormation(
       content,
-      '無法連線讀取 practice-battle.json，已改依內容順序配置雙方武將',
+      formatWording(content, 'practice-roster-network-error'),
     );
   }
 }
@@ -82,8 +83,8 @@ export function createPracticeFlow(options: PracticeFlowOptions): PracticeFlow {
       stage.open({
         formation,
         playerSide: 'attacker',
-        formationTitle: `${content.name}｜練習合戰布陣`,
-        battleTitle: `${content.name}｜練習合戰`,
+        formationTitle: formatWording(content, 'practice-formation-title', { title: content.name }),
+        battleTitle: formatWording(content, 'practice-battle-title', { title: content.name }),
         createSetup: (chosenFormation) => buildBattleSetup(chosenFormation, content, createSeed()),
       });
     },

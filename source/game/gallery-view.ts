@@ -1,5 +1,6 @@
 import type { CollectionReading } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { getSurnameInitial } from './battle-formatters.ts';
 import { focusFirstInDialog } from './dialog-focus.ts';
 import { createButton, createElement } from './element-helpers.ts';
@@ -195,7 +196,9 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
         const card = createButton({
           className: 'gallery-card is-unlocked',
           focusKey: `gallery-officers-${officer.officerId}`,
-          ariaLabel: `武將圖鑑：${officer.displayName}`,
+          ariaLabel: formatWording(content, 'gallery-officer-aria-label', {
+            name: officer.displayName,
+          }),
           onClick: () => openPreview(officer.officerId),
         });
         card.append(
@@ -226,12 +229,18 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
     const tabs = createElement('div', 'gallery-tabs');
     tabs.append(
       createTab('pictures', `劇情圖 ${counts.unlockedPictures} / ${counts.totalPictures}`),
-      createTab('officers', `武將 ${counts.unlockedOfficers} / ${counts.totalOfficers}`),
+      createTab(
+        'officers',
+        formatWording(content, 'gallery-officers-tab', {
+          unlocked: String(counts.unlockedOfficers),
+          total: String(counts.totalOfficers),
+        }),
+      ),
     );
     const hint =
       tab === 'pictures'
         ? '在任何一局看過的劇情圖都會留在這裡。'
-        : '武將只要曾在任何一局加入我方，就會永久收錄。';
+        : formatWording(content, 'gallery-officers-hint');
     dialog.append(header, tabs, createElement('p', 'gallery-hint', hint));
     if (problem !== null) dialog.append(createElement('p', 'inline-error', problem));
     dialog.append(tab === 'pictures' ? createPictureList() : createOfficerList());

@@ -214,6 +214,7 @@ export async function startGame(
     }
 
     loadedContent = loadResult.content;
+    if (typeof document !== 'undefined') document.title = loadedContent.name;
     problems = [...loadResult.problems];
     showTitleFlow();
   }

@@ -1,4 +1,5 @@
 import type { ProvinceSummary } from '../contracts/strategy.ts';
+import { formatWording, type Wording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { isOfficerActionable } from './officer-list.ts';
@@ -6,7 +7,7 @@ import { createOfficerTile } from './officer-tile.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
 import { findOfficerName, formatOfficerStatusText } from './strategy-formatters.ts';
 
-export function buildReserveCard(summary: ProvinceSummary): HTMLElement {
+export function buildReserveCard(summary: ProvinceSummary, content: Wording): HTMLElement {
   const isOver = summary.reserves > summary.reserveLimit;
   const card = createElement('div', 'action-card reserve-card');
   const track = createElement('div', 'troops-bar-track');
@@ -31,12 +32,15 @@ export function buildReserveCard(summary: ProvinceSummary): HTMLElement {
     createElement(
       'p',
       'detail-hint',
-      `連接 ${summary.pathCount} 條路。路越多，能駐守的武將、預備兵上限和城兵越多。`,
+      formatWording(content, 'station-roads-hint', { count: String(summary.pathCount) }),
     ),
     createElement(
       'p',
       'detail-hint',
-      `守備隊 ${formatInteger(summary.garrisonTroops)} 人，由城兵 ${formatInteger(summary.militia)} 人和預備兵組成，武將全部敗退後上場。`,
+      formatWording(content, 'station-garrison-hint', {
+        garrison: formatInteger(summary.garrisonTroops),
+        militia: formatInteger(summary.militia),
+      }),
     ),
   );
   return card;
@@ -87,8 +91,8 @@ function buildOrders(officerIds: string[], options: StrategyScreenOptions): HTML
       'p',
       'detail-hint',
       selection.kind === 'rear'
-        ? '在地圖點綠框的城派駐，下回合抵達。'
-        : '在地圖點綠框的城派駐（下回合抵達），或點紅框的城進攻。',
+        ? formatWording(content, 'station-rear-orders-hint')
+        : formatWording(content, 'station-province-orders-hint'),
     ),
     buttons,
   );
@@ -116,12 +120,21 @@ export function buildStationSection(
     createElement(
       'h3',
       'section-subheading',
-      `駐守武將 ${officers.length}${seats === null ? '' : `／${seats}`}（已選 ${picked.length}）`,
+      seats === null
+        ? formatWording(content, 'station-heading-rear', {
+            count: String(officers.length),
+            picked: String(picked.length),
+          })
+        : formatWording(content, 'station-heading-with-seats', {
+            count: String(officers.length),
+            seats: String(seats),
+            picked: String(picked.length),
+          }),
     ),
     createButton({
       className: 'secondary-button compact-button',
       text: '全選',
-      ariaLabel: '全選可行動的武將',
+      ariaLabel: formatWording(content, 'station-pick-all-label'),
       disabled: readyIds.length === 0,
       focusKey: 'station-pick-all',
       onClick: () => onPickOfficers(readyIds),
@@ -153,7 +166,7 @@ export function buildStationSection(
     );
   }
   if (officers.length === 0) {
-    list.append(createElement('p', 'detail-hint', '沒有武將，可以從其他城派駐過來。'));
+    list.append(createElement('p', 'detail-hint', formatWording(content, 'station-empty-hint')));
   }
   section.append(toolbar, list);
   if (picked.length > 0) section.append(buildOrders(picked, options));

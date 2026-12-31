@@ -6,6 +6,7 @@ import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import type { BattleScheduler } from './action-playback.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
 import { createBattleStage } from './battle-stage.ts';
@@ -190,7 +191,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         strategyEngine.listBattleOfficers(state, content),
       ),
       playerSide,
-      formationTitle: `${battleTitle}｜布陣`,
+      formationTitle: formatWording(content, 'formation-screen-title', { title: battleTitle }),
       battleTitle,
       createSetup: (formation) =>
         strategyEngine.createBattleSetup(state, extractPlayerPlacements(formation, playerSide), content),

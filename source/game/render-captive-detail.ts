@@ -1,3 +1,4 @@
+import { formatWording } from '../content/wording.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -72,7 +73,7 @@ export function buildCaptiveDetailPanel(
     ['防', captive.abilities.defense],
     ['知', captive.abilities.intellect],
     ['速', captive.abilities.speed],
-    ['統御', findLeadership(content, captive.officerId) ?? '－'],
+    [formatWording(content, 'strategy-stat-leadership'), findLeadership(content, captive.officerId) ?? '－'],
     ['探索', captive.strategy.exploration],
     ['交涉', captive.strategy.negotiation],
     ['建設', captive.strategy.construction],
@@ -95,7 +96,9 @@ export function buildCaptiveDetailPanel(
     campaign.scenario.playerFactionId,
   );
   if (availableIds.length === 0) {
-    persuadeCard.append(createElement('p', 'inline-error', '目前沒有可負責勸誘的我方武將。'));
+    persuadeCard.append(
+      createElement('p', 'inline-error', formatWording(content, 'captive-no-persuaders')),
+    );
     container.append(persuadeCard);
     return container;
   }
@@ -106,7 +109,11 @@ export function buildCaptiveDetailPanel(
       : availableIds[0]!;
   const persuader = state.officers.find((entry) => entry.officerId === chosenPersuaderId)!;
 
-  const persuaderSelectLabel = createElement('label', 'persuader-label', '指派勸誘武將');
+  const persuaderSelectLabel = createElement(
+    'label',
+    'persuader-label',
+    formatWording(content, 'captive-select-persuader'),
+  );
   persuaderSelectLabel.htmlFor = 'persuader-select';
   const select = document.createElement('select');
   select.id = 'persuader-select';
@@ -142,12 +149,22 @@ export function buildCaptiveDetailPanel(
     createElement(
       'p',
       'action-cost-line',
-      `花費：${preview.actionPointCost} 點行動、金錢 ${formatInteger(preview.goldCost)}｜效果：加入我方（起始兵力 ${formatInteger(preview.initialTroops)}），執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+      formatWording(content, 'captive-persuade-cost', {
+        actionPoints: String(preview.actionPointCost),
+        gold: formatInteger(preview.goldCost),
+        troops: formatInteger(preview.initialTroops),
+        experience: formatInteger(civilExperience),
+      }),
     ),
     createElement(
       'p',
       'action-cost-line',
-      `加入後養兵負擔：${formatInteger(preview.currentTotalCost)} → ${formatInteger(preview.resultingTotalCost)}／國力 ${formatInteger(preview.factionPower)}｜${incomeChangeText}`,
+      formatWording(content, 'captive-persuade-upkeep', {
+        before: formatInteger(preview.currentTotalCost),
+        after: formatInteger(preview.resultingTotalCost),
+        power: formatInteger(preview.factionPower),
+        income: incomeChangeText,
+      }),
     ),
   );
   if (!preview.check.isAllowed) {

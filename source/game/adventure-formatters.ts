@@ -7,6 +7,7 @@ import type {
   StrategyEngine,
   StrategyState,
 } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 
 export type FamiliarityStageDisplay = {
@@ -114,6 +115,11 @@ export function formatItemCategory(category: ItemCategory): ItemCategoryDisplay 
   return itemCategoryDisplays[category];
 }
 
+export function resolveCurrencyItemName(content: GameContent): string {
+  const currencyItem = content.adventure?.items.find((entry) => entry.effect.kind === 'currency');
+  return currencyItem?.name ?? formatWording(content, 'shop-currency-name');
+}
+
 export function countSpiritStones(
   state: StrategyState,
   content: GameContent,
@@ -121,7 +127,7 @@ export function countSpiritStones(
   if (content.adventure === null) return null;
   const currencyItem = content.adventure.items.find((entry) => entry.effect.kind === 'currency');
   if (currencyItem === undefined) {
-    return { label: '靈石', count: 0 };
+    return { label: formatWording(content, 'shop-currency-name'), count: 0 };
   }
   const stack = state.inventory.find((entry) => entry.itemId === currencyItem.id);
   return {
@@ -192,7 +198,10 @@ export function summarizeProvinceDiscoveries(
   const foundCount = Math.min(totalCount, progress?.foundCount ?? 0);
   const isExhausted = totalCount === 0 || foundCount >= totalCount;
   const summaryText = isExhausted
-    ? `此領國發現已全數取得（成功可獲 ${formatInteger(adventure.settings.explorationExhaustedGold)} 金，失敗得 ${formatInteger(adventure.settings.explorationFailureGold)} 金）`
+    ? formatWording(content, 'province-discovery-exhausted', {
+        successGold: formatInteger(adventure.settings.explorationExhaustedGold),
+        failureGold: formatInteger(adventure.settings.explorationFailureGold),
+      })
     : `探索進度：已發現 ${foundCount} / ${totalCount} 項（失敗仍可得 ${formatInteger(adventure.settings.explorationFailureGold)} 金）`;
   return { foundCount, totalCount, isExhausted, summaryText };
 }
@@ -355,7 +364,7 @@ function describeEquipmentNotes(
       return equipped?.effect.kind === 'army-bonus' && equipped.effect.bonus === effect.bonus;
     });
     if (isAlreadyActive) {
-      notes.push('提示：全軍已有其他武將裝備同類全體加成，同種加成僅會計算一次。');
+      notes.push(formatWording(content, 'shop-army-bonus-duplicate-hint'));
     }
   }
   return notes.length > 0 ? notes.join(' ') : null;
@@ -441,7 +450,7 @@ export function buildShopOffers(
   const gold = playerFaction?.gold ?? 0;
   const spiritStoneInfo = countSpiritStones(state, content);
   const spiritStones = spiritStoneInfo?.count ?? 0;
-  const spiritStoneLabel = spiritStoneInfo?.label ?? '靈石';
+  const spiritStoneLabel = spiritStoneInfo?.label ?? resolveCurrencyItemName(content);
 
   const offers: ShopOfferDisplay[] = [];
   for (const item of adventure.items) {
@@ -483,7 +492,10 @@ export function buildShopOffers(
         shortfall,
         shortfallText:
           shortfall > 0
-            ? `${spiritStoneLabel}不足，還差 ${formatInteger(shortfall)} 顆${spiritStoneLabel}`
+            ? formatWording(content, 'shop-currency-shortfall', {
+                item: spiritStoneLabel,
+                count: formatInteger(shortfall),
+              })
             : null,
         check,
       };
