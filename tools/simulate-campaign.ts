@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { loadContent } from '../source/content/load-content.ts';
 import type { GameContent } from '../source/contracts/content.ts';
 import type { StrategyEvent, StrategyState } from '../source/contracts/strategy.ts';
@@ -7,8 +6,10 @@ import { duelEngine } from '../source/rules/duel/duel-engine.ts';
 import { createDungeonEngine } from '../source/rules/dungeon/dungeon-engine.ts';
 import { createStrategyEngine } from '../source/rules/strategy/strategy-engine.ts';
 import { createCampaignPlayer, playStyles, type PlayStyle } from './campaign-player.ts';
+import { findContentFolder, readContentText } from './content-folder.ts';
 
-const loaded = await loadContent(path => readFile(new URL('../content/sengoku/' + path, import.meta.url), 'utf8'));
+const { folder } = findContentFolder(process.env['TBS_CONTENT']);
+const loaded = await loadContent(path => readContentText(folder, path));
 if (!loaded.content?.campaign || loaded.problems.length) throw new Error('內容包錯誤：' + JSON.stringify(loaded.problems));
 const content: GameContent = loaded.content;
 const { settings, scenario } = loaded.content.campaign;
