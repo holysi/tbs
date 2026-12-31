@@ -105,6 +105,7 @@ export type GameContent = {
   campaign: StrategyContent | null;
   adventure: AdventureContent | null;
   soundHits?: SoundHits;
+  wording?: Record<string, string>;
 };
 
 export type ContentProblem = {

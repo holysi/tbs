@@ -1,0 +1,5 @@
+{
+  "battle-ended": "合戰結束：{result}（{reason}）。",
+  "battle-shield-prepared": "{source} 為 {target} 召喚式神，將抵擋下一次攻擊。",
+  "battle-shield-triggered": "{target} 的式神完全抵擋了這次攻擊。"
+}

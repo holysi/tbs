@@ -12,6 +12,7 @@ import type {
   GameContent,
   TroopType,
 } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 
 const integerFormatter = new Intl.NumberFormat('en-US');
 
@@ -242,11 +243,11 @@ export function formatBattleEvent(
     case 'shield-prepared': {
       const sourceName = findUnitName(units, event.sourceUnitId);
       const targetName = findUnitName(units, event.targetUnitId);
-      return `${sourceName} 為 ${targetName} 召喚式神，將抵擋下一次攻擊。`;
+      return formatWording(content, 'battle-shield-prepared', { source: sourceName, target: targetName });
     }
     case 'shield-triggered': {
       const targetName = findUnitName(units, event.targetUnitId);
-      return `${targetName} 的式神完全抵擋了這次攻擊。`;
+      return formatWording(content, 'battle-shield-triggered', { target: targetName });
     }
     case 'waited': {
       const sourceName = findUnitName(units, event.sourceUnitId);
@@ -259,7 +260,7 @@ export function formatBattleEvent(
     case 'battle-ended': {
       const winnerText = formatOutcomeWinner(event.outcome.winner, playerSide);
       const reasonText = formatOutcomeReason(event.outcome, playerSide);
-      return `合戰結束：${winnerText}（${reasonText}）。`;
+      return formatWording(content, 'battle-ended', { result: winnerText, reason: reasonText });
     }
   }
 }
