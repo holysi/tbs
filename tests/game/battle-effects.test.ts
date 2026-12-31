@@ -12,6 +12,11 @@ import {
 } from '../../source/game/battle-effects.ts';
 import { createSoundPlayer } from '../../source/game/sound-player.ts';
 import { soundRecipes } from '../../source/game/sound-recipes.ts';
+import { synthesizedHits } from '../../source/content/synthesized-hits.ts';
+import type { EffectBrush } from '../../source/game/effect-brush.ts';
+import { paintEffect } from '../../source/game/effect-painters.ts';
+import { simulateBattles } from '../../source/rules/battle/battle-simulation.ts';
+import { loadSampleContent } from './support/sample-content.ts';
 import { sample } from '../rules/duel/sample.ts';
 
 const content = sample();
@@ -93,4 +98,31 @@ test('瀏覽器無法建立音訊時只提示一次，不影響遊戲', () => {
   player.unlock();
   player.play([{ sound: 'slash', delaySeconds: 0 }]);
   assert.equal(problems.length, 1);
+});
+
+test('弓箭使用自己的音效與畫面，畫面有箭桿與箭羽而沒有硝煙', () => {
+  for (const [arrow, gun] of [['arrow', 'gunshot'], ['arrow-volley', 'volley']] as const) {
+    assert.ok(effectKinds.includes(arrow));
+    assert.notDeepEqual(soundRecipes[arrow], soundRecipes[gun]);
+    const strikes = synthesizedHits[arrow]!.map((entry) => entry - synthesizedHits[arrow]![0]!);
+    const used = new Set<string>();
+    const count = (name: string) => () => { used.add(name); };
+    const brush: EffectBrush = {
+      blade: count('blade'), streak: count('streak'), ring: count('ring'), polygon: count('polygon'),
+      glow: count('glow'), smoke: count('smoke'), shard: count('shard'),
+    };
+    for (let time = -0.4; time < 0.8; time += 0.02) paintEffect(brush, arrow, { time, strikes, isCritical: false });
+    assert.ok(used.has('polygon'), arrow);
+    assert.equal(used.has('smoke'), false, arrow);
+  }
+});
+
+test('只把兵種效果改成弓箭時，合戰結果完全相同', () => {
+  const original = loadSampleContent();
+  const changed = structuredClone(original);
+  for (const troopType of changed.troopTypes) {
+    troopType.attackEffect = 'arrow';
+    troopType.trait.effect = 'arrow-volley';
+  }
+  assert.deepEqual(simulateBattles(changed), simulateBattles(original));
 });
