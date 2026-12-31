@@ -53,6 +53,15 @@ test('劇本代號必須和資料夾相同且不可重複，事件問題指出�
   assert.deepEqual(event.problems.map(({ file }) => file), [folder + 'story-events.json']);
 });
 
+test('劇本清單有無效代號時只略過該筆，其他劇本仍可遊玩', async () => {
+  const mixed = await loadTwoScenarios(files => { files.get('content.json').scenarios.unshift('INVALID', 5); });
+  assert.deepEqual(mixed.problems.map(({ file, field }) => [file, field]), [['content.json', 'scenarios.1'], ['content.json', 'scenarios.2']]);
+  assert.deepEqual(mixed.content!.scenarios!.map(entry => entry.campaign.scenario.id), ['rise-of-owari', 'rise-of-kai']);
+  const broken = await loadTwoScenarios(files => { files.get('content.json').scenarios = 'rise-of-kai'; });
+  assert.deepEqual(broken.problems.map(({ file, field }) => [file, field]), [['content.json', 'scenarios']]);
+  assert.equal(broken.content!.campaign!.scenario.id, 'rise-of-owari');
+});
+
 test('兩個劇本都能自動玩到結局', async () => {
   const { content } = await loadTwoScenarios();
   for (const { campaign } of content!.scenarios!) {

@@ -30,7 +30,7 @@ export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion'
     `只支援格式版本 ${contentFormatVersion}`),
   revision: (value, report, field) => value === undefined ? 1 : positiveInteger(value, report, field),
   usesAdventure: (value, report, field) => value === undefined ? true : boolean(value, report, field),
-  scenarios: (value, report, field) => value === undefined ? [] : arrayOf(identifier)(value, report, field),
+  scenarios: (value, report, field) => value === undefined ? [] : arrayOf(identifier, true)(value, report, field) ?? [],
 });
 
 export const settings = record<BattleSettings>({

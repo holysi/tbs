@@ -168,7 +168,7 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     const report = createReport('content.json', description?.id ?? '整份檔案');
     return names.filter((name, index) => {
       if (names.indexOf(name) === index) return true;
-      report(`scenarios.${index + 1}`, '劇本重複，已略過');
+      report(`scenarios.${index + 1}`, `劇本 ${name} 重複，已略過`);
       return false;
     });
   }
