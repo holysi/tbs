@@ -18,7 +18,11 @@
 
 1. 在 `neutralWording` 加上代號和中性句子。代號用「畫面-用途」，例如 `battle-ended`。
 2. 在 `content/sengoku/wording.json` 和 `tests/samples/content/wording.json` 加上原本的戰國句子，一字不改。
-3. 把程式裡的文字改成 `formatWording(content, 代號, { 欄位 })`。
+3. 把程式裡的文字改成 `formatWording(content, 代號, { 欄位 })`。沒有欄位時省略最後一項。
+
+規則、存檔與資料檢查的中性句子放在 `source/content/rule-wording.ts`。資料檢查的深層函式拿不到內容包，改用 `worded(代號, { 欄位 })` 回報，由載入流程套用用語。
+
+`找不到武將：代號` 這類只在程式錯誤時出現、且函式沒有內容包可用的訊息，維持原文。
 
 道具、技能、特性和兵種已經有名稱，直接讀取內容包的名稱，再當作欄位代入。
 
@@ -26,7 +30,7 @@
 
 `tests/samples/screen-texts.json` 是改動前所有畫面文字與規則訊息，`tests/samples/battle-texts.json` 是三場合戰的完整紀錄。測試會確認它們都沒有改變，不要修改或重新產生這兩份檔案。
 
-原句改為代入內容包名稱時，在 `tests/samples/replaced-texts.json` 記錄原句與新句型，代入處寫成 `{}`：
+原句改為代入內容包名稱，或把拼接的片段合併成整句時，在 `tests/samples/replaced-texts.json` 記錄原句與新句型，代入處寫成 `{}`：
 
 ```json
 {

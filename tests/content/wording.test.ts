@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ContentProblem } from '../../source/contracts/content.ts';
 import { loadContent } from '../../source/content/load-content.ts';
-import { checkWording, formatWording, neutralWording } from '../../source/content/wording.ts';
+import { checkWording } from '../../source/content/check-wording.ts';
+import { formatWording, neutralWording } from '../../source/content/wording.ts';
 import { findTexts } from '../support/find-texts.ts';
 import { playBattleTexts } from '../support/play-battle-texts.ts';
 

@@ -4,6 +4,7 @@ import { available, campaign, faction, officer } from './forces.ts';
 import { explore } from './exploration.ts';
 import { changeCount, itemEffect, raiseAbility, raiseFamiliarity } from './inventory.ts';
 import { triggerStory } from './story.ts';
+import { formatWording } from '../../content/wording.ts';
 
 type AdventureCommand = Exclude<StrategyCommand, { kind: 'scout' | 'attack' | 'station' | 'send-team' | 'withdraw' | 'abandon-province' | 'retreat' | 'train' | 'search-talent' | 'construct' | 'persuade' |
   'replenish' | 'choose-defenders' | 'end-turn' }>;
@@ -29,25 +30,25 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
     if (command.kind === 'enter-dungeon') {
       const { officerIds, dungeonId } = command;
       const dungeon = dungeons.find(entry => entry.id === dungeonId);
-      if (!dungeon || !state.knownDungeonIds.includes(dungeonId)) return '尚未發現迷宮。';
-      if (!owns(dungeon.provinceId)) return '迷宮位於敵方領國。';
-      if (!officerIds.length || officerIds.length > 3) return '請指派一至三名武將。';
-      if (new Set(officerIds).size !== officerIds.length) return '不可重複指派武將。';
+      if (!dungeon || !state.knownDungeonIds.includes(dungeonId)) return formatWording(content, 'rule-dungeon-unknown');
+      if (!owns(dungeon.provinceId)) return formatWording(content, 'rule-dungeon-in-enemy-land');
+      if (!officerIds.length || officerIds.length > 3) return formatWording(content, 'rule-party-size');
+      if (new Set(officerIds).size !== officerIds.length) return formatWording(content, 'rule-officer-repeated');
       for (const id of officerIds) {
         const entry = serving(id);
-        if (!entry || entry.hasActed || entry.availableFromTurn > state.turn) return '武將無法參加迷宮。';
+        if (!entry || entry.hasActed || entry.availableFromTurn > state.turn) return formatWording(content, 'rule-officer-cannot-enter-dungeon');
       }
       return;
     }
     if (command.kind === 'explore') {
-      if (!owns(command.provinceId)) return '只能探索我方領國。';
+      if (!owns(command.provinceId)) return formatWording(content, 'rule-explore-own-land');
       const explorer = available(state, player).find(entry => entry.officerId === command.officerId);
-      if (!explorer) return '武將無法探索。';
-      if (explorer.locationProvinceId !== command.provinceId) return '武將只能探索駐守的領國。';
+      if (!explorer) return formatWording(content, 'rule-officer-cannot-explore');
+      if (explorer.locationProvinceId !== command.provinceId) return formatWording(content, 'rule-explore-stationed-land');
       return;
     }
     const entry = serving(command.officerId);
-    if (!entry) return '只能與我方在役武將互動。';
+    if (!entry) return formatWording(content, 'rule-interact-own-officer');
     if (entry.lastInteractionTurn === state.turn) return '本回合已互動。';
     if (entry.familiarity >= settings.maximumFamiliarity) return '熟悉度已滿。';
     return;
@@ -59,7 +60,7 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
     const price = gold ? item.goldPrice : item.spiritStonePrice;
     if (price === null) return '不能以此幣別購買。';
     const balance = gold ? faction(state, player).gold : count(items.find(entry => entry.effect.kind === 'currency')?.id);
-    if (price > balance) return gold ? '金錢不足。' : '靈石不足。';
+    if (price > balance) return gold ? '金錢不足。' : formatWording(content, 'rule-spirit-stone-short');
     return;
   }
   const entry = serving(command.officerId);
@@ -68,12 +69,12 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
     const effect = itemEffect(content, command.itemId);
     if (command.kind === 'use-item') {
       if (effect?.kind === 'raise-all-familiarity') {
-        if (command.officerId !== null || command.ability !== null) return '全軍道具不指定武將或能力。';
+        if (command.officerId !== null || command.ability !== null) return formatWording(content, 'rule-army-item-target');
         return;
       }
-      if (!entry) return '請指定我方在役武將。';
+      if (!entry) return formatWording(content, 'rule-choose-own-officer');
       if (effect?.kind === 'fill-troops') {
-        if (command.ability !== null || entry.troops >= entry.troopLimit) return '只能為缺兵武將補兵，無需指定能力。';
+        if (command.ability !== null || entry.troops >= entry.troopLimit) return formatWording(content, 'rule-replenish-item-target');
       } else if (effect?.kind === 'raise-ability') {
         if (!command.ability || !Object.hasOwn(entry.abilities, command.ability)) return '請指定能力。';
         if (entry.abilities[command.ability] >= 9) return '能力已達上限。';
@@ -81,7 +82,7 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
       } else return '此道具無法在戰略階段使用。';
       return;
     }
-    if (!entry) return '請指定我方在役武將。';
+    if (!entry) return formatWording(content, 'rule-choose-own-officer');
     if (effect?.kind === 'battle-permit') {
       if (effect.troopTypeId !== entry.troopTypeId) return '兵種與許可證不符。';
       return;
@@ -89,7 +90,7 @@ export function adventureRejection(state: StrategyState, command: AdventureComma
     if (effect?.kind === 'army-bonus') return;
     if (effect?.kind !== 'equip-abilities') return '此道具不能裝備。';
   }
-  if (!entry) return '請指定我方在役武將。';
+  if (!entry) return formatWording(content, 'rule-choose-own-officer');
   if (command.kind === 'set-permit-enabled') {
     if (itemEffect(content, entry.equipment.specialItemId)?.kind !== 'battle-permit') return '尚未裝備許可證。';
     return;

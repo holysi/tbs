@@ -3,6 +3,7 @@ import type { BattleOfficer, StrategyState } from '../../contracts/strategy.ts';
 import { campaign, officer } from './forces.ts';
 import { calculateAbilities } from './inventory.ts';
 import { countGarrison, province } from './provinces.ts';
+import { formatWording } from '../../content/wording.ts';
 
 export const garrisonId = 'garrison';
 
@@ -18,7 +19,7 @@ export function describeGarrison(state: StrategyState, provinceId: string, conte
   const score = settings.garrisonAbility;
   return {
     officerId: garrisonId, factionId: province(state, provinceId).factionId, troopTypeId: settings.garrisonTroopTypeId,
-    name: scenario.provinces.find(entry => entry.id === provinceId)!.name + '守備隊',
+    name: formatWording(content, 'rule-garrison-name', { province: scenario.provinces.find(entry => entry.id === provinceId)!.name }),
     abilities: { attack: score, defense: score, intellect: score, speed: score },
     troops: countGarrison(state, provinceId, content),
   };

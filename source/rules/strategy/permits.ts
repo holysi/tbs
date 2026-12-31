@@ -4,6 +4,7 @@ import { available, campaign, defendersOf, officer, rank } from './forces.ts';
 import { gainExperience } from './experience.ts';
 import { itemEffect } from './inventory.ts';
 import { neighbors, owns } from './provinces.ts';
+import { formatWording } from '../../content/wording.ts';
 
 const format = (value: number) => value.toLocaleString('zh-TW');
 
@@ -21,7 +22,7 @@ export function listPermitObstacles(state: StrategyState, officerId: string, con
   const { permitMinimumTroops } = content.adventure.settings;
   const obstacles: string[] = [];
   if (!entry.equipment.isPermitEnabled) obstacles.push('目前已停用');
-  if (entry.availableFromTurn > state.turn) obstacles.push(`武將休養中（第 ${entry.availableFromTurn} 回合恢復）`);
+  if (entry.availableFromTurn > state.turn) obstacles.push(formatWording(content, 'rule-officer-resting', { turn: String(entry.availableFromTurn) }));
   if (entry.hasActed) obstacles.push('本回合已行動');
   if (entry.troops <= permitMinimumTroops) {
     obstacles.push(`兵力需超過 ${format(permitMinimumTroops)} 人（目前 ${format(entry.troops)} 人）`);
@@ -30,7 +31,7 @@ export function listPermitObstacles(state: StrategyState, officerId: string, con
     const required = content.troopTypes.find(type => type.id === effect.troopTypeId)?.name ?? effect.troopTypeId;
     obstacles.push(`兵種不相符（需${required}）`);
   }
-  if (!findPermitTarget(state, officerId, content)) obstacles.push('駐地相鄰的敵方領國沒有可用的守軍');
+  if (!findPermitTarget(state, officerId, content)) obstacles.push(formatWording(content, 'rule-no-permit-target'));
   return obstacles;
 }
 
