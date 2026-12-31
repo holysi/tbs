@@ -1,6 +1,7 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { OfficerState, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
 import { formatWording } from '../content/wording.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -507,7 +508,7 @@ function buildOfficerDetailPanel(
       formatWording(content, 'strategy-stat-leadership'),
       String(findLeadership(content, officer.officerId) ?? '－'),
     ],
-    ['探索', String(officer.strategy.exploration)],
+    ...(isAdventureAvailable(content) ? [['探索', String(officer.strategy.exploration)] as [string, string]] : []),
     ['交涉', String(officer.strategy.negotiation)],
     ['建設', String(officer.strategy.construction)],
   ];

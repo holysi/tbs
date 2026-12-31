@@ -6,7 +6,14 @@ import { choice, positiveInteger, growthAbility, imagePath, identifier, nonnegat
 import { arrayOf, isRecord, record, reporter, type Rule } from './validation.ts';
 import { worded, type Message } from './wording.ts';
 
-export function eventFields(provinces: Set<string>, characters: Set<string>, adventure: AdventureContent | null): Rule<StoryEvent> {
+const adventureResults = ['gain-item', 'unlock-picture', 'learn-skill'];
+
+function isAdventureResult(entry: unknown) {
+  return isRecord(entry) && typeof entry.kind === 'string' && adventureResults.includes(entry.kind);
+}
+
+export function eventFields(provinces: Set<string>, characters: Set<string>, adventure: AdventureContent | null,
+  usesAdventure: boolean): Rule<StoryEvent> {
   function reference(entries: Set<string>, message: Message): Rule<string> {
     return (value, report, field) => {
       if (typeof value === 'string' && entries.has(value)) return value;
@@ -29,6 +36,10 @@ export function eventFields(provinces: Set<string>, characters: Set<string>, adv
       case 'choice-made':
         return record({ kind: choice(kind), eventId: identifier, choiceId: identifier })(value, report, field);
       case 'familiarity-at-least':
+        if (!usesAdventure) {
+          report(field + '.kind', '冒險系統已關閉，無法達成此條件');
+          return undefined;
+        }
         return record({ kind: choice(kind), characterId, familiarity: nonnegativeInteger })(value, report, field);
       case 'event-finished':
         return record({ kind: choice(kind), eventId: identifier })(value, report, field);
@@ -70,8 +81,12 @@ export function eventFields(provinces: Set<string>, characters: Set<string>, adv
   const parse = record<StoryEvent>({ id: identifier, name: text, conditions: arrayOf(condition), results: arrayOf(result) });
   return (value, report, field) => {
     if (!adventure && isRecord(value) && Array.isArray(value.results)) {
-      value = { ...value, results: value.results.filter(entry => !isRecord(entry) ||
-        typeof entry.kind !== 'string' || !['gain-item','unlock-picture','learn-skill'].includes(entry.kind)) };
+      if (!usesAdventure) {
+        value.results.forEach((entry, index) => {
+          if (isAdventureResult(entry)) report(`results.${index + 1}.kind`, '冒險系統已關閉，已略過此結果');
+        });
+      }
+      value = { ...value, results: value.results.filter(entry => !isAdventureResult(entry)) };
     }
     const event = parse(value, report, field);
     const offers = event?.results.filter(entry => entry.kind === 'offer-choice') ?? [];

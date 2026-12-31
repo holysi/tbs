@@ -60,8 +60,9 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
   if (sentences !== undefined) wording = checkWording(sentences, problems);
 
   const metadata = await read('content.json');
-  const header = metadata === undefined ? undefined :
+  const description = metadata === undefined ? undefined :
     manifest(metadata, createReport('content.json', entryName(metadata, 0)), '');
+  const usesAdventure = description?.usesAdventure ?? true;
   const configuration = await read('battle-settings.json');
   const reportSettings = createReport('battle-settings.json', '第 1 筆');
   let battleSettings = configuration === undefined ? undefined : settings(configuration, reportSettings, '');
@@ -101,6 +102,12 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
 
   if (!troopTypes.length) createReport('troop-types.json', '整份檔案')('清單', '沒有可用兵種');
   if (!characters.length) createReport('characters.json', '整份檔案')('清單', worded('check-no-officers'));
+  if (!usesAdventure) {
+    for (const entry of characters) {
+      if (entry.personalSkills.length) createReport('characters.json', entry.id)('personalSkills', '冒險系統已關閉，已略過個人技能');
+      entry.personalSkills = [];
+    }
+  }
   let adventure: AdventureContent | null = null;
   async function loadAdventure(provinces: { id: string }[]): Promise<AdventureContent | null> {
     const file = 'adventure-settings.json';
@@ -170,13 +177,13 @@ export async function loadContent(readText: ReadText): Promise<ContentLoadResult
     const characterIds = new Set(characters.map(character => character.id));
     if (!scenario || !checkScenario(scenario, factionIds, characterIds, troopIds, report) || !settings) return null;
     const provinces = new Set(scenario.provinces.map(province => province.id));
-    adventure = await loadAdventure(scenario.provinces);
-    const events = await list('story-events.json', eventFields(provinces, characterIds, adventure));
+    if (usesAdventure) adventure = await loadAdventure(scenario.provinces);
+    const events = await list('story-events.json', eventFields(provinces, characterIds, adventure, usesAdventure));
     return { settings, scenario, events: resolveEvents(events, problems) };
   }
 
-  const content = header && battleSettings && troopTypes.length && characters.length
-    ? { ...header, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure, wording }
+  const content = description && battleSettings && troopTypes.length && characters.length
+    ? { id: description.id, name: description.name, formatVersion: description.formatVersion, revision: description.revision, battleSettings, factions, troopTypes, characters, campaign: await loadCampaign(), adventure, wording }
     : null;
   return { content, problems };
 }

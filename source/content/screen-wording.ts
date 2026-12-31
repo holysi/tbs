@@ -158,6 +158,7 @@ export const screenWording = {
   'title-campaign-missing': '戰略內容未載入，目前僅可進行練習戰鬥。',
   'title-continue-summary': '第 {turn} 回合｜{count} 處領地',
   'title-gallery-note': '劇情圖 {unlockedPictures} / {totalPictures}｜角色 {unlockedOfficers} / {totalOfficers}，所有存檔共用',
+  'title-gallery-officers-note': '角色 {unlocked} / {total}，所有存檔共用',
   'title-intro-action-points': '{points} 點，勢力值每 {step} 增加 1 點，最多 {maximum} 點',
   'title-intro-faction-label': '所屬勢力',
   'title-intro-goal-label': '領地目標',

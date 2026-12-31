@@ -1,5 +1,6 @@
 import type { CollectionReading } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import { formatWording } from '../content/wording.ts';
 import { getSurnameInitial } from './battle-formatters.ts';
 import { focusFirstInDialog } from './dialog-focus.ts';
@@ -117,7 +118,8 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
   const { collection, problem } = reading;
   const counts = countGallery(collection, content);
   const element = createElement('div', 'modal-backdrop');
-  let tab: GalleryTab = 'pictures';
+  const hasPictures = isAdventureAvailable(content);
+  let tab: GalleryTab = hasPictures ? 'pictures' : 'officers';
   let preview: GalleryPreview | null = null;
   let listPosition = 0;
 
@@ -227,8 +229,10 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
       }),
     );
     const tabs = createElement('div', 'gallery-tabs');
+    if (hasPictures) {
+      tabs.append(createTab('pictures', `劇情圖 ${counts.unlockedPictures} / ${counts.totalPictures}`));
+    }
     tabs.append(
-      createTab('pictures', `劇情圖 ${counts.unlockedPictures} / ${counts.totalPictures}`),
       createTab(
         'officers',
         formatWording(content, 'gallery-officers-tab', {

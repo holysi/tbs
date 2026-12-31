@@ -1,4 +1,5 @@
 import { formatWording } from '../content/wording.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -74,7 +75,7 @@ export function buildCaptiveDetailPanel(
     ['知', captive.abilities.intellect],
     ['速', captive.abilities.speed],
     [formatWording(content, 'strategy-stat-leadership'), findLeadership(content, captive.officerId) ?? '－'],
-    ['探索', captive.strategy.exploration],
+    ...(isAdventureAvailable(content) ? [['探索', captive.strategy.exploration] as [string, number]] : []),
     ['交涉', captive.strategy.negotiation],
     ['建設', captive.strategy.construction],
   ];

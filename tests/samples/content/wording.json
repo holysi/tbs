@@ -288,6 +288,7 @@
   "title-campaign-missing": "戰略內容未載入，目前僅可進行練習合戰。",
   "title-continue-summary": "第 {turn} 回合｜{count} 國",
   "title-gallery-note": "劇情圖 {unlockedPictures} / {totalPictures}｜武將 {unlockedOfficers} / {totalOfficers}，所有存檔共用",
+  "title-gallery-officers-note": "武將 {unlocked} / {total}，所有存檔共用",
   "title-intro-action-points": "{points} 點，國力每 {step} 增加 1 點，最多 {maximum} 點",
   "title-intro-faction-label": "輔佐勢力",
   "title-intro-goal-label": "領國目標",

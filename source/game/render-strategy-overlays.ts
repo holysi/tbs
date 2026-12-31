@@ -1,6 +1,7 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
 import { formatWording } from '../content/wording.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
 import {
   formatInteger,
   getSurnameInitial,
@@ -275,7 +276,7 @@ export function createTalentRecruitedOverlay(options: TalentRecruitedOverlayOpti
       ['知', abilities.intellect],
       ['速', abilities.speed],
       [formatWording(content, 'strategy-stat-leadership'), leadership ?? '－'],
-      ['探索', strategy.exploration],
+      ...(isAdventureAvailable(content) ? [['探索', strategy.exploration] as [string, number]] : []),
       ['交涉', strategy.negotiation],
       ['建設', strategy.construction],
     ];
