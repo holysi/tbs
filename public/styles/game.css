@@ -1,26 +1,66 @@
 :root {
-  --washi-base: #f4efe2;
-  --washi-deep: #e8dec8;
-  --washi-card: #fbf8f0;
-  --washi-muted: #efe7d6;
-  --ink-strong: #1e1b18;
-  --ink-medium: #4a4239;
-  --ink-soft: #6f6559;
-  --ink-border: #3a332c;
-  --line-soft: #cbbda2;
-  --gold-dark: #875e10;
-  --gold-main: #b2821e;
-  --gold-soft: #f5e7c2;
-  --attacker-accent: #23496b;
-  --attacker-soft: #e6eff6;
-  --defender-accent: #8f2d24;
-  --defender-soft: #f8e7e4;
-  --shield-accent: #5b3b75;
+  --paper: #f2f3f5;
+  --paper-deep: #dde0e5;
+  --paper-card: #fcfcfd;
+  --paper-muted: #e8eaee;
+  --ink: #1b1d21;
+  --ink-medium: #434851;
+  --ink-soft: #646a75;
+  --ink-border: #363a42;
+  --line: #c0c5cd;
+  --shadow: #1b1d21;
+  --accent-dark: #3f5f7f;
+  --accent: #5a80a8;
+  --accent-soft: #dce7f2;
+  --ally: #23496b;
+  --ally-soft: #e6eff6;
+  --enemy: #8f2d24;
+  --enemy-soft: #f8e7e4;
+  --shield: #5b3b75;
   --shield-soft: #f1e9f8;
-  --warning-bg: #fbf0d3;
+  --warning-soft: #fbf0d3;
   --warning-border: #9a6d14;
-  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif TC', 'PMingLiU', 'PingFang TC', 'Microsoft JhengHei', serif;
-  --font-sans: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --button-hover: #31353c;
+  --button-disabled: #959aa3;
+  --button-disabled-border: #7f858f;
+  --danger-border: #5c1913;
+  --danger-hover: #73211a;
+  --active-surface: #eef4fb;
+  --target-surface: #fff7f5;
+  --tired-surface: #f3f4f6;
+  --missed-surface: #fafbfc;
+  --routed: #535862;
+  --routed-border: #939aa5;
+  --health-start: #3f6a47;
+  --health-end: #5b8c5a;
+  --low-health-dark: #a13328;
+  --low-health-light: #c35144;
+  --ready-soft: #edf4ea;
+  --ready-border: #6b8e67;
+  --ready-text: #264224;
+  --success-soft: #e8f5eb;
+  --success-muted: #eff7f1;
+  --success-border: #367847;
+  --success-text: #1f4b2a;
+  --cleared-text: #214c2c;
+  --special-soft: #fbe8e6;
+  --special-border: #b84a42;
+  --special-text: #6b201b;
+  --consumable-soft: #e8f1fa;
+  --consumable-border: #356b9c;
+  --treasure-soft: #faf3dc;
+  --treasure-border: #9e7415;
+  --treasure-text: #705008;
+  --permit-soft: #f2eaf8;
+  --permit-muted: #f5effa;
+  --permit-border: #6b468c;
+  --permit-text: #4b2d66;
+  --familiarity-end: #6f9ac6;
+  --arriving: #355e3f;
+  --destination: #3f6f4a;
+  --font-heading: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-body: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-tactic: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
 }
 
 *,
@@ -34,19 +74,19 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: var(--washi-base);
+  background-color: var(--paper);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(178, 130, 30, 0.08), transparent 45%),
-    radial-gradient(circle at 82% 88%, rgba(30, 27, 24, 0.05), transparent 45%),
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 45%),
+    radial-gradient(circle at 82% 88%, color-mix(in srgb, var(--shadow) 5%, transparent), transparent 45%),
     repeating-linear-gradient(
       0deg,
-      rgba(58, 51, 44, 0.025) 0,
-      rgba(58, 51, 44, 0.025) 1px,
+      color-mix(in srgb, var(--ink-border) 2.5%, transparent) 0,
+      color-mix(in srgb, var(--ink-border) 2.5%, transparent) 1px,
       transparent 1px,
       transparent 28px
     );
-  color: var(--ink-strong);
-  font-family: var(--font-sans);
+  color: var(--ink);
+  font-family: var(--font-body);
   line-height: 1.35;
 }
 
@@ -71,7 +111,7 @@ button:disabled {
 }
 
 button:focus-visible {
-  outline: 3px solid var(--gold-dark);
+  outline: 3px solid var(--accent-dark);
   outline-offset: 2px;
   position: relative;
   z-index: 4;
@@ -102,9 +142,9 @@ button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 4px 12px;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
-  box-shadow: inset 0 0 0 2px var(--washi-base), inset 0 0 0 3px var(--line-soft);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--line);
 }
 
 .heading-group {
@@ -114,28 +154,28 @@ button:focus-visible {
   min-width: 0;
 }
 
-.kamon-mark {
+.emblem-mark {
   width: 22px;
   height: 22px;
-  border: 2px solid var(--gold-dark);
+  border: 2px solid var(--accent-dark);
   border-radius: 50%;
   display: inline-block;
   position: relative;
   flex-shrink: 0;
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
-.kamon-mark::after {
+.emblem-mark::after {
   content: '';
   position: absolute;
   inset: 4px;
-  border: 1.5px solid var(--ink-strong);
+  border: 1.5px solid var(--ink);
   transform: rotate(45deg);
 }
 
 .screen-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -164,49 +204,49 @@ button:focus-visible {
 }
 
 .primary-button {
-  background: var(--ink-strong);
-  color: var(--washi-card);
-  border: 1.5px solid var(--gold-main);
+  background: var(--ink);
+  color: var(--paper-card);
+  border: 1.5px solid var(--accent);
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #332c25;
+  background: var(--button-hover);
 }
 
 .primary-button:disabled {
-  background: #9f968a;
-  border-color: #8a8074;
+  background: var(--button-disabled);
+  border-color: var(--button-disabled-border);
 }
 
 .secondary-button {
-  background: var(--washi-base);
-  color: var(--ink-strong);
+  background: var(--paper);
+  color: var(--ink);
   border: 1.5px solid var(--ink-border);
 }
 
 .secondary-button:hover:not(:disabled) {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .secondary-button.is-speed-fast {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
 }
 
 .warning-button {
-  background: var(--warning-bg);
-  color: var(--ink-strong);
+  background: var(--warning-soft);
+  color: var(--ink);
   border: 1.5px solid var(--warning-border);
 }
 
 .danger-button {
-  background: var(--defender-accent);
-  color: var(--washi-card);
-  border: 1.5px solid #5c1913;
+  background: var(--enemy);
+  color: var(--paper-card);
+  border: 1.5px solid var(--danger-border);
 }
 
 .danger-button:hover:not(:disabled) {
-  background: #73211a;
+  background: var(--danger-hover);
 }
 
 .compact-button {
@@ -231,9 +271,9 @@ button:focus-visible {
   max-width: 80vw;
   max-height: 280px;
   overflow-y: auto;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--warning-border);
-  box-shadow: 0 8px 20px rgba(30, 27, 24, 0.22);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--shadow) 22%, transparent);
   padding: 10px 12px;
   z-index: 20;
 }
@@ -241,7 +281,7 @@ button:focus-visible {
 .problems-popover-title {
   margin: 0 0 8px;
   font-size: 14px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
 }
 
 .problem-list {
@@ -268,38 +308,54 @@ button:focus-visible {
   width: min(620px, 92vw);
   max-height: 84vh;
   overflow-y: auto;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--ink-border);
-  box-shadow: inset 0 0 0 3px var(--washi-base), inset 0 0 0 4px var(--gold-main);
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--accent);
   padding: 24px 28px;
   display: grid;
   gap: 12px;
 }
 
 .status-card-error {
-  border-color: var(--defender-accent);
+  border-color: var(--enemy);
 }
 
-.kamon-emblem {
+.emblem {
   width: 40px;
   height: 40px;
-  border: 2px solid var(--gold-dark);
+  border: 2px solid var(--accent-dark);
   border-radius: 50%;
-  background: var(--gold-soft);
+  background: var(--accent-soft);
   position: relative;
 }
 
-.kamon-emblem::after {
+.emblem::after {
   content: '';
   position: absolute;
   inset: 7px;
-  border: 2px solid var(--ink-strong);
+  border: 2px solid var(--ink);
   transform: rotate(45deg);
+}
+
+[data-emblem='image'] .emblem,
+[data-emblem='image'] .emblem-mark {
+  border: 0;
+  border-radius: 0;
+  background: var(--emblem-image) center / contain no-repeat;
+}
+
+[data-emblem='image'] .emblem::after,
+[data-emblem='image'] .emblem-mark::after {
+  display: none;
+}
+
+[data-title-background='image'] .title-stage {
+  background: var(--title-background-image) center / cover no-repeat;
 }
 
 .status-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 22px;
 }
 
@@ -316,9 +372,9 @@ button:focus-visible {
 }
 
 .guidance-bar {
-  background: var(--washi-card);
-  border: 1px solid var(--line-soft);
-  border-left: 4px solid var(--gold-dark);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent-dark);
   padding: 6px 12px;
   display: flex;
   align-items: center;
@@ -329,14 +385,14 @@ button:focus-visible {
 .guidance-text {
   margin: 0;
   font-size: 13px;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .inline-error {
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: var(--defender-accent);
+  color: var(--enemy);
 }
 
 .turn-order-bar {
@@ -344,19 +400,19 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  background: var(--washi-card);
-  border: 1px solid var(--line-soft);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
 .turn-order-label {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 13px;
   font-weight: 700;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
   white-space: nowrap;
   padding-right: 6px;
-  border-right: 1px solid var(--line-soft);
+  border-right: 1px solid var(--line);
 }
 
 .turn-order-list {
@@ -380,45 +436,45 @@ button:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 3px 6px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1px solid var(--line);
+  background: var(--paper);
   font-size: 12px;
   min-width: 0;
   overflow: hidden;
 }
 
 .turn-chip-attacker {
-  border-left: 3px solid var(--attacker-accent);
+  border-left: 3px solid var(--ally);
 }
 
 .turn-chip-defender {
-  border-left: 3px solid var(--defender-accent);
+  border-left: 3px solid var(--enemy);
 }
 
 .turn-chip.is-current-turn {
-  background: var(--gold-soft);
-  border: 2px solid var(--gold-dark);
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-dark);
   font-weight: 700;
 }
 
 .turn-chip-side {
   font-size: 10px;
   padding: 1px 4px;
-  background: var(--ink-strong);
-  color: var(--washi-card);
+  background: var(--ink);
+  color: var(--paper-card);
   flex-shrink: 0;
 }
 
 .turn-chip-defender .turn-chip-side {
-  background: var(--defender-accent);
+  background: var(--enemy);
 }
 
 .turn-chip-attacker .turn-chip-side {
-  background: var(--attacker-accent);
+  background: var(--ally);
 }
 
 .turn-chip.is-current-turn .turn-chip-side {
-  background: var(--gold-dark);
+  background: var(--accent-dark);
 }
 
 .turn-chip-name {
@@ -468,19 +524,19 @@ button:focus-visible {
 
 .side-heading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
   padding: 2px 6px;
-  border-bottom: 1.5px solid var(--line-soft);
+  border-bottom: 1.5px solid var(--line);
 }
 
 .side-group-attacker .side-heading {
-  color: var(--attacker-accent);
+  color: var(--ally);
 }
 
 .side-group-defender .side-heading {
-  color: var(--defender-accent);
+  color: var(--enemy);
   text-align: right;
 }
 
@@ -497,8 +553,8 @@ button:focus-visible {
   grid-template-rows: 18px minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
-  background: rgba(251, 248, 240, 0.3);
-  border: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--paper-card) 30%, transparent);
+  border: 1px solid var(--line);
 }
 
 .column-heading {
@@ -532,8 +588,8 @@ button:focus-visible {
   width: 1px;
   background: repeating-linear-gradient(
     180deg,
-    var(--gold-main) 0,
-    var(--gold-main) 6px,
+    var(--accent) 0,
+    var(--accent) 6px,
     transparent 6px,
     transparent 12px
   );
@@ -545,13 +601,13 @@ button:focus-visible {
   height: 30px;
   display: grid;
   place-items: center;
-  background: var(--washi-card);
-  border: 1.5px solid var(--gold-dark);
+  background: var(--paper-card);
+  border: 1.5px solid var(--accent-dark);
   border-radius: 50%;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 13px;
   font-weight: 700;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .formation-slot,
@@ -566,8 +622,8 @@ button:focus-visible {
 
 .formation-slot {
   padding: 8px;
-  border: 1.5px solid var(--line-soft);
-  background: var(--washi-card);
+  border: 1.5px solid var(--line);
+  background: var(--paper-card);
   display: flex;
   align-items: center;
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -575,8 +631,8 @@ button:focus-visible {
 
 .formation-slot-empty,
 .battle-slot-empty {
-  border: 1.5px dashed var(--line-soft);
-  background: rgba(232, 222, 200, 0.35);
+  border: 1.5px dashed var(--line);
+  background: color-mix(in srgb, var(--paper-deep) 35%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -590,22 +646,22 @@ button:focus-visible {
 }
 
 .formation-slot.is-selected {
-  border: 2.5px solid var(--gold-dark);
-  background: var(--gold-soft);
+  border: 2.5px solid var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .formation-slot.is-move-target {
-  border: 2px dashed var(--attacker-accent);
-  background: var(--attacker-soft);
+  border: 2px dashed var(--ally);
+  background: var(--ally-soft);
 }
 
 .formation-slot.is-swap-target {
-  border-color: var(--attacker-accent);
+  border-color: var(--ally);
 }
 
 .formation-slot-readonly {
   cursor: default;
-  border-color: var(--line-soft);
+  border-color: var(--line);
 }
 
 .empty-slot-label {
@@ -642,7 +698,7 @@ button:focus-visible {
   position: relative;
   padding: 0;
   border: 1.5px solid var(--ink-border);
-  background: var(--washi-card);
+  background: var(--paper-card);
   display: flex;
   flex-direction: row;
   align-items: stretch;
@@ -656,35 +712,35 @@ button:focus-visible {
 }
 
 .unit-side-attacker {
-  border-left: 4px solid var(--attacker-accent);
+  border-left: 4px solid var(--ally);
 }
 
 .unit-side-defender {
-  border-right: 4px solid var(--defender-accent);
+  border-right: 4px solid var(--enemy);
 }
 
 .unit-card.is-active-unit {
-  border: 2.5px solid var(--gold-dark);
-  background: #fdf6e2;
-  box-shadow: 0 0 0 2px rgba(178, 130, 30, 0.25);
+  border: 2.5px solid var(--accent-dark);
+  background: var(--active-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .unit-card.is-routed {
-  background: var(--washi-muted);
+  background: var(--paper-muted);
   border-style: dashed;
-  border-color: #9e9384;
+  border-color: var(--routed-border);
   color: var(--ink-soft);
 }
 
 .unit-card.is-targetable {
   cursor: pointer;
-  border: 2.5px solid var(--defender-accent);
-  background: #fff9f2;
-  box-shadow: 0 0 0 2px rgba(143, 45, 36, 0.2);
+  border: 2.5px solid var(--enemy);
+  background: var(--target-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--enemy) 20%, transparent);
 }
 
 .unit-card.is-targetable:hover {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .unit-card.is-not-targetable {
@@ -699,7 +755,7 @@ button:focus-visible {
   align-self: stretch;
   border: 0;
   border-right: 3px solid var(--ink-border);
-  background: var(--washi-deep);
+  background: var(--paper-deep);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -711,10 +767,10 @@ button:focus-visible {
 }
 
 .portrait-initial {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
   line-height: 1;
 }
 
@@ -756,7 +812,7 @@ button:focus-visible {
 }
 
 .unit-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
@@ -769,8 +825,8 @@ button:focus-visible {
   font-size: 10.5px;
   line-height: 1.15;
   padding: 1px 4px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1px solid var(--line);
+  background: var(--paper);
   color: var(--ink-medium);
   white-space: nowrap;
   flex-shrink: 0;
@@ -787,30 +843,30 @@ button:focus-visible {
 }
 
 .status-pill-active {
-  background: var(--gold-dark);
-  color: var(--washi-card);
+  background: var(--accent-dark);
+  color: var(--paper-card);
 }
 
 .status-pill-selected {
-  background: var(--attacker-accent);
-  color: var(--washi-card);
+  background: var(--ally);
+  color: var(--paper-card);
 }
 
 .status-pill-routed {
-  background: #5b534b;
-  color: var(--washi-card);
+  background: var(--routed);
+  color: var(--paper-card);
 }
 
 .status-pill-guard {
-  background: var(--attacker-soft);
-  color: var(--attacker-accent);
-  border: 1px solid var(--attacker-accent);
+  background: var(--ally-soft);
+  color: var(--ally);
+  border: 1px solid var(--ally);
 }
 
 .status-pill-shield {
   background: var(--shield-soft);
-  color: var(--shield-accent);
-  border: 1px solid var(--shield-accent);
+  color: var(--shield);
+  border: 1px solid var(--shield);
 }
 
 .troops-row {
@@ -822,24 +878,24 @@ button:focus-visible {
 .troops-bar-track {
   flex: 1;
   height: 8px;
-  background: var(--washi-deep);
-  border: 1px solid var(--line-soft);
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
 .troops-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3f6a47, #5b8c5a);
+  background: linear-gradient(90deg, var(--health-start), var(--health-end));
   transition: width 360ms ease-out;
 }
 
 .troops-bar-fill.is-low {
   background: repeating-linear-gradient(
     -45deg,
-    #a13328,
-    #a13328 5px,
-    #c35144 5px,
-    #c35144 10px
+    var(--low-health-dark),
+    var(--low-health-dark) 5px,
+    var(--low-health-light) 5px,
+    var(--low-health-light) 10px
   );
 }
 
@@ -875,23 +931,23 @@ button:focus-visible {
   font-size: 10.5px;
   line-height: 1.15;
   padding: 1px 4px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   color: var(--ink-medium);
   white-space: nowrap;
 }
 
 .stat-chip-cooldown {
-  background: var(--warning-bg);
+  background: var(--warning-soft);
   border-color: var(--warning-border);
-  color: var(--ink-strong);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .stat-chip-ready {
-  background: #edf4ea;
-  border-color: #6b8e67;
-  color: #264224;
+  background: var(--ready-soft);
+  border-color: var(--ready-border);
+  color: var(--ready-text);
 }
 
 .target-preview-bar {
@@ -900,12 +956,12 @@ button:focus-visible {
   justify-content: space-between;
   gap: 4px;
   padding: 2px 5px;
-  background: var(--defender-soft);
-  border: 1px solid var(--defender-accent);
+  background: var(--enemy-soft);
+  border: 1px solid var(--enemy);
   font-size: 10.5px;
   line-height: 1.15;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
   min-width: 0;
 }
 
@@ -917,8 +973,8 @@ button:focus-visible {
 }
 
 .advantage-pill {
-  background: var(--gold-dark);
-  color: var(--washi-card);
+  background: var(--accent-dark);
+  color: var(--paper-card);
   padding: 1px 4px;
   font-size: 10px;
   line-height: 1.15;
@@ -942,51 +998,51 @@ button:focus-visible {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 2px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 3px 8px rgba(30, 27, 24, 0.34);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--shadow) 34%, transparent);
   animation: feedback-rise 900ms ease-out both;
 }
 
 .unit-feedback-damage {
-  background: rgba(143, 45, 36, 0.94);
-  color: var(--washi-card);
-  border: 1.5px solid var(--gold-soft);
+  background: color-mix(in srgb, var(--enemy) 94%, transparent);
+  color: var(--paper-card);
+  border: 1.5px solid var(--accent-soft);
 }
 
 .unit-feedback-critical {
-  background: var(--ink-strong);
-  color: var(--gold-soft);
-  border: 2px solid var(--gold-soft);
+  background: var(--ink);
+  color: var(--accent-soft);
+  border: 2px solid var(--accent-soft);
   font-size: 19px;
 }
 
 .unit-feedback-missed {
-  background: rgba(253, 251, 245, 0.96);
-  color: var(--ink-strong);
+  background: color-mix(in srgb, var(--missed-surface) 96%, transparent);
+  color: var(--ink);
   border: 1.5px dashed var(--ink-border);
 }
 
 .unit-feedback-counter {
-  background: rgba(135, 94, 16, 0.95);
-  color: var(--washi-card);
-  border: 1.5px solid var(--washi-card);
+  background: color-mix(in srgb, var(--accent-dark) 95%, transparent);
+  color: var(--paper-card);
+  border: 1.5px solid var(--paper-card);
 }
 
 .unit-feedback-guard {
-  background: rgba(35, 73, 107, 0.95);
-  color: var(--washi-card);
-  border: 1.5px solid var(--gold-soft);
+  background: color-mix(in srgb, var(--ally) 95%, transparent);
+  color: var(--paper-card);
+  border: 1.5px solid var(--accent-soft);
 }
 
 .unit-feedback-shield {
-  background: rgba(91, 59, 117, 0.95);
-  color: var(--washi-card);
-  border: 1.5px solid var(--gold-soft);
+  background: color-mix(in srgb, var(--shield) 95%, transparent);
+  color: var(--paper-card);
+  border: 1.5px solid var(--accent-soft);
 }
 
 @keyframes feedback-rise {
@@ -1027,7 +1083,7 @@ button:focus-visible {
 .command-panel,
 .battle-log-panel {
   min-height: 0;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 8px 12px;
   display: grid;
@@ -1051,7 +1107,7 @@ button:focus-visible {
 
 .panel-heading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1074,34 +1130,34 @@ button:focus-visible {
   gap: 3px;
   padding: 8px 9px;
   border: 1.5px solid var(--ink-border);
-  background: var(--washi-base);
+  background: var(--paper);
   text-align: left;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .command-button:hover:not(:disabled) {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
 }
 
 .command-button.is-command-selected {
-  background: var(--gold-soft);
-  border: 2.5px solid var(--gold-dark);
+  background: var(--accent-soft);
+  border: 2.5px solid var(--accent-dark);
 }
 
 .command-button:disabled {
-  background: var(--washi-muted);
-  border-color: var(--line-soft);
+  background: var(--paper-muted);
+  border-color: var(--line);
   color: var(--ink-soft);
 }
 
 .command-button-retreat:hover:not(:disabled) {
-  background: var(--defender-soft);
-  border-color: var(--defender-accent);
+  background: var(--enemy-soft);
+  border-color: var(--enemy);
 }
 
 .command-button-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1128,15 +1184,15 @@ button:focus-visible {
   justify-content: center;
   gap: 10px;
   padding: 10px 12px;
-  background: var(--defender-soft);
-  border: 1.5px solid var(--defender-accent);
+  background: var(--enemy-soft);
+  border: 1.5px solid var(--enemy);
 }
 
 .retreat-confirm-text {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .retreat-confirm-actions {
@@ -1158,14 +1214,14 @@ button:focus-visible {
 .battle-log-item {
   font-size: 12px;
   padding: 3px 6px;
-  border-left: 2px solid var(--line-soft);
+  border-left: 2px solid var(--line);
   color: var(--ink-medium);
 }
 
 .battle-log-item.is-latest-log {
-  background: var(--gold-soft);
-  border-left: 3px solid var(--gold-dark);
-  color: var(--ink-strong);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent-dark);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -1193,24 +1249,24 @@ button:focus-visible {
 
 .result-banner {
   padding: 14px 18px;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--ink-border);
   text-align: center;
 }
 
 .result-victory {
-  border-color: var(--gold-dark);
-  background: var(--gold-soft);
+  border-color: var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .result-defeat {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
 }
 
 .result-headline {
   margin: 0 0 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 40px;
   font-weight: 700;
   line-height: 1.1;
@@ -1219,19 +1275,19 @@ button:focus-visible {
 }
 
 .result-victory .result-headline {
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .result-defeat .result-headline {
-  color: var(--defender-accent);
+  color: var(--enemy);
 }
 
 .result-winner {
   margin: 0 0 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .result-reason {
@@ -1248,7 +1304,7 @@ button:focus-visible {
 }
 
 .result-side-card {
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 12px 14px;
   display: grid;
@@ -1259,9 +1315,9 @@ button:focus-visible {
 
 .result-side-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
 }
 
@@ -1277,8 +1333,8 @@ button:focus-visible {
 .result-unit-item {
   font-size: 13px;
   padding: 5px 8px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 
 .result-unit-item.is-routed {
@@ -1407,9 +1463,9 @@ button:focus-visible {
   width: min(680px, 94vw);
   max-height: 100%;
   overflow-y: auto;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--ink-border);
-  box-shadow: inset 0 0 0 3px var(--washi-base), inset 0 0 0 4px var(--gold-main);
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--accent);
   padding: 22px 28px;
   display: grid;
   gap: 14px;
@@ -1426,7 +1482,7 @@ button:focus-visible {
 .intro-heading,
 .ending-headline {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 30px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1434,9 +1490,9 @@ button:focus-visible {
 
 .title-subtitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
   letter-spacing: 0.08em;
 }
 
@@ -1444,21 +1500,21 @@ button:focus-visible {
 .title-error-banner {
   padding: 10px 12px;
   border: 1.5px solid var(--warning-border);
-  background: var(--warning-bg);
+  background: var(--warning-soft);
   font-size: 13px;
 }
 
 .title-error-banner {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
-  color: var(--ink-strong);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .title-warning-heading {
   display: block;
   margin-bottom: 4px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
 }
 
 .title-warning-text {
@@ -1482,7 +1538,7 @@ button:focus-visible {
 }
 
 .title-button-label {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1497,9 +1553,9 @@ button:focus-visible {
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
-  color: var(--ink-strong);
-  background: var(--washi-base);
-  border-left: 4px solid var(--gold-dark);
+  color: var(--ink);
+  background: var(--paper);
+  border-left: 4px solid var(--accent-dark);
   padding: 12px 14px;
 }
 
@@ -1511,8 +1567,8 @@ button:focus-visible {
 }
 
 .intro-stat-item {
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   padding: 8px 10px;
 }
 
@@ -1526,7 +1582,7 @@ button:focus-visible {
   margin: 0;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .intro-actions {
@@ -1537,20 +1593,20 @@ button:focus-visible {
 }
 
 .ending-card.is-victory {
-  border-color: var(--gold-dark);
+  border-color: var(--accent-dark);
 }
 
 .ending-card.is-victory .ending-headline {
-  color: var(--gold-dark);
+  color: var(--accent-dark);
   text-align: center;
 }
 
 .ending-card.is-defeat {
-  border-color: var(--defender-accent);
+  border-color: var(--enemy);
 }
 
 .ending-card.is-defeat .ending-headline {
-  color: var(--defender-accent);
+  color: var(--enemy);
   text-align: center;
 }
 
@@ -1564,18 +1620,18 @@ button:focus-visible {
 
 .ending-turn-summary {
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .ending-log-box {
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   padding: 10px 12px;
 }
 
 .ending-log-title {
   margin: 0 0 6px;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
 }
 
@@ -1612,8 +1668,8 @@ button:focus-visible {
   font-size: 11.5px;
   font-weight: 700;
   padding: 2px 7px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1629,7 +1685,7 @@ button:focus-visible {
 }
 
 .upkeep-metric-trigger:focus-visible {
-  outline: 3px solid var(--gold-dark);
+  outline: 3px solid var(--accent-dark);
   outline-offset: 2px;
 }
 
@@ -1640,15 +1696,15 @@ button:focus-visible {
   width: 310px;
   max-width: 72vw;
   padding: 8px 10px;
-  background: var(--ink-strong);
-  color: var(--washi-card);
-  border: 1.5px solid var(--gold-main);
+  background: var(--ink);
+  color: var(--paper-card);
+  border: 1.5px solid var(--accent);
   border-radius: 2px;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
   white-space: normal;
-  box-shadow: 0 6px 18px rgba(30, 27, 24, 0.28);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow) 28%, transparent);
   z-index: 30;
   opacity: 0;
   visibility: hidden;
@@ -1663,21 +1719,21 @@ button:focus-visible {
 }
 
 .metric-turn {
-  background: var(--ink-strong);
-  color: var(--washi-card);
-  border-color: var(--gold-main);
+  background: var(--ink);
+  color: var(--paper-card);
+  border-color: var(--accent);
 }
 
 .metric-action {
-  background: var(--attacker-soft);
-  color: var(--attacker-accent);
-  border-color: var(--attacker-accent);
+  background: var(--ally-soft);
+  color: var(--ally);
+  border-color: var(--ally);
 }
 
 .metric-warning {
-  background: var(--defender-soft);
-  color: var(--defender-accent);
-  border-color: var(--defender-accent);
+  background: var(--enemy-soft);
+  color: var(--enemy);
+  border-color: var(--enemy);
 }
 
 .metric-goal {
@@ -1689,8 +1745,8 @@ button:focus-visible {
   font-size: 12px;
   font-weight: 700;
   padding: 3px 8px;
-  background: var(--defender-accent);
-  color: var(--washi-card);
+  background: var(--enemy);
+  color: var(--paper-card);
   border-radius: 2px;
   white-space: nowrap;
 }
@@ -1706,7 +1762,7 @@ button:focus-visible {
 .strategy-left-panel,
 .strategy-right-panel {
   min-height: 0;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 8px;
   display: flex;
@@ -1730,15 +1786,15 @@ button:focus-visible {
   padding: 5px 8px;
   font-size: 12px;
   font-weight: 700;
-  border: 1.5px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1.5px solid var(--line);
+  background: var(--paper);
   border-radius: 2px;
 }
 
 .tab-button.is-active-tab {
-  background: var(--ink-strong);
-  color: var(--washi-card);
-  border-color: var(--gold-main);
+  background: var(--ink);
+  color: var(--paper-card);
+  border-color: var(--accent);
 }
 
 .bulk-replenish-bar {
@@ -1751,8 +1807,8 @@ button:focus-visible {
   flex-direction: column;
   gap: 4px;
   padding: 4px 6px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 
 .roster-sort-row {
@@ -1773,16 +1829,16 @@ button:focus-visible {
   padding: 2px 4px;
   font-size: 11px;
   font-weight: 700;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-card);
+  border: 1px solid var(--line);
+  background: var(--paper-card);
   border-radius: 2px;
   white-space: nowrap;
 }
 
 .roster-sort-button.is-active {
-  background: var(--ink-strong);
-  color: var(--washi-card);
-  border-color: var(--gold-main);
+  background: var(--ink);
+  color: var(--paper-card);
+  border-color: var(--accent);
 }
 
 .roster-filter-toggle {
@@ -1797,7 +1853,7 @@ button:focus-visible {
 
 .roster-filter-toggle input {
   margin: 0;
-  accent-color: var(--gold-dark);
+  accent-color: var(--accent-dark);
 }
 
 .bulk-replenish-button {
@@ -1826,8 +1882,8 @@ button:focus-visible {
 .roster-card {
   width: 100%;
   padding: 0;
-  border: 1.5px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1.5px solid var(--line);
+  background: var(--paper);
   display: flex;
   align-items: stretch;
   text-align: left;
@@ -1838,13 +1894,13 @@ button:focus-visible {
 }
 
 .roster-card:hover {
-  border-color: var(--gold-dark);
-  background: var(--gold-soft);
+  border-color: var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .roster-card.is-selected {
-  border: 2.5px solid var(--gold-dark);
-  background: var(--gold-soft);
+  border: 2.5px solid var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .roster-card .portrait-frame {
@@ -1889,15 +1945,15 @@ button:focus-visible {
 }
 
 .roster-status-tag.is-ready-tag {
-  background: #edf4ea;
-  color: #264224;
-  border: 1px solid #6b8e67;
+  background: var(--ready-soft);
+  color: var(--ready-text);
+  border: 1px solid var(--ready-border);
 }
 
 .roster-status-tag.is-busy-tag {
-  background: var(--washi-muted);
+  background: var(--paper-muted);
   color: var(--ink-soft);
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line);
 }
 
 .strategy-center-column {
@@ -1915,15 +1971,15 @@ button:focus-visible {
   justify-content: space-between;
   gap: 8px;
   padding: 5px 10px;
-  border: 1.5px solid var(--gold-dark);
-  background: var(--warning-bg);
+  border: 1.5px solid var(--accent-dark);
+  background: var(--warning-soft);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .strategy-message-banner.is-error {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
 }
 
 .strategy-message-text {
@@ -1934,7 +1990,7 @@ button:focus-visible {
 .strategy-map-panel {
   flex: 1;
   min-height: 0;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 6px;
   display: flex;
@@ -1945,13 +2001,13 @@ button:focus-visible {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: var(--washi-deep);
+  background-color: var(--paper-deep);
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(251, 248, 240, 0.72), rgba(232, 222, 200, 0.92)),
-    linear-gradient(90deg, rgba(135, 94, 16, 0.08) 1px, transparent 1px),
-    linear-gradient(0deg, rgba(135, 94, 16, 0.08) 1px, transparent 1px);
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--paper-card) 72%, transparent), color-mix(in srgb, var(--paper-deep) 92%, transparent)),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-dark) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(0deg, color-mix(in srgb, var(--accent-dark) 8%, transparent) 1px, transparent 1px);
   background-size: 100% 100%, 40px 40px, 40px 40px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
@@ -1988,10 +2044,10 @@ button:focus-visible {
   min-width: 74px;
   max-width: 152px;
   padding: 3px 6px;
-  background: rgba(251, 248, 240, 0.95);
+  background: color-mix(in srgb, var(--paper-card) 95%, transparent);
   border: 2.5px solid var(--ink-border);
   border-radius: 3px;
-  box-shadow: 0 3px 10px rgba(30, 27, 24, 0.2);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow) 20%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2001,17 +2057,17 @@ button:focus-visible {
 
 .province-node:hover {
   transform: translate(-50%, -50%) scale(1.04);
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .province-node.is-selected {
-  box-shadow: 0 0 0 3px var(--gold-dark), 0 4px 12px rgba(30, 27, 24, 0.26);
-  background: var(--gold-soft);
+  box-shadow: 0 0 0 3px var(--accent-dark), 0 4px 12px color-mix(in srgb, var(--shadow) 26%, transparent);
+  background: var(--accent-soft);
   z-index: 3;
 }
 
 .province-node.is-attackable {
-  box-shadow: 0 0 0 2px var(--defender-accent), 0 4px 12px rgba(143, 45, 36, 0.28);
+  box-shadow: 0 0 0 2px var(--enemy), 0 4px 12px color-mix(in srgb, var(--enemy) 28%, transparent);
 }
 
 .province-node-header {
@@ -2026,12 +2082,12 @@ button:focus-visible {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1px solid var(--ink-strong);
+  border: 1px solid var(--ink);
   flex-shrink: 0;
 }
 
 .province-node-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
   min-width: 0;
@@ -2053,8 +2109,8 @@ button:focus-visible {
   font-size: 10.5px;
   font-weight: 700;
   padding: 1px 6px;
-  background: var(--defender-accent);
-  color: var(--washi-card);
+  background: var(--enemy);
+  color: var(--paper-card);
   border-radius: 2px;
 }
 
@@ -2062,9 +2118,9 @@ button:focus-visible {
   font-size: 10.5px;
   font-weight: 700;
   padding: 0 5px;
-  color: var(--ink-strong);
-  background: var(--washi-card);
-  border: 1px dashed var(--ink-strong);
+  color: var(--ink);
+  background: var(--paper-card);
+  border: 1px dashed var(--ink);
   border-radius: 2px;
 }
 
@@ -2082,7 +2138,7 @@ button:focus-visible {
   gap: 6px;
   font-size: 11.5px;
   padding: 2px 6px;
-  background: var(--washi-base);
+  background: var(--paper);
 }
 
 .scouted-officer-name {
@@ -2106,7 +2162,7 @@ button:focus-visible {
 .scouted-talents {
   margin: 0;
   font-size: 11.5px;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .detail-content {
@@ -2117,7 +2173,7 @@ button:focus-visible {
 
 .detail-heading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 18px;
   overflow-wrap: anywhere;
 }
@@ -2132,16 +2188,16 @@ button:focus-visible {
 }
 
 .detail-description {
-  color: var(--ink-strong);
+  color: var(--ink);
   line-height: 1.45;
 }
 
 .detail-summary-list {
   font-size: 12px;
   padding: 6px 8px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
-  color: var(--ink-strong);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 .detail-officer-profile {
@@ -2173,8 +2229,8 @@ button:focus-visible {
 }
 
 .officer-stat-cell {
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   padding: 4px 6px;
   display: flex;
   justify-content: space-between;
@@ -2194,9 +2250,9 @@ button:focus-visible {
 }
 
 .action-card {
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--gold-dark);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-dark);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -2205,7 +2261,7 @@ button:focus-visible {
 
 .action-card-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -2214,13 +2270,13 @@ button:focus-visible {
 .strength-compare-inline {
   margin: 0;
   font-size: 12px;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .strength-compare-inline {
   padding: 4px 6px;
-  background: var(--washi-card);
-  border: 1px solid var(--line-soft);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
   font-weight: 700;
 }
 
@@ -2240,15 +2296,15 @@ button:focus-visible {
   justify-content: space-between;
   gap: 6px;
   padding: 5px 8px;
-  background: var(--washi-card);
-  border: 1.5px solid var(--line-soft);
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
   border-radius: 2px;
   font-size: 12px;
 }
 
 .compact-picker-button.is-selected {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
   font-weight: 700;
 }
 
@@ -2278,8 +2334,8 @@ button:focus-visible {
   padding: 5px 8px;
   border: 1.5px solid var(--ink-border);
   border-radius: 2px;
-  background: var(--washi-card);
-  color: var(--ink-strong);
+  background: var(--paper-card);
+  color: var(--ink);
   font-family: inherit;
   font-size: 13px;
 }
@@ -2299,7 +2355,7 @@ button:focus-visible {
 
 .inline-confirm-box {
   padding: 8px;
-  background: var(--warning-bg);
+  background: var(--warning-soft);
   border: 1.5px solid var(--warning-border);
   display: grid;
   gap: 6px;
@@ -2325,7 +2381,7 @@ button:focus-visible {
 
 .strategy-log-panel {
   min-height: 0;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 6px 10px;
   display: grid;
@@ -2345,7 +2401,7 @@ button:focus-visible {
 }
 
 .strategy-bottom-actions {
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
   padding: 8px;
   display: grid;
@@ -2366,7 +2422,7 @@ button:focus-visible {
 
 .strategy-bottom-actions > .end-turn-button {
   grid-column: 1 / -1;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
   letter-spacing: 0.1em;
 }
@@ -2375,7 +2431,7 @@ button:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(30, 27, 24, 0.56);
+  background: color-mix(in srgb, var(--shadow) 56%, transparent);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -2384,9 +2440,9 @@ button:focus-visible {
 .modal-dialog {
   width: min(640px, 94vw);
   max-height: 88vh;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--ink-border);
-  box-shadow: inset 0 0 0 3px var(--washi-base), 0 12px 32px rgba(30, 27, 24, 0.35);
+  box-shadow: inset 0 0 0 3px var(--paper), 0 12px 32px color-mix(in srgb, var(--shadow) 35%, transparent);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -2396,7 +2452,7 @@ button:focus-visible {
 
 .modal-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 19px;
   overflow-wrap: anywhere;
 }
@@ -2428,15 +2484,15 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
 }
 
 .dialogue-event-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .dialogue-progress {
@@ -2451,8 +2507,8 @@ button:focus-visible {
   align-items: stretch;
   min-height: 118px;
   padding: 10px 12px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   cursor: pointer;
 }
 
@@ -2477,17 +2533,17 @@ button:focus-visible {
 }
 
 .dialogue-speaker {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .dialogue-text {
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .dialogue-footer {
@@ -2509,7 +2565,7 @@ button:focus-visible {
   display: grid;
   gap: 6px;
   font-size: 13.5px;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .defender-dialog {
@@ -2524,8 +2580,8 @@ button:focus-visible {
 
 .strength-column {
   padding: 8px 10px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   font-size: 13px;
   font-weight: 700;
 }
@@ -2541,9 +2597,9 @@ button:focus-visible {
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
-  background: var(--warning-bg);
+  background: var(--warning-soft);
   border: 1px solid var(--warning-border);
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .officer-picker-list {
@@ -2560,7 +2616,7 @@ button:focus-visible {
 
 .officer-picker-item.is-tired {
   border-color: var(--warning-border);
-  background: #fcf6e6;
+  background: var(--tired-surface);
 }
 
 .officer-picker-name-row {
@@ -2575,9 +2631,9 @@ button:focus-visible {
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 2px;
-  background: var(--warning-bg);
+  background: var(--warning-soft);
   border: 1px solid var(--warning-border);
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .officer-picker-tired-note {
@@ -2607,21 +2663,21 @@ button:focus-visible {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 2px;
-  background: var(--gold-soft);
-  border: 1px solid var(--gold-dark);
-  color: var(--ink-strong);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dark);
+  color: var(--ink);
 }
 
 .talent-count-line {
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .officer-picker-item {
   width: 100%;
   padding: 0;
-  border: 1.5px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1.5px solid var(--line);
+  background: var(--paper);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2632,8 +2688,8 @@ button:focus-visible {
 }
 
 .officer-picker-item.is-selected {
-  border: 2.5px solid var(--gold-dark);
-  background: var(--gold-soft);
+  border: 2.5px solid var(--accent-dark);
+  background: var(--accent-soft);
 }
 
 .officer-picker-item .portrait-frame {
@@ -2649,7 +2705,7 @@ button:focus-visible {
 }
 
 .officer-picker-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
 }
@@ -2664,14 +2720,14 @@ button:focus-visible {
   margin-right: 10px;
   font-size: 12px;
   font-weight: 700;
-  background: var(--washi-card);
-  border: 1px solid var(--line-soft);
+  background: var(--paper-card);
+  border: 1px solid var(--line);
 }
 
 .confirm-warning-box {
   padding: 10px 12px;
-  background: var(--defender-soft);
-  border: 1.5px solid var(--defender-accent);
+  background: var(--enemy-soft);
+  border: 1.5px solid var(--enemy);
   display: grid;
   gap: 8px;
 }
@@ -2724,15 +2780,15 @@ button:focus-visible {
   padding: 6px 10px;
   font-size: 12.5px;
   font-weight: 600;
-  border: 1.5px solid var(--gold-dark);
-  background: var(--warning-bg);
+  border: 1.5px solid var(--accent-dark);
+  background: var(--warning-soft);
   flex-shrink: 0;
   overflow-wrap: anywhere;
 }
 
 .save-feedback.is-error {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
 }
 
 .save-slot-list {
@@ -2750,17 +2806,17 @@ button:focus-visible {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 
 .save-slot-row.save-slot-damaged {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
 }
 
 .save-slot-row.is-automatic-slot {
-  border-left: 4px solid var(--gold-dark);
+  border-left: 4px solid var(--accent-dark);
 }
 
 .save-slot-info {
@@ -2779,7 +2835,7 @@ button:focus-visible {
 }
 
 .save-slot-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -2793,19 +2849,19 @@ button:focus-visible {
 }
 
 .save-status-badge.status-empty {
-  background: var(--washi-muted);
+  background: var(--paper-muted);
   color: var(--ink-soft);
 }
 
 .save-status-badge.status-ready {
-  background: #edf4ea;
-  color: #264224;
-  border: 1px solid #6b8e67;
+  background: var(--ready-soft);
+  color: var(--ready-text);
+  border: 1px solid var(--ready-border);
 }
 
 .save-status-badge.status-damaged {
-  background: var(--defender-accent);
-  color: var(--washi-card);
+  background: var(--enemy);
+  color: var(--paper-card);
 }
 
 .save-slot-detail,
@@ -2851,9 +2907,9 @@ button:focus-visible {
 
 
 .metric-spirit-stone {
-  background: #fbe8e6;
-  border-color: #b84a42;
-  color: #6b201b;
+  background: var(--special-soft);
+  border-color: var(--special-border);
+  color: var(--special-text);
 }
 
 .adventure-detail-stack {
@@ -2881,10 +2937,10 @@ button:focus-visible {
 
 .dungeon-info-name,
 .officer-skill-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14.5px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
   margin: 0;
 }
 
@@ -2895,25 +2951,25 @@ button:focus-visible {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 2px;
-  border: 1px solid var(--gold-dark);
-  background: var(--gold-soft);
-  color: var(--ink-strong);
+  border: 1px solid var(--accent-dark);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .dungeon-clear-badge.is-cleared {
-  border-color: #367847;
-  background: #e8f5eb;
-  color: #214c2c;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--cleared-text);
 }
 
 .permanent-lock-badge {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
-  color: var(--defender-accent);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
+  color: var(--enemy);
 }
 
 .familiarity-bar-fill {
-  background: linear-gradient(90deg, #9a6d14, #d29b2e);
+  background: linear-gradient(90deg, var(--warning-border), var(--familiarity-end));
 }
 
 .equipment-slot-row {
@@ -2922,7 +2978,7 @@ button:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 4px 0;
-  border-bottom: 1px dashed var(--line-soft);
+  border-bottom: 1px dashed var(--line);
 }
 
 .equipment-slot-row:last-child {
@@ -2937,7 +2993,7 @@ button:focus-visible {
 
 .equipment-item-name {
   font-size: 12.5px;
-  color: var(--ink-strong);
+  color: var(--ink);
   flex: 1;
   min-width: 0;
 }
@@ -2945,20 +3001,20 @@ button:focus-visible {
 .permit-status-box {
   margin-top: 6px;
   padding: 8px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1px solid var(--line);
+  background: var(--paper);
   display: grid;
   gap: 4px;
 }
 
 .permit-status-box.is-ready {
-  border-color: #367847;
-  background: #eff7f1;
+  border-color: var(--success-border);
+  background: var(--success-muted);
 }
 
 .permit-status-box.is-blocked {
-  border-color: #6b468c;
-  background: #f5effa;
+  border-color: var(--permit-border);
+  background: var(--permit-muted);
 }
 
 .permit-status-title {
@@ -2973,28 +3029,28 @@ button:focus-visible {
 }
 
 .item-category-special {
-  background: #fbe8e6;
-  border-color: #b84a42;
+  background: var(--special-soft);
+  border-color: var(--special-border);
 }
 
 .item-category-consumable {
-  background: #e8f1fa;
-  border-color: #356b9c;
+  background: var(--consumable-soft);
+  border-color: var(--consumable-border);
 }
 
 .item-category-equipment {
-  background: #e8f5eb;
-  border-color: #367847;
+  background: var(--success-soft);
+  border-color: var(--success-border);
 }
 
 .item-category-army-equipment {
-  background: #faf3dc;
-  border-color: #9e7415;
+  background: var(--treasure-soft);
+  border-color: var(--treasure-border);
 }
 
 .item-category-permit {
-  background: #f2eaf8;
-  border-color: #6b468c;
+  background: var(--permit-soft);
+  border-color: var(--permit-border);
 }
 
 .item-category-tag {
@@ -3004,7 +3060,7 @@ button:focus-visible {
   padding: 1px 6px;
   border-radius: 2px;
   border: 1px solid currentColor;
-  color: var(--ink-strong);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -3021,10 +3077,10 @@ button:focus-visible {
 }
 
 .item-icon-fallback {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .item-icon-image {
@@ -3074,11 +3130,11 @@ button:focus-visible {
 
 .section-subheading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
-  color: var(--ink-strong);
-  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 3px;
 }
 
@@ -3090,12 +3146,12 @@ button:focus-visible {
   align-items: flex-start;
   gap: 10px;
   padding: 8px 10px;
-  border: 1.5px solid var(--line-soft);
-  color: var(--ink-strong);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
 }
 
 .item-row-card.is-selected {
-  box-shadow: inset 0 0 0 2px var(--ink-strong);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .item-row-details {
@@ -3113,7 +3169,7 @@ button:focus-visible {
 }
 
 .item-row-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
 }
@@ -3136,7 +3192,7 @@ button:focus-visible {
   align-items: flex-start;
   gap: 10px;
   padding: 8px 10px;
-  border: 1.5px solid var(--line-soft);
+  border: 1.5px solid var(--line);
 }
 
 .item-detail-text {
@@ -3145,22 +3201,22 @@ button:focus-visible {
 }
 
 .item-detail-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
 }
 
 .preview-difference-box {
   padding: 8px 10px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   display: grid;
   gap: 4px;
 }
 
 .preview-difference-title {
   font-size: 12.5px;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .preview-difference-list {
@@ -3179,14 +3235,14 @@ button:focus-visible {
 
 .equipped-officer-card {
   padding: 6px 8px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1px solid var(--line);
+  background: var(--paper);
   display: grid;
   gap: 4px;
 }
 
 .equipped-officer-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 13.5px;
   overflow-wrap: anywhere;
 }
@@ -3208,16 +3264,16 @@ button:focus-visible {
 
 .shop-shortfall-text {
   font-size: 11.5px;
-  color: var(--defender-accent);
+  color: var(--enemy);
   text-align: right;
 }
 
 .inline-notice {
   margin: 0;
   padding: 6px 10px;
-  border: 1px solid #367847;
-  background: #e8f5eb;
-  color: #1f4b2a;
+  border: 1px solid var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
   font-size: 12.5px;
 }
 
@@ -3255,10 +3311,10 @@ button:focus-visible {
 
 .story-choice-prompt {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .story-choice-list {
@@ -3270,17 +3326,17 @@ button:focus-visible {
   width: 100%;
   text-align: left;
   padding: 12px 14px;
-  background: var(--washi-base);
+  background: var(--paper);
   border: 1.5px solid var(--ink-border);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .story-choice-button:hover {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
 }
 
 .picture-fullscreen-backdrop {
@@ -3291,8 +3347,8 @@ button:focus-visible {
 .picture-fullscreen-dialog {
   width: min(920px, 94vw);
   max-height: 92vh;
-  background: var(--washi-card);
-  border: 2px solid var(--gold-main);
+  background: var(--paper-card);
+  border: 2px solid var(--accent);
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
@@ -3305,16 +3361,16 @@ button:focus-visible {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 10px;
-  background: var(--gold-soft);
-  border: 1px solid var(--gold-dark);
-  color: var(--gold-dark);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dark);
+  color: var(--accent-dark);
 }
 
 .picture-showcase-frame {
   width: 100%;
   max-height: 60vh;
   min-height: 240px;
-  background: var(--washi-deep);
+  background: var(--paper-deep);
   border: 1.5px solid var(--ink-border);
   display: flex;
   align-items: center;
@@ -3337,15 +3393,15 @@ button:focus-visible {
 }
 
 .picture-fallback-glyph {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 48px;
   font-weight: 700;
-  color: var(--gold-dark);
+  color: var(--accent-dark);
 }
 
 .picture-fullscreen-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 20px;
 }
 
@@ -3383,7 +3439,7 @@ button:focus-visible {
 .dungeon-stage-panel {
   min-height: 0;
   overflow-y: auto;
-  background: rgba(251, 248, 240, 0.94);
+  background: color-mix(in srgb, var(--paper-card) 94%, transparent);
   border: 1.5px solid var(--ink-border);
   padding: 10px 12px;
   display: flex;
@@ -3392,7 +3448,7 @@ button:focus-visible {
 }
 
 .dungeon-stage-panel {
-  background: rgba(251, 248, 240, 0.35);
+  background: color-mix(in srgb, var(--paper-card) 35%, transparent);
 }
 
 .dungeon-party-list {
@@ -3405,8 +3461,8 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-base);
+  border: 1px solid var(--line);
+  background: var(--paper);
 }
 
 .dungeon-party-card .portrait-frame {
@@ -3429,12 +3485,12 @@ button:focus-visible {
   display: grid;
   gap: 6px;
   padding-top: 6px;
-  border-top: 1px solid var(--line-soft);
+  border-top: 1px solid var(--line);
 }
 
 .dungeon-stage-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 19px;
 }
 
@@ -3447,7 +3503,7 @@ button:focus-visible {
 .dungeon-room-card {
   text-align: left;
   padding: 14px;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 2px solid var(--ink-border);
   display: grid;
   gap: 6px;
@@ -3455,8 +3511,8 @@ button:focus-visible {
 }
 
 .dungeon-room-card:hover {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
 }
 
 .room-kind-badge {
@@ -3469,31 +3525,31 @@ button:focus-visible {
 }
 
 .room-badge-duel {
-  background: var(--defender-soft);
-  border-color: var(--defender-accent);
-  color: var(--defender-accent);
+  background: var(--enemy-soft);
+  border-color: var(--enemy);
+  color: var(--enemy);
 }
 
 .room-badge-treasure {
-  background: #faf3dc;
-  border-color: #9e7415;
-  color: #705008;
+  background: var(--treasure-soft);
+  border-color: var(--treasure-border);
+  color: var(--treasure-text);
 }
 
 .room-badge-rest {
-  background: #e8f5eb;
-  border-color: #367847;
-  color: #1f4b2a;
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  color: var(--success-text);
 }
 
 .room-badge-boss {
-  background: #f2eaf8;
-  border-color: #6b468c;
-  color: #4b2d66;
+  background: var(--permit-soft);
+  border-color: var(--permit-border);
+  color: var(--permit-text);
 }
 
 .dungeon-room-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 16px;
 }
 
@@ -3516,7 +3572,7 @@ button:focus-visible {
   grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
   gap: 10px;
   padding: 8px 10px;
-  background: rgba(251, 248, 240, 0.35);
+  background: color-mix(in srgb, var(--paper-card) 35%, transparent);
   border: 1.5px solid var(--ink-border);
   overflow: hidden;
 }
@@ -3601,8 +3657,8 @@ button:focus-visible {
 
 .officer-skill-item {
   padding: 6px 8px;
-  border: 1px solid var(--line-soft);
-  background: var(--washi-card);
+  border: 1px solid var(--line);
+  background: var(--paper-card);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -3610,7 +3666,7 @@ button:focus-visible {
 
 .officer-skill-item.is-locked-skill {
   border-style: dashed;
-  background: var(--washi-muted);
+  background: var(--paper-muted);
 }
 
 .officer-skill-header {
@@ -3622,10 +3678,10 @@ button:focus-visible {
 
 .officer-skill-name {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--ink-strong);
+  color: var(--ink);
 }
 
 .skill-cooldown-tag,
@@ -3634,25 +3690,25 @@ button:focus-visible {
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 2px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line);
   white-space: nowrap;
 }
 
 .skill-cooldown-tag {
-  background: var(--washi-base);
+  background: var(--paper);
   color: var(--ink-medium);
 }
 
 .skill-status-badge.is-unlocked {
-  border-color: #367847;
-  background: #e8f5eb;
-  color: #1f4b2a;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 
 .skill-status-badge.is-locked {
   border-color: var(--warning-border);
-  background: var(--warning-bg);
-  color: var(--ink-strong);
+  background: var(--warning-soft);
+  color: var(--ink);
 }
 
 .dungeon-entry-actions {
@@ -3666,7 +3722,7 @@ button:focus-visible {
 }
 
 .skill-unlocked-dialog {
-  border-color: var(--gold-dark);
+  border-color: var(--accent-dark);
 }
 
 .skill-unlocked-badge,
@@ -3677,9 +3733,9 @@ button:focus-visible {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 2px;
-  border: 1px solid var(--gold-dark);
-  background: var(--gold-soft);
-  color: var(--ink-strong);
+  border: 1px solid var(--accent-dark);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .skill-unlocked-list {
@@ -3695,8 +3751,8 @@ button:focus-visible {
 
 .skill-unlocked-item {
   padding: 8px 10px;
-  border: 1.5px solid var(--gold-dark);
-  background: var(--washi-base);
+  border: 1.5px solid var(--accent-dark);
+  background: var(--paper);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -3711,7 +3767,7 @@ button:focus-visible {
 }
 
 .skill-unlocked-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
 }
 
@@ -3733,15 +3789,15 @@ button:focus-visible {
 }
 
 .settlement-result-badge.is-victory {
-  border-color: #367847;
-  background: #e8f5eb;
-  color: #1f4b2a;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success-text);
 }
 
 .settlement-result-badge.is-defeat {
-  border-color: var(--defender-accent);
-  background: var(--defender-soft);
-  color: var(--defender-accent);
+  border-color: var(--enemy);
+  background: var(--enemy-soft);
+  color: var(--enemy);
 }
 
 .settlement-columns {
@@ -3753,8 +3809,8 @@ button:focus-visible {
 
 .settlement-card {
   padding: 8px 10px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3773,8 +3829,8 @@ button:focus-visible {
   margin: 0;
   padding: 6px 8px;
   list-style: none;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
   max-height: 120px;
   overflow-y: auto;
   display: flex;
@@ -3783,7 +3839,7 @@ button:focus-visible {
 }
 
 .duel-feedback-damage {
-  background: var(--defender-accent);
+  background: var(--enemy);
   color: #ffffff;
 }
 
@@ -3809,7 +3865,7 @@ button:focus-visible {
 
 .duel-feedback-defend,
 .duel-feedback-protect {
-  background: var(--attacker-accent);
+  background: var(--ally);
   color: #ffffff;
 }
 
@@ -3826,7 +3882,7 @@ button:focus-visible {
 
 .music-volume-slider {
   width: 80px;
-  accent-color: var(--gold-dark);
+  accent-color: var(--accent-dark);
 }
 
 .music-mute-button {
@@ -3897,7 +3953,7 @@ button:focus-visible {
   display: flex;
   gap: 0.06em;
   margin-top: -0.42em;
-  font-family: 'DFKai-SB', 'BiauKai', 'STKaiti', 'KaiTi', var(--font-serif);
+  font-family: var(--font-tactic);
   font-size: min(21vh, 18vw);
   font-weight: 700;
   line-height: 1.1;
@@ -3985,8 +4041,8 @@ button:focus-visible {
   border: 1px solid var(--ink-border);
   border-bottom-width: 2px;
   border-radius: 3px;
-  background: var(--washi-card);
-  color: var(--ink-strong);
+  background: var(--paper-card);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -4003,8 +4059,8 @@ button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 10px;
-  background: var(--gold-soft);
-  border: 1px solid var(--gold-dark);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-dark);
   font-size: 13px;
 }
 
@@ -4026,9 +4082,9 @@ button:focus-visible {
   max-width: 90vw;
   padding: 10px 18px;
   transform: translateX(-50%);
-  background: var(--ink-strong);
-  border: 1px solid var(--gold-dark);
-  color: var(--washi-card);
+  background: var(--ink);
+  border: 1px solid var(--accent-dark);
+  color: var(--paper-card);
   font-size: 14px;
   pointer-events: none;
 }
@@ -4038,5 +4094,5 @@ button:focus-visible {
 }
 
 .quick-notice.is-error {
-  background: var(--defender-accent);
+  background: var(--enemy);
 }

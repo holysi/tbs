@@ -113,7 +113,7 @@ export function renderDungeonScreen(
   const topBar = createElement('header', 'top-bar dungeon-top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement(
       'h1',
       'screen-title',
@@ -296,7 +296,7 @@ export function renderDungeonScreen(
       createPortraitBox(
         resolvePortraitAddress(contentAddress, fighter.portrait),
         getSurnameInitial(fighter.name, content),
-        '#23496b',
+        'var(--ally)',
       ),
     );
     const details = createElement('div', 'dungeon-party-details');

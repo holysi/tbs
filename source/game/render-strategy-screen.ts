@@ -779,7 +779,7 @@ export function renderStrategyScreen(
   const topBar = createElement('header', 'top-bar strategy-top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', campaign.scenario.name),
   );
   topBar.append(headingGroup);

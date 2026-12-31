@@ -10,7 +10,7 @@ body {
 
 .effect-preview-title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 20px;
 }
 
@@ -23,7 +23,7 @@ body {
 
 .effect-preview-card {
   padding: 12px;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
 }
 
@@ -32,8 +32,8 @@ body {
   z-index: 0;
   height: 140px;
   margin: 8px 0;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 
 .effect-preview-buttons {
@@ -60,7 +60,7 @@ body {
   place-items: center;
   height: 190px;
   margin: 8px 0;
-  background: var(--washi-base);
+  background: var(--paper);
 }
 
 .motion-preview-unit {
@@ -70,7 +70,7 @@ body {
   width: 280px;
   height: 140px;
   overflow: hidden;
-  background: var(--washi-card);
+  background: var(--paper-card);
   border: 1.5px solid var(--ink-border);
 }
 

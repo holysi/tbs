@@ -2,8 +2,10 @@ import type { SoundHits, SoundRecording } from '../contracts/sound.ts';
 import { effectKinds } from '../content/effect-kinds.ts';
 import { loadContent } from '../content/load-content.ts';
 import { loadSounds } from '../content/load-sounds.ts';
+import { loadTheme } from '../content/load-theme.ts';
 import { synthesizedHits } from '../content/synthesized-hits.ts';
 import { scheduleHits } from '../game/action-timing.ts';
+import { applyTheme } from '../game/apply-theme.ts';
 import { createEffectItems, createSoundCues, type EffectHit } from '../game/battle-effects.ts';
 import { createButton, createElement } from '../game/element-helpers.ts';
 import { playEffect } from '../game/effect-stage.ts';
@@ -95,6 +97,7 @@ async function startPreview(area: HTMLElement): Promise<void> {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     area.append(createElement('p', '', '系統設定了減少動態效果，所以只有聲音，看不到特效。'));
   }
+  applyTheme(document.documentElement, (await loadTheme(readText)).theme, contentAddress);
   const { content, problems } = await loadContent(readText);
   if (content === null) {
     area.append(createElement('p', '', `無法讀取內容：${problems.map((problem) => problem.message).join('、')}`));
