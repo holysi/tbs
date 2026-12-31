@@ -2,6 +2,7 @@ import type { CollectionStore } from '../contracts/collection.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { SaveSlotId, SaveStore } from '../contracts/save.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
+import { selectScenario } from '../content/select-scenario.ts';
 import { focusFirstInDialog, trapDialogFocus } from './dialog-focus.ts';
 import { captureFocusKey, restoreFocusByKey } from './element-helpers.ts';
 import { countGallery } from './gallery-entries.ts';
@@ -21,7 +22,7 @@ export type TitleFlowOptions = {
   saveStore: SaveStore;
   collectionStore: CollectionStore;
   problems: ContentProblem[];
-  onStartNewCampaign: () => void;
+  onStartNewCampaign: (scenarioId: string) => void;
   onEnterLoadedCampaign: (state: StrategyState, noticeMessage: string | null) => void;
   onEnterPracticeBattle: () => void;
 };
@@ -70,6 +71,7 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
   let loadDialog: TitleLoadDialogState | null = null;
   let returnFocusKey: string | null = null;
   let galleryView: GalleryView | null = null;
+  let introContent = content;
 
   function openGallery(): void {
     returnFocusKey = captureFocusKey(gameArea);
@@ -151,11 +153,16 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
   }
 
   function renderIntro(): void {
-    if (disposed || content.campaign === null) return;
+    if (disposed || introContent.campaign === null) return;
+    const { id: scenarioId } = introContent.campaign.scenario;
     const focusKey = captureFocusKey(gameArea);
     currentSubView = 'intro';
     renderScenarioIntroScreen(gameArea, {
-      content,
+      content: introContent,
+      onSelectScenario(id) {
+        introContent = selectScenario(content, id) ?? introContent;
+        renderIntro();
+      },
       problems,
       problemsExpanded,
       onToggleProblems() {
@@ -163,7 +170,7 @@ export function createTitleFlow(options: TitleFlowOptions): TitleFlow {
         renderIntro();
       },
       onConfirmStart() {
-        onStartNewCampaign();
+        onStartNewCampaign(scenarioId);
       },
       onReturnToTitle() {
         renderTitle();

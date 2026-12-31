@@ -1,6 +1,7 @@
 import { calculateActionPoints } from '../rules/strategy/economy.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { hasScenarioChoice } from '../content/select-scenario.ts';
 import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
@@ -29,6 +30,7 @@ export type TitleScreenOptions = {
 
 export type ScenarioIntroOptions = {
   content: GameContent;
+  onSelectScenario: (scenarioId: string) => void;
   problems: ContentProblem[];
   problemsExpanded: boolean;
   onToggleProblems: () => void;
@@ -88,7 +90,9 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement(
       'p',
       'title-subtitle',
-      content.campaign?.scenario.name ?? formatWording(content, 'title-practice-subtitle'),
+      hasScenarioChoice(content)
+        ? `共 ${content.scenarios!.length} 個劇本`
+        : content.campaign?.scenario.name ?? formatWording(content, 'title-practice-subtitle'),
     ),
   );
   card.append(header);
@@ -135,7 +139,9 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
       'span',
       'title-button-note',
       content.campaign !== null
-        ? `遊玩情境「${content.campaign.scenario.name}」`
+        ? hasScenarioChoice(content)
+          ? `從 ${content.scenarios!.length} 個劇本中選擇`
+          : `遊玩情境「${content.campaign.scenario.name}」`
         : '戰略內容未載入',
     ),
   );
@@ -215,6 +221,7 @@ export function renderScenarioIntroScreen(
     problemsExpanded,
     onToggleProblems,
     onConfirmStart,
+    onSelectScenario,
     onReturnToTitle,
   } = options;
   const campaign = content.campaign;
@@ -248,6 +255,23 @@ export function renderScenarioIntroScreen(
 
   const stage = createElement('section', 'title-stage');
   const card = createElement('div', 'intro-card');
+  if (hasScenarioChoice(content)) {
+    const choices = createElement('div', 'scenario-choices');
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', '選擇劇本');
+    for (const { campaign: choice } of content.scenarios!) {
+      const isSelected = choice.scenario.id === scenario.id;
+      const button = createButton({
+        className: isSelected ? 'primary-button' : 'secondary-button',
+        text: choice.scenario.name,
+        focusKey: `intro-scenario-${choice.scenario.id}`,
+        onClick: () => onSelectScenario(choice.scenario.id),
+      });
+      button.setAttribute('aria-pressed', String(isSelected));
+      choices.append(button);
+    }
+    card.append(choices);
+  }
   card.append(
     createElement('div', 'emblem'),
     createElement('h2', 'intro-heading', scenario.name),

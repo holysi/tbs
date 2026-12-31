@@ -1585,6 +1585,13 @@ button:focus-visible {
   color: var(--ink);
 }
 
+.scenario-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .intro-actions {
   display: flex;
   justify-content: center;

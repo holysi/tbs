@@ -34,6 +34,7 @@ function createHarness(context: TestContext, content: GameContent) {
       scene = nextScene;
     },
     onQuickLoad() {},
+    onLoadOtherScenario() {},
     onReturnToTitle() {},
   });
 

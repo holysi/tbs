@@ -23,13 +23,14 @@ function choice<const Value extends string>(...values: Value[]) {
   return rule((value): value is Value => values.some(option => option === value), `必須是以下其中一種：${values.join('、')}`);
 }
 
-export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion' | 'revision'> & { usesAdventure: boolean }>({
+export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion' | 'revision'> & { usesAdventure: boolean; scenarios: string[] }>({
   id: identifier,
   name: text,
   formatVersion: rule((value): value is number => value === contentFormatVersion,
     `只支援格式版本 ${contentFormatVersion}`),
   revision: (value, report, field) => value === undefined ? 1 : positiveInteger(value, report, field),
   usesAdventure: (value, report, field) => value === undefined ? true : boolean(value, report, field),
+  scenarios: (value, report, field) => value === undefined ? [] : arrayOf(identifier, true)(value, report, field) ?? [],
 });
 
 export const settings = record<BattleSettings>({

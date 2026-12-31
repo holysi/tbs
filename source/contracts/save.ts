@@ -9,6 +9,7 @@ export type SaveSummary = {
   note: string;
   turn: number;
   provinceCount: number;
+  scenarioName?: string;
 };
 
 export type SaveSlot =

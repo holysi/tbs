@@ -33,6 +33,8 @@ npm run play
 
 `content.json` 的 `usesAdventure` 設為 `false` 時，遊戲不使用探索、迷宮、道具、商店、熟悉度、個人技能和劇情圖。沒有寫這個欄位時照常使用。
 
+一款作品可以有多個劇本。原本的劇本留在內容包最外層；其他劇本放在 `scenarios/<劇本代號>/`，各有 `scenario.json`、`story-events.json` 和 `discoveries.json`，再把代號列在 `content.json` 的 `scenarios`。武將、兵種、道具、技能、迷宮、平衡設定、用語與素材由所有劇本共用。模擬時用環境變數 `TBS_SCENARIO` 指定劇本。
+
 畫面樣式寫在 `theme.json`：`colors` 是六位色碼，`fonts` 是字型名稱清單，`images` 是內容包內的標誌與標題背景圖路徑。圖片留空會使用內建圖樣；缺少或寫錯的項目會改用中性樣式並顯示提醒。可用的顏色名稱見 `source/content/theme-colors.ts`。
 
 所有內容都在 `content/sengoku/`，也可以直接修改檔案。改完重新整理頁面就會生效，不需要重新建置。

@@ -95,6 +95,11 @@ export type BattleSettings = {
   columnsPerRow: number;
 };
 
+export type PlayableScenario = {
+  campaign: StrategyContent;
+  adventure: AdventureContent | null;
+};
+
 export type GameContent = {
   id: string;
   name: string;
@@ -106,6 +111,7 @@ export type GameContent = {
   characters: Character[];
   campaign: StrategyContent | null;
   adventure: AdventureContent | null;
+  scenarios?: PlayableScenario[];
   soundHits?: SoundHits;
   wording?: Record<string, string>;
 };

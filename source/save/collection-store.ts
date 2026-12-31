@@ -2,6 +2,7 @@ import type { Collection, CollectionStore } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
 import type { SaveStorage, SaveStore } from '../contracts/save.ts';
 import type { StrategyState } from '../contracts/strategy.ts';
+import { selectScenario } from '../content/select-scenario.ts';
 import { isRecord } from '../content/validation.ts';
 
 const formatVersion = 1;
@@ -44,7 +45,7 @@ function parseCollection(text: string): Collection | null {
 }
 
 function findCollected(state: StrategyState, content: GameContent): Collection {
-  const playerFactionId = content.campaign?.scenario.playerFactionId;
+  const playerFactionId = selectScenario(content, state.scenarioId)?.campaign?.scenario.playerFactionId;
   if (playerFactionId === undefined) return createEmptyCollection();
   const officers = state.officers.filter(
     (officer) =>

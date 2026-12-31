@@ -29,6 +29,7 @@ function readIntro(content: GameContent): string {
       problems: [],
       problemsExpanded: false,
       onToggleProblems() {},
+      onSelectScenario() {},
       onConfirmStart() {},
       onReturnToTitle() {},
     });

@@ -24,6 +24,7 @@ export type SaveDialogControllerOptions = {
   saveStore: SaveStore;
   session: StrategySession;
   onBeforeLoadState: () => void;
+  onLoadOtherScenario: (state: StrategyState, noticeMessage: string) => void;
   onRequestRender: () => void;
 };
 
@@ -51,7 +52,7 @@ function triggerTextDownload(fileName: string, text: string): void {
 export function createSaveDialogController(
   options: SaveDialogControllerOptions,
 ): SaveDialogController {
-  const { gameArea, content, saveStore, session, onBeforeLoadState, onRequestRender } = options;
+  const { gameArea, content, saveStore, session, onBeforeLoadState, onLoadOtherScenario, onRequestRender } = options;
 
   let saveDialog: SaveDialogState | null = null;
   let returnFocusKey: string | null = null;
@@ -111,7 +112,8 @@ export function createSaveDialogController(
       const notice = result.isBackup
         ? '正式存檔損壞，已自動改用備份存檔復原。'
         : '已成功讀取存檔。';
-      session.loadCampaignState(result.state, notice);
+      if (result.state.scenarioId === content.campaign?.scenario.id) session.loadCampaignState(result.state, notice);
+      else onLoadOtherScenario(result.state, notice);
     } catch (error) {
       if (saveDialog !== null) {
         saveDialog = {

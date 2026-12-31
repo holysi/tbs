@@ -411,6 +411,7 @@ test('行動點說明顯示下一門檻與已達上限兩種情況，且新局�
       problems: [],
       problemsExpanded: false,
       onToggleProblems() {},
+      onSelectScenario() {},
       onConfirmStart() {},
       onReturnToTitle() {},
     });

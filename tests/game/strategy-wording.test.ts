@@ -259,6 +259,7 @@ function collectAllScreenOutputs(content: GameContent): string[] {
       problems: [],
       problemsExpanded: false,
       onToggleProblems() {},
+      onSelectScenario() {},
       onConfirmStart() {},
       onReturnToTitle() {},
     });

@@ -7,6 +7,7 @@ import type { StrategyState } from '../contracts/strategy.ts';
 import { isRecord } from '../content/validation.ts';
 import { addStationFields, assignStations, calculateStartingReserves } from './station-upgrade.ts';
 import { stateFields } from './state-fields.ts';
+import { selectScenario } from '../content/select-scenario.ts';
 import { formatWording } from '../content/wording.ts';
 
 function checksum(data: object) {
@@ -91,8 +92,8 @@ function addMissingProvinces(state: StrategyState, content: GameContent) {
   return true;
 }
 
-export function decode(text: string, content: GameContent) {
-  if (!content.campaign) return { reason: '缺少戰略內容，無法使用存檔' };
+export function decode(text: string, work: GameContent) {
+  if (!work.campaign) return { reason: '缺少戰略內容，無法使用存檔' };
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -103,8 +104,10 @@ export function decode(text: string, content: GameContent) {
   const { checksum: stored, ...data } = value;
   if (checksum(data) !== stored) return { reason: '存檔檢查碼不符，資料已損壞' };
   if (typeof data.formatVersion !== 'number' || ![1, 2, 3, 4, 5, 6, 7].includes(data.formatVersion)) return { reason: '不支援此存檔格式版本' };
-  if (data.contentId !== content.id) return { reason: '內容包代號不符' };
-  if (data.contentVersion !== content.formatVersion) return { reason: '內容包版本不符' };
+  if (data.contentId !== work.id) return { reason: '內容包代號不符' };
+  if (data.contentVersion !== work.formatVersion) return { reason: '內容包版本不符' };
+  const content = work.scenarios ? selectScenario(work, isRecord(data.state) ? data.state.scenarioId : '') : work;
+  if (!content) return { reason: '找不到存檔使用的劇本' };
   const { savedAt, note } = data;
   if (typeof savedAt !== 'string' || !savedAt.trim() || typeof note !== 'string' ||
       note !== note.trim() || Array.from(note).length > 60) return { reason: '存檔時間或備註格式錯誤' };
@@ -146,5 +149,5 @@ export function decode(text: string, content: GameContent) {
   const isExpanded = addMissingProvinces(state, content);
   if (isExpanded || data.formatVersion < 6) addMissingOfficers(state, content, isExpanded);
   if (isLegacy || isExpanded) assignStations(state, content, isLegacy);
-  return { state, savedAt, note };
+  return { state, savedAt, note, content };
 }
