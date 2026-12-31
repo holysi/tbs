@@ -7,7 +7,7 @@ import type { ContentProblem } from '../../source/contracts/content.ts';
 import { loadContent } from '../../source/content/load-content.ts';
 import { checkWording } from '../../source/content/check-wording.ts';
 import { formatWording, neutralWording } from '../../source/content/wording.ts';
-import { findTexts } from '../support/find-texts.ts';
+import { findTexts } from '../../tools/find-texts.ts';
 import { playBattleTexts } from '../support/play-battle-texts.ts';
 
 const readText = (path: string) => readFile(`content/sengoku/${path}`, 'utf8');

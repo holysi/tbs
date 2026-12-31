@@ -60,7 +60,7 @@ test('沒有戰役或迷宮時說明無法模擬', () => {
   assert.throws(() => simulateDungeons(empty).next(), /沒有迷宮或戰役/);
 });
 
-test('每方人數超過布陣格數時回報問題', async () => {
+test('每方人數超過站位格數時回報問題', async () => {
   const read = (path: string) => readFile(`content/sengoku/${path}`, 'utf8');
   const result = await loadContent(async (path) => path === 'battle-settings.json'
     ? JSON.stringify({ ...JSON.parse(await read(path)), maximumUnitsPerSide: 7 })
@@ -68,5 +68,5 @@ test('每方人數超過布陣格數時回報問題', async () => {
   assert.equal(result.content, null);
   const [problem] = result.problems;
   assert.equal(problem!.field, 'maximumUnitsPerSide');
-  assert.match(problem!.message, /布陣格數/);
+  assert.match(problem!.message, /站位格數/);
 });

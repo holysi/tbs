@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findMarkedComments, findScriptComments } from './find-comments.ts';
+import { findEraTerms } from './find-era-terms.ts';
 import { findForbiddenImports } from './find-forbidden-imports.ts';
 
 const projectFolder = fileURLToPath(new URL('..', import.meta.url));
@@ -29,6 +30,7 @@ for (const folder of checkedFolders) {
     const text = readFileSync(path, 'utf8');
     for (const line of findCommentLines(path, text)) problems.push(`${location}:${line}：不可使用註解`);
     for (const imported of findForbiddenImports(location, text)) problems.push(`${location}：不可引用 ${imported}`);
+    for (const sentence of findEraTerms(location, text)) problems.push(`${location}：時代用語要放進 wording.json：${sentence}`);
   }
 }
 
