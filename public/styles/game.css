@@ -1680,6 +1680,11 @@ button:focus-visible {
   border-color: var(--defender-accent);
 }
 
+.metric-goal {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .cost-warning-pill {
   font-size: 12px;
   font-weight: 700;

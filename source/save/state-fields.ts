@@ -78,7 +78,7 @@ export function stateFields(content: GameContent): Rule<StrategyState> {
     siegesThisTurn: nonnegativeInteger,
     pendingRetreat: nullable(record({ provinceId, officerIds: arrayOf(identifier), remnants })),
     outcome: nullable(record({
-      result: choice('victory','defeat'), reason: choice('unified','no-provinces','time-limit'),
+      result: choice('victory','defeat'), reason: choice('unified', 'goal-reached', 'no-provinces', 'time-limit', 'officer-captured'),
     })),
   });
   return (value, report, field) => {

@@ -3,7 +3,7 @@ import type { BattleSide, BattleState } from '../../contracts/battle.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { StrategyStep } from '../../contracts/strategy.ts';
 import { nextRandom } from '../shared/random.ts';
-import { capture } from './conquest.ts';
+import { capture, finish } from './conquest.ts';
 import { matchesRoster, roster } from './deployment.ts';
 import { gainQuietly, reward } from './experience.ts';
 import { campaign, officer } from './forces.ts';
@@ -20,6 +20,7 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
     if (!matchesRoster(roster(state, side, content), ids)) throw new Error(formatWording(content, 'rule-battle-units-mismatch'));
   }
   const { scenario, settings } = campaign(content);
+  const protectedIds = scenario.goals?.protectedOfficerIds ?? [];
   const player = scenario.playerFactionId;
   const { attackerFactionId, defenderFactionId, provinceId, playerSide, round } = siege;
   const { winner, reason } = battle.outcome;
@@ -50,11 +51,13 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
     const entry = officer(state, unitId);
     entry.troops = troops;
     if (side === winner && troops) continue;
-    if (!troops && winnerFactionId === player && entry.factionId !== player && !entry.isAnonymous && reason !== 'retreat') {
+    const canCapture = entry.factionId === player ? protectedIds.includes(unitId) :
+      winnerFactionId === player && !entry.isAnonymous;
+    if (!troops && side !== winner && canCapture && reason !== 'retreat') {
       const random = nextRandom(state.randomState);
       state.randomState = random.nextState;
       if (random.value < settings.captureChance) {
-        capture(step, entry, player);
+        capture(step, entry, winnerFactionId);
         continue;
       }
     }
@@ -69,6 +72,9 @@ export function resolve(step: StrategyStep, battle: BattleState, content: GameCo
     if (side === winner) continue;
     const teams = side === 'attacker' ? siege.attackerTeams : siege.defenderTeams;
     for (const team of teams) if (team.officerIds.some(id => roster(state, side, content).includes(id))) team.isDefeated = true;
+  }
+  if (state.officers.some(entry => protectedIds.includes(entry.officerId) && entry.status === 'captive')) {
+    return finish(step, 'officer-captured');
   }
   triggerStory(step, content);
 }

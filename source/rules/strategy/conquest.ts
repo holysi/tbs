@@ -11,7 +11,7 @@ export function finish({ state, events }: StrategyStep, reason: CampaignOutcome[
   state.waitingEnemyFactionIds = [];
   state.pendingBattle = null;
   state.pendingRetreat = null;
-  state.outcome = { result: reason === 'unified' ? 'victory' : 'defeat', reason };
+  state.outcome = { result: reason === 'unified' || reason === 'goal-reached' ? 'victory' : 'defeat', reason };
   events.push({ kind: 'campaign-ended', outcome: state.outcome });
 }
 
@@ -102,6 +102,8 @@ export function conquer(step: StrategyStep, content: GameContent, isUndefended: 
   }
   if (state.outcome) return;
   if (previousFactionId === player) state.waitingEnemyFactionIds = [];
+  const goalIds = scenario.goals?.provinceIds ?? [];
+  if (goalIds.length && goalIds.every(id => province(state, id).factionId === player)) return finish(step, 'goal-reached');
   if (state.provinces.every(entry => entry.factionId === player)) return finish(step, 'unified');
   if (factionId === player) triggerStory(step, content);
 }

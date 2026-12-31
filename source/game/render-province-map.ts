@@ -1,6 +1,7 @@
 import type { GameContent } from '../contracts/content.ts';
 import { formatWording } from '../content/wording.ts';
 import { formatInteger, resolvePortraitAddress } from './battle-formatters.ts';
+import { findGoals } from './campaign-goals.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
 import { destinationLabels, listDestinations, type DestinationKind } from './station-targets.ts';
@@ -79,6 +80,7 @@ function createProvinceNode(
     : count === 0
       ? formatWording(content, 'province-map-no-officers')
       : formatWording(content, 'province-map-officers-enemy', { count: String(count) });
+  const isGoal = findGoals(content).provinceIds.includes(provinceId);
   const capitalBadge = formatWording(content, 'province-capital-badge');
   const reservesText = `預備 ${isKnown ? formatInteger(summary.reserves) : '？'}`;
   const node = createButton({
@@ -99,6 +101,7 @@ function createProvinceNode(
       province.name,
       `所屬 ${ownerName}`,
       summary.isCapital && isPlayerOwned ? capitalBadge : '',
+      isGoal ? '目標' : '',
       officersText,
       reservesText,
       isAttackable ? '可進攻' : '',
@@ -121,6 +124,7 @@ function createProvinceNode(
   if (summary.isCapital && isPlayerOwned) {
     header.append(createElement('span', 'province-capital-mark', capitalBadge));
   }
+  if (isGoal) header.append(createElement('span', 'province-goal-mark', '目標'));
   node.append(
     header,
     createElement('span', 'province-node-faction', ownerName),

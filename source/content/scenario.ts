@@ -58,6 +58,21 @@ export function checkScenario(scenario: Scenario, factionIds: Set<string>, chara
   for (const province of provinces.keys()) {
     if (!occupied.has(province)) reject('startingFactions', worded('check-land-unassigned', { id: province }));
   }
+  const { provinceIds, protectedOfficerIds } = scenario.goals ?? { provinceIds: [], protectedOfficerIds: [] };
+  const playerFaction = scenario.startingFactions.find(faction => faction.factionId === scenario.playerFactionId);
+  provinceIds.forEach((province, index) => {
+    const path = `goals.provinceIds.${index + 1}`;
+    if (!provinces.has(province)) reject(path, worded('check-missing-land'));
+    if (provinceIds.indexOf(province) !== index) reject(path, '目標重複');
+  });
+  if (provinceIds.length && provinceIds.every(province => playerFaction?.provinceIds.includes(province))) {
+    reject('goals.provinceIds', '開局時就已達成目標');
+  }
+  protectedOfficerIds.forEach((officer, index) => {
+    const path = `goals.protectedOfficerIds.${index + 1}`;
+    if (!playerFaction?.characterIds.includes(officer)) reject(path, worded('check-protected-officer', { id: officer }));
+    if (protectedOfficerIds.indexOf(officer) !== index) reject(path, '指定的對象重複');
+  });
   const locations = new Set<string>();
   const pools = scenario.talentPools;
   function talents(ids: string[], field: string) {

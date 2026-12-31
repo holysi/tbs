@@ -1,4 +1,4 @@
-import type { Scenario, StrategySettings } from '../contracts/strategy.ts';
+import type { Scenario, ScenarioGoals, StrategySettings } from '../contracts/strategy.ts';
 import { identifier, text, positiveInteger, nonnegativeInteger, score, share, imagePath } from './content-fields.ts';
 import { arrayOf, record, rule } from './validation.ts';
 
@@ -79,6 +79,8 @@ export const strategySettings = record<StrategySettings>({
 const coordinate = rule((value): value is number => typeof value === 'number' && value >= 0 && value <= 100,
   '座標必須介於 0 和 100 之間');
 
+const goals = record<ScenarioGoals>({ provinceIds: arrayOf(identifier), protectedOfficerIds: arrayOf(identifier) });
+
 export const scenarioFields = record<Scenario>({
   id: identifier,
   name: text,
@@ -103,4 +105,5 @@ export const scenarioFields = record<Scenario>({
     abilities: record({ attack: score, defense: score, intellect: score, speed: score }),
     troopLimit: nonnegativeInteger,
   }), true),
+  goals: (value, report, field) => value === undefined ? { provinceIds: [], protectedOfficerIds: [] } : goals(value, report, field),
 });

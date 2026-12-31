@@ -8,7 +8,8 @@ import type {
   StrategyEvent,
   StrategyState,
 } from '../contracts/strategy.ts';
-import { formatWording, type Wording } from '../content/wording.ts';
+import { formatWording } from '../content/wording.ts';
+import { describeCampaignGoals, findGoals, listCapturedNames } from './campaign-goals.ts';
 import { countSpiritStones, resolveCurrencyItemName } from './adventure-formatters.ts';
 import { formatInteger } from './battle-formatters.ts';
 
@@ -415,7 +416,9 @@ export function formatStrategyEvent(
     }
     case 'officer-captured': {
       const officerName = findOfficerName(state, content, event.officerId);
-      return `${officerName}成為我方俘虜。`;
+      return findGoals(content).protectedOfficerIds.includes(event.officerId)
+        ? `${officerName}被敵方俘虜。`
+        : `${officerName}成為我方俘虜。`;
     }
     case 'officer-joined': {
       const officerName = findOfficerName(state, content, event.officerId);
@@ -572,7 +575,7 @@ export function formatStrategyEvent(
     case 'gold-gained':
       return `獲得額外資金 ${formatInteger(event.amount)} 金。`;
     case 'campaign-ended': {
-      const outcomeDisplay = formatCampaignOutcome(event.outcome, state.turn, content);
+      const outcomeDisplay = formatCampaignOutcome(event.outcome, state, content);
       return `戰局結束：${outcomeDisplay.headline}（${outcomeDisplay.reasonText}）。`;
     }
   }
@@ -745,16 +748,26 @@ export function summarizePersuasionAction(
 
 export function formatCampaignOutcome(
   outcome: CampaignOutcome,
-  turn: number,
-  content: Wording,
+  state: StrategyState,
+  content: GameContent,
 ): CampaignOutcomeDisplay {
   const isVictory = outcome.result === 'victory';
-  const headline = isVictory ? formatWording(content, 'outcome-victory-headline') : '戰敗';
+  const { turn } = state;
+  const { provinceNames } = describeCampaignGoals(content, state);
+  const victoryHeadline =
+    outcome.reason === 'goal-reached' ? '達成目標' : formatWording(content, 'outcome-victory-headline');
+  const headline = isVictory ? victoryHeadline : '戰敗';
   let reasonText = '';
   if (outcome.reason === 'unified') {
     reasonText = formatWording(content, 'outcome-victory-reason');
   } else if (outcome.reason === 'no-provinces') {
     reasonText = formatWording(content, 'outcome-defeat-no-provinces');
+  } else if (outcome.reason === 'goal-reached') {
+    reasonText = `已佔領${provinceNames.join('、')}。`;
+  } else if (outcome.reason === 'officer-captured') {
+    reasonText = `${listCapturedNames(content, state).join('、')}被敵方俘虜。`;
+  } else if (provinceNames.length > 0) {
+    reasonText = `第 ${turn} 回合結束時仍未達成目標。`;
   } else {
     reasonText = `第 ${turn} 回合結束時仍未完成統一。`;
   }
