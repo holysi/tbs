@@ -256,6 +256,7 @@
   "strategy-event-talent-not-recruited": "{searcher}在「{province}」尋才未獲回應，未能登用人才。",
   "strategy-event-talent-recruited": "{searcher}在「{province}」尋才成功，登用{pool}「{officer}」。",
   "strategy-group-summary": "武將 {count}／{seats}｜預備 {reserves}",
+  "strategy-group-summary-collapsed": "武將 {count}／{seats}｜可行動 {actionable}",
   "strategy-interact-cost": "花費：1 點行動、金錢 0｜效果：熟悉度 +{amount}（不消耗武將行動）",
   "strategy-no-actionable-officers": "目前沒有可行動的武將。",
   "strategy-officer-not-found": "找不到此武將資料。",

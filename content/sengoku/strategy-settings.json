@@ -23,7 +23,7 @@
   "excessReserveLossShare": 0.5,
   "fleeingReserveShare": 0.5,
   "garrisonTroopTypeId": "ashigaru",
-  "garrisonAbility": 5,
+  "garrisonAbility": 2,
   "garrisonMaximumTroops": 3000,
   "maximumSiegeTeams": 3,
   "siegesPerTurn": 1,
@@ -62,7 +62,7 @@
   "enemyPowerTargetShare": 1.3,
   "enemyWithdrawStrengthShare": 0.5,
   "cityDefenseShare": 0,
-  "garrisonDefenseShare": 0.6,
+  "garrisonDefenseShare": 0.5,
   "baseMilitia": 400,
   "militiaPerPath": 350
 }

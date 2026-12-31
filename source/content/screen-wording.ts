@@ -126,6 +126,7 @@ export const screenWording = {
   'strategy-event-talent-not-recruited': '{searcher}在「{province}」尋才未獲回應，未能招募人才。',
   'strategy-event-talent-recruited': '{searcher}在「{province}」尋才成功，招募{pool}「{officer}」。',
   'strategy-group-summary': '角色 {count}／{seats}｜預備 {reserves}',
+  'strategy-group-summary-collapsed': '角色 {count}／{seats}｜可行動 {actionable}',
   'strategy-interact-cost': '花費：1 點行動、金錢 0｜效果：熟悉度 +{amount}（不消耗角色行動）',
   'strategy-no-actionable-officers': '目前沒有可行動的角色。',
   'strategy-officer-not-found': '找不到此角色資料。',

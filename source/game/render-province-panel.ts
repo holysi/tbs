@@ -4,6 +4,7 @@ import { createButton, createElement } from './element-helpers.ts';
 import { buildProvinceAdventureSection } from './render-adventure-panels.ts';
 import { buildScoutingSection } from './render-scouting-panel.ts';
 import { buildReserveCard, buildStationSection } from './render-station-section.ts';
+import { listRearOfficers } from './officer-list.ts';
 import type { StrategyScreenOptions } from './render-strategy-screen.ts';
 import { buildProvinceTalentSection } from './render-talent-panel.ts';
 import {
@@ -147,10 +148,7 @@ export function buildProvinceDetailPanel(provinceId: string, options: StrategySc
 
 export function buildRearPanel(options: StrategyScreenOptions): HTMLElement {
   const { content, state } = options;
-  const { playerFactionId } = content.campaign!.scenario;
-  const waiting = state.officers.filter(
-    (entry) => entry.status === 'serving' && entry.factionId === playerFactionId && entry.locationProvinceId === '',
-  );
+  const waiting = listRearOfficers(state, content);
   const container = createElement('div', 'detail-content');
   container.append(
     createElement('h2', 'detail-heading', '後方待命'),
