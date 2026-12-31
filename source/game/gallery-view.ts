@@ -1,5 +1,7 @@
 import type { CollectionReading } from '../contracts/collection.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
+import { formatWording } from '../content/wording.ts';
 import { getSurnameInitial } from './battle-formatters.ts';
 import { focusFirstInDialog } from './dialog-focus.ts';
 import { createButton, createElement } from './element-helpers.ts';
@@ -35,9 +37,12 @@ function createThumbnail(
   className: string,
   imageAddress: string | null,
   displayName: string,
+  content: Pick<GameContent, 'wording'>,
 ): HTMLElement {
   const box = createElement('div', `gallery-thumbnail-box ${className}`);
-  box.append(createElement('span', 'gallery-thumbnail-fallback', getSurnameInitial(displayName)));
+  box.append(
+    createElement('span', 'gallery-thumbnail-fallback', getSurnameInitial(displayName, content)),
+  );
   if (imageAddress !== null) {
     const image = document.createElement('img');
     image.className = 'gallery-thumbnail-image';
@@ -67,7 +72,10 @@ function createDialog(className: string, label: string): HTMLElement {
   return dialog;
 }
 
-function createOfficerProfileBody(profile: OfficerProfile): HTMLElement {
+function createOfficerProfileBody(
+  profile: OfficerProfile,
+  content: Pick<GameContent, 'wording'>,
+): HTMLElement {
   const body = createElement('div', 'gallery-profile');
   const details = createElement('div', 'gallery-profile-details');
   details.append(
@@ -99,7 +107,7 @@ function createOfficerProfileBody(profile: OfficerProfile): HTMLElement {
     details.append(list);
   }
   body.append(
-    createThumbnail('gallery-profile-portrait', profile.portraitAddress, profile.displayName),
+    createThumbnail('gallery-profile-portrait', profile.portraitAddress, profile.displayName, content),
     details,
   );
   return body;
@@ -110,7 +118,8 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
   const { collection, problem } = reading;
   const counts = countGallery(collection, content);
   const element = createElement('div', 'modal-backdrop');
-  let tab: GalleryTab = 'pictures';
+  const hasPictures = isAdventureAvailable(content);
+  let tab: GalleryTab = hasPictures ? 'pictures' : 'officers';
   let preview: GalleryPreview | null = null;
   let listPosition = 0;
 
@@ -161,7 +170,7 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
         onClick: () => openPreview(entry.pictureId),
       });
       card.append(
-        createThumbnail('is-picture', entry.imageAddress, entry.displayName),
+        createThumbnail('is-picture', entry.imageAddress, entry.displayName, content),
         createElement('div', 'gallery-card-title', entry.displayName),
         createElement('p', 'gallery-card-description', entry.description),
       );
@@ -189,11 +198,13 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
         const card = createButton({
           className: 'gallery-card is-unlocked',
           focusKey: `gallery-officers-${officer.officerId}`,
-          ariaLabel: `武將圖鑑：${officer.displayName}`,
+          ariaLabel: formatWording(content, 'gallery-officer-aria-label', {
+            name: officer.displayName,
+          }),
           onClick: () => openPreview(officer.officerId),
         });
         card.append(
-          createThumbnail('is-officer', officer.portraitAddress, officer.displayName),
+          createThumbnail('is-officer', officer.portraitAddress, officer.displayName, content),
           createElement('div', 'gallery-card-title', officer.displayName),
           createElement('p', 'gallery-card-description', officer.troopTypeName),
         );
@@ -218,14 +229,22 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
       }),
     );
     const tabs = createElement('div', 'gallery-tabs');
+    if (hasPictures) {
+      tabs.append(createTab('pictures', `劇情圖 ${counts.unlockedPictures} / ${counts.totalPictures}`));
+    }
     tabs.append(
-      createTab('pictures', `劇情圖 ${counts.unlockedPictures} / ${counts.totalPictures}`),
-      createTab('officers', `武將 ${counts.unlockedOfficers} / ${counts.totalOfficers}`),
+      createTab(
+        'officers',
+        formatWording(content, 'gallery-officers-tab', {
+          unlocked: String(counts.unlockedOfficers),
+          total: String(counts.totalOfficers),
+        }),
+      ),
     );
     const hint =
       tab === 'pictures'
         ? '在任何一局看過的劇情圖都會留在這裡。'
-        : '武將只要曾在任何一局加入我方，就會永久收錄。';
+        : formatWording(content, 'gallery-officers-hint');
     dialog.append(header, tabs, createElement('p', 'gallery-hint', hint));
     if (problem !== null) dialog.append(createElement('p', 'inline-error', problem));
     dialog.append(tab === 'pictures' ? createPictureList() : createOfficerList());
@@ -234,7 +253,7 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
 
   function createPictureBody(entry: PictureEntry): HTMLElement[] {
     return [
-      createPictureShowcaseBox(entry.imageAddress, entry.displayName),
+      createPictureShowcaseBox(entry.imageAddress, entry.displayName, content),
       createElement('h2', 'picture-fullscreen-title', entry.displayName),
       createElement('p', 'picture-fullscreen-description', entry.description),
     ];
@@ -251,7 +270,7 @@ export function createGalleryView(options: GalleryViewOptions): GalleryView {
     if (displayName === undefined) return null;
     const dialog = createDialog('picture-fullscreen-dialog', displayName);
     if (picture !== undefined) dialog.append(...createPictureBody(picture));
-    if (profile !== null) dialog.append(createOfficerProfileBody(profile));
+    if (profile !== null) dialog.append(createOfficerProfileBody(profile, content));
     const actions = createElement('div', 'modal-actions');
     actions.append(
       createButton({

@@ -1,7 +1,9 @@
 import type { BattleUnitSetup } from '../../contracts/battle.ts';
+import type { BattleSimulation } from '../../contracts/battle-simulation.ts';
 import type { GameContent, TroopType } from '../../contracts/content.ts';
-import type { BattleSimulation } from '../../contracts/editor.ts';
+import type { SimulationSteps } from '../../contracts/simulation.ts';
 import { nextRandom } from '../shared/random.ts';
+import { finishSimulation } from '../simulation/finish-simulation.ts';
 import { battleEngine } from './battle-engine.ts';
 
 const startingTroops = 1000;
@@ -44,7 +46,7 @@ export function formationReport(content: GameContent) {
       formations(size - 1, start + index).map(rest => [type, ...rest]));
   }
 
-  const teams = formations(4).map(types => ({
+  const teams = formations(content.battleSettings.maximumUnitsPerSide).map(types => ({
     types, attacker: deploy(content, types, '攻'), defender: deploy(content, types, '守'),
     wins: 0, games: 0,
     singleType: types.every(type => type === types[0]) ? types[0] : undefined,
@@ -103,7 +105,7 @@ export function formationReport(content: GameContent) {
   return lines;
 }
 
-function summarize(content: GameContent, battleCount: number, teams: (seed: number) => BattleUnitSetup[][]) {
+function* summarize(content: GameContent, battleCount: number, teams: (seed: number) => BattleUnitSetup[][]) {
   let wins = 0;
   let remaining = 0;
   let actions = 0;
@@ -114,6 +116,7 @@ function summarize(content: GameContent, battleCount: number, teams: (seed: numb
     if (result.attackerWon) wins++;
     remaining += result.remainingShare;
     actions += result.actions;
+    yield;
   }
   return {
     attackerWinShare: wins / battleCount,
@@ -123,12 +126,30 @@ function summarize(content: GameContent, battleCount: number, teams: (seed: numb
 }
 
 export function simulateBattles(content: GameContent): BattleSimulation {
+  return finishSimulation(simulateBattlesInSteps(content));
+}
+
+export function* simulateBattlesInSteps(content: GameContent): SimulationSteps<BattleSimulation> {
   const battleCount = 1000;
+  const matchupBattleCount = 200;
+  const total = battleCount + content.troopTypes.length ** 2 * matchupBattleCount;
+  let finished = 0;
+
+  function* measure(count: number, teams: (seed: number) => BattleUnitSetup[][]) {
+    const battles = summarize(content, count, teams);
+    let battle = battles.next();
+    while (!battle.done) {
+      yield { finished: ++finished, total };
+      battle = battles.next();
+    }
+    return battle.value;
+  }
+
   const types = new Map(content.troopTypes.map(type => [type.id, type]));
-  const summary = summarize(content, battleCount, seed => {
+  const summary = yield* measure(battleCount, seed => {
     const pool = [...content.characters];
     return ['攻', '守'].map(prefix => {
-      const members = Array.from({ length: 4 }, () => {
+      const members = Array.from({ length: content.battleSettings.maximumUnitsPerSide }, () => {
         if (!pool.length) pool.push(...content.characters);
         const random = nextRandom(seed);
         seed = random.nextState;
@@ -141,10 +162,13 @@ export function simulateBattles(content: GameContent): BattleSimulation {
       });
     });
   });
-  const matchups = content.troopTypes.flatMap(attacker => content.troopTypes.map(defender => {
-    const teams = [deploy(content, [attacker], '攻'), deploy(content, [defender], '守')];
-    const { attackerWinShare, averageRemainingShare } = summarize(content, 200, () => teams);
-    return { attackerTroopTypeId: attacker.id, defenderTroopTypeId: defender.id, attackerWinShare, averageRemainingShare };
-  }));
+  const matchups: BattleSimulation['matchups'] = [];
+  for (const attacker of content.troopTypes) {
+    for (const defender of content.troopTypes) {
+      const teams = [deploy(content, [attacker], '攻'), deploy(content, [defender], '守')];
+      const { attackerWinShare, averageRemainingShare } = yield* measure(matchupBattleCount, () => teams);
+      matchups.push({ attackerTroopTypeId: attacker.id, defenderTroopTypeId: defender.id, attackerWinShare, averageRemainingShare });
+    }
+  }
   return { battleCount, ...summary, matchups };
 }

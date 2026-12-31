@@ -1,5 +1,6 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { SaveStore } from '../contracts/save.ts';
+import { formatWording } from '../content/wording.ts';
 
 export type TitleAvailability = {
   canContinue: boolean;
@@ -10,14 +11,17 @@ export type TitleAvailability = {
   campaignDisabledReason: string | null;
 };
 
-function summarizeCampaignProblem(problems: ContentProblem[]): string {
+function summarizeCampaignProblem(problems: ContentProblem[], content: GameContent): string {
   const strategyFiles = new Set(['strategy-settings.json', 'scenario.json', 'story-events.json']);
-  const relevant = problems.filter((problem) => strategyFiles.has(problem.file));
+  const relevant = problems.filter((problem) => strategyFiles.has(problem.file.split('/').at(-1)!));
   if (relevant.length === 0) {
-    return '戰略內容未載入，目前僅可進行練習合戰。';
+    return formatWording(content, 'title-campaign-missing');
   }
   const first = relevant[0]!;
-  return `戰略內容載入失敗（${first.file}：${first.message}），目前僅可進行練習合戰。`;
+  return formatWording(content, 'title-campaign-load-failed', {
+    file: first.file,
+    message: first.message,
+  });
 }
 
 export function buildTitleAvailability(
@@ -32,7 +36,7 @@ export function buildTitleAvailability(
       canLoadSave: false,
       canPracticeBattle: true,
       continueHint: '戰略模式無法使用',
-      campaignDisabledReason: summarizeCampaignProblem(problems),
+      campaignDisabledReason: summarizeCampaignProblem(problems, content),
     };
   }
 
@@ -44,7 +48,11 @@ export function buildTitleAvailability(
     if (automaticSlot !== undefined) {
       if (automaticSlot.status === 'ready') {
         canContinue = true;
-        automaticHint = `第 ${automaticSlot.summary.turn} 回合｜${automaticSlot.summary.provinceCount} 國`;
+        const { scenarioName } = automaticSlot.summary;
+        automaticHint = (scenarioName === undefined ? '' : `${scenarioName}｜`) + formatWording(content, 'title-continue-summary', {
+          turn: String(automaticSlot.summary.turn),
+          count: String(automaticSlot.summary.provinceCount),
+        });
       } else if (automaticSlot.status === 'damaged') {
         canContinue = false;
         automaticHint = `自動存檔損壞：${automaticSlot.reason}`;

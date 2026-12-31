@@ -20,6 +20,8 @@ export type EffectKind =
   | 'heavy'
   | 'gunshot'
   | 'volley'
+  | 'arrow'
+  | 'arrow-volley'
   | 'throw'
   | 'charge'
   | 'flame'
@@ -93,17 +95,25 @@ export type BattleSettings = {
   columnsPerRow: number;
 };
 
+export type PlayableScenario = {
+  campaign: StrategyContent;
+  adventure: AdventureContent | null;
+};
+
 export type GameContent = {
   id: string;
   name: string;
   formatVersion: number;
+  revision: number;
   battleSettings: BattleSettings;
   factions: Faction[];
   troopTypes: TroopType[];
   characters: Character[];
   campaign: StrategyContent | null;
   adventure: AdventureContent | null;
+  scenarios?: PlayableScenario[];
   soundHits?: SoundHits;
+  wording?: Record<string, string>;
 };
 
 export type ContentProblem = {

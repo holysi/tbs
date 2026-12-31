@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { createOfficerTile } from './officer-tile.ts';
@@ -49,14 +50,22 @@ function describeSituation(options: SiegePreparationOverlayOptions): HTMLElement
   const garrison = createElement(
     'div',
     'strength-column',
-    `守備隊：${isKnown ? formatInteger(garrisonTroops) : `至少 ${formatInteger(militia)}`} 人，武將敗退後上場`,
+    formatWording(content, 'siege-garrison-summary', {
+      troops: isKnown ? formatInteger(garrisonTroops) : `至少 ${formatInteger(militia)}`,
+    }),
   );
   if (side === 'attacker') {
     const forecast = forecastSiege(state, provinceId, draft.teams, content, strategyEngine);
     const guard =
       forecast.enemyOfficerCount === 0
-        ? '沒有武將'
-        : `${forecast.enemyOfficerCount} 名武將，戰力 ${forecast.enemyStrength === null ? '不明（尚未偵查）' : formatInteger(forecast.enemyStrength)}`;
+        ? formatWording(content, 'siege-no-defenders')
+        : formatWording(content, 'siege-defender-count', {
+            count: String(forecast.enemyOfficerCount),
+            strength:
+              forecast.enemyStrength === null
+                ? '不明（尚未偵查）'
+                : formatInteger(forecast.enemyStrength),
+          });
     box.append(
       createElement('div', 'strength-column', `我方戰力：${formatInteger(forecast.selectedStrength)}`),
       createElement('div', 'strength-column', `守軍：${guard}`),
@@ -120,7 +129,9 @@ function buildTeams(options: SiegePreparationOverlayOptions): HTMLElement {
         }),
       );
     }
-    if (officerIds.length === 0) column.append(createElement('p', 'detail-hint', '尚未編入武將'));
+    if (officerIds.length === 0) {
+      column.append(createElement('p', 'detail-hint', formatWording(content, 'siege-team-empty')));
+    }
     column.append(
       createElement('p', 'siege-team-total', `兵力 ${formatInteger(sumTroops(state, officerIds))}`),
     );
@@ -158,7 +169,9 @@ function buildPool(options: SiegePreparationOverlayOptions): HTMLElement {
       }),
     );
   }
-  if (waiting.length === 0) pool.append(createElement('p', 'detail-hint', '可用的武將都已編入。'));
+  if (waiting.length === 0) {
+    pool.append(createElement('p', 'detail-hint', formatWording(content, 'siege-pool-empty')));
+  }
   return pool;
 }
 
@@ -169,13 +182,13 @@ function buildAbandonBox(options: SiegePreparationOverlayOptions): HTMLElement {
   buttons.append(
     createButton({
       className: 'secondary-button',
-      text: '繼續守城',
+      text: formatWording(content, 'siege-abandon-cancel'),
       focusKey: 'abandon-cancel',
       onClick: onCancelAbandon,
     }),
     createButton({
       className: 'danger-button',
-      text: '確認棄城',
+      text: formatWording(content, 'siege-abandon-confirm'),
       focusKey: 'abandon-confirm',
       onClick: onConfirmAbandon,
     }),
@@ -184,7 +197,10 @@ function buildAbandonBox(options: SiegePreparationOverlayOptions): HTMLElement {
     createElement(
       'p',
       'confirm-warning-text',
-      `確定要放棄「${findProvinceName(content, provinceId)}」嗎？武將會保留兵力，撤退到其他城。我方國力減少 ${content.campaign!.settings.powerPerProvince}。`,
+      formatWording(content, 'siege-abandon-warning', {
+        province: findProvinceName(content, provinceId),
+        power: String(content.campaign!.settings.powerPerProvince),
+      }),
     ),
     buttons,
   );
@@ -219,15 +235,22 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
   const dialog = createElement('div', 'modal-dialog siege-dialog');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', isAttack ? '編隊出兵' : '防守領國');
+  dialog.setAttribute(
+    'aria-label',
+    isAttack ? '編隊出兵' : formatWording(content, 'siege-defend-dialog-label'),
+  );
   dialog.append(
     createElement('h2', 'modal-title', title),
     createElement(
       'p',
       'modal-subtitle',
       isAttack
-        ? `最多編 ${settings.maximumSiegeTeams} 隊輪流上場，能守城的武將和守備隊全部敗退才開城。每隊花 1 點行動，目前有 ${state.actionPoints} 點。這回合還能攻城 ${strategyEngine.calculateSiegeLimit(state, content) - state.siegesThisTurn} 次。`
-        : '城裡能打的武將都要編入隊伍。武將全部敗退後由守備隊接手，守備隊也敗退才會失守。已經行動過的武將也能守城。',
+        ? formatWording(content, 'siege-attack-subtitle', {
+            teams: String(settings.maximumSiegeTeams),
+            actionPoints: String(state.actionPoints),
+            remaining: String(strategyEngine.calculateSiegeLimit(state, content) - state.siegesThisTurn),
+          })
+        : formatWording(content, 'siege-defend-subtitle'),
     ),
     describeSituation(options),
   );
@@ -245,13 +268,19 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
 
   dialog.append(
     buildTeams(options),
-    createElement('h3', 'section-subheading', `可加入第 ${draft.activeIndex + 1} 隊的武將`),
+    createElement(
+      'h3',
+      'section-subheading',
+      formatWording(content, 'siege-pool-heading', { team: String(draft.activeIndex + 1) }),
+    ),
     buildPool(options),
   );
   const chosen = teams.flat();
   if (isAttack && chosen.length > 0) {
     const guards = countRemainingGuards(state, chosen, content).map(({ provinceName: name, count }) =>
-      count > 0 ? `${name}留下 ${count} 名武將守城` : `${name}只剩守備隊守城`,
+      count > 0
+        ? formatWording(content, 'siege-guard-remaining', { province: name, count: String(count) })
+        : formatWording(content, 'siege-guard-garrison-only', { province: name }),
     );
     dialog.append(createElement('p', 'detail-hint', `出兵後，${guards.join('，')}。`));
   }
@@ -272,7 +301,7 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
         })
       : createButton({
           className: 'danger-button',
-          text: '棄城撤退',
+          text: formatWording(content, 'siege-abandon-button'),
           focusKey: 'defender-abandon',
           onClick: options.onRequestAbandon,
         }),
@@ -285,7 +314,7 @@ export function createSiegePreparationOverlay(options: SiegePreparationOverlayOp
     buildReplenishButton(options),
     createButton({
       className: 'primary-button',
-      text: isAttack ? `出兵（${teams.length} 點行動）` : '開始守城',
+      text: isAttack ? `出兵（${teams.length} 點行動）` : formatWording(content, 'siege-defend-confirm'),
       disabled: !check.isAllowed,
       focusKey: 'siege-confirm',
       onClick: options.onConfirm,

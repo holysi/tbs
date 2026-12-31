@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startEditor } from '../../source/editor/start-editor.ts';
-import { FakeEvent, installFakeDom, type FakeElement } from './support/fake-dom.ts';
+import { FakeEvent, installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createFakeEditorService, createSampleContentPack } from './support/fake-editor-service.ts';
 
 function setInputValue(input: FakeElement, nextValue: string, eventType: 'input' | 'change' = 'change'): void {

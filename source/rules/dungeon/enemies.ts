@@ -1,6 +1,7 @@
 import type { AdventureContent } from '../../contracts/adventure.ts';
 import type { GameContent } from '../../contracts/content.ts';
 import type { DuelFighterSetup } from '../../contracts/duel.ts';
+import { formatWording } from '../../content/wording.ts';
 
 export function createEnemyFighterId(enemyId: string, index: number) {
   return 'enemy-' + index + '-' + enemyId;
@@ -11,16 +12,16 @@ export function calculateDefeatExperience(enemyIds: string[], content: GameConte
   if (!adventure) return 0;
   return enemyIds.reduce((sum, id) => {
     const enemy = adventure.duelEnemies.find(entry => entry.id === id);
-    if (!enemy) throw new Error('找不到迷宮敵人：' + id);
+    if (!enemy) throw new Error(formatWording(content, 'rule-dungeon-enemy-missing', { id }));
     return sum + Math.max(1, Math.round(enemy.health * enemy.attack / adventure.settings.dungeonStrengthPerExperience));
   }, 0);
 }
 
-export function createEnemies(enemyIds: string[], adventure: AdventureContent): DuelFighterSetup[] {
+export function createEnemies(enemyIds: string[], adventure: AdventureContent, content: GameContent): DuelFighterSetup[] {
   const { duelEnemies, settings, personalSkills } = adventure;
   const enemies = enemyIds.map(id => {
     const enemy = duelEnemies.find(entry => entry.id === id);
-    if (!enemy) throw new Error('找不到迷宮敵人：' + id);
+    if (!enemy) throw new Error(formatWording(content, 'rule-dungeon-enemy-missing', { id }));
     return enemy;
   });
   if (!enemies.length) throw new Error('戰鬥房間沒有敵人。');

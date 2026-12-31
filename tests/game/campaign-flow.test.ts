@@ -7,7 +7,7 @@ import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
 import { duelEngine } from '../../source/rules/duel/duel-engine.ts';
 import { createDungeonEngine } from '../../source/rules/dungeon/dungeon-engine.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
-import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { FakeEvent, installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createCollectionStore } from '../../source/save/collection-store.ts';
 import { createMemoryStorage } from './support/memory-storage.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
@@ -34,6 +34,7 @@ function createHarness(context: TestContext, content: GameContent) {
       scene = nextScene;
     },
     onQuickLoad() {},
+    onLoadOtherScenario() {},
     onReturnToTitle() {},
   });
 

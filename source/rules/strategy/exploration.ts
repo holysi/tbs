@@ -9,6 +9,7 @@ import { gainExperience, levelUp } from './experience.ts';
 import { campaign, faction, officer, troopType } from './forces.ts';
 import { calculateAbilities, changeCount, gainItems, itemEffect, raiseFamiliarity } from './inventory.ts';
 import { triggerStory } from './story.ts';
+import { formatWording } from '../../content/wording.ts';
 
 export function calculateExplorationChance(entry: OfficerState, content: GameContent) {
   if (!content.adventure) return 0;
@@ -46,7 +47,7 @@ export function explore(step: StrategyStep, entry: OfficerState, provinceId: str
 }
 
 export function createDungeonSetup(state: StrategyState, content: GameContent): DungeonRunSetup {
-  if (!content.adventure || state.phase !== 'dungeon' || !state.pendingDungeon) throw new Error('目前不能開始迷宮。');
+  if (!content.adventure || state.phase !== 'dungeon' || !state.pendingDungeon) throw new Error(formatWording(content, 'rule-dungeon-not-ready'));
   const { dungeonId, officerIds } = state.pendingDungeon;
   const { settings } = content.adventure;
   const fighters = officerIds.map(fighterId => {
@@ -73,13 +74,13 @@ export function finishDungeon(previous: StrategyState, run: DungeonRunState, con
   const pending = state.pendingDungeon;
   const { result, dungeonId } = run;
   if (!content.adventure || state.phase !== 'dungeon' || !pending || run.phase !== 'finished' ||
-      !result || !['defeated','left','cleared'].includes(result)) throw new Error('沒有已結束的迷宮可結算。');
+      !result || !['defeated','left','cleared'].includes(result)) throw new Error(formatWording(content, 'rule-no-finished-dungeon'));
   if (pending.dungeonId !== dungeonId || !matchesRoster(pending.officerIds, run.fighters.map(entry => entry.fighterId))) {
-    throw new Error('迷宮或參加武將不符。');
+    throw new Error(formatWording(content, 'rule-dungeon-mismatch'));
   }
   for (const { itemId, count } of run.usedItems) {
     if (itemEffect(content, itemId)?.kind !== 'heal-in-duel' || !Number.isSafeInteger(count) || count <= 0) {
-      throw new Error('迷宮耗用的道具或數量錯誤。');
+      throw new Error(formatWording(content, 'rule-dungeon-items-mismatch'));
     }
     changeCount(state, itemId, -count);
   }

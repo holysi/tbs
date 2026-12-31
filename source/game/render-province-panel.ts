@@ -1,3 +1,4 @@
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { buildProvinceAdventureSection } from './render-adventure-panels.ts';
@@ -56,26 +57,36 @@ function buildAttackCard(provinceId: string, options: StrategyScreenOptions): HT
     createElement(
       'p',
       'action-cost-line',
-      `每派一隊花 1 點行動，最多 ${settings.maximumSiegeTeams} 隊｜效果：開城後國力 +${settings.powerPerProvince}，最後獲勝的隊伍進駐`,
+      formatWording(content, 'province-attack-cost', {
+        teams: String(settings.maximumSiegeTeams),
+        power: String(settings.powerPerProvince),
+      }),
     ),
     createElement(
       'div',
       'strength-compare-inline',
       officerIds.length === 0
-        ? '守軍：沒有武將，擊敗守備隊就能開城'
-        : `守軍：${officerIds.length} 名武將，戰力 ${intelligence === null ? '不明' : formatInteger(intelligence.strength)}`,
+        ? formatWording(content, 'province-attack-no-officers')
+        : formatWording(content, 'province-attack-defenders', {
+            count: String(officerIds.length),
+            strength: intelligence === null ? '不明' : formatInteger(intelligence.strength),
+          }),
     ),
   );
   if (intelligence === null) card.append(createElement('p', 'detail-hint', '尚未偵查，敵方戰力不明'));
   if (attackerIds.length === 0) {
-    card.append(createElement('p', 'inline-error', '相鄰的我方城沒有可以出戰的武將。'));
+    card.append(
+      createElement('p', 'inline-error', formatWording(content, 'province-attack-no-attackers')),
+    );
   } else if (!check.isAllowed) {
     card.append(createElement('p', 'inline-error', check.reason));
   }
   card.append(
     createButton({
       className: 'primary-button',
-      text: `編隊出兵（相鄰的城有 ${attackerIds.length} 人可出戰）`,
+      text: formatWording(content, 'province-attack-button', {
+        count: String(attackerIds.length),
+      }),
       disabled: attackerIds.length === 0 || !check.isAllowed,
       focusKey: 'request-attack',
       onClick: () => onOpenSiege(provinceId),
@@ -90,7 +101,7 @@ export function buildProvinceDetailPanel(provinceId: string, options: StrategySc
   const province = scenario.provinces.find((entry) => entry.id === provinceId);
   const container = createElement('div', 'detail-content');
   if (province === undefined) {
-    container.append(createElement('p', 'detail-empty', '請在地圖點選領國，或於左側選擇武將。'));
+    container.append(createElement('p', 'detail-empty', formatWording(content, 'province-empty-hint')));
     return container;
   }
   const summary = strategyEngine.summarizeProvince(state, provinceId, content);
@@ -103,19 +114,24 @@ export function buildProvinceDetailPanel(provinceId: string, options: StrategySc
     createElement(
       'h2',
       'detail-heading',
-      `${province.name}${isPlayerOwned && summary.isCapital ? '（主城）' : ''}`,
+      isPlayerOwned && summary.isCapital
+        ? formatWording(content, 'province-heading-capital', { name: province.name })
+        : province.name,
     ),
     createElement('p', 'detail-subtitle', `所屬勢力：${findFactionName(content, summary.factionId)}`),
     createElement('p', 'detail-description', province.description),
     createElement(
       'div',
       'detail-summary-list',
-      `勢力國力：${knownFaction === null ? '尚未偵查' : formatInteger(knownFaction.power)}｜相鄰領國：${neighborNames}`,
+      formatWording(content, 'province-summary-line', {
+        power: knownFaction === null ? '尚未偵查' : formatInteger(knownFaction.power),
+        neighbors: neighborNames,
+      }),
     ),
   );
   if (isPlayerOwned) {
     container.append(
-      buildReserveCard(summary),
+      buildReserveCard(summary, content),
       buildStationSection(summary.officerIds, summary.officerSeats, options),
       buildOwnActivities(provinceId, options),
     );
@@ -125,7 +141,7 @@ export function buildProvinceDetailPanel(provinceId: string, options: StrategySc
   container.append(
     strategyEngine.listAttackableProvinceIds(state, content).includes(provinceId)
       ? buildAttackCard(provinceId, options)
-      : createElement('p', 'detail-hint', '此領國未與我方領國相鄰，目前無法直接進攻。'),
+      : createElement('p', 'detail-hint', formatWording(content, 'province-not-adjacent')),
   );
   return container;
 }
@@ -139,7 +155,7 @@ export function buildRearPanel(options: StrategyScreenOptions): HTMLElement {
     createElement(
       'p',
       'detail-subtitle',
-      '各城沒有空位時，武將會在這裡等候。可以做內政和鍛鍊，不能出征或守城，隨時可以派駐到有空位的城。',
+      formatWording(content, 'province-rear-description'),
     ),
     buildStationSection(waiting.map((entry) => entry.officerId), null, options),
   );

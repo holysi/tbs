@@ -1,6 +1,7 @@
 import { effectKinds } from '../content/effect-kinds.ts';
 import type { ItemCategory, ItemEffect, PersonalSkill } from '../contracts/adventure.ts';
 import type { AbilityName, AttackReach, TraitKind } from '../contracts/content.ts';
+import { effectLabels } from '../content/effect-labels.ts';
 import type { EditableFile, SimulationResult } from '../contracts/editor.ts';
 import { describeImagePath } from './character-metrics.ts';
 import {
@@ -21,7 +22,6 @@ import {
   armyBonusLabels,
   attackAbilityLabels,
   attackReachLabels,
-  battleEffectLabels,
   itemCategoryMetadata,
   itemEffectCategoryMap,
   itemEffectKindLabels,
@@ -48,7 +48,7 @@ import { filterSettingsByQuery } from './search.ts';
 
 const battleEffectChoices: SelectOptionItem[] = effectKinds.map((value) => ({
   value,
-  label: battleEffectLabels[value],
+  label: effectLabels[value],
 }));
 
 export type ValuesPanelOptions = {

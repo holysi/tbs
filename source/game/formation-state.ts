@@ -6,6 +6,7 @@ import type {
 } from '../contracts/battle.ts';
 import type { AbilityScores, Character, GameContent } from '../contracts/content.ts';
 import type { BattleOfficer, OfficerPlacement } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 
 export type FormationUnit = {
   unitId: string;
@@ -170,11 +171,14 @@ export function extractPlayerPlacements(
 function toBattleUnitSetup(
   unit: FormationUnit,
   charactersById: Map<string, Character>,
+  content: Pick<GameContent, 'wording'>,
 ): BattleUnitSetup {
   const character = charactersById.get(unit.characterId);
   if (character === undefined) {
     if (unit.name === undefined || unit.troopTypeId === undefined || unit.abilities === undefined) {
-      throw new Error(`找不到布陣武將：${unit.characterId}`);
+      throw new Error(
+        formatWording(content, 'formation-missing-unit', { character: unit.characterId }),
+      );
     }
     return {
       unitId: unit.unitId,
@@ -208,7 +212,7 @@ export function buildBattleSetup(
   }
   return {
     seed,
-    attacker: formation.attacker.map((unit) => toBattleUnitSetup(unit, charactersById)),
-    defender: formation.defender.map((unit) => toBattleUnitSetup(unit, charactersById)),
+    attacker: formation.attacker.map((unit) => toBattleUnitSetup(unit, charactersById, content)),
+    defender: formation.defender.map((unit) => toBattleUnitSetup(unit, charactersById, content)),
   };
 }

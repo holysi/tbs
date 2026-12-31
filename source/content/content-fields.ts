@@ -1,6 +1,8 @@
 import { effectKinds } from './effect-kinds.ts';
 import type { BattleSettings, Character, Faction, GameContent, TroopType } from '../contracts/content.ts';
 import { arrayOf, record, rule } from './validation.ts';
+import { contentFormatVersion } from './format-version.ts';
+import { worded } from './wording.ts';
 
 const identifier = rule((value): value is string => typeof value === 'string' && /^[a-z0-9-]+$/.test(value),
   '代號只能使用小寫英文、數字和連字號');
@@ -21,10 +23,14 @@ function choice<const Value extends string>(...values: Value[]) {
   return rule((value): value is Value => values.some(option => option === value), `必須是以下其中一種：${values.join('、')}`);
 }
 
-export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion'>>({
+export const manifest = record<Pick<GameContent, 'id' | 'name' | 'formatVersion' | 'revision'> & { usesAdventure: boolean; scenarios: string[] }>({
   id: identifier,
   name: text,
-  formatVersion: rule((value): value is number => value === 1, '只支援格式版本 1'),
+  formatVersion: rule((value): value is number => value === contentFormatVersion,
+    `只支援格式版本 ${contentFormatVersion}`),
+  revision: (value, report, field) => value === undefined ? 1 : positiveInteger(value, report, field),
+  usesAdventure: (value, report, field) => value === undefined ? true : boolean(value, report, field),
+  scenarios: (value, report, field) => value === undefined ? [] : arrayOf(identifier, true)(value, report, field) ?? [],
 });
 
 export const settings = record<BattleSettings>({
@@ -102,7 +108,7 @@ export const character = record<Character>({
     return arrayOf(parse, true)(value, report, field) ?? [];
   },
   leadership: rule((value): value is number => typeof value === 'number' && Number.isInteger(value) &&
-    value >= 1 && value <= 10, '統御必須是 1 到 10 的整數'),
+    value >= 1 && value <= 10, worded('check-leadership-range')),
   portrait: imagePath,
 });
 

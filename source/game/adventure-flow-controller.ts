@@ -556,6 +556,7 @@ export function createAdventureFlowController(
       if (delegatedSettlement === null) return null;
       const currentSettlement = delegatedSettlement;
       const element = createDungeonSettlementOverlay({
+        content,
         summary: currentSettlement.summary,
         logLines: currentSettlement.logLines,
         onClose() {

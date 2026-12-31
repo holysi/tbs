@@ -4,9 +4,10 @@ import type { OfficerPlacement, StrategyState } from '../../contracts/strategy.t
 import { nextRandom } from '../shared/random.ts';
 import { campaign, troopType } from './forces.ts';
 import { describeFighter, garrisonId } from './garrison.ts';
+import { formatWording } from '../../content/wording.ts';
 
-export function roster(state: StrategyState, side: BattleSide) {
-  if (!state.pendingBattle) throw new Error('目前沒有待處理的合戰。');
+export function roster(state: StrategyState, side: BattleSide, content: GameContent) {
+  if (!state.pendingBattle) throw new Error(formatWording(content, 'rule-no-battle'));
   return side === 'attacker' ? state.pendingBattle.attackerIds : state.pendingBattle.defenderIds;
 }
 
@@ -16,7 +17,7 @@ export function matchesRoster(expected: string[], actual: string[]) {
 
 export function suggestPlacements(state: StrategyState, side: BattleSide, content: GameContent): OfficerPlacement[] {
   const counts = { front: 0, back: 0 };
-  return roster(state, side).map(officerId => {
+  return roster(state, side, content).map(officerId => {
     const preferred = troopType(describeFighter(state, officerId, content), content).attackReach === 'front' ? 'front' : 'back';
     const row = counts[preferred] < content.battleSettings.columnsPerRow ? preferred : preferred === 'front' ? 'back' : 'front';
     return { officerId, position: { row, column: counts[row]++ } };
@@ -25,9 +26,9 @@ export function suggestPlacements(state: StrategyState, side: BattleSide, conten
 
 export function createBattleSetup(state: StrategyState, playerPlacements: OfficerPlacement[], content: GameContent): BattleSetup {
   const pending = state.pendingBattle;
-  if (!pending || state.phase !== 'battle') throw new Error('目前不能開始合戰。');
-  if (!matchesRoster(roster(state, pending.playerSide), playerPlacements.map(entry => entry.officerId))) {
-    throw new Error('布陣武將與出戰名單不符。');
+  if (!pending || state.phase !== 'battle') throw new Error(formatWording(content, 'rule-battle-not-ready'));
+  if (!matchesRoster(roster(state, pending.playerSide, content), playerPlacements.map(entry => entry.officerId))) {
+    throw new Error(formatWording(content, 'rule-formation-mismatch'));
   }
   const { cityDefenseShare, garrisonDefenseShare } = campaign(content).settings;
   function deploy(side: BattleSide) {

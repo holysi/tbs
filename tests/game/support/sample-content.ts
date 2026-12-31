@@ -29,6 +29,8 @@ export function loadSampleContent(): GameContent {
     id: manifest.id,
     name: manifest.name,
     formatVersion: manifest.formatVersion,
+    revision: 1,
+    wording: readJsonFile<Record<string, string>>('wording.json'),
     battleSettings,
     factions,
     troopTypes,

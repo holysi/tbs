@@ -1,9 +1,10 @@
 import type { ContentProblem } from '../contracts/content.ts';
+import { formatMessage, type Message, type Wording } from './wording.ts';
 
-export type Report = (field: string, message: string) => void;
+export type Report = (field: string, message: Message) => void;
 export type Rule<Value> = (value: unknown, report: Report, field: string) => Value | undefined;
 
-export function rule<Value>(accept: (value: unknown) => value is Value, message: string): Rule<Value> {
+export function rule<Value>(accept: (value: unknown) => value is Value, message: Message): Rule<Value> {
   return (value, report, field) => {
     if (accept(value)) return value;
     report(field, message);
@@ -37,8 +38,8 @@ export function record<Value extends object>(fields: { [Key in keyof Value]: Rul
   };
 }
 
-export function reporter(problems: ContentProblem[], file: string, entry: string): Report {
-  return (field, message) => problems.push({ file, entry, field: field || '整筆', message });
+export function reporter(problems: ContentProblem[], file: string, entry: string, wording: Wording = {}): Report {
+  return (field, message) => problems.push({ file, entry, field: field || '整筆', message: formatMessage(wording, message) });
 }
 
 export function arrayOf<Value>(parse: Rule<Value>, skipInvalid = false): Rule<Value[]> {

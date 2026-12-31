@@ -1,5 +1,6 @@
 import type { BattlePosition, BattleSide } from '../contracts/battle.ts';
 import type { Character, ContentProblem, Faction, GameContent, TroopType } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { attachBattlefieldBackground } from './battlefield-background.ts';
 import {
   formatInteger,
@@ -27,6 +28,7 @@ export type FormationScreenOptions = {
 };
 
 type FormationLookup = {
+  content: GameContent;
   charactersById: Map<string, Character>;
   troopTypesById: Map<string, TroopType>;
   factionsById: Map<string, Faction>;
@@ -45,7 +47,7 @@ function createLookup(content: GameContent): FormationLookup {
   for (const faction of content.factions) {
     factionsById.set(faction.id, faction);
   }
-  return { charactersById, troopTypesById, factionsById };
+  return { content, charactersById, troopTypesById, factionsById };
 }
 
 function rowLabel(row: 'front' | 'back'): string {
@@ -80,7 +82,11 @@ function buildFormationUnitBody(
 
   const cardInner = createElement('div', 'formation-unit-inner');
   cardInner.append(
-    createPortraitBox(portraitAddress, getSurnameInitial(name), faction?.color ?? '#6b6b6b'),
+    createPortraitBox(
+      portraitAddress,
+      getSurnameInitial(name, lookup.content),
+      faction?.color ?? '#6b6b6b',
+    ),
   );
 
   const details = createElement('div', 'formation-unit-details');
@@ -95,13 +101,15 @@ function buildFormationUnitBody(
   details.append(header);
 
   if (abilities !== undefined) {
-    const leadershipText = character === undefined ? '' : `｜統御${character.leadership}`;
+    const troopsLine =
+      character === undefined
+        ? `兵力 ${formatInteger(unit.troops)}`
+        : formatWording(lookup.content, 'formation-troops-leadership', {
+            troops: formatInteger(unit.troops),
+            leadership: String(character.leadership),
+          });
     details.append(
-      createElement(
-        'div',
-        'formation-meta-line',
-        `兵力 ${formatInteger(unit.troops)}${leadershipText}`,
-      ),
+      createElement('div', 'formation-meta-line', troopsLine),
       createElement(
         'div',
         'formation-meta-line',
@@ -237,8 +245,12 @@ export function renderFormationScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
-    createElement('h1', 'screen-title', options.screenTitle ?? `${content.name}｜布陣`),
+    createElement('span', 'emblem-mark'),
+    createElement(
+      'h1',
+      'screen-title',
+      options.screenTitle ?? formatWording(content, 'formation-screen-title', { title: content.name }),
+    ),
   );
   topBar.append(headingGroup);
 
@@ -260,13 +272,13 @@ export function renderFormationScreen(
   topControls.append(
     createButton({
       className: 'secondary-button',
-      text: '重設布陣',
+      text: formatWording(content, 'formation-reset-button', {}),
       focusKey: 'reset-formation',
       onClick: onResetFormation,
     }),
     createButton({
       className: 'primary-button',
-      text: '開始合戰',
+      text: formatWording(content, 'formation-start-battle', {}),
       focusKey: 'start-battle',
       disabled: formation.attacker.length === 0 || formation.defender.length === 0,
       onClick: onStartBattle,
@@ -286,8 +298,8 @@ export function renderFormationScreen(
   guidanceBar.setAttribute('aria-live', 'polite');
   const guidanceText =
     selectedName === null
-      ? `我方為${playerRoleLabel}。先點選一名我方武將，再點選我方空格移動或點選其他武將交換位置。`
-      : `已選取「${selectedName}」。請點選我方空格移動、點選另一名我方武將交換位置，或按 Esc 取消。`;
+      ? formatWording(content, 'formation-guidance-idle', { role: playerRoleLabel })
+      : formatWording(content, 'formation-guidance-selected', { name: selectedName });
   guidanceBar.append(createElement('p', 'guidance-text', guidanceText));
   if (errorMessage !== null) {
     guidanceBar.append(createElement('p', 'inline-error', errorMessage));
@@ -295,7 +307,7 @@ export function renderFormationScreen(
   shell.append(guidanceBar);
 
   const battlefield = createElement('section', 'battlefield-board');
-  battlefield.setAttribute('aria-label', '布陣配置區');
+  battlefield.setAttribute('aria-label', formatWording(content, 'formation-board-label', {}));
   attachBattlefieldBackground(battlefield, contentAddress, content);
 
   const columnsPerRow = content.battleSettings.columnsPerRow;
@@ -329,7 +341,9 @@ export function renderFormationScreen(
 
   const centerDivider = createElement('div', 'battlefield-divider');
   centerDivider.setAttribute('aria-hidden', 'true');
-  centerDivider.append(createElement('span', 'divider-crest', '陣'));
+  centerDivider.append(
+    createElement('span', 'divider-crest', formatWording(content, 'formation-divider-crest', {})),
+  );
 
   const enemyGroup = createElement('div', 'side-group side-group-defender');
   enemyGroup.append(createElement('h2', 'side-heading', `敵方陣營（${enemyRoleLabel}・預覽）`));

@@ -17,7 +17,7 @@ import {
   buildTopBarDisplay,
   formatStrategyEvent,
 } from '../../source/game/strategy-formatters.ts';
-import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { loadSampleContent, readSamplePracticeRosterText } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
 import { battleEngine } from '../../source/rules/battle/battle-engine.ts';
@@ -411,6 +411,7 @@ test('行動點說明顯示下一門檻與已達上限兩種情況，且新局�
       problems: [],
       problemsExpanded: false,
       onToggleProblems() {},
+      onSelectScenario() {},
       onConfirmStart() {},
       onReturnToTitle() {},
     });

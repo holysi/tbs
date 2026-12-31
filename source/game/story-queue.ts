@@ -1,4 +1,5 @@
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import type {
   DialogueLine,
   StoryChoice,
@@ -150,7 +151,7 @@ function resolveOfficerDisplayName(
   if (fromState !== undefined) return fromState.name;
   const fromCharacter = content.characters.find((entry) => entry.id === officerId);
   if (fromCharacter !== undefined) return fromCharacter.name;
-  return '未知武將';
+  return formatWording(content, 'story-unknown-officer');
 }
 
 export function extractStoryQueueItems(

@@ -14,7 +14,7 @@ export function checkSkippedFiles(files: ContentFile[], visited: Set<string>, pr
   const lists = new Map<string, Rule<{ id: string }>>([
     ['items.json', itemFields(new Set(identifiers('troop-types.json').map(entry => entry.id)))],
     ['personal-skills.json', personalSkill],
-    ['duel-enemies.json', enemyFields(reference(identifiers('personal-skills.json'), '個人技能'))],
+    ['duel-enemies.json', enemyFields(reference(identifiers('personal-skills.json'), '個人技能不存在'))],
   ]);
   for (const { file, data, isReadable } of files) {
     if (visited.has(file)) continue;

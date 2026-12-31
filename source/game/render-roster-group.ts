@@ -1,4 +1,5 @@
 import type { OfficerState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { isOfficerActionable } from './officer-list.ts';
@@ -19,12 +20,22 @@ export function buildRosterGroupHeader(
   const isSelected = isRear
     ? selection.kind === 'rear'
     : selection.kind === 'province' && selection.provinceId === provinceId;
-  const actionableText = `可行動 ${officers.filter((entry) => isOfficerActionable(entry, state.turn)).length}`;
+  const actionable = String(officers.filter((entry) => isOfficerActionable(entry, state.turn)).length);
   const summary = isRear ? null : strategyEngine.summarizeProvince(state, provinceId, content);
-  const countText =
-    summary === null ? `${officers.length} 人` : `武將 ${summary.officerIds.length}／${summary.officerSeats}`;
-  const lastText =
-    isCollapsed || summary === null ? actionableText : `預備 ${formatInteger(summary.reserves)}`;
+  const heading = summary?.isCapital ? formatWording(content, 'province-heading-capital', { name }) : name;
+  const summaryText = summary === null
+    ? `${officers.length} 人｜可行動 ${actionable}`
+    : isCollapsed
+      ? formatWording(content, 'strategy-group-summary-collapsed', {
+          count: String(summary.officerIds.length),
+          seats: String(summary.officerSeats),
+          actionable,
+        })
+      : formatWording(content, 'strategy-group-summary', {
+          count: String(summary.officerIds.length),
+          seats: String(summary.officerSeats),
+          reserves: formatInteger(summary.reserves),
+        });
 
   const row = createElement('div', `roster-group-row ${isSelected ? 'is-selected' : ''}`);
   const header = createButton({
@@ -34,14 +45,14 @@ export function buildRosterGroupHeader(
     onClick: () => (isRear ? onSelectRear() : onSelectProvince(provinceId)),
   });
   header.append(
-    createElement('strong', '', `${name}${summary?.isCapital ? '（主城）' : ''}`),
-    createElement('span', '', `${countText}｜${lastText}`),
+    createElement('strong', '', heading),
+    createElement('span', '', summaryText),
   );
   row.append(
     createButton({
       className: 'roster-fold-button',
       text: isCollapsed ? '▶' : '▼',
-      ariaLabel: `${isCollapsed ? '展開' : '收合'}${name}的武將`,
+      ariaLabel: `${isCollapsed ? '展開' : '收合'}${name}`,
       ariaExpanded: !isCollapsed,
       focusKey: `roster-fold-${key}`,
       onClick: () =>

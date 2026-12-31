@@ -62,7 +62,7 @@ export function createOfficerTile(options: OfficerTileOptions): HTMLElement {
     ),
   );
   tile.append(
-    createPortraitBox(portraitAddress, getSurnameInitial(name), factionColor),
+    createPortraitBox(portraitAddress, getSurnameInitial(name, content), factionColor),
     text,
     createElement('span', 'officer-tile-note', note),
   );

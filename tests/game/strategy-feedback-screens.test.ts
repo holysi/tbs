@@ -10,7 +10,7 @@ import {
 } from '../../source/game/render-strategy-screen.ts';
 import { buildProvinceTalentSection } from '../../source/game/render-talent-panel.ts';
 import { createStrategySession } from '../../source/game/strategy-session.ts';
-import { installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { loadSampleContent } from './support/sample-content.ts';
 import { createStrategyEngine } from '../../source/rules/strategy/strategy-engine.ts';
@@ -432,6 +432,7 @@ test('名單可以逐城收合，收合後仍看得到人數與可行動人數',
 
     const allClosed = render(changes[1]!);
     assert.equal(allClosed.querySelector('[data-focus-key="roster-fold-all"]')!.textContent, '全部展開');
+    assert.match(allClosed.querySelector('.roster-scroll-list')!.textContent, /武將 \d+／\d+｜可行動 \d+/);
     allClosed.querySelector('[data-focus-key="roster-fold-all"]')!.click();
     assert.deepEqual(changes.at(-1), []);
   } finally {

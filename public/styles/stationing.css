@@ -7,8 +7,8 @@
   text-align: left;
   font-size: 13px;
   color: inherit;
-  background: var(--washi-base);
-  border: 1.5px solid var(--line-soft);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
   border-radius: 2px;
 }
 
@@ -25,8 +25,8 @@
 }
 
 button.officer-tile:not(:disabled):hover {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
 }
 
 button.officer-tile:disabled {
@@ -34,25 +34,39 @@ button.officer-tile:disabled {
 }
 
 .officer-tile.is-selected {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
-  box-shadow: inset 0 0 0 1px var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
+  box-shadow: inset 0 0 0 1px var(--accent-dark);
 }
 
 .officer-tile-text {
   display: grid;
+  flex: 1;
   min-width: 0;
+}
+
+.officer-tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .officer-tile-meta {
   font-size: 12px;
   color: var(--ink-medium);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
 .officer-tile-note {
   margin-left: auto;
+  flex-shrink: 0;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
   text-align: right;
@@ -79,11 +93,11 @@ button.officer-tile:disabled {
   flex-direction: column;
   gap: 5px;
   padding: 7px;
-  border: 1.5px solid var(--line-soft);
+  border: 1.5px solid var(--line);
 }
 
 .siege-team.is-active {
-  border-color: var(--gold-dark);
+  border-color: var(--accent-dark);
 }
 
 .siege-team-total {
@@ -109,7 +123,7 @@ button.officer-tile:disabled {
 
 .siege-versus-mark {
   align-self: center;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 700;
 }
@@ -127,19 +141,19 @@ button.officer-tile:disabled {
   padding: 7px 8px;
   text-align: left;
   color: inherit;
-  background: var(--washi-base);
-  border: 1.5px solid var(--line-soft);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
   border-radius: 2px;
 }
 
 button.siege-card:hover {
-  border-color: var(--gold-dark);
+  border-color: var(--accent-dark);
 }
 
 .siege-card.is-fighting {
-  background: var(--gold-soft);
-  border-color: var(--gold-dark);
-  box-shadow: inset 0 0 0 1px var(--gold-dark);
+  background: var(--accent-soft);
+  border-color: var(--accent-dark);
+  box-shadow: inset 0 0 0 1px var(--accent-dark);
 }
 
 .siege-card.is-defeated {
@@ -155,6 +169,7 @@ button.siege-card:hover {
 
 .siege-card-faces {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
@@ -173,6 +188,7 @@ button.siege-card:hover {
 
 .siege-card-face small {
   overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11.5px;
   white-space: nowrap;
 }
@@ -187,8 +203,8 @@ button.siege-card:hover {
   padding: 8px 10px 8px 30px;
   font-size: 13px;
   line-height: 1.6;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
 }
 
 .retreat-shelter-list {
@@ -206,13 +222,22 @@ button.siege-card:hover {
   gap: 8px;
   padding: 6px 8px;
   font-size: 13px;
-  background: var(--washi-base);
-  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.retreat-shelter-list li strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.retreat-shelter-list li span {
+  flex-shrink: 0;
 }
 
 .retreat-shelter-list li.is-over {
-  color: var(--defender-accent);
-  border-color: var(--defender-accent);
+  color: var(--enemy);
+  border-color: var(--enemy);
 }
 
 .retreat-rows {
@@ -230,11 +255,11 @@ button.siege-card:hover {
 .roster-group-row {
   display: flex;
   flex-shrink: 0;
-  background: var(--washi-deep);
+  background: var(--paper-deep);
 }
 
 .roster-group-row.is-selected {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .roster-fold-button {
@@ -248,7 +273,7 @@ button.siege-card:hover {
 }
 
 .roster-fold-button:hover {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .roster-fold-all-button {
@@ -265,20 +290,20 @@ button.siege-card:hover {
   gap: 1px;
   justify-items: center;
   padding: 6px 12px;
-  color: var(--ink-strong);
-  background: var(--washi-card);
-  border: 2.5px solid var(--gold-dark);
+  color: var(--ink);
+  background: var(--paper-card);
+  border: 2.5px solid var(--accent-dark);
   border-radius: 3px;
-  box-shadow: 0 3px 10px rgba(30, 27, 24, 0.28);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--shadow) 28%, transparent);
 }
 
 .rear-sign:hover,
 .rear-sign.is-selected {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .rear-sign-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: 15px;
 }
 
@@ -293,28 +318,30 @@ button.siege-card:hover {
   justify-content: space-between;
   gap: 6px;
   width: 100%;
-  padding: 5px 8px;
+  padding: 5px 6px;
   font-size: 13px;
   font-weight: 700;
   text-align: left;
   color: inherit;
-  background: var(--washi-deep);
+  background: var(--paper-deep);
   border: 0;
   border-left: 3px solid var(--ink-border);
 }
 
-.roster-group-header strong,
+.roster-group-header strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .roster-group-header span {
+  flex-shrink: 0;
+  font-size: 12px;
   white-space: nowrap;
 }
 
-.roster-group-header span {
-  font-size: 12px;
-}
-
 .roster-group-header.is-selected {
-  background: var(--gold-soft);
-  border-left-color: var(--gold-dark);
+  background: var(--accent-soft);
+  border-left-color: var(--accent-dark);
 }
 
 .station-section,
@@ -331,13 +358,19 @@ button.siege-card:hover {
 
 .station-toolbar .section-subheading {
   margin: 0 auto 0 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.station-toolbar button {
+  flex-shrink: 0;
 }
 
 .station-orders {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  box-shadow: 0 -6px 12px rgba(30, 27, 24, 0.18);
+  box-shadow: 0 -6px 12px color-mix(in srgb, var(--shadow) 18%, transparent);
 }
 
 .station-order-buttons {
@@ -351,7 +384,7 @@ button.siege-card:hover {
 }
 
 .troops-bar-fill.is-over-limit {
-  background: var(--defender-accent);
+  background: var(--enemy);
 }
 
 .province-node-force {
@@ -362,16 +395,29 @@ button.siege-card:hover {
 }
 
 .province-node-force.is-over-limit {
-  color: var(--defender-accent);
+  color: var(--enemy);
+}
+
+.province-goal-mark {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--paper-card);
+  background: var(--accent-dark);
+  border-radius: 2px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .province-capital-mark {
   padding: 0 4px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--washi-card);
-  background: var(--ink-strong);
+  color: var(--paper-card);
+  background: var(--ink);
   border-radius: 2px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .province-destination-badge,
@@ -379,13 +425,13 @@ button.siege-card:hover {
   padding: 1px 6px;
   font-size: 11px;
   font-weight: 700;
-  color: var(--washi-card);
-  background: #355e3f;
+  color: var(--paper-card);
+  background: var(--arriving);
   border-radius: 2px;
 }
 
 .province-destination-badge.is-attack {
-  background: var(--defender-accent);
+  background: var(--enemy);
 }
 
 .province-destination-badge.is-full {
@@ -393,11 +439,11 @@ button.siege-card:hover {
 }
 
 .province-node.is-destination-station {
-  box-shadow: 0 0 0 3px #3f6f4a, 0 4px 12px rgba(30, 60, 30, 0.3);
+  box-shadow: 0 0 0 3px var(--destination), 0 4px 12px rgba(30, 60, 30, 0.3);
 }
 
 .province-node.is-destination-attack {
-  box-shadow: 0 0 0 3px var(--defender-accent), 0 4px 12px rgba(143, 45, 36, 0.3);
+  box-shadow: 0 0 0 3px var(--enemy), 0 4px 12px color-mix(in srgb, var(--enemy) 30%, transparent);
 }
 
 .province-node.is-dimmed {

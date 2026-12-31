@@ -1,11 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findContentFolder } from './content-folder.ts';
 import { isRegularPublicFile } from './is-regular-public-file.ts';
-import { resolvePublicFile } from './resolve-public-file.ts';
+import { resolveFile, resolvePublicFile } from './resolve-public-file.ts';
 
 const projectFolder = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
+const work = findContentFolder(process.env['TBS_CONTENT']);
+const isDefaultWork = work.folder === join(projectFolder, 'content', 'sengoku');
 const port = Number(process.env['TBS_PORT'] ?? 5170);
 const allowedHosts = new Set([`localhost:${port}`, `127.0.0.1:${port}`]);
 const contentTypes: Record<string, string> = {
@@ -30,14 +33,18 @@ const server = createServer(async (request, response) => {
     return;
   }
   const requestPath = (request.url ?? '/').split('?')[0] ?? '/';
-  const filePath = resolvePublicFile(projectFolder, requestPath);
+  const isWorkFile = !isDefaultWork && requestPath.startsWith(`/content/${work.name}/`);
+  const rootFolder = isWorkFile ? dirname(work.folder) : projectFolder;
+  const filePath = isWorkFile
+    ? resolveFile(rootFolder, requestPath.slice('/content'.length))
+    : resolvePublicFile(projectFolder, requestPath);
   const contentType = filePath === null ? undefined : contentTypes[extname(filePath)];
   if (filePath === null || contentType === undefined) {
     response.writeHead(404).end();
     return;
   }
   try {
-    if (!isRegularPublicFile(projectFolder, filePath)) {
+    if (!isRegularPublicFile(rootFolder, filePath)) {
       response.writeHead(404).end();
       return;
     }
@@ -55,5 +62,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`遊戲網址：http://localhost:${port}`);
+  console.log(`遊戲網址：http://localhost:${port}${isDefaultWork ? '' : `/?content=${work.name}`}`);
 });

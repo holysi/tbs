@@ -2,6 +2,7 @@ import type { GameContent } from '../../contracts/content.ts';
 import type { OfficerState, PendingRetreat, RetreatChoice, StrategyState, StrategyStep } from '../../contracts/strategy.ts';
 import { campaign, officer } from './forces.ts';
 import { freeSeats, neighbors, ownedProvinceIds, owns, province, stationed, summarizeProvince } from './provinces.ts';
+import { formatWording } from '../../content/wording.ts';
 
 function isEmpty(state: StrategyState, provinceId: string, content: GameContent) {
   const { officerIds, arrivingOfficerIds } = summarizeProvince(state, provinceId, content);
@@ -36,24 +37,24 @@ function suggest(state: StrategyState, factionId: string, { provinceId, officerI
     });
 }
 
-function pending(state: StrategyState) {
-  if (!state.pendingRetreat) throw new Error('目前沒有需要撤退的武將。');
+function pending(state: StrategyState, content: GameContent) {
+  if (!state.pendingRetreat) throw new Error(formatWording(content, 'rule-no-retreat'));
   return state.pendingRetreat;
 }
 
 export function listRetreatProvinceIds(state: StrategyState, content: GameContent) {
-  const { provinceId, officerIds } = pending(state);
+  const { provinceId, officerIds } = pending(state, content);
   return listShelters(state, campaign(content).scenario.playerFactionId, provinceId, officerIds.length, content);
 }
 
 export function suggestRetreat(state: StrategyState, content: GameContent) {
-  return suggest(state, campaign(content).scenario.playerFactionId, pending(state), content);
+  return suggest(state, campaign(content).scenario.playerFactionId, pending(state, content), content);
 }
 
 export function retreatRejection(state: StrategyState, choices: RetreatChoice[], content: GameContent) {
-  const { officerIds } = pending(state);
+  const { officerIds } = pending(state, content);
   if (choices.length !== officerIds.length || !officerIds.every(id => choices.some(entry => entry.officerId === id))) {
-    return '每名撤退的武將都要選一座城。';
+    return formatWording(content, 'rule-retreat-choice-missing');
   }
   const shelters = listRetreatProvinceIds(state, content);
   const seats = countSeats(state, shelters, content);
@@ -61,9 +62,9 @@ export function retreatRejection(state: StrategyState, choices: RetreatChoice[],
   if (waiting > Math.max(0, officerIds.length - seats)) return '還有空位時不能留在後方待命。';
   for (const { provinceId } of choices) {
     if (provinceId === '') continue;
-    if (!shelters.includes(provinceId)) return '不能撤退到這座城。';
+    if (!shelters.includes(provinceId)) return formatWording(content, 'rule-retreat-unreachable');
     if (choices.filter(entry => entry.provinceId === provinceId).length > freeSeats(state, provinceId, content)) {
-      return '這座城的武將空位不足。';
+      return formatWording(content, 'rule-seats-short');
     }
   }
 }

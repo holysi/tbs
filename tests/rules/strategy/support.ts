@@ -13,7 +13,7 @@ export const content: GameContent = {
   factions: read('factions'), characters: read('characters'),
   adventure: { settings: read('adventure-settings'), items: read('items'), personalSkills: read('personal-skills'),
     duelEnemies: read('duel-enemies'), dungeons: read('dungeons'), discoveries: read('discoveries'), pictures: read('pictures') },
-  campaign: { settings: read('strategy-settings'), scenario: read('scenario'), events: read('story-events') },
+  campaign: { settings: read('strategy-settings'), scenario: read('scenario'), events: read('story-events') }, wording: read('wording'),
 };
 export const engine = createStrategyEngine(battleEngine);
 export const start = () => engine.createCampaign(content, 7).state;

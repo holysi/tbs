@@ -1,4 +1,5 @@
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import { getSurnameInitial, resolvePortraitAddress } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import type { ActiveStoryView } from './story-queue.ts';
@@ -39,11 +40,12 @@ function attachOptionalBackground(
 export function createPictureShowcaseBox(
   imageAddress: string | null,
   pictureName: string,
+  content: Pick<GameContent, 'wording'>,
 ): HTMLElement {
   const frame = createElement('div', 'picture-showcase-frame');
   const fallback = createElement('div', 'picture-showcase-fallback');
   fallback.append(
-    createElement('span', 'picture-fallback-glyph', getSurnameInitial(pictureName)),
+    createElement('span', 'picture-fallback-glyph', getSurnameInitial(pictureName, content)),
     createElement('span', 'picture-fallback-note', '圖片無法載入，以文字預覽代替'),
   );
   frame.append(fallback);
@@ -89,7 +91,7 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
 
     dialog.append(
       createElement('div', 'picture-fullscreen-badge', '獲得獎勵圖片（已收錄至圖鑑）'),
-      createPictureShowcaseBox(imageAddress, pictureName),
+      createPictureShowcaseBox(imageAddress, pictureName, content),
       createElement('h2', 'picture-fullscreen-title', pictureName),
       createElement('p', 'picture-fullscreen-description', pictureDescription),
     );
@@ -121,7 +123,11 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
         'modal-title',
         view.title !== '' ? `${view.title}｜解鎖個人技能` : '解鎖新個人技能！',
       ),
-      createElement('p', 'modal-subtitle', '武將熟悉度達成門檻，現在可在迷宮個人戰中使用下列技能：'),
+      createElement(
+        'p',
+        'modal-subtitle',
+        formatWording(content, 'story-skill-unlocked-subtitle'),
+      ),
     );
 
     const list = createElement('ul', 'skill-unlocked-list');
@@ -247,7 +253,7 @@ export function createStoryOverlay(options: StoryOverlayOptions): HTMLElement {
     body.append(
       createPortraitBox(
         portraitAddress,
-        getSurnameInitial(speakerLabel),
+        getSurnameInitial(speakerLabel, content),
         faction?.color ?? '#6b6b6b',
       ),
     );

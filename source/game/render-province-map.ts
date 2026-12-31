@@ -1,6 +1,8 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { OfficerState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger, resolvePortraitAddress } from './battle-formatters.ts';
+import { findGoals } from './campaign-goals.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { enableMapDragging } from './map-panning.ts';
 import { canPickOfficer, listRearOfficers } from './officer-list.ts';
@@ -74,10 +76,15 @@ function createProvinceNode(
 
   const count = summary.officerIds.length;
   const officersText = isPlayerOwned
-    ? `武將 ${count}／${summary.officerSeats}`
+    ? formatWording(content, 'province-map-officers-own', {
+        count: String(count),
+        seats: String(summary.officerSeats),
+      })
     : count === 0
-      ? '無武將'
-      : `武將 ${count}`;
+      ? formatWording(content, 'province-map-no-officers')
+      : formatWording(content, 'province-map-officers-enemy', { count: String(count) });
+  const isGoal = findGoals(content).provinceIds.includes(provinceId);
+  const capitalBadge = formatWording(content, 'province-capital-badge');
   const reservesText = `預備 ${isKnown ? formatInteger(summary.reserves) : '？'}`;
   const node = createButton({
     className: [
@@ -96,7 +103,8 @@ function createProvinceNode(
     ariaLabel: [
       province.name,
       `所屬 ${ownerName}`,
-      summary.isCapital && isPlayerOwned ? '主城' : '',
+      summary.isCapital && isPlayerOwned ? capitalBadge : '',
+      isGoal ? '目標' : '',
       officersText,
       reservesText,
       isAttackable ? '可進攻' : '',
@@ -116,7 +124,10 @@ function createProvinceNode(
   const dot = createElement('span', 'province-faction-dot');
   dot.style.backgroundColor = owner?.color ?? '#6b6b6b';
   header.append(dot, createElement('span', 'province-node-name', province.name));
-  if (summary.isCapital && isPlayerOwned) header.append(createElement('span', 'province-capital-mark', '主城'));
+  if (summary.isCapital && isPlayerOwned) {
+    header.append(createElement('span', 'province-capital-mark', capitalBadge));
+  }
+  if (isGoal) header.append(createElement('span', 'province-goal-mark', '目標'));
   node.append(
     header,
     createElement('span', 'province-node-faction', ownerName),

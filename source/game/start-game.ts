@@ -6,6 +6,7 @@ import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { selectScenario } from '../content/select-scenario.ts';
 import type { BattleScheduler } from './action-playback.ts';
 import { pressHotkey } from './battle-hotkeys.ts';
 import { createCampaignFlow, type CampaignFlow } from './campaign-flow.ts';
@@ -74,11 +75,11 @@ export async function startGame(
       saveStore: services.saveStore,
       collectionStore: services.collectionStore,
       problems,
-      onStartNewCampaign() {
-        enterCampaignFlow(null, null);
+      onStartNewCampaign(scenarioId) {
+        enterCampaignFlow(null, null, scenarioId);
       },
       onEnterLoadedCampaign(state, noticeMessage) {
-        enterCampaignFlow(state, noticeMessage);
+        enterCampaignFlow(state, noticeMessage, state.scenarioId);
       },
       onEnterPracticeBattle() {
         enterPracticeFlow();
@@ -92,12 +93,15 @@ export async function startGame(
   function enterCampaignFlow(
     loadedState: StrategyState | null,
     noticeMessage: string | null,
+    scenarioId: string,
   ): void {
-    if (disposed || loadedContent === null || loadedContent.campaign === null) return;
+    if (disposed || loadedContent === null) return;
+    const content = selectScenario(loadedContent, scenarioId) ?? loadedContent;
+    if (content.campaign === null) return;
     clearActiveFlow();
     const campaignFlow = createCampaignFlow({
       gameArea,
-      content: loadedContent,
+      content,
       contentAddress: services.contentAddress,
       battleEngine: services.battleEngine,
       strategyEngine: services.strategyEngine,
@@ -110,6 +114,9 @@ export async function startGame(
       onSceneChange: changeScene,
       onSounds: services.onSounds,
       onQuickLoad: loadQuickly,
+      onLoadOtherScenario(state, message) {
+        enterCampaignFlow(state, message, state.scenarioId);
+      },
       onReturnToTitle() {
         showTitleFlow();
       },
@@ -153,6 +160,7 @@ export async function startGame(
     enterCampaignFlow(
       result.state,
       result.isBackup ? '快速存檔損壞，已自動改用備份存檔復原。' : null,
+      result.state.scenarioId,
     );
     showQuickNotice(`已讀取快速存檔（第 ${result.state.turn} 回合）。`);
   }
@@ -214,6 +222,7 @@ export async function startGame(
     }
 
     loadedContent = loadResult.content;
+    if (typeof document !== 'undefined') document.title = loadedContent.name;
     problems = [...loadResult.problems];
     showTitleFlow();
   }

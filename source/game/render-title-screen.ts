@@ -1,10 +1,14 @@
 import { calculateActionPoints } from '../rules/strategy/economy.ts';
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { hasScenarioChoice } from '../content/select-scenario.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import type { GalleryCounts } from './gallery-entries.ts';
 import { createProblemsControl } from './render-problems-panel.ts';
+import { isAdventureAvailable } from './adventure-formatters.ts';
+import { describeCampaignGoals } from './campaign-goals.ts';
 import { formatCampaignOutcome } from './strategy-formatters.ts';
 import type { StrategyLogEntry } from './strategy-session.ts';
 import type { TitleAvailability } from './title-availability.ts';
@@ -26,6 +30,7 @@ export type TitleScreenOptions = {
 
 export type ScenarioIntroOptions = {
   content: GameContent;
+  onSelectScenario: (scenarioId: string) => void;
   problems: ContentProblem[];
   problemsExpanded: boolean;
   onToggleProblems: () => void;
@@ -62,7 +67,7 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', content.name),
   );
   topBar.append(headingGroup);
@@ -80,12 +85,14 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
 
   const header = createElement('div', 'title-card-header');
   header.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h2', 'title-main-heading', content.name),
     createElement(
       'p',
       'title-subtitle',
-      content.campaign?.scenario.name ?? '練習合戰模式',
+      hasScenarioChoice(content)
+        ? `共 ${content.scenarios!.length} 個劇本`
+        : content.campaign?.scenario.name ?? formatWording(content, 'title-practice-subtitle'),
     ),
   );
   card.append(header);
@@ -132,7 +139,9 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
       'span',
       'title-button-note',
       content.campaign !== null
-        ? `遊玩情境「${content.campaign.scenario.name}」`
+        ? hasScenarioChoice(content)
+          ? `從 ${content.scenarios!.length} 個劇本中選擇`
+          : `遊玩情境「${content.campaign.scenario.name}」`
         : '戰略內容未載入',
     ),
   );
@@ -155,8 +164,8 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     onClick: onStartPracticeBattle,
   });
   practiceButton.append(
-    createElement('span', 'title-button-label', '練習合戰'),
-    createElement('span', 'title-button-note', '直接調整布陣並進行四對四合戰練習'),
+    createElement('span', 'title-button-label', formatWording(content, 'title-practice-label')),
+    createElement('span', 'title-button-note', formatWording(content, 'title-practice-note')),
   );
 
   const galleryButton = createButton({
@@ -170,7 +179,17 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
     createElement(
       'span',
       'title-button-note',
-      `劇情圖 ${unlockedPictures} / ${totalPictures}｜武將 ${unlockedOfficers} / ${totalOfficers}，所有存檔共用`,
+      isAdventureAvailable(content)
+        ? formatWording(content, 'title-gallery-note', {
+            unlockedPictures: String(unlockedPictures),
+            totalPictures: String(totalPictures),
+            unlockedOfficers: String(unlockedOfficers),
+            totalOfficers: String(totalOfficers),
+          })
+        : formatWording(content, 'title-gallery-officers-note', {
+            unlocked: String(unlockedOfficers),
+            total: String(totalOfficers),
+          }),
     ),
   );
 
@@ -185,7 +204,11 @@ export function renderTitleScreen(container: HTMLElement, options: TitleScreenOp
 function describeActionPoints(power: number, content: GameContent): string {
   const { maximumActionPoints, powerPerActionPoint } = content.campaign!.settings;
   const { points } = calculateActionPoints(power, content);
-  return `${points} 點，國力每 ${powerPerActionPoint} 增加 1 點，最多 ${maximumActionPoints} 點`;
+  return formatWording(content, 'title-intro-action-points', {
+    points: String(points),
+    step: String(powerPerActionPoint),
+    maximum: String(maximumActionPoints),
+  });
 }
 
 export function renderScenarioIntroScreen(
@@ -198,6 +221,7 @@ export function renderScenarioIntroScreen(
     problemsExpanded,
     onToggleProblems,
     onConfirmStart,
+    onSelectScenario,
     onReturnToTitle,
   } = options;
   const campaign = content.campaign;
@@ -216,7 +240,7 @@ export function renderScenarioIntroScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', `${content.name}｜新局介紹`),
   );
   topBar.append(headingGroup);
@@ -231,24 +255,63 @@ export function renderScenarioIntroScreen(
 
   const stage = createElement('section', 'title-stage');
   const card = createElement('div', 'intro-card');
+  if (hasScenarioChoice(content)) {
+    const choices = createElement('div', 'scenario-choices');
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', '選擇劇本');
+    for (const { campaign: choice } of content.scenarios!) {
+      const isSelected = choice.scenario.id === scenario.id;
+      const button = createButton({
+        className: isSelected ? 'primary-button' : 'secondary-button',
+        text: choice.scenario.name,
+        focusKey: `intro-scenario-${choice.scenario.id}`,
+        onClick: () => onSelectScenario(choice.scenario.id),
+      });
+      button.setAttribute('aria-pressed', String(isSelected));
+      choices.append(button);
+    }
+    card.append(choices);
+  }
   card.append(
-    createElement('div', 'kamon-emblem'),
+    createElement('div', 'emblem'),
     createElement('h2', 'intro-heading', scenario.name),
     createElement('p', 'intro-body', scenario.introduction),
   );
 
+  const goals = describeCampaignGoals(content, null);
   const statsList = createElement('dl', 'intro-stats-grid');
   const entries: Array<[string, string]> = [
-    ['輔佐勢力', playerFaction?.name ?? scenario.playerFactionId],
-    ['領國目標', `於第 ${settings.finalTurn} 回合前統一全部 ${scenario.provinces.length} 國`],
+    [
+      formatWording(content, 'title-intro-faction-label'),
+      playerFaction?.name ?? scenario.playerFactionId,
+    ],
+    [
+      formatWording(content, 'title-intro-goal-label'),
+      goals.provinceNames.length > 0
+        ? `於第 ${settings.finalTurn} 回合前佔領${goals.provinceNames.join('、')}`
+        : formatWording(content, 'title-intro-goal-value', {
+            turns: String(settings.finalTurn),
+            count: String(scenario.provinces.length),
+          }),
+    ],
     ['每回合行動', describeActionPoints(startingFaction?.power ?? 0, content)],
     [
       '起始局勢',
       startingFaction !== undefined
-        ? `${startingFaction.provinceIds.length} 國｜國力 ${startingFaction.power}｜金錢 ${formatInteger(startingFaction.gold)}`
-        : `${scenario.provinces.length} 國`,
+        ? formatWording(content, 'title-intro-situation', {
+            provinces: String(startingFaction.provinceIds.length),
+            power: String(startingFaction.power),
+            gold: formatInteger(startingFaction.gold),
+          })
+        : formatWording(content, 'title-intro-provinces-only', {
+            count: String(scenario.provinces.length),
+          }),
     ],
   ];
+  if (goals.protectedNames.length > 0) {
+    const separator = goals.protectedNames.length > 1 ? '任何一人' : '';
+    entries.push(['失敗條件', `${goals.protectedNames.join('、')}${separator}被俘`]);
+  }
   for (const [label, value] of entries) {
     const item = createElement('div', 'intro-stat-item');
     item.append(createElement('dt', 'intro-stat-label', label), createElement('dd', 'intro-stat-value', value));
@@ -260,7 +323,7 @@ export function renderScenarioIntroScreen(
   actions.append(
     createButton({
       className: 'primary-button',
-      text: '出陣開始',
+      text: formatWording(content, 'title-intro-start-button'),
       focusKey: 'intro-start-campaign',
       onClick: onConfirmStart,
     }),
@@ -282,7 +345,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const { content, state, strategyEngine, logEntries, onReturnToTitle } = options;
   const campaign = content.campaign;
   const outcome = state.outcome ?? { result: 'defeat', reason: 'no-provinces' };
-  const display = formatCampaignOutcome(outcome, state.turn);
+  const display = formatCampaignOutcome(outcome, state, content);
   const playerFactionId = campaign?.scenario.playerFactionId ?? '';
   const summary =
     campaign !== null ? strategyEngine.summarizeFaction(state, playerFactionId, content) : null;
@@ -295,7 +358,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', `${content.name}｜結局`),
   );
   topBar.append(headingGroup);
@@ -312,10 +375,19 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
   const statsList = createElement('dl', 'intro-stats-grid');
   const items: Array<[string, string]> = [
     ['經過回合', `第 ${state.turn} 回合`],
-    ['佔領領國', `${summary?.provinceIds.length ?? 0} / ${totalProvinces} 國`],
-    ['最終國力', formatInteger(summary?.power ?? 0)],
+    [
+      formatWording(content, 'outcome-provinces-label'),
+      formatWording(content, 'outcome-provinces-value', {
+        owned: String(summary?.provinceIds.length ?? 0),
+        total: String(totalProvinces),
+      }),
+    ],
+    [formatWording(content, 'outcome-power-label'), formatInteger(summary?.power ?? 0)],
     ['最終金錢', formatInteger(summary?.gold ?? 0)],
-    ['麾下武將', `${officerCount} 名`],
+    [
+      formatWording(content, 'outcome-officers-label'),
+      formatWording(content, 'outcome-officers-value', { count: String(officerCount) }),
+    ],
   ];
   for (const [label, value] of items) {
     const item = createElement('div', 'intro-stat-item');
@@ -326,7 +398,7 @@ export function renderEndingScreen(container: HTMLElement, options: EndingScreen
 
   if (logEntries.length > 0) {
     const logBox = createElement('div', 'ending-log-box');
-    logBox.append(createElement('h3', 'ending-log-title', '最終戰史紀錄'));
+    logBox.append(createElement('h3', 'ending-log-title', formatWording(content, 'outcome-log-title')));
     const list = createElement('ol', 'ending-log-list');
     for (const entry of logEntries.slice(0, 6)) {
       list.append(createElement('li', 'ending-log-item', entry.text));

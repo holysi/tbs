@@ -16,6 +16,7 @@ const motionSamples: { kind: UnitMotionKind; name: string }[] = [
 
 function showTactic(
   area: HTMLElement,
+  content: GameContent,
   character: Character,
   tacticName: string,
   contentAddress: string,
@@ -37,6 +38,7 @@ function showTactic(
       window.clearTimeout(clearHandle);
       element.remove();
     },
+    content,
   );
   area.append(element);
   clearHandle = window.setTimeout(() => element.remove(), normalTacticShowMilliseconds);
@@ -59,7 +61,7 @@ export function createTacticSamples(
           className: isPlayer ? 'primary-button' : 'secondary-button',
           text: isPlayer ? '我方發動' : '敵方發動',
           onClick: () =>
-            showTactic(area, character, troopType.trait.name, contentAddress, isPlayer),
+            showTactic(area, content, character, troopType.trait.name, contentAddress, isPlayer),
         }),
       );
     }

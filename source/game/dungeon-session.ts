@@ -224,7 +224,7 @@ export function createDungeonSession(options: DungeonSessionOptions): DungeonSes
     return playback.play({
       hits: describeDuelHits(duelEvents, state.duel?.fighters ?? [], content),
       hasFallen: duelEvents.some((event) => event.kind === 'fell'),
-      createFeedback: (startingId) => extractDuelFeedback(duelEvents, startingId),
+      createFeedback: (startingId) => extractDuelFeedback(duelEvents, content, startingId),
       findTargetId: (item) => item.fighterId,
     });
   }

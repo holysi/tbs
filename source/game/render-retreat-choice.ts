@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { RetreatChoice, StrategyCheck, StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createElement, createButton } from './element-helpers.ts';
 import { createOfficerTile } from './officer-tile.ts';
@@ -28,13 +29,22 @@ function buildShelterOverview(options: RetreatChoiceOverlayOptions): HTMLElement
     const chosen = choices.filter((entry) => entry.provinceId === provinceId).length;
     const current = summary.officerIds.length + summary.arrivingOfficerIds.length;
     const item = createElement('li', chosen > summary.freeSeats ? 'is-over' : '');
+    const countText = chosen > 0 ? `${current} + ${chosen}` : String(current);
+    const shelterText =
+      current === 0
+        ? formatWording(content, 'retreat-shelter-empty', {
+            count: countText,
+            seats: String(summary.officerSeats),
+            reserves: formatInteger(summary.reserves),
+          })
+        : formatWording(content, 'retreat-shelter-occupied', {
+            count: countText,
+            seats: String(summary.officerSeats),
+            reserves: formatInteger(summary.reserves),
+          });
     item.append(
       createElement('strong', '', findProvinceName(content, provinceId)),
-      createElement(
-        'span',
-        '',
-        `武將 ${current}${chosen > 0 ? ` + ${chosen}` : ''}／${summary.officerSeats}｜預備兵 ${formatInteger(summary.reserves)}${current === 0 ? '｜目前沒有武將' : ''}`,
-      ),
+      createElement('span', '', shelterText),
     );
     list.append(item);
   }
@@ -78,11 +88,15 @@ export function createRetreatChoiceOverlay(options: RetreatChoiceOverlayOptions)
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', '選擇撤退地點');
   dialog.append(
-    createElement('h2', 'modal-title', `「${provinceName}」失守，選擇武將撤退到哪座城`),
+    createElement(
+      'h2',
+      'modal-title',
+      formatWording(content, 'retreat-dialog-title', { province: provinceName }),
+    ),
     createElement(
       'p',
       'modal-subtitle',
-      '可以退到相鄰的城，或任何沒有武將的我方城。殘兵會編入該城的預備兵。',
+      formatWording(content, 'retreat-dialog-subtitle'),
     ),
     buildShelterOverview(options),
   );

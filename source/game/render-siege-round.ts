@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { SiegeTeamView, SiegeView, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger, getSurnameInitial } from './battle-formatters.ts';
 import { createButton, createElement, createPortraitBox } from './element-helpers.ts';
 import { resolveOfficerAppearance } from './officer-tile.ts';
@@ -45,7 +46,7 @@ function buildTeamCard(
   );
   const faces = createElement('span', 'siege-card-faces');
   if (team.isGarrison) {
-    faces.append(createElement('small', '', '城兵和預備兵，武將全部敗退後上場'));
+    faces.append(createElement('small', '', formatWording(content, 'siege-round-garrison-note')));
   } else {
     for (const officerId of team.officerIds) {
       const face = createElement('span', 'siege-card-face');
@@ -54,7 +55,7 @@ function buildTeamCard(
       const { portraitAddress, factionColor } = resolveOfficerAppearance(content, contentAddress, officerId, factionId);
       face.append(
         isVisible
-          ? createPortraitBox(portraitAddress, getSurnameInitial(name), factionColor)
+          ? createPortraitBox(portraitAddress, getSurnameInitial(name, content), factionColor)
           : createPortraitBox(null, '？', factionColor),
         createElement('small', '', isVisible ? name : '？'),
       );
@@ -78,7 +79,10 @@ export function createSiegeRoundOverlay(options: SiegeRoundOverlayOptions): HTML
     createElement(
       'h2',
       'modal-title',
-      `「${findProvinceName(content, siege.provinceId)}」攻城戰｜第 ${siege.round} 輪`,
+      formatWording(content, 'siege-round-title', {
+        province: findProvinceName(content, siege.provinceId),
+        round: String(siege.round),
+      }),
     ),
     createElement(
       'p',
@@ -95,11 +99,18 @@ export function createSiegeRoundOverlay(options: SiegeRoundOverlayOptions): HTML
     );
     return column;
   };
+  const enemyFaction = findFactionName(content, siege.enemyFactionId);
   versus.append(
-    buildSide(`我方（${isAttack ? '攻城' : '守城'}）`, siege.ownTeams, true),
+    buildSide(
+      formatWording(content, isAttack ? 'siege-round-own-attacker' : 'siege-round-own-defender'),
+      siege.ownTeams,
+      true,
+    ),
     createElement('span', 'siege-versus-mark', '對'),
     buildSide(
-      `${findFactionName(content, siege.enemyFactionId)}（${isAttack ? '守城' : '攻城'}）`,
+      formatWording(content, isAttack ? 'siege-round-enemy-defender' : 'siege-round-enemy-attacker', {
+        faction: enemyFaction,
+      }),
       siege.enemyTeams,
       false,
     ),

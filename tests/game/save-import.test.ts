@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createSaveDialogOverlay } from '../../source/game/render-save-dialog.ts';
 import { createTitleFlow } from '../../source/game/title-flow.ts';
 import { createCollectionStore } from '../../source/save/collection-store.ts';
-import { FakeEvent, installFakeDom, type FakeElement } from '../editor/support/fake-dom.ts';
+import { FakeEvent, installFakeDom, type FakeElement } from '../support/fake-dom.ts';
 import { createFakeSaveStore } from './support/fake-save-store.ts';
 import { createMemoryStorage } from './support/memory-storage.ts';
 import { loadSampleContent } from './support/sample-content.ts';
@@ -15,6 +15,7 @@ function openImport() {
   const imported: string[] = [];
   const ignore = () => {};
   const overlay = createSaveDialogOverlay({
+    content: loadSampleContent(),
     mode: 'load',
     canSave: true,
     slots: [{ slotId: 'manual-1', status: 'empty' }],

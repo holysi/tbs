@@ -9,6 +9,7 @@ import { describeFighter, garrisonId } from './garrison.ts';
 import { countGarrison, ownedProvinceIds, province } from './provinces.ts';
 import { resolve } from './resolution.ts';
 import { activeReport } from './scouting.ts';
+import { formatWording } from '../../content/wording.ts';
 
 const teamsOf = (siege: PendingBattle, side: BattleSide) => side === 'attacker' ? siege.attackerTeams : siege.defenderTeams;
 
@@ -129,6 +130,7 @@ export function fightAutomatically(step: StrategyStep, content: GameContent, eng
 
 export function finishRound(step: StrategyStep, battle: Parameters<typeof resolve>[1], content: GameContent) {
   resolve(step, battle, content);
+  if (step.state.outcome) return;
   continueSiege(step, content);
   reconsiderAttack(step, content);
 }
@@ -149,7 +151,7 @@ export function fightOut(step: StrategyStep, content: GameContent, engine: Battl
 
 export function viewSiege(state: StrategyState, content: GameContent): SiegeView {
   const siege = state.pendingBattle;
-  if (!siege) throw new Error('目前沒有進行中的攻城戰。');
+  if (!siege) throw new Error(formatWording(content, 'rule-no-siege'));
   const { provinceId, playerSide, round } = siege;
   const enemySide = playerSide === 'attacker' ? 'defender' : 'attacker';
   const isKnown = playerSide === 'defender' || round > 1 || Boolean(activeReport(state, provinceId));

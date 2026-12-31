@@ -6,6 +6,7 @@ import type { DuelEngine, DungeonEngine } from '../contracts/duel.ts';
 import type { MusicScene } from '../contracts/music.ts';
 import type { SaveStore } from '../contracts/save.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import type { BattleScheduler } from './action-playback.ts';
 import { createAdventureFlowController } from './adventure-flow-controller.ts';
 import { createBattleStage } from './battle-stage.ts';
@@ -38,6 +39,7 @@ export type CampaignFlowOptions = {
   onSceneChange: (scene: MusicScene) => void;
   onSounds?: ((cues: SoundCue[]) => void) | undefined;
   onQuickLoad: () => void;
+  onLoadOtherScenario: (state: StrategyState, noticeMessage: string) => void;
   onReturnToTitle: () => void;
 };
 
@@ -64,6 +66,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
     onSceneChange,
     onSounds,
     onQuickLoad,
+    onLoadOtherScenario,
     onReturnToTitle,
   } = options;
   const { scenario } = content.campaign!;
@@ -123,6 +126,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
       adventureController.clearDelegatedSettlement();
       adventureController.closeModal();
     },
+    onLoadOtherScenario,
     onRequestRender: renderCurrentView,
   });
 
@@ -190,7 +194,7 @@ export function createCampaignFlow(options: CampaignFlowOptions): CampaignFlow {
         strategyEngine.listBattleOfficers(state, content),
       ),
       playerSide,
-      formationTitle: `${battleTitle}｜布陣`,
+      formationTitle: formatWording(content, 'formation-screen-title', { title: battleTitle }),
       battleTitle,
       createSetup: (formation) =>
         strategyEngine.createBattleSetup(state, extractPlayerPlacements(formation, playerSide), content),

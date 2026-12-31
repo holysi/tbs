@@ -6,6 +6,7 @@ import { estimateDamage, offensiveTrait } from './damage.ts';
 import { resolveAttack } from './resolve-attack.ts';
 import { nextUnit, previewTurnOrder, waitTime } from './turns.ts';
 import { findUnit, troopType } from './units.ts';
+import { formatWording } from '../../content/wording.ts';
 
 function outcome(units: BattleUnit[], next: BattleUnit | null): BattleOutcome | null {
   const totals = {
@@ -25,7 +26,7 @@ function outcome(units: BattleUnit[], next: BattleUnit | null): BattleOutcome | 
 }
 
 const applyCommand: BattleEngine['applyCommand'] = (previous, command, content) => {
-  if (previous.outcome) throw new Error('合戰已結束');
+  if (previous.outcome) throw new Error(formatWording(content, 'rule-battle-over'));
   const allowed = listCommands(previous, content).some(entry =>
     entry.kind === command?.kind && (!('targetUnitId' in entry) ||
       ('targetUnitId' in command && entry.targetUnitId === command.targetUnitId)));

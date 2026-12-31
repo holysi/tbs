@@ -12,6 +12,7 @@ import type {
   GameContent,
   TroopType,
 } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 
 const integerFormatter = new Intl.NumberFormat('en-US');
 
@@ -97,10 +98,28 @@ export function calculateAdvantagePercentage(battleSettings: BattleSettings): nu
   return Math.round((battleSettings.advantageMultiplier - 1) * 100);
 }
 
-export function getSurnameInitial(name: string): string {
+export function getSurnameInitial(
+  name: string,
+  content: Pick<GameContent, 'wording'>,
+): string {
   const trimmed = name.trim();
   const characters = Array.from(trimmed);
-  return characters[0] ?? '將';
+  return characters[0] ?? formatWording(content, 'portrait-fallback', {});
+}
+
+export function resolveGuardTraitName(
+  content: GameContent,
+  units: BattleUnit[],
+  unitId: string,
+): string {
+  const unit = findUnit(units, unitId);
+  if (unit !== undefined) {
+    const troopType = findTroopType(content, unit.troopTypeId);
+    if (troopType !== undefined) return troopType.trait.name;
+  }
+  const guardTraits = content.troopTypes.filter((entry) => entry.trait.kind === 'guard-ally');
+  if (guardTraits.length === 1) return guardTraits[0]!.trait.name;
+  return formatWording(content, 'battle-guard-feedback', {});
 }
 
 export function resolvePortraitAddress(
@@ -232,7 +251,12 @@ export function formatBattleEvent(
     case 'guard-prepared': {
       const sourceName = findUnitName(units, event.sourceUnitId);
       const targetName = findUnitName(units, event.targetUnitId);
-      return `${sourceName} 開始護衛 ${targetName}，將替其承受下一次攻擊。`;
+      const traitName = resolveGuardTraitName(content, units, event.sourceUnitId);
+      return formatWording(content, 'battle-guard-prepared', {
+        source: sourceName,
+        trait: traitName,
+        target: targetName,
+      });
     }
     case 'guard-triggered': {
       const sourceName = findUnitName(units, event.sourceUnitId);
@@ -242,15 +266,15 @@ export function formatBattleEvent(
     case 'shield-prepared': {
       const sourceName = findUnitName(units, event.sourceUnitId);
       const targetName = findUnitName(units, event.targetUnitId);
-      return `${sourceName} 為 ${targetName} 召喚式神，將抵擋下一次攻擊。`;
+      return formatWording(content, 'battle-shield-prepared', { source: sourceName, target: targetName });
     }
     case 'shield-triggered': {
       const targetName = findUnitName(units, event.targetUnitId);
-      return `${targetName} 的式神完全抵擋了這次攻擊。`;
+      return formatWording(content, 'battle-shield-triggered', { target: targetName });
     }
     case 'waited': {
       const sourceName = findUnitName(units, event.sourceUnitId);
-      return `${sourceName} 選擇待機，保留陣勢。`;
+      return formatWording(content, 'battle-waited', { source: sourceName });
     }
     case 'routed': {
       const targetName = findUnitName(units, event.targetUnitId);
@@ -259,7 +283,7 @@ export function formatBattleEvent(
     case 'battle-ended': {
       const winnerText = formatOutcomeWinner(event.outcome.winner, playerSide);
       const reasonText = formatOutcomeReason(event.outcome, playerSide);
-      return `合戰結束：${winnerText}（${reasonText}）。`;
+      return formatWording(content, 'battle-ended', { result: winnerText, reason: reasonText });
     }
   }
 }
@@ -295,7 +319,7 @@ export function buildUnitDisplay(
     isPlayer: unit.side === playerSide,
     sideLabel: formatSideLabel(unit.side, playerSide),
     name: unit.name,
-    surnameInitial: getSurnameInitial(unit.name),
+    surnameInitial: getSurnameInitial(unit.name, content),
     portraitAddress:
       character === undefined ? null : resolvePortraitAddress(contentAddress, character.portrait),
     troopTypeName: troopType?.name ?? unit.troopTypeId,
@@ -311,8 +335,14 @@ export function buildUnitDisplay(
     cooldownText,
     traitName,
     traitDescription,
-    guardText: guardianName === null ? null : `護衛：${guardianName}`,
-    shieldText: unit.isShielded ? '式神保護' : null,
+    guardText:
+      guardianName === null
+        ? null
+        : formatWording(content, 'battle-guard-status', {
+            trait: resolveGuardTraitName(content, units, unit.guardedByUnitId!),
+            guardian: guardianName,
+          }),
+    shieldText: unit.isShielded ? formatWording(content, 'battle-shield-status', {}) : null,
     isActive: unit.unitId === activeUnitId && unit.troops > 0,
     isRouted: unit.troops <= 0,
   };

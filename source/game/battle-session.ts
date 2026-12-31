@@ -7,6 +7,7 @@ import type {
   BattleState,
 } from '../contracts/battle.ts';
 import type { GameContent } from '../contracts/content.ts';
+import { formatWording } from '../content/wording.ts';
 import type { SoundCue } from '../contracts/sound.ts';
 import {
   createActionPlayback,
@@ -142,7 +143,9 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     clearTacticShow();
     interaction = {
       phase: 'error',
-      message: `合戰執行發生錯誤：${describeError(error, '發生未預期的規則錯誤')}`,
+      message: formatWording(content, 'battle-execution-error', {
+        message: describeError(error, '發生未預期的規則錯誤'),
+      }),
     };
     cachedCommands = [];
     cachedTargets = new Map();
@@ -218,7 +221,8 @@ export function createBattleSession(options: BattleSessionOptions): BattleSessio
     return playback.play({
       hits: describeBattleHits(events, state.units, content),
       hasFallen: events.some((event) => event.kind === 'routed'),
-      createFeedback: (startingId) => extractBattleFeedback(events, startingId),
+      createFeedback: (startingId) =>
+        extractBattleFeedback(events, content, startingId, state.units),
       findTargetId: (item) => item.unitId,
       createMotions: (hits, startingId) => describeUnitMotions(events, hits, startingId),
     });

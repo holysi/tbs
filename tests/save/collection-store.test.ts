@@ -63,7 +63,7 @@ test('既有存檔的進度會帶入，刪除存檔後仍保留，損壞的欄�
 
   const store = createCollectionStore(createMemoryStorage().storage);
   store.recordSaves(saveStore, content);
-  saveStore.remove('manual-1');
+  saveStore.remove('manual-1', content);
   store.recordSaves(saveStore, content);
   assert.deepEqual(store.read(content).collection.pictureIds, ['nobunaga-market', 'nobunaga-dawn']);
 });

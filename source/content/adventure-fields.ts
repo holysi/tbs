@@ -3,6 +3,7 @@ import type { AdventureSettings, Discovery, DungeonRoom, Item, ItemEffect, Perso
 import type { AbilityScores } from '../contracts/content.ts';
 import { boolean, choice, growthAbility, identifier, imagePath, multiplier, nonnegativeInteger, positiveInteger, score, share, text } from './content-fields.ts';
 import { arrayOf, isRecord, record, rule, type Rule } from './validation.ts';
+import type { Message } from './wording.ts';
 
 export const adventureSettings = record<AdventureSettings>({
   explorationBaseChance: share, explorationChancePerAbility: share,
@@ -19,8 +20,8 @@ export const adventureSettings = record<AdventureSettings>({
   duelDefendShare: share, duelMissChance: share, duelCriticalChance: share, duelCriticalMultiplier: multiplier,
 });
 
-export function reference(entries: { id: string }[], name: string) {
-  return rule((value): value is string => entries.some(entry => entry.id === value), name + '不存在');
+export function reference(entries: { id: string }[], message: Message) {
+  return rule((value): value is string => entries.some(entry => entry.id === value), message);
 }
 
 export function bounded<Value>(parse: Rule<Value>, maximum = Infinity): Rule<Value[]> {

@@ -1,5 +1,6 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import { formatInteger } from './battle-formatters.ts';
 import { createButton, createElement } from './element-helpers.ts';
 import { formatSharePercentage } from './strategy-formatters.ts';
@@ -41,12 +42,17 @@ export function buildProvinceTalentSection(
     createElement(
       'p',
       'action-cost-line',
-      `花費：1 點行動、金錢 0｜在領國尋找並登用在野人才，執行武將得到 ${formatInteger(civilExperience)} 經驗值`,
+      formatWording(content, 'talent-search-cost', {
+        experience: formatInteger(civilExperience),
+      }),
     ),
     createElement(
       'p',
       'detail-hint talent-count-line',
-      `在野人才：固定人才 ${talentCount.settled} 名、流動人才 ${talentCount.roaming} 名`,
+      formatWording(content, 'talent-pool-count', {
+        settled: String(talentCount.settled),
+        roaming: String(talentCount.roaming),
+      }),
     ),
   );
 
@@ -76,7 +82,10 @@ export function buildProvinceTalentSection(
         createElement(
           'span',
           'compact-picker-meta',
-          `交涉 ${officer.strategy.negotiation}｜登用機率 ${formatSharePercentage(chance)}`,
+          formatWording(content, 'talent-searcher-meta', {
+            negotiation: String(officer.strategy.negotiation),
+            chance: formatSharePercentage(chance),
+          }),
         ),
       );
       picker.append(button);
@@ -99,7 +108,11 @@ export function buildProvinceTalentSection(
         createElement(
           'p',
           'inline-confirm-text',
-          `確定指派 ${selectedSearcher.name} 在「${provinceName}」尋才？（消耗 1 點行動，登用機率 ${formatSharePercentage(chance)}）`,
+          formatWording(content, 'talent-search-confirm', {
+            name: selectedSearcher.name,
+            province: provinceName,
+            chance: formatSharePercentage(chance),
+          }),
         ),
       );
       const buttons = createElement('div', 'inline-confirm-actions');
@@ -132,7 +145,9 @@ export function buildProvinceTalentSection(
     }
   } else {
     const disabledReason =
-      totalTalents <= 0 ? '這裡目前沒有在野人才。' : '這座城沒有可派遣尋才的武將。';
+      totalTalents <= 0
+        ? formatWording(content, 'rule-no-talent')
+        : formatWording(content, 'talent-no-searchers');
     talentCard.append(
       createElement('p', 'inline-error', disabledReason),
       createButton({

@@ -1,11 +1,13 @@
 import type { EquipmentSlot, Item, ItemCategory } from '../contracts/adventure.ts';
 import type { AbilityName, GameContent } from '../contracts/content.ts';
 import type { StrategyEngine, StrategyState } from '../contracts/strategy.ts';
+import { formatWording } from '../content/wording.ts';
 import {
   buildShopOffers,
   countSpiritStones,
   evaluatePermitStatus,
   formatItemCategory,
+  resolveCurrencyItemName,
   summarizeEquipmentForOfficer,
   summarizeItemUseForOfficer,
 } from './adventure-formatters.ts';
@@ -61,10 +63,11 @@ export function createItemIconBox(
   iconAddress: string | null,
   itemName: string,
   category: ItemCategory,
+  content: Pick<GameContent, 'wording'>,
 ): HTMLElement {
   const categoryDisplay = formatItemCategory(category);
   const box = createElement('div', `item-icon-box ${categoryDisplay.colorClass}`);
-  const initial = createElement('span', 'item-icon-fallback', getSurnameInitial(itemName));
+  const initial = createElement('span', 'item-icon-fallback', getSurnameInitial(itemName, content));
   initial.setAttribute('aria-hidden', 'true');
   box.append(initial);
 
@@ -194,7 +197,12 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
         onClick: () => onSelectItem(item.id),
       });
       card.append(
-        createItemIconBox(resolvePortraitAddress(contentAddress, item.icon), item.name, item.category),
+        createItemIconBox(
+          resolvePortraitAddress(contentAddress, item.icon),
+          item.name,
+          item.category,
+          content,
+        ),
       );
       const details = createElement('div', 'item-row-details');
       const titleRow = createElement('div', 'item-row-header');
@@ -220,7 +228,12 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
     const categoryDisplay = formatItemCategory(item.category);
     const detailHeader = createElement('div', `item-detail-banner ${categoryDisplay.colorClass}`);
     detailHeader.append(
-      createItemIconBox(resolvePortraitAddress(contentAddress, item.icon), item.name, item.category),
+      createItemIconBox(
+        resolvePortraitAddress(contentAddress, item.icon),
+        item.name,
+        item.category,
+        content,
+      ),
     );
     const detailText = createElement('div', 'item-detail-text');
     detailText.append(
@@ -233,11 +246,19 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
 
     if (item.effect.kind === 'currency') {
       actionSection.append(
-        createElement('p', 'detail-hint', '靈石為特殊兌換道具，請前往「商店」換取稀有裝備與作戰許可證。'),
+        createElement(
+          'p',
+          'detail-hint',
+          formatWording(content, 'shop-currency-item-hint', { item: item.name }),
+        ),
       );
     } else if (item.effect.kind === 'heal-in-duel') {
       actionSection.append(
-        createElement('p', 'detail-hint', '傷藥會在進入迷宮時自動攜帶，僅可在個人戰中恢復隊友體力。'),
+        createElement(
+          'p',
+          'detail-hint',
+          formatWording(content, 'shop-healing-item-hint', { item: item.name }),
+        ),
       );
     } else if (item.effect.kind === 'raise-all-familiarity') {
       const preview = summarizeItemUseForOfficer(state, item, null, null, content, strategyEngine);
@@ -259,7 +280,9 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
         }),
       );
     } else if (selectedOfficer !== null) {
-      actionSection.append(createElement('p', 'persuader-label', '選擇對象武將'));
+      actionSection.append(
+        createElement('p', 'persuader-label', formatWording(content, 'shop-select-officer')),
+      );
       const officerPicker = createElement('div', 'compact-officer-picker');
       for (const officer of playerOfficers) {
         const isSelected = officer.officerId === selectedOfficer.officerId;
@@ -398,7 +421,9 @@ export function createItemsOverlay(options: ItemsOverlayOptions): HTMLElement {
     (entry) => entry.equipment.singleItemId !== null || entry.equipment.specialItemId !== null,
   );
   if (equippedOfficers.length === 0) {
-    equippedSection.append(createElement('p', 'detail-hint', '目前沒有武將穿戴裝備或作戰許可證。'));
+    equippedSection.append(
+      createElement('p', 'detail-hint', formatWording(content, 'shop-no-equipped-officers')),
+    );
   } else {
     for (const officer of equippedOfficers) {
       const row = createElement('div', 'equipped-officer-card');
@@ -514,7 +539,10 @@ export function createShopOverlay(options: ShopOverlayOptions): HTMLElement {
     createElement(
       'span',
       'metric-pill',
-      `持有${spiritStoneInfo?.label ?? '靈石'} ${formatInteger(spiritStoneInfo?.count ?? 0)} 顆`,
+      formatWording(content, 'shop-currency-balance', {
+        item: spiritStoneInfo?.label ?? resolveCurrencyItemName(content),
+        count: formatInteger(spiritStoneInfo?.count ?? 0),
+      }),
     ),
   );
   dialog.append(walletRow);
@@ -539,6 +567,7 @@ export function createShopOverlay(options: ShopOverlayOptions): HTMLElement {
         resolvePortraitAddress(contentAddress, offer.item.icon),
         offer.item.name,
         offer.item.category,
+        content,
       ),
     );
     const details = createElement('div', 'item-row-details');

@@ -81,7 +81,7 @@ test('欄位順序、摘要、完整狀態、備註上限、匯出匯入及刪�
   assert.equal(store.exportText('automatic', content!), text);
   const saved = store.save(slot, state, '字'.repeat(61), content!);
   assert.ok(saved.isSaved && saved.summary.note.length === 60);
-  store.remove(slot);
+  store.remove(slot, content!);
   assert.equal(store.listSlots(content!).find(entry => entry.slotId === slot)?.status, 'empty');
   assert.equal(store.save('manual-11', state, '', content!).isSaved, false);
 });

@@ -1,5 +1,6 @@
 import type { ContentProblem, GameContent } from '../contracts/content.ts';
 import type { DuelFighter } from '../contracts/duel.ts';
+import { formatWording } from '../content/wording.ts';
 import { assignHotkeys } from './battle-hotkeys.ts';
 import {
   formatEnemySpeedButtonText,
@@ -62,7 +63,12 @@ function buildFighterCard(
 ): HTMLElement {
   const { snapshot, contentAddress, onSubmitTarget } = options;
   const duel = snapshot.state.duel!;
-  const display = buildDuelFighterDisplay(fighter, duel.activeFighterId, contentAddress);
+  const display = buildDuelFighterDisplay(
+    fighter,
+    duel.activeFighterId,
+    contentAddress,
+    options.content,
+  );
   const isSelectingTarget = snapshot.interaction.phase === 'duel-selecting-target';
   const targetOption = isSelectingTarget
     ? snapshot.duelTargetOptions.get(fighter.fighterId)
@@ -94,7 +100,7 @@ function buildFighterCard(
     createPortraitBox(
       display.portraitAddress,
       display.surnameInitial,
-      display.side === 'player' ? '#23496b' : '#8f2d24',
+      display.side === 'player' ? 'var(--ally)' : 'var(--enemy)',
     ),
   );
 
@@ -148,7 +154,13 @@ function buildFighterCard(
       statusRow.append(createElement('span', 'status-pill status-pill-guard', '防禦中'));
     }
     if (display.isProtected) {
-      statusRow.append(createElement('span', 'status-pill status-pill-shield', '結界保護'));
+      statusRow.append(
+        createElement(
+          'span',
+          'status-pill status-pill-shield',
+          formatWording(options.content, 'duel-protected-status', {}),
+        ),
+      );
     }
     details.append(statusRow);
   }
@@ -223,7 +235,7 @@ export function renderDuelScreen(
   const topBar = createElement('header', 'top-bar');
   const headingGroup = createElement('div', 'heading-group');
   headingGroup.append(
-    createElement('span', 'kamon-mark'),
+    createElement('span', 'emblem-mark'),
     createElement('h1', 'screen-title', titleText),
   );
   topBar.append(headingGroup);
@@ -277,7 +289,9 @@ export function renderDuelScreen(
   arena.setAttribute('aria-label', '個人戰戰場');
 
   const playerColumn = createElement('div', 'duel-side-column side-attacker');
-  playerColumn.append(createElement('h2', 'column-heading', '我方武將'));
+  playerColumn.append(
+    createElement('h2', 'column-heading', formatWording(content, 'duel-player-heading', {})),
+  );
   const playerList = createElement('div', 'duel-fighter-list');
   for (const fighter of duel.fighters.filter((entry) => entry.side === 'player')) {
     playerList.append(buildFighterCard(fighter, options));
@@ -406,7 +420,13 @@ export function renderDuelScreen(
 
     const skillRow = createElement('div', 'duel-skill-commands-row');
     if (summary.skills.length === 0) {
-      skillRow.append(createElement('p', 'detail-hint duel-no-skill-hint', '此武將目前沒有可用的個人技能。'));
+      skillRow.append(
+        createElement(
+          'p',
+          'detail-hint duel-no-skill-hint',
+          formatWording(content, 'duel-no-skills-hint', {}),
+        ),
+      );
     } else {
       for (const skill of summary.skills) {
         const isSelected = selectedSkillId === skill.skillId;
