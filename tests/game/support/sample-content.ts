@@ -29,6 +29,7 @@ export function loadSampleContent(): GameContent {
     id: manifest.id,
     name: manifest.name,
     formatVersion: manifest.formatVersion,
+    revision: 1,
     battleSettings,
     factions,
     troopTypes,

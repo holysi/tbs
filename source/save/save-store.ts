@@ -1,9 +1,13 @@
 import type { GameContent } from '../contracts/content.ts';
 import type { SaveResult, SaveSlotId, SaveStorage, SaveStore, SaveSummary } from '../contracts/save.ts';
-import { decode, encode } from './save-format.ts';
+import { belongsTo, decode, encode, isIntact } from './save-format.ts';
 
 const slots: SaveSlotId[] = ['automatic', 'quick'];
 for (let number = 1; number <= 10; number++) slots.push(`manual-${number}`);
+
+function ownName(slotId: SaveSlotId, content: GameContent) {
+  return content.id + ':' + slotId;
+}
 
 function inspect(slotId: SaveSlotId, text: string, content: GameContent) {
   const decoded = decode(text, content);
@@ -18,10 +22,10 @@ function inspect(slotId: SaveSlotId, text: string, content: GameContent) {
 }
 
 export function createSaveStore(storage: SaveStorage, readTime: () => string): SaveStore {
-  function read(slotId: SaveSlotId, name: string, content: GameContent) {
+  function read(slotId: SaveSlotId, name: string, content: GameContent, isShared = false) {
     try {
       const text = storage.read(name);
-      if (text === null) return { empty: true, reason: '欄位沒有存檔' };
+      if (text === null || isShared && !belongsTo(text, content.id)) return { empty: true, reason: '欄位沒有存檔' };
       return inspect(slotId, text, content);
     } catch {
       return { reason: '無法讀取存檔，請檢查儲存空間權限' };
@@ -31,17 +35,22 @@ export function createSaveStore(storage: SaveStorage, readTime: () => string): S
   function find(slotId: SaveSlotId, content: GameContent) {
     if (!slots.includes(slotId)) return { reason: '存檔欄位不存在' };
     if (!content.campaign) return { reason: '缺少戰略內容，無法讀檔' };
-    const current = read(slotId, slotId, content);
-    if ('state' in current && current.state) return { ...current, isBackup: false };
-    const backup = read(slotId, slotId + '-backup', content);
-    if ('state' in backup && backup.state) return { ...backup, isBackup: true };
-    return { reason: current.reason, empty: 'empty' in current && 'empty' in backup };
+    const name = ownName(slotId, content);
+    const attempts = [];
+    for (const [source, isShared] of [[name, false], [name + '-backup', false], [slotId, true], [slotId + '-backup', true]] as const) {
+      const result = read(slotId, source, content, isShared);
+      if ('state' in result && result.state) return { ...result, isBackup: attempts.some(entry => !('empty' in entry)) };
+      attempts.push(result);
+    }
+    const failed = attempts.find(entry => !('empty' in entry));
+    return { reason: (failed ?? attempts[0]!).reason, empty: !failed };
   }
 
   function write(slotId: SaveSlotId, getText: () => string, content: GameContent): SaveResult {
     if (!slots.includes(slotId)) return { isSaved: false, reason: '存檔欄位不存在' };
     if (!content.campaign) return { isSaved: false, reason: '缺少戰略內容，無法存檔' };
-    const temporary = slotId + '-temporary';
+    const name = ownName(slotId, content);
+    const temporary = name + '-temporary';
     let step = '準備存檔';
     try {
       const text = getText();
@@ -52,13 +61,16 @@ export function createSaveStore(storage: SaveStorage, readTime: () => string): S
       step = '讀回暫存檔';
       if (storage.read(temporary) !== text) return { isSaved: false, reason: '暫存檔與原文不符' };
       step = '讀取原存檔';
-      const current = storage.read(slotId);
+      const current = storage.read(name);
       if (current !== null && decode(current, content).state) {
         step = '備份原存檔';
-        storage.write(slotId + '-backup', current);
+        storage.write(name + '-backup', current);
+      } else if (current !== null && isIntact(current)) {
+        step = '保留不相容的存檔';
+        storage.write(name + '-incompatible', current);
       }
       step = '寫入正式存檔';
-      storage.write(slotId, text);
+      storage.write(name, text);
       step = '移除暫存檔';
       storage.remove(temporary);
       return { isSaved: true, summary: checked.summary };
@@ -84,12 +96,15 @@ export function createSaveStore(storage: SaveStorage, readTime: () => string): S
       if (!('state' in result)) return { isLoaded: false, reason: result.reason };
       return { isLoaded: true, state: result.state, summary: result.summary, isBackup: result.isBackup };
     },
-    remove(slotId) {
+    remove(slotId, content) {
       if (!slots.includes(slotId)) throw new Error('存檔欄位不存在');
       try {
-        storage.remove(slotId + '-temporary');
-        storage.remove(slotId + '-backup');
-        storage.remove(slotId);
+        const name = ownName(slotId, content);
+        for (const shared of [slotId + '-backup', slotId]) {
+          const text = storage.read(shared);
+          if (text !== null && belongsTo(text, content.id)) storage.remove(shared);
+        }
+        for (const suffix of ['-temporary', '-backup', '']) storage.remove(name + suffix);
       } catch (cause) {
         throw new Error('無法刪除存檔', { cause });
       }
