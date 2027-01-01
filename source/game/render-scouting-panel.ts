@@ -19,7 +19,11 @@ function buildIntelligence(intelligence: ProvinceIntelligence, garrisonTroops: n
     createElement(
       'p',
       'action-cost-line',
-      `守軍戰力 ${formatInteger(intelligence.strength)}｜預備兵 ${formatInteger(intelligence.reserves)}｜守備隊 ${formatInteger(garrisonTroops)}`,
+      formatWording(content, 'scouting-strength-line', {
+        strength: formatInteger(intelligence.strength),
+        reserves: formatInteger(intelligence.reserves),
+        garrison: formatInteger(garrisonTroops),
+      }),
     ),
   );
   const list = createElement('ul', 'scouted-officer-list');

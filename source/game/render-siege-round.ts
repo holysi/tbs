@@ -41,7 +41,7 @@ function buildTeamCard(
       : createElement('div', className);
   const header = createElement('span', 'siege-card-header');
   header.append(
-    createElement('strong', '', team.isGarrison ? '守備隊' : `第 ${index + 1} 隊`),
+    createElement('strong', '', team.isGarrison ? formatWording(content, 'siege-garrison-name') : `第 ${index + 1} 隊`),
     createElement('span', `roster-status-tag ${isFighting ? 'is-ready-tag' : 'is-busy-tag'}`, status),
   );
   const faces = createElement('span', 'siege-card-faces');

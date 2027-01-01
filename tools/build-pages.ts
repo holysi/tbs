@@ -14,7 +14,11 @@ rmSync(outputFolder, { recursive: true, force: true });
 mkdirSync(join(outputFolder, 'styles'), { recursive: true });
 
 const page = readFileSync(join(projectFolder, 'public', 'index.html'), 'utf8');
-writeFileSync(join(outputFolder, 'index.html'), page.replace('data-content="sengoku"', `data-content="${work.name}"`));
+const { name: title } = JSON.parse(readFileSync(join(work.folder, 'content.json'), 'utf8')) as { name: string };
+const escapedTitle = title.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+writeFileSync(join(outputFolder, 'index.html'), page
+  .replace('data-content="sengoku"', `data-content="${work.name}"`)
+  .replace(/<title>.*<\/title>/, () => `<title>${escapedTitle}</title>`));
 cpSync(join(projectFolder, 'public', 'images'), join(outputFolder, 'images'), { recursive: true });
 
 for (const stylesheet of gameStylesheets) {
